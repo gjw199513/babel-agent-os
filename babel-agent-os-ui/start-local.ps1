@@ -13,7 +13,7 @@ if (-not (Test-Path (Join-Path $UiDir 'node_modules\.bin\vite.cmd'))) {
     Write-Host 'Installing frontend packages; progress will appear below.'
     $registry = $env:NPM_CONFIG_REGISTRY
     if (-not $registry) { $registry = 'https://registry.npmjs.org' }
-    & $NpmPath ci --progress=true --loglevel=info --registry $registry
+    & $NpmPath ci --progress=true --loglevel=info --replace-registry-host=always --registry $registry
 }
 
 & $NpmPath run dev -- --host $BindHost --port $Port

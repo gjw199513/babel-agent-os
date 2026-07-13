@@ -11,7 +11,7 @@ cd "$UI_DIR"
 
 if [[ ! -x "$UI_DIR/node_modules/.bin/vite" ]]; then
   echo "Installing frontend packages; progress will appear below."
-  "$NPM_BIN" ci --progress=true --loglevel=info --registry "${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}"
+  "$NPM_BIN" ci --progress=true --loglevel=info --replace-registry-host=always --registry "${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}"
 fi
 
 exec "$NPM_BIN" run dev -- --host "$HOST" --port "$PORT"
