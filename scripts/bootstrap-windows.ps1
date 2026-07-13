@@ -26,6 +26,9 @@ try {
 $env:UV_PYTHON_INSTALL_DIR = Join-Path $RuntimeDir 'python'
 $env:UV_PYTHON_BIN_DIR = Join-Path $RuntimeDir 'python-bin'
 $env:UV_CACHE_DIR = Join-Path $RuntimeDir 'uv-cache'
+$env:UV_HTTP_TIMEOUT = '180'
+$env:UV_HTTP_CONNECT_TIMEOUT = '30'
+$env:UV_HTTP_RETRIES = '8'
 $env:NPM_CONFIG_CACHE = Join-Path $RuntimeDir 'npm-cache'
 $env:HF_HOME = Join-Path $RuntimeDir 'huggingface'
 
@@ -55,6 +58,7 @@ function Test-GlobalNetwork {
 function Configure-Network {
     if (Test-GlobalNetwork) {
         $env:BABEL_AGENT_OS_NETWORK = 'global'
+        Remove-Item Env:UV_DEFAULT_INDEX -ErrorAction SilentlyContinue
         Remove-Item Env:UV_INDEX_URL -ErrorAction SilentlyContinue
         Remove-Item Env:UV_PYTHON_INSTALL_MIRROR -ErrorAction SilentlyContinue
         Remove-Item Env:NPM_CONFIG_REGISTRY -ErrorAction SilentlyContinue
@@ -65,7 +69,8 @@ function Configure-Network {
         Write-Host 'Network: international endpoints available; using native Git, PyPI, npm and Hugging Face.'
     } else {
         $env:BABEL_AGENT_OS_NETWORK = 'cn'
-        $env:UV_INDEX_URL = 'https://mirrors.cloud.tencent.com/pypi/simple/'
+        $env:UV_DEFAULT_INDEX = 'https://mirrors.cloud.tencent.com/pypi/simple/'
+        $env:UV_INDEX_URL = $env:UV_DEFAULT_INDEX
         $env:UV_PYTHON_INSTALL_MIRROR = 'https://ghfast.top/https://github.com/astral-sh/python-build-standalone/releases/download'
         $env:NPM_CONFIG_REGISTRY = 'https://registry.npmmirror.com'
         $env:HF_ENDPOINT = 'https://hf-mirror.com'
@@ -77,6 +82,25 @@ function Configure-Network {
     $env:HF_HUB_DISABLE_TELEMETRY = '1'
 }
 
+function Invoke-NativeWithRetry([string]$Command, [string[]]$Arguments, [string]$Label, [int]$Attempts = 3, [switch]$Quiet) {
+    $exitCode = 1
+    for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+        Write-Host "$Label (attempt $attempt/$Attempts)..."
+        if ($Quiet) {
+            & $Command @Arguments 1>$null
+        } else {
+            & $Command @Arguments
+        }
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -eq 0) { return }
+        if ($attempt -lt $Attempts) {
+            Write-Host "$Label failed with exit code $exitCode; retrying from the project cache..." -ForegroundColor Yellow
+            Start-Sleep -Seconds ([Math]::Min(5 * $attempt, 15))
+        }
+    }
+    throw "$Label failed after $Attempts attempts (exit code $exitCode)."
+}
+
 function Install-UvFromRelease {
     $asset = 'uv-x86_64-pc-windows-msvc.zip'
     if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { $asset = 'uv-aarch64-pc-windows-msvc.zip' }
@@ -86,7 +110,8 @@ function Install-UvFromRelease {
         'https://ghfast.top/https://github.com/astral-sh/uv/releases'
     }
     $latest = "$releaseBase/latest"
-    $latestUrl = (& curl.exe -L --max-time 20 -sS -o NUL -w '%{url_effective}' $latest).Trim()
+    $latestUrl = (& curl.exe -fL --retry 3 --retry-delay 2 --connect-timeout 30 --max-time 120 -sS -o NUL -w '%{url_effective}' $latest).Trim()
+    if ($LASTEXITCODE -ne 0) { throw 'Could not download the latest UV release metadata.' }
     $version = Split-Path $latestUrl -Leaf
     if ($version -notmatch '^0\.') { throw 'Could not resolve the latest UV release.' }
 
@@ -94,7 +119,7 @@ function Install-UvFromRelease {
     New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
     $archive = Join-Path $extractDir $asset
     Write-Host "Downloading UV $version from the selected release endpoint..."
-    Invoke-WebRequest -UseBasicParsing -Uri "$releaseBase/download/$version/$asset" -OutFile $archive
+    Invoke-WebRequest -UseBasicParsing -Uri "$releaseBase/download/$version/$asset" -OutFile $archive -TimeoutSec 180
     Expand-Archive -Path $archive -DestinationPath $extractDir -Force
     $uvFile = Get-ChildItem -Path $extractDir -Filter 'uv.exe' -File -Recurse | Select-Object -First 1
     if (-not $uvFile) { throw 'UV executable was not found after extraction.' }
@@ -134,14 +159,14 @@ function Ensure-Node {
     }
     $nodeRoot = Join-Path $RuntimeDir 'node'
     New-Item -ItemType Directory -Force -Path $nodeRoot | Out-Null
-    $checksums = (Invoke-WebRequest -UseBasicParsing -Uri "$base/SHASUMS256.txt").Content
+    $checksums = (Invoke-WebRequest -UseBasicParsing -Uri "$base/SHASUMS256.txt" -TimeoutSec 180).Content
     $line = ($checksums -split "`n" | Where-Object { $_ -match "win-$nodeArch\.zip$" } | Select-Object -First 1).Trim()
     if (-not $line) { throw 'Could not resolve Node.js 20 archive.' }
     $parts = $line -split '\s+'
     $expected = $parts[0]
     $nodeFile = $parts[1]
     $archive = Join-Path $nodeRoot $nodeFile
-    Invoke-WebRequest -UseBasicParsing -Uri "$base/$nodeFile" -OutFile $archive
+    Invoke-WebRequest -UseBasicParsing -Uri "$base/$nodeFile" -OutFile $archive -TimeoutSec 180
     $actual = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLowerInvariant()
     if ($actual -ne $expected.ToLowerInvariant()) { throw 'Node.js checksum verification failed.' }
     Expand-Archive -Path $archive -DestinationPath $nodeRoot -Force
@@ -225,13 +250,26 @@ function Prepare-Environment([string]$Uv, [string]$Npm) {
     if ($projectPython) {
         Write-Host 'Project Python 3.12 is already installed; skipping Python download.'
     } else {
-        & $Uv python install 3.12
+        Invoke-NativeWithRetry $Uv @('python', 'install', '3.12') 'Installing project-local Python 3.12'
     }
-    & $Uv sync --project $ApiDir --dev --frozen
+    $venvPython = Join-Path $ApiDir '.venv\Scripts\python.exe'
+    if (-not (Test-Path $venvPython)) {
+        Invoke-NativeWithRetry $Uv @('venv', '--python', '3.12', (Join-Path $ApiDir '.venv')) 'Creating the API virtual environment'
+    }
+    $requirementsFile = Join-Path $RuntimeDir 'api-requirements.txt'
+    Invoke-NativeWithRetry $Uv @(
+        'export', '--project', $ApiDir, '--dev', '--frozen', '--no-hashes', '--no-emit-project',
+        '--output-file', $requirementsFile
+    ) 'Exporting locked Python dependencies' 2 -Quiet
+    $pythonIndex = $env:UV_DEFAULT_INDEX
+    if (-not $pythonIndex) { $pythonIndex = 'https://pypi.org/simple' }
+    Invoke-NativeWithRetry $Uv @(
+        'pip', 'sync', '--python', $venvPython, '--default-index', $pythonIndex, $requirementsFile
+    ) 'Installing Python dependencies from the selected index' 3
     if (-not (Test-Path (Join-Path $UiDir 'node_modules\.bin\vite.cmd'))) {
         $registry = $env:NPM_CONFIG_REGISTRY
         if (-not $registry) { $registry = 'https://registry.npmjs.org' }
-        & $Npm ci --prefix $UiDir --registry $registry
+        Invoke-NativeWithRetry $Npm @('ci', '--prefix', $UiDir, '--registry', $registry) 'Installing frontend dependencies' 3
     } else {
         Write-Host 'Frontend dependencies already installed; skipping npm ci.'
     }

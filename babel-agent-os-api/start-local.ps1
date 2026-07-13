@@ -12,4 +12,4 @@ if (-not (Test-Path (Join-Path $ApiDir '.venv\Scripts\python.exe'))) {
     throw 'API environment is not ready. Run the root bootstrap script first.'
 }
 
-& $UvPath run --project $ApiDir flask --app app.http.app run --host $BindHost --port $Port --debug
+& $UvPath run --no-sync --project $ApiDir flask --app app.http.app run --host $BindHost --port $Port --debug

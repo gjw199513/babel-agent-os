@@ -18,5 +18,5 @@ else
 fi
 
 cd "$API_DIR"
-exec "$UV_BIN" run --project "$API_DIR" flask --app app.http.app run \
+exec "$UV_BIN" run --no-sync --project "$API_DIR" flask --app app.http.app run \
   --host "$HOST" --port "$PORT" --debug
