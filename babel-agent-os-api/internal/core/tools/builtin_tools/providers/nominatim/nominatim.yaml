@@ -1,0 +1,4 @@
+name: nominatim_geocode
+label: Nominatim地理编码
+description: 将地址或位置名称转换为地理坐标(经纬度)，基于OpenStreetMap数据。
+params: []

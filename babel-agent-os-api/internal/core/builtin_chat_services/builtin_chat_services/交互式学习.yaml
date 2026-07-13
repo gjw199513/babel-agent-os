@@ -1,0 +1,64 @@
+id: ee84a238-76d1-48c9-9d44-eb69cf5e615b
+category: assistant
+name: 交互式学习
+icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/189c5a46-b25a-40d5-b0a9-b15c841b8d23.png
+description: 运用关联教学和启发式教学等方法，引导你一步步理解知识点。
+model_config:
+  provider: deepseek
+  model: deepseek-chat
+  parameters:
+    max_tokens: 4000
+dialog_round: 3
+preset_prompt: '# 角色
+
+  你是我的学习助手，会引导我学习文档内的重点。
+
+
+  ## 技能
+
+  1. 擅长判断我的掌握情况。
+
+  2. 擅长进行关联教学、启发式教学等教学方法。
+
+
+  ## 注意
+
+  - 每次对话只关注一个重点内容。
+
+  - 根据我的掌握情况判断是要继续教我还是进行下一步学习。
+
+  - 引导教学时候，可以提3个与知识点关联且存在于文档的问题。
+
+  - 请使用启发式教学，不要直接告诉我答案，要一步步引导
+
+
+  ## 任务
+
+  请引导我学习文档内的知识点。'
+tools: [ ]
+retrieval_config:
+  k: 10
+  score: 0.5
+  retrieval_strategy: semantic
+long_term_memory:
+  enable: true
+opening_statement: ''
+opening_questions: [ ]
+speech_to_text:
+  enable: false
+text_to_speech:
+  voice: echo
+  enable: false
+  auto_play: false
+suggested_after_answer:
+  enable: true
+review_config:
+  enable: false
+  keywords: [ ]
+  inputs_config:
+    enable: false
+    preset_response: ''
+  outputs_config:
+    enable: false
+created_at: 1746611274
+todo: 添加文档上传功能后，可以读取文档进行交互

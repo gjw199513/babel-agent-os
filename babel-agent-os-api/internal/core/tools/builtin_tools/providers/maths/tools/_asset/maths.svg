@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="200px" height="200px" viewBox="0 0 200 200" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>math_calculator</title>
+    <defs>
+        <linearGradient x1="50%" y1="0%" x2="50%" y2="100%" id="linearGradient-1">
+            <stop stop-color="#4CAF50" offset="0%"></stop>
+            <stop stop-color="#2E7D32" offset="100%"></stop>
+        </linearGradient>
+    </defs>
+    <g id="math_calculator" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="background" fill="url(#linearGradient-1)" x="0" y="0" width="200" height="200" rx="30"></rect>
+        <g id="calculator" transform="translate(40.000000, 40.000000)" fill="#FFFFFF">
+            <rect id="base" x="0" y="0" width="120" height="120" rx="10"></rect>
+            <rect id="screen" fill="#333333" x="10" y="10" width="100" height="30" rx="4"></rect>
+
+            <!-- 数字按钮 -->
+            <rect id="btn-1" fill="#555555" x="10" y="50" width="20" height="20" rx="2"></rect>
+            <rect id="btn-2" fill="#555555" x="40" y="50" width="20" height="20" rx="2"></rect>
+            <rect id="btn-3" fill="#555555" x="70" y="50" width="20" height="20" rx="2"></rect>
+
+            <rect id="btn-4" fill="#555555" x="10" y="80" width="20" height="20" rx="2"></rect>
+            <rect id="btn-5" fill="#555555" x="40" y="80" width="20" height="20" rx="2"></rect>
+            <rect id="btn-6" fill="#555555" x="70" y="80" width="20" height="20" rx="2"></rect>
+
+            <!-- 运算符按钮 -->
+            <rect id="btn-plus" fill="#ff9800" x="100" y="50" width="20" height="20" rx="2"></rect>
+            <rect id="btn-minus" fill="#ff9800" x="100" y="80" width="20" height="20" rx="2"></rect>
+
+            <!-- 数学符号 -->
+            <text font-family="Arial" font-size="16" font-weight="bold" fill="#FFFFFF">
+                <tspan x="15" y="66">1</tspan>
+                <tspan x="45" y="66">2</tspan>
+                <tspan x="75" y="66">3</tspan>
+                <tspan x="15" y="96">4</tspan>
+                <tspan x="45" y="96">5</tspan>
+                <tspan x="75" y="96">6</tspan>
+                <tspan x="105" y="66">+</tspan>
+                <tspan x="106" y="96">-</tspan>
+            </text>
+
+            <!-- 公式 -->
+            <text font-family="Arial" font-size="14" font-weight="normal" fill="#00FF00">
+                <tspan x="20" y="30">y = x² + sin(x)</tspan>
+            </text>
+        </g>
+
+        <!-- 数学符号装饰 -->
+        <g id="math-symbols" transform="translate(20.000000, 170.000000)" fill="#FFFFFF">
+            <text font-family="Arial" font-size="20" font-weight="bold">
+                <tspan x="0" y="20">∫</tspan>
+                <tspan x="30" y="20">∑</tspan>
+                <tspan x="60" y="20">√</tspan>
+                <tspan x="90" y="20">π</tspan>
+                <tspan x="120" y="20">∞</tspan>
+                <tspan x="150" y="20">≈</tspan>
+            </text>
+        </g>
+    </g>
+</svg>

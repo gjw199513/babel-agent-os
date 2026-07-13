@@ -1,0 +1,4 @@
+name: chart
+label: 图表生成
+description: 一个生成各类图表的工具，包括条形图、折线图和饼图
+params: []

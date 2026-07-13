@@ -1,0 +1,29 @@
+id: web_crawl
+name: web_crawl
+label: 网站爬取
+description: 爬取网站的多个页面，跟随链接提取相关页面的内容。
+parameters:
+  - name: url
+    required: true
+    label: 起始URL
+    description: 爬取网站的起始点URL。必须以http://或https://开头。
+  - name: max_pages
+    required: false
+    label: 最大页面数
+    description: 要爬取的最大页面数量（1-100）。
+  - name: max_depth
+    required: false
+    label: 最大深度
+    description: 从起始页面爬取的最大链接深度。
+  - name: wait_for_results
+    required: false
+    label: 等待结果
+    description: 是否在返回结果前等待爬取完成。对于大型爬取，设置为false。
+  - name: include_paths
+    required: false
+    label: 包含路径
+    description: 要包含在爬取中的URL模式，例如['/blog/*'，'/news/*']。
+  - name: exclude_paths
+    required: false
+    label: 排除路径
+    description: 要从爬取中排除的URL模式，例如['/login*'，'/signup*']。

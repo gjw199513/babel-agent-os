@@ -1,0 +1,4 @@
+name: arxiv
+label: ArXiv搜索
+description: 一个用于从ArXiv存储库搜索科学论文和文章的工具
+params: []

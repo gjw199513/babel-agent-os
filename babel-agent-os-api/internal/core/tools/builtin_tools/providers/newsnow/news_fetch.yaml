@@ -1,0 +1,14 @@
+name: news_fetch
+label: 实时新闻获取
+description: 获取来自各大热门网站的实时热门新闻，包括知乎、微博、B站、GitHub等多个平台
+params:
+  - name: source
+    label: 新闻源
+    type: string
+    required: false
+    default: "zhihu"
+  - name: count
+    label: 数量
+    type: number
+    required: false
+    default: 10

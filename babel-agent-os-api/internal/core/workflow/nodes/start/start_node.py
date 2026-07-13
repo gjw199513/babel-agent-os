@@ -1,0 +1,97 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""
+@Time    : 2024/12/14 11:24
+@Author  : Open Source Contributors
+@File    : start_node.py
+"""
+import time
+from typing import Optional, Any, Dict, List
+
+from langchain_core.runnables import RunnableConfig
+
+from internal.core.workflow.entities.node_entity import NodeResult, NodeStatus
+from internal.core.workflow.entities.variable_entity import VARIABLE_TYPE_DEFAULT_VALUE_MAP, VariableType
+from internal.core.workflow.entities.workflow_entity import WorkflowState
+from internal.core.workflow.nodes import BaseNode
+from internal.exception import FailException
+from .start_entity import StartNodeData
+
+
+class StartNode(BaseNode):
+    """开始节点"""
+    node_data: StartNodeData
+
+    def invoke(self, state: WorkflowState, config: Optional[RunnableConfig] = None) -> WorkflowState:
+        """开始节点执行函数，该函数会提取状态中的输入信息并生成节点结果"""
+        # 1.提取节点数据中的输入数据
+        start_at = time.perf_counter()
+        inputs = self.node_data.inputs
+
+        # 2.循环遍历输入数据，并提取需要的数据，同时检测必填的数据是否传递，如果未传递则直接报错
+        outputs = {}
+        for input in inputs:
+            input_value = state["inputs"].get(input.name, None)
+
+            # 3.检测字段是否必填，如果是则检测是否赋值
+            if input_value is None:
+                if input.required:
+                    raise FailException(f"工作流参数生成出错，{input.name}为必填参数")
+                else:
+                    input_value = VARIABLE_TYPE_DEFAULT_VALUE_MAP.get(input.type)
+
+            # 处理文件类型特殊情况
+            if input.type == VariableType.FILE or input.type == VariableType.LIST_FILE:
+                # 验证文件数据有效性
+                input_value = self._validate_file_data(input_value, input.type)
+
+            # 4.提取出输出数据
+            outputs[input.name] = input_value
+
+        # 5.构建状态数据并返回
+        return {
+            "node_results": [
+                NodeResult(
+                    node_data=self.node_data,
+                    status=NodeStatus.SUCCEEDED,
+                    inputs=state["inputs"],
+                    outputs=outputs,
+                    latency=(time.perf_counter() - start_at),
+                )
+            ]
+        }
+
+    def _validate_file_data(self, file_data: Any, variable_type: VariableType) -> Any:
+        """验证并处理文件数据
+
+        Args:
+            file_data: 输入的文件数据
+            variable_type: 变量类型
+
+        Returns:
+            处理后的文件数据
+        """
+        # 单文件类型
+        if variable_type == VariableType.FILE:
+            if isinstance(file_data, dict):
+                # 确保文件数据至少有id和key字段
+                if not (file_data.get('id') and file_data.get('key')):
+                    return {}
+                return file_data
+            return {}
+
+        # 文件列表类型
+        elif variable_type == VariableType.LIST_FILE:
+            if not isinstance(file_data, list):
+                return []
+
+            # 验证列表中的每个文件对象
+            valid_files = []
+            for file in file_data:
+                if isinstance(file, dict) and file.get('id') and file.get('key'):
+                    valid_files.append(file)
+
+            return valid_files
+
+        # 其他类型直接返回
+        return file_data

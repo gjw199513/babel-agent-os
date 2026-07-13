@@ -1,0 +1,9 @@
+name: comfyui
+label: ComfyUI
+description: ComfyUI是一个可以在本地部署的图片生成工具，支持多种Stable Diffusion模型
+params:
+  - name: base_url
+    label: ComfyUI服务器URL
+    type: string
+    required: true
+    placeholder: 请输入您的ComfyUI服务器基础URL

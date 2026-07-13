@@ -1,0 +1,19 @@
+name: analytics
+label: 雅虎财经分析
+description: 分析来自雅虎财经的股票数据
+params:
+  - name: symbol
+    label: 股票代码
+    type: string
+    description: 股票代码，例如 AAPL、MSFT、GOOG 等
+    required: true
+  - name: start_date
+    label: 开始日期
+    type: string
+    description: 分析的开始日期，格式为 YYYY-MM-DD
+    required: false
+  - name: end_date
+    label: 结束日期
+    type: string
+    description: 分析的结束日期，格式为 YYYY-MM-DD
+    required: false

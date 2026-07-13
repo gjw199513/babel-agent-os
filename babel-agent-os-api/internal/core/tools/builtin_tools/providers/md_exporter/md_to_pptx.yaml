@@ -1,0 +1,8 @@
+name: md_to_pptx
+label: Markdown转PPT
+description: 将Markdown文本转换为PPTX演示文稿
+params:
+  - name: md_text
+    label: Markdown文本
+    type: string
+    required: true

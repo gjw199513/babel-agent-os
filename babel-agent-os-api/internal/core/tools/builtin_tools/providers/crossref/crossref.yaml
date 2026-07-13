@@ -1,0 +1,9 @@
+name: crossref
+label: CrossRef
+description: CrossRef是一个跨出版商的参考文献链接注册查询系统，可以查询学术文献的元数据
+params:
+  - name: mailto
+    label: 邮箱地址
+    type: string
+    required: true
+    placeholder: 请输入您的邮箱地址，用于向CrossRef API标识请求者

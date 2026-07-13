@@ -1,0 +1,52 @@
+name: spider
+label: 网页爬虫
+description: 抓取和爬取网页内容的工具，可用于获取指定URL或多个页面的内容
+params:
+  - name: url
+    type: string
+    required: true
+    label: 网址
+    description: 要抓取的网页URL
+  - name: mode
+    type: select
+    required: false
+    label: 抓取模式
+    description: 选择抓取模式，单页抓取或多页爬取
+    default: crawl
+    options:
+      - value: scrape
+        label: 单页抓取
+      - value: crawl
+        label: 多页爬取
+  - name: limit
+    type: number
+    required: false
+    label: 最大页面数
+    description: 最大抓取页面数，0表示不限制
+    default: 0
+    min: 0
+    max: 100
+  - name: depth
+    type: number
+    required: false
+    label: 最大深度
+    description: 最大抓取深度，0表示不限制
+    default: 0
+    min: 0
+    max: 10
+  - name: blacklist
+    type: string
+    required: false
+    label: 排除URL模式
+    description: 要排除的URL路径模式，使用逗号分隔
+  - name: whitelist
+    type: string
+    required: false
+    label: 包含URL模式
+    description: 要包含的URL路径模式，使用逗号分隔
+  - name: readability
+    type: boolean
+    required: false
+    label: 提高可读性
+    description: 是否预处理内容以提高可读性
+    default: false

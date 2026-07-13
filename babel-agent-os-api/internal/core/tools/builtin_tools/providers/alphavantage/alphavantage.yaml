@@ -1,0 +1,4 @@
+name: alphavantage
+label: AlphaVantage股票
+description: 一个用于查询金融市场数据的工具，包括股票的价格和交易量等信息
+params: []

@@ -1,0 +1,16 @@
+id: crawl_job
+name: crawl_job
+label: 爬取任务管理器
+description: 通过检查状态或取消爬取任务来管理爬取作业。
+parameters:
+  - name: job_id
+    required: true
+    label: 任务ID
+    description: 要管理的爬取任务的ID，在启动爬取时将wait_for_results设置为false时获得。
+  - name: operation
+    required: false
+    label: 操作
+    description: 对任务执行的操作 - 获取状态或取消任务。
+    enum:
+      - get
+      - cancel

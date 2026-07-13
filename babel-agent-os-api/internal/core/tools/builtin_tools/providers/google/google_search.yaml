@@ -1,0 +1,29 @@
+id: google_search
+name: google_search
+author: Open Source Contributors
+version: 1.0.0
+label: Google搜索
+description: 使用Google搜索引擎在网络上查找信息。
+type:
+  - information_retrieval
+  - search
+requirements:
+  - requests>=2.25.0
+additional_info:
+  docs_url: https://developers.google.com/custom-search/v1/overview
+  source_url: https://developers.google.com/custom-search
+  examples:
+    - "Latest news about artificial intelligence"
+    - "How to make chocolate chip cookies"
+    - "Best tourist attractions in Tokyo"
+  usage_tips:
+    - "Use specific keywords for more accurate results"
+    - "Put phrases in quotes to search for exact matches"
+    - "Use the 'num_results' parameter to control how many results are returned"
+security:
+  requires_api_key: true
+  requires_auth: true
+  auth_type: api_key
+  api_key_env_var: GOOGLE_API_KEY
+  additional_auth_env_vars:
+    - GOOGLE_CSE_ID

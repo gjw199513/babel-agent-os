@@ -1,0 +1,59 @@
+name: vanna
+label: Vanna.AI
+description: 一个基于大模型和RAG的Text2SQL工具。
+params:
+  - name: api_key
+    label: API密钥
+    type: string
+    required: true
+  - name: model
+    label: RAG模型
+    type: string
+    required: true
+    default: chinook
+  - name: db_type
+    label: 数据库类型
+    type: select
+    required: true
+    default: SQLite
+    options:
+      - value: SQLite
+        label: SQLite
+      - value: Postgres
+        label: Postgres
+      - value: DuckDB
+        label: DuckDB
+      - value: SQLServer
+        label: Microsoft SQL Server
+      - value: MySQL
+        label: MySQL
+      - value: Oracle
+        label: Oracle
+      - value: Hive
+        label: Hive
+      - value: ClickHouse
+        label: ClickHouse
+  - name: url
+    label: URL/Host/DSN
+    type: string
+    required: true
+  - name: db_name
+    label: 数据库名
+    type: string
+    required: false
+  - name: username
+    label: 用户名
+    type: string
+    required: false
+  - name: password
+    label: 密码
+    type: string
+    required: false
+  - name: port
+    label: 端口
+    type: number
+    required: false
+  - name: prompt
+    label: 提示词
+    type: string
+    required: true

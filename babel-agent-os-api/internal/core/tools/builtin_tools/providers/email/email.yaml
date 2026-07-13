@@ -1,0 +1,36 @@
+name: email
+label: 电子邮件
+description: 通过SMTP协议发送电子邮件的工具
+params:
+  - name: email_account
+    label: 邮箱账号
+    type: string
+    required: true
+    placeholder: 请输入您的邮箱账号
+  - name: email_password
+    label: 邮箱密码
+    type: string
+    required: true
+    placeholder: 请输入您的邮箱密码
+  - name: smtp_server
+    label: SMTP服务器地址
+    type: string
+    required: true
+    placeholder: 请输入SMTP服务器地址（如smtp.gmail.com）
+  - name: smtp_port
+    label: SMTP服务器端口
+    type: string
+    required: true
+    placeholder: 请输入SMTP服务器端口（如465或587）
+  - name: encrypt_method
+    label: 加密方式
+    type: select
+    required: true
+    options:
+      - value: "NONE"
+        label: 无加密
+      - value: "SSL"
+        label: SSL加密
+      - value: "TLS"
+        label: START TLS加密
+    default: "SSL"

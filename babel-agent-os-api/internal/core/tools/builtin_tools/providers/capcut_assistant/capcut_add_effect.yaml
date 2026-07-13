@@ -1,0 +1,4 @@
+name: capcut_add_effect
+label: 添加特效转场
+description: 向剪映/CapCut草稿添加特效或转场，支持设置特效类型、时间和强度
+params: []

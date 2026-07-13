@@ -1,0 +1,43 @@
+name: create_document
+label: 创建文档
+description: 在语雀知识库中创建文档
+icon: icon.svg
+type: builtin
+parameters:
+  - name: book_id
+    label: 知识库ID
+    type: string
+    required: true
+    description: 知识库ID
+  - name: title
+    label: 文档标题
+    type: string
+    required: true
+    description: 文档标题
+  - name: slug
+    label: 文档路径
+    type: string
+    required: false
+    description: 文档路径，不填则自动生成
+  - name: body
+    label: 文档内容
+    type: string
+    required: true
+    description: 文档内容，支持 Markdown 格式
+  - name: format
+    label: 文档格式
+    type: string
+    required: false
+    default: markdown
+    description: 文档格式，支持 markdown 和 lake
+  - name: public
+    label: 是否公开
+    type: number
+    required: false
+    default: 0
+    description: 是否公开，0 为私密，1 为公开
+  - name: api_key
+    label: API密钥
+    type: string
+    required: true
+    description: 语雀API密钥，可以从语雀个人设置中获取

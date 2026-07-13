@@ -1,0 +1,8 @@
+name: md_to_md
+label: Markdown格式化工具
+description: 处理Markdown文本，返回格式化后的Markdown
+params:
+  - name: md_text
+    label: Markdown文本
+    type: string
+    required: true

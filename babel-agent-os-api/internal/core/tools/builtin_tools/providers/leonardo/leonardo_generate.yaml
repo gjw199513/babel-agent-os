@@ -1,0 +1,4 @@
+name: leonardo_generate
+label: Leonardo图像生成
+description: 使用Leonardo AI生成图像
+params: []

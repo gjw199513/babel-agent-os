@@ -1,0 +1,10 @@
+name: wolframalpha_query
+label: WolframAlpha计算
+description: WolframAlpha是一个强大的计算引擎，可以解决数学、物理等领域的复杂计算问题。
+params:
+  - name: wolfram_alpha_appid
+    label: Wolfram Alpha AppID
+    type: string
+    default: ""
+    required: false
+    help: 从WolframAlpha获取您的AppID，请访问https://products.wolframalpha.com/api

@@ -1,0 +1,4 @@
+name: capcut_add_audio
+label: 添加音频素材
+description: 向剪映/CapCut草稿添加音频轨道素材，支持设置开始时间、持续时间和音量
+params: []

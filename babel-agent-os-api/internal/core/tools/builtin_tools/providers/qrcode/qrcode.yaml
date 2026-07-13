@@ -1,0 +1,39 @@
+name: qrcode_generator
+label: 二维码生成器
+description: 生成二维码图像，将文本内容编码为可扫描的二维码，支持自定义纠错级别、尺寸和颜色等参数
+params:
+  - name: content
+    type: string
+    required: true
+    label: 内容
+    description: 要编码到二维码中的文本内容
+  - name: error_correction
+    type: string
+    required: false
+    label: 纠错级别
+    description: 二维码的纠错能力等级，L(7%)、M(15%)、Q(25%)、H(30%)
+    default: M
+  - name: border
+    type: number
+    required: false
+    label: 边框宽度
+    description: 二维码四周的空白边框宽度
+    default: 4
+  - name: box_size
+    type: number
+    required: false
+    label: 方块大小
+    description: 二维码中每个小方块的像素数量
+    default: 10
+  - name: fill_color
+    type: string
+    required: false
+    label: 填充颜色
+    description: 二维码图案的填充颜色
+    default: black
+  - name: back_color
+    type: string
+    required: false
+    label: 背景颜色
+    description: 二维码的背景颜色
+    default: white

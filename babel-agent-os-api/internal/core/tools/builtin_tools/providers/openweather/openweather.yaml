@@ -1,0 +1,4 @@
+name: weather_forecast
+label: 天气预报
+description: 获取指定城市的天气预报信息，包括温度、湿度、风力等
+params: []

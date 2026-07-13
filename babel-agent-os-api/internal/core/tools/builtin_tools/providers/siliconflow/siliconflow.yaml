@@ -1,0 +1,64 @@
+id: siliconflow
+name: siliconflow
+author: Open Source Contributors
+version: 1.0.0
+label: SiliconFlow图像生成
+description: 使用SiliconFlow（硅基流动）AI服务生成高质量图像，基于多种Stable Diffusion模型
+
+params:
+  - name: model
+    type: select
+    label: 模型选择
+    description: 选择用于图像生成的模型
+    options:
+      - value: black-forest-labs/FLUX.1-dev
+        label: Flux（默认模型）
+      - value: flux-v2-sd15
+        label: Flux V2 SD 1.5
+      - value: sd15
+        label: Stable Diffusion 1.5
+      - value: sd21
+        label: Stable Diffusion 2.1
+      - value: sdxl
+        label: Stable Diffusion XL
+      - value: flux
+        label: Flux最新版本
+    default: flux-sd15
+
+  - name: n_images
+    type: number
+    label: 图像数量
+    description: 生成图像的数量
+    default: 1
+    min: 1
+    max: 4
+
+  - name: negative_prompt
+    type: string
+    label: 反向提示词
+    description: 描述您不想在图像中出现的内容
+    default: ""
+
+  - name: dimensions
+    type: select
+    label: 图像尺寸
+    description: 选择生成图像的尺寸
+    options:
+      - value: 512x512
+        label: 512x512
+      - value: 768x768
+        label: 768x768
+      - value: 1024x1024
+        label: 1024x1024（默认）
+      - value: 1280x720
+        label: 1280x720 (16:9)
+      - value: 720x1280
+        label: 720x1280 (9:16)
+      - value: 1920x1080
+        label: 1920x1080 (Full HD)
+    default: 1024x1024
+
+  - name: SILICONFLOW_API_KEY
+    type: string
+    label: SiliconFlow API密钥
+    description: 用于访问SiliconFlow API的密钥

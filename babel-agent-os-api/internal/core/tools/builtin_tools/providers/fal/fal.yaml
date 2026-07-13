@@ -1,0 +1,4 @@
+name: fal
+label: FAL图像生成
+description: 使用FAL的FLUX.1模型从文本提示词生成高质量图像。
+params: []

@@ -1,0 +1,4 @@
+name: nominatim_geocode
+label: 地理编码
+description: 地理编码工具
+params: []

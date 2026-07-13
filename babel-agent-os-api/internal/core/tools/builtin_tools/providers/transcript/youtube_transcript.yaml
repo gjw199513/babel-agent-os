@@ -1,0 +1,4 @@
+name: youtube_transcript
+label: YouTube字幕提取
+description: 从YouTube视频中提取字幕文本，支持多种语言
+params: []

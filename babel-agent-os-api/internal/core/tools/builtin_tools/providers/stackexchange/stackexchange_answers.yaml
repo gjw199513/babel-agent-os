@@ -1,0 +1,4 @@
+name: stackexchange_answers
+label: StackExchange答案
+description: 获取StackExchange网络上特定问题的答案
+params: []

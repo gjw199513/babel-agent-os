@@ -1,0 +1,4 @@
+name: google_search
+label: Google搜索
+description: 使用Google搜索引擎获取网络信息，支持指定结果数量和语言。
+params: []

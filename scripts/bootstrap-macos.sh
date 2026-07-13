@@ -1,0 +1,295 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+API_DIR="$ROOT_DIR/babel-agent-os-api"
+UI_DIR="$ROOT_DIR/babel-agent-os-ui"
+RUNTIME_DIR="$ROOT_DIR/.runtime"
+LOG_DIR="$RUNTIME_DIR/logs"
+STARTUP_LOG="$LOG_DIR/startup.log"
+API_URL="http://127.0.0.1:52301/runtime/bootstrap-status"
+UI_URL="http://127.0.0.1:52300"
+
+# Keep one easy-to-find diagnostic file for the latest launch attempt. It is
+# intentionally overwritten on every start so users only need to send one
+# stable path to the developer when startup fails.
+mkdir -p "$LOG_DIR"
+: > "$STARTUP_LOG"
+exec > >(tee "$STARTUP_LOG") 2>&1
+
+API_PID=""
+UI_PID=""
+cleanup() {
+  local status=$?
+  trap - EXIT INT TERM
+  [[ -n "$API_PID" ]] && kill "$API_PID" 2>/dev/null || true
+  [[ -n "$UI_PID" ]] && kill "$UI_PID" 2>/dev/null || true
+  if [[ "$status" -ne 0 ]]; then
+    echo
+    echo "Babel Agent OS startup failed (exit code: $status)."
+    echo "Please send this file to the developer: $STARTUP_LOG"
+  fi
+  exit "$status"
+}
+trap cleanup EXIT INT TERM
+
+# Keep the bootstrap toolchain and its caches inside this project. This avoids
+# changing or depending on another project's global Python, UV, Node or npm
+# state.
+export UV_PYTHON_INSTALL_DIR="$RUNTIME_DIR/python"
+export UV_PYTHON_BIN_DIR="$RUNTIME_DIR/python-bin"
+export UV_CACHE_DIR="$RUNTIME_DIR/uv-cache"
+export NPM_CONFIG_CACHE="$RUNTIME_DIR/npm-cache"
+export HF_HOME="$RUNTIME_DIR/huggingface"
+
+if [[ ! -d "$API_DIR" || ! -d "$UI_DIR" ]]; then
+  echo "This script must run from the project root." >&2
+  exit 1
+fi
+
+step() { echo; echo "[$1/9] $2"; }
+
+detect_global_network() {
+  local network_override="${BABEL_AGENT_OS_NETWORK:-${BABEL_AGENT_OS_REGION:-auto}}"
+  case "$network_override" in
+    global) return 0 ;;
+    cn) return 1 ;;
+  esac
+
+  local google_ok=0 huggingface_ok=0
+  /usr/bin/curl -fsSL --max-time 6 -o /dev/null https://www.google.com/generate_204 && google_ok=1 || true
+  /usr/bin/curl -fsSL --max-time 6 -o /dev/null \
+    https://huggingface.co/api/models/nomic-ai/nomic-embed-text-v1.5 && huggingface_ok=1 || true
+  [[ "$google_ok" == 1 && "$huggingface_ok" == 1 ]]
+}
+
+configure_network() {
+  if detect_global_network; then
+    export BABEL_AGENT_OS_NETWORK=global
+    unset UV_INDEX_URL UV_PYTHON_INSTALL_MIRROR NPM_CONFIG_REGISTRY HF_ENDPOINT
+    unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+    echo "Network: international endpoints available; using native Git, PyPI, npm and Hugging Face."
+  else
+    export BABEL_AGENT_OS_NETWORK=cn
+    export UV_INDEX_URL="https://mirrors.cloud.tencent.com/pypi/simple/"
+    export UV_PYTHON_INSTALL_MIRROR="https://ghfast.top/https://github.com/astral-sh/python-build-standalone/releases/download"
+    export NPM_CONFIG_REGISTRY="https://registry.npmmirror.com"
+    export HF_ENDPOINT="https://hf-mirror.com"
+    export GIT_CONFIG_COUNT=1
+    export GIT_CONFIG_KEY_0='url.https://ghfast.top/https://github.com/.insteadOf'
+    export GIT_CONFIG_VALUE_0='https://github.com/'
+    echo "Network: international endpoints unavailable; using Tencent PyPI, ghfast.top, npmmirror and hf-mirror."
+  fi
+  export HF_HUB_DISABLE_TELEMETRY=1
+}
+
+install_uv_from_release() {
+  local arch asset release_base latest_url version archive extract_dir uv_path
+  arch="$(uname -m)"
+  case "$arch" in
+    arm64) asset="uv-aarch64-apple-darwin.tar.gz" ;;
+    x86_64) asset="uv-x86_64-apple-darwin.tar.gz" ;;
+    *) echo "Unsupported macOS architecture: $arch" >&2; return 1 ;;
+  esac
+
+  if [[ "$BABEL_AGENT_OS_NETWORK" == global ]]; then
+    release_base="https://github.com/astral-sh/uv/releases"
+  else
+    release_base="https://ghfast.top/https://github.com/astral-sh/uv/releases"
+  fi
+  latest_url="$(/usr/bin/curl -L --max-time 20 -sS -o /dev/null -w '%{url_effective}' \
+    "$release_base/latest")"
+  version="${latest_url##*/}"
+  [[ "$version" == 0.* ]] || { echo "Could not resolve the latest UV release." >&2; return 1; }
+
+  extract_dir="$RUNTIME_DIR/uv"
+  mkdir -p "$extract_dir"
+  archive="$extract_dir/$asset"
+  echo "Downloading UV $version from the selected release endpoint..."
+  /usr/bin/curl -fL --retry 2 "$release_base/download/$version/$asset" -o "$archive"
+  tar -xzf "$archive" -C "$extract_dir"
+  uv_path="$(find "$extract_dir" -type f -name uv -print -quit)"
+  [[ -n "$uv_path" ]] || { echo "UV executable was not found after extraction." >&2; return 1; }
+  chmod +x "$uv_path"
+  export PATH="$(dirname "$uv_path"):$PATH"
+}
+
+ensure_uv() {
+  local local_uv
+  local_uv="$(find "$RUNTIME_DIR/uv" -type f -name uv -perm -111 -print -quit 2>/dev/null || true)"
+  if [[ -n "$local_uv" ]]; then
+    export PATH="$(dirname "$local_uv"):$PATH"
+    return
+  fi
+  step 2 "Installing UV (only if it is missing)"
+  install_uv_from_release
+  if ! command -v uv >/dev/null 2>&1; then
+    echo "UV installation failed. Check the network and retry." >&2
+    exit 1
+  fi
+}
+
+ensure_node() {
+  local local_node local_node_bin
+  local_node="$(find "$RUNTIME_DIR/node" -type f -path '*/bin/node' -perm -111 -print -quit 2>/dev/null || true)"
+  if [[ -n "$local_node" && -x "${local_node%/node}/npm" ]]; then
+    local_node_bin="${local_node%/node}"
+    export PATH="$local_node_bin:$PATH"
+    return
+  fi
+  step 4 "Installing Node.js 20 (only if Node.js 20 is missing)"
+  local arch node_arch base checksums node_file expected actual archive node_dir
+  arch="$(uname -m)"
+  case "$arch" in
+    arm64) node_arch="arm64" ;;
+    x86_64) node_arch="x64" ;;
+    *) echo "Unsupported macOS architecture: $arch" >&2; exit 1 ;;
+  esac
+  if [[ "$BABEL_AGENT_OS_NETWORK" == global ]]; then
+    base="https://nodejs.org/dist/latest-v20.x"
+  else
+    base="https://cdn.npmmirror.com/binaries/node/latest-v20.x"
+  fi
+  mkdir -p "$RUNTIME_DIR/node"
+  checksums="$(/usr/bin/curl -fsSL --retry 2 "$base/SHASUMS256.txt")"
+  node_file="$(printf '%s\n' "$checksums" | awk -v suffix="darwin-${node_arch}.tar.gz" '$2 ~ suffix "\$" {print $2; exit}')"
+  expected="$(printf '%s\n' "$checksums" | awk -v file="$node_file" '$2 == file {print $1; exit}')"
+  [[ -n "$node_file" && -n "$expected" ]] || { echo "Could not resolve Node.js 20 archive." >&2; exit 1; }
+  archive="$RUNTIME_DIR/node/$node_file"
+  /usr/bin/curl -fL --retry 2 "$base/$node_file" -o "$archive"
+  actual="$(shasum -a 256 "$archive" | awk '{print $1}')"
+  [[ "$actual" == "$expected" ]] || { echo "Node.js checksum verification failed." >&2; exit 1; }
+  tar -xzf "$archive" -C "$RUNTIME_DIR/node"
+  node_dir="${node_file%.tar.gz}"
+  export PATH="$RUNTIME_DIR/node/$node_dir/bin:$PATH"
+  command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 || {
+    echo "Node.js installation failed." >&2
+    exit 1
+  }
+}
+
+ensure_env_line() {
+  local file="$1" key="$2" value="$3"
+  touch "$file"
+  if ! /usr/bin/grep -qE "^${key}=" "$file"; then
+    printf '%s=%s\n' "$key" "$value" >> "$file"
+  fi
+}
+
+set_env_line() {
+  local file="$1" key="$2" value="$3"
+  touch "$file"
+  if /usr/bin/grep -qE "^${key}=" "$file"; then
+    /usr/bin/sed -i '' "s|^${key}=.*$|${key}=${value}|" "$file"
+  else
+    printf '%s=%s\n' "$key" "$value" >> "$file"
+  fi
+}
+
+prepare_environment() {
+  step 5 "Preparing local configuration and installing project dependencies"
+  umask 077
+  local local_embedding_source="${BABEL_AGENT_OS_LOCAL_EMBEDDING_SOURCE:-}"
+  if [[ -z "$local_embedding_source" ]]; then
+    local_embedding_source="huggingface"
+    [[ "$BABEL_AGENT_OS_NETWORK" == cn ]] && local_embedding_source="modelscope"
+  fi
+  if [[ ! -f "$API_DIR/.env" ]]; then
+    local jwt_secret
+    jwt_secret="$(/usr/bin/openssl rand -hex 32)"
+    printf '%s\n' \
+      'BABEL_AGENT_OS_PROFILE=local' \
+      'BABEL_AGENT_OS_LOCAL_DATABASE_PROVIDER=sqlite' \
+      'BABEL_AGENT_OS_LOCAL_STORAGE_PROVIDER=local' \
+      'BABEL_AGENT_OS_LOCAL_VECTOR_PROVIDER=qdrant' \
+      'BABEL_AGENT_OS_LOCAL_TASK_PROVIDER=local' \
+      'BABEL_AGENT_OS_LOCAL_REDIS_PROVIDER=local' \
+      'BABEL_AGENT_OS_LOCAL_AGENT_EVENT_PROVIDER=local' \
+      'BABEL_AGENT_OS_EMBEDDING_PROVIDER=local' \
+      "BABEL_AGENT_OS_LOCAL_EMBEDDING_SOURCE=$local_embedding_source" \
+      'BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL=nomic-ai/nomic-embed-text-v1.5' \
+      'FLASK_ENV=development' \
+      'FLASK_DEBUG=1' \
+      "JWT_SECRET_KEY=$jwt_secret" \
+      'WTF_CSRF_ENABLED=False' \
+      'SQLALCHEMY_ECHO=False' > "$API_DIR/.env"
+  else
+    ensure_env_line "$API_DIR/.env" BABEL_AGENT_OS_EMBEDDING_PROVIDER local
+    set_env_line "$API_DIR/.env" BABEL_AGENT_OS_LOCAL_EMBEDDING_SOURCE "$local_embedding_source"
+    ensure_env_line "$API_DIR/.env" BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL nomic-ai/nomic-embed-text-v1.5
+  fi
+  ensure_env_line "$API_DIR/.env" BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL_CACHE_DIR ../.runtime/models
+  set_env_line "$API_DIR/.env" TRANSFORMERS_OFFLINE 0
+  if [[ ! -f "$UI_DIR/.env.local" ]]; then
+    printf '%s\n' \
+      'VITE_API_PREFIX=http://127.0.0.1:52301' \
+      'VITE_RUNTIME_PROFILE=local' > "$UI_DIR/.env.local"
+  fi
+
+  if find "$UV_PYTHON_INSTALL_DIR" -type f -name python3.12 -print -quit 2>/dev/null | /usr/bin/grep -q .; then
+    echo "Project Python 3.12 is already installed; skipping Python download."
+  else
+    uv python install 3.12
+  fi
+  uv sync --project "$API_DIR" --dev --frozen
+  if [[ ! -x "$UI_DIR/node_modules/.bin/vite" ]]; then
+    npm ci --registry "${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}"
+  else
+    echo "Frontend dependencies already installed; skipping npm ci."
+  fi
+}
+
+http_ready() {
+  /usr/bin/curl -fsSL --max-time 2 -o /dev/null "$1"
+}
+
+wait_for_http() {
+  local url="$1" label="$2" i
+  for i in {1..60}; do
+    if http_ready "$url"; then
+      echo "$label is ready."
+      return 0
+    fi
+    sleep 1
+  done
+  echo "$label did not become ready. Check $LOG_DIR." >&2
+  return 1
+}
+
+configure_network
+step 1 "Checking network access and selecting mirrors"
+ensure_uv
+step 3 "Checking local toolchain"
+ensure_node
+prepare_environment
+
+step 6 "Starting API"
+if http_ready "$API_URL"; then
+  echo "API is already running."
+else
+  UV_BIN="$(command -v uv)" BABEL_AGENT_OS_API_HOST=127.0.0.1 BABEL_AGENT_OS_API_PORT=52301 \
+    bash "$API_DIR/start-local.sh" >"$LOG_DIR/api.log" 2>&1 &
+  API_PID=$!
+  wait_for_http "$API_URL" "API"
+fi
+
+step 7 "Starting UI after API health check"
+if http_ready "$UI_URL"; then
+  echo "UI is already running."
+else
+  BABEL_AGENT_OS_UI_HOST=127.0.0.1 BABEL_AGENT_OS_UI_PORT=52300 \
+    bash "$UI_DIR/start-local.sh" >"$LOG_DIR/ui.log" 2>&1 &
+  UI_PID=$!
+  wait_for_http "$UI_URL" "UI"
+fi
+
+step 8 "Opening the local application"
+open "$UI_URL" >/dev/null 2>&1 || true
+echo "API: $API_URL"
+echo "UI:  $UI_URL"
+echo "Logs: $LOG_DIR"
+
+step 9 "Startup complete"
+if [[ -n "$API_PID" || -n "$UI_PID" ]]; then
+  wait ${API_PID:-$UI_PID} ${UI_PID:-$API_PID}
+fi

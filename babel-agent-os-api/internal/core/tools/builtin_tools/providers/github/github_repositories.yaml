@@ -1,0 +1,17 @@
+name: github_repositories
+label: GitHub仓库搜索
+description: 搜索GitHub仓库，检索你需要的开源项目。
+params:
+  - name: GITHUB_API_KEY
+    label: GitHub API 密钥
+    type: string
+    help: 从GitHub获取API访问令牌
+    required: true
+    placeholder: 请输入GitHub API访问令牌
+    default: ""
+  - name: api_version
+    label: API版本
+    type: string
+    help: API版本，默认为2022-11-28
+    required: false
+    default: "2022-11-28"

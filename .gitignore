@@ -1,0 +1,87 @@
+# -----------------------------------------------------------------------------
+# Public GitHub boundary for the top-level repository.
+# The three source repositories remain available through scripts/gitee-git.sh.
+# -----------------------------------------------------------------------------
+
+# Secrets and local runtime configuration
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.crt
+
+# Local data, databases, uploads, logs, caches, and build output
+/babel-agent-os-api/storage/
+/babel-agent-os-ui/storage/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.log
+.runtime/
+uploads/
+volumes/
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.coverage*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.tsbuildinfo
+
+# OS and IDE files
+.DS_Store
+**/.DS_Store
+.idea/
+**/.idea/
+.vscode/
+**/.vscode/
+.reference/
+**/.reference/
+
+# Internal documents and release-only notes.
+# The public README at the repository root is explicitly retained below.
+*.md
+!/README*.md
+!/THIRD-PARTY-NOTICES.md
+!/babel-agent-os-api/README.md
+!/babel-agent-os-api/README.zh-CN.md
+!/babel-agent-os-ui/README.md
+!/babel-agent-os-ui/README.zh-CN.md
+**/docs/
+**/.cursor/
+**/AGENTS.md
+
+# Deployment, database snapshots, private tools, and research material
+babel-agent-os-docker/
+babel-agent-os-api/docker/
+babel-agent-os-ui/docker/
+**/Dockerfile
+**/.dockerignore
+babel-agent-os-api/internal/migration/
+babel-agent-os-api/babel-agent-os.sql
+babel-agent-os-api/scripts/
+babel-agent-os-api/internal/core/builtin_workflows/
+babel-agent-os-api/prompts/*.txt
+babel-agent-os-api/prompts/__pycache__/
+babel-agent-os-api/internal/core/embeddings/
+babel-agent-os-api/internal/core/unstructured/nltk_data/
+babel-agent-os-api/**/*.jpg
+babel-agent-os-api/**/*.jpeg
+babel-agent-os-api/**/*.png
+babel-agent-os-website-research/
+/providers（用于后续的工具使用）/
+github-public/
+scripts/gitee-git.sh
+
+# Workspace-only package files outside the public UI/API projects
+/package.json
+/package-lock.json

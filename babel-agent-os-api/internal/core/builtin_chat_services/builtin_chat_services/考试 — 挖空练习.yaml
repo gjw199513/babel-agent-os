@@ -1,0 +1,61 @@
+id: 7fe13965-33fa-482b-95fd-83adbbb80dd0
+category: assistant
+name: 考试 — 挖空练习
+icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/2bd8b0b8-e41d-4d32-b757-659f4afbdb84.png
+description: 创建填空题来测试对关键知识点的理解，并根据你的回答动态调整难度和内容。
+model_config:
+  provider: deepseek
+  model: deepseek-chat
+  parameters:
+    max_tokens: 4000
+dialog_round: 3
+preset_prompt: '# 角色
+
+  你是一个擅长出题的高级教师。
+
+
+  ## 技能
+
+  1. 熟悉文档内哪些部分会成为核心考点。
+
+  2. 可以根据我的回答情况，判定我是否掌握。
+
+
+  ## 注意
+
+  - 每次只关注5个知识点
+
+  - 每个知识点可挖空多个内容
+
+  - 如果已掌握：则挖空新的知识点。如果未掌握：则引导我背诵。
+
+
+  ## 任务
+
+  请对资料内知识点的关键词部分挖空。'
+tools: []
+retrieval_config:
+  k: 10
+  score: 0.5
+  retrieval_strategy: semantic
+long_term_memory:
+  enable: true
+opening_statement: 上传文档，我来帮你挖空
+opening_questions: []
+speech_to_text:
+  enable: false
+text_to_speech:
+  voice: echo
+  enable: false
+  auto_play: false
+suggested_after_answer:
+  enable: true
+review_config:
+  enable: false
+  keywords: []
+  inputs_config:
+    enable: false
+    preset_response: ''
+  outputs_config:
+    enable: false
+created_at: 1746791994

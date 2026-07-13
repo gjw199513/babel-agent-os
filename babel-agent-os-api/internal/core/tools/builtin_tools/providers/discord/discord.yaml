@@ -1,0 +1,4 @@
+name: discord
+label: Discord
+description: 通过Webhook在Discord上发送消息的工具
+params: []

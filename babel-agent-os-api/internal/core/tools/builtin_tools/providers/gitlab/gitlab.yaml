@@ -1,0 +1,4 @@
+name: gitlab_search
+label: GitLab搜索
+description: 在GitLab上搜索项目、问题、合并请求或用户，支持指定不同的GitLab实例。
+params: []

@@ -1,0 +1,4 @@
+name: audio
+label: 音频工具
+description: 语音识别(ASR)和语音合成(TTS)工具，支持多种语言和声音类型
+params: []

@@ -1,0 +1,25 @@
+name: tavily_extract
+label: Tavily内容提取工具
+description: Tavily内容提取工具可以从指定URL提取网页内容，包括文本和图片。
+params:
+  - name: include_images
+    label: 包含图片
+    type: boolean
+    default: false
+    required: false
+  - name: extract_depth
+    label: 提取深度
+    type: select
+    default: basic
+    required: true
+    options:
+      - value: basic
+        label: "基础提取"
+      - value: advanced
+        label: "高级提取（消耗更多信用点）"
+  - name: TAVILY_API_KEY
+    label: Tavily API密钥
+    type: string
+    required: true
+    description: Tavily服务的API密钥
+    placeholder: 请输入您的Tavily API密钥

@@ -1,0 +1,47 @@
+name: stability
+label: Stability AI图像生成
+description: 使用Stability AI生成高质量图像，支持多种模型和参数调整
+params:
+  - name: model
+    type: select
+    required: false
+    label: 模型选择
+    description: 选择使用的图像生成模型
+    default: core
+    options:
+      - value: sd3
+        label: SD3 (高质量)
+      - value: sd3-turbo
+        label: SD3 Turbo (快速生成)
+      - value: core
+        label: Core (平衡型)
+  - name: aspect_ratio
+    type: select
+    required: false
+    label: 宽高比
+    description: 图像的宽高比例
+    default: 16:9
+    options:
+      - value: 16:9
+        label: 16:9 (宽屏)
+      - value: 1:1
+        label: 1:1 (正方形)
+      - value: 4:3
+        label: 4:3 (标准)
+      - value: 3:2
+        label: 3:2 (照片)
+      - value: 9:16
+        label: 9:16 (垂直)
+  - name: negative_prompt
+    type: string
+    required: false
+    label: 反向提示词
+    description: 描述您不想在图像中出现的内容
+  - name: seed
+    type: number
+    required: false
+    label: 随机种子
+    description: 控制生成结果的一致性，0表示随机
+    default: 0
+    min: 0
+    max: 2147483647

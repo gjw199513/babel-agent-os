@@ -1,0 +1,29 @@
+name: serper
+label: Serper搜索工具
+description: 使用Serper API查询Google搜索引擎，获取实时搜索结果，包括知识图谱、有机搜索结果和相关搜索等
+params:
+  - name: query
+    type: string
+    required: true
+    label: 搜索查询
+    description: 要搜索的查询语句
+  - name: gl
+    type: string
+    required: false
+    label: 国家代码
+    description: 搜索所在国家代码，如us、cn、jp等
+    default: us
+  - name: hl
+    type: string
+    required: false
+    label: 语言
+    description: 搜索结果的语言，如en、zh-cn、ja等
+    default: en
+  - name: num
+    type: number
+    required: false
+    label: 结果数量
+    description: 返回的搜索结果数量
+    default: 10
+    min: 1
+    max: 100

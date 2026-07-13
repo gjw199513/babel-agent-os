@@ -1,0 +1,8 @@
+name: feishu_task_create
+description: 在飞书创建新任务
+label: 飞书任务创建
+icon: fa-solid:tasks
+category: productivity
+credentials:
+  feishu_app_id: 飞书应用的 App ID
+  feishu_app_secret: 飞书应用的 App Secret

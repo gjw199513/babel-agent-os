@@ -1,0 +1,5 @@
+name: read_uploaded_file
+label: 读取上传文件
+description: 读取工作流中用户上传的单个文件内容，支持文本、PDF、DOCX 和 XLSX。
+notice: 文件内容只在当前运行中读取，不会转换为 Base64。
+params: []

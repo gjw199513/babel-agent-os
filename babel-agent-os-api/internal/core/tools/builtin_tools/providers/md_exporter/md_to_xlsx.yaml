@@ -1,0 +1,8 @@
+name: md_to_xlsx
+label: Markdown转Excel表格
+description: 将Markdown表格转换为Excel格式
+params:
+  - name: md_text
+    label: Markdown表格文本
+    type: string
+    required: true

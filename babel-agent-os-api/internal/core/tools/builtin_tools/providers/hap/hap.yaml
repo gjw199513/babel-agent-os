@@ -1,0 +1,4 @@
+name: hap_query
+label: HAP垂直搜索
+description: 使用HAP（Human API）进行垂直领域搜索和问答，支持多语言结果。
+params: []

@@ -1,0 +1,16 @@
+name: write_document
+label: 写入飞书文档内容
+description: 写入飞书文档内容，支持markdown语法编写和追加内容。
+url: https://open.larkoffice.com/app
+notice: ⚠️ 请确保已在飞书开放平台创建应用并需要开通以下权限：docx:document、drive:drive、docs:document.content:read。确保账号开通机器人能力。
+params:
+  - name: app_id
+    label: 飞书应用ID
+    type: string
+    required: true
+    placeholder: 请输入飞书应用ID
+  - name: app_secret
+    label: 飞书应用密钥
+    type: string
+    required: true
+    placeholder: 请输入飞书应用密钥

@@ -1,0 +1,4 @@
+name: getimgai_generate
+label: GetImg.AI生成
+description: 使用GetImg.AI生成图像的工具
+params: []

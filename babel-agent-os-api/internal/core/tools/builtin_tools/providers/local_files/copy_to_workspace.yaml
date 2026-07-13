@@ -1,0 +1,5 @@
+name: copy_to_workspace
+label: 复制到工作区
+description: 将本机文件复制到 Babel Agent OS 工作区并返回可下载 URL。
+notice: 工作区外源文件必须由用户明确确认后才能复制。
+params: []

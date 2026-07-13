@@ -1,0 +1,15 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <circle cx="12" cy="12" r="10" fill="#1F1F1F"/>
+
+  <!-- Stability标志 -->
+  <path d="M6.5 8.5L12 5L17.5 8.5L12 12L6.5 8.5Z" fill="#6B3FA0" stroke="#9769C7" stroke-width="0.5"/>
+  <path d="M6.5 15.5L12 12L17.5 15.5L12 19L6.5 15.5Z" fill="#472683" stroke="#9769C7" stroke-width="0.5"/>
+  <path d="M6.5 15.5L6.5 8.5L12 12V19L6.5 15.5Z" fill="#2E1A57" stroke="#9769C7" stroke-width="0.5"/>
+  <path d="M17.5 15.5L17.5 8.5L12 12V19L17.5 15.5Z" fill="#573A8B" stroke="#9769C7" stroke-width="0.5"/>
+
+  <!-- 生成图像闪光效果 -->
+  <circle cx="12" cy="12" r="2" fill="#FFF6E5"/>
+  <path d="M12 8V9M12 15V16M8 12H9M15 12H16M9.5 9.5L10.2 10.2M14.5 14.5L13.8 13.8M14.5 9.5L13.8 10.2M9.5 14.5L10.2 13.8"
+        stroke="#FFF6E5" stroke-width="0.8" stroke-linecap="round"/>
+</svg>

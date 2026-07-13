@@ -1,0 +1,4 @@
+name: moonshot_ocr
+label: 月之暗面OCR文字识别
+description: 从上传的图片、PDF等文件中提取文本内容
+params: []

@@ -1,0 +1,13 @@
+name: poisearch
+label: 天地图兴趣点搜索
+description: 根据基准位置搜索附近的兴趣点(POI)
+params:
+  - name: keyword
+    label: 搜索关键词
+    type: string
+    required: true
+  - name: baseAddress
+    label: 基准位置
+    type: string
+    description: 用于计算附近兴趣点的基准位置
+    required: true

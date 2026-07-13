@@ -1,0 +1,27 @@
+id: getimgai
+name: getimgai_generate
+author: Open Source Contributors
+version: 1.0.0
+label: Getimgai图像生成
+description: 使用Getimgai服务生成AI图像，支持自定义图像尺寸和负面提示词。
+type:
+  - image_generation
+requirements:
+  - requests>=2.25.0
+additional_info:
+  docs_url: https://docs.getimg.ai/
+  source_url: https://getimg.ai/
+  examples:
+    - "A beautiful landscape with mountains and a lake at sunset, photographic style"
+    - "A cyberpunk city with neon lights and flying cars, cinematic style"
+    - "A cute cartoon cat playing with a ball of yarn, anime style"
+  usage_tips:
+    - "Be specific in your prompts for better results"
+    - "Use the negative prompt parameter to exclude unwanted elements"
+    - "Experiment with different styles to find the best one for your needs"
+security:
+  requires_api_key: true
+  requires_auth: true
+  auth_type: api_key
+  api_key_env_var: GETIMGAI_API_KEY
+params: []

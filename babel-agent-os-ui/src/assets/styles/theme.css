@@ -1,0 +1,745 @@
+:root {
+  --app-bg: #fdfae7;
+  --app-bg-muted: #f6f3e4;
+  --app-surface: #ffffff;
+  --app-surface-muted: rgba(30, 43, 250, 0.05);
+  --app-surface-elevated: #ffffff;
+  --app-text: #111111;
+  --app-text-muted: #626262;
+  --app-text-subtle: #8a8a8a;
+  --app-primary: #1e2bfa;
+  --app-primary-hover: #3342ff;
+  --app-primary-soft: rgba(30, 43, 250, 0.1);
+  --app-border: rgba(30, 43, 250, 0.2);
+  --app-border-strong: rgba(30, 43, 250, 0.35);
+  --app-success: #059669;
+  --app-warning: #d97706;
+  --app-danger: #dc2626;
+  --app-primary-rgb: 30, 43, 250;
+  --app-primary-hover-rgb: 51, 66, 255;
+  --app-success-rgb: 5, 150, 105;
+  --app-warning-rgb: 217, 119, 6;
+  --app-danger-rgb: 220, 38, 38;
+  --app-radius: 8px;
+  --primary-6: var(--app-primary-rgb);
+  --primary-5: var(--app-primary-hover-rgb);
+  --link-6: var(--app-primary-rgb);
+  --success-6: var(--app-success-rgb);
+  --warning-6: var(--app-warning-rgb);
+  --danger-6: var(--app-danger-rgb);
+  --color-bg-1: var(--app-surface);
+  --color-bg-2: var(--app-surface);
+  --color-bg-3: var(--app-bg-muted);
+  --color-bg-4: var(--app-surface-muted);
+  --color-bg-5: var(--app-surface-elevated);
+  --color-bg-popup: var(--app-surface-elevated);
+  --color-bg-white: var(--app-surface);
+  --color-text-1: var(--app-text);
+  --color-text-2: var(--app-text-muted);
+  --color-text-3: var(--app-text-subtle);
+  --color-text-4: var(--app-text-subtle);
+  --color-fill-1: var(--app-surface-muted);
+  --color-fill-2: var(--app-primary-soft);
+  --color-fill-3: color-mix(in srgb, var(--app-primary) 18%, var(--app-surface));
+  --color-fill-4: color-mix(in srgb, var(--app-primary) 28%, var(--app-surface));
+  --color-border-1: var(--app-border);
+  --color-border-2: var(--app-border);
+  --color-border-3: var(--app-border-strong);
+  --color-border-4: var(--app-border-strong);
+  --color-primary-light-1: color-mix(in srgb, var(--app-primary) 10%, transparent);
+  --color-primary-light-2: color-mix(in srgb, var(--app-primary) 16%, transparent);
+  --color-primary-light-3: color-mix(in srgb, var(--app-primary) 24%, transparent);
+  --color-primary-light-4: color-mix(in srgb, var(--app-primary) 32%, transparent);
+  --border-radius-small: 4px;
+  --border-radius-medium: var(--app-radius);
+  --border-radius-large: var(--app-radius);
+  color-scheme: light;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+:root[data-theme-mode='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+.app-shell {
+  background: var(--app-bg-muted);
+  color: var(--app-text);
+}
+
+.app-panel {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+
+.app-muted-panel {
+  background: var(--app-surface-muted);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+
+.app-text {
+  color: var(--app-text);
+}
+
+.app-text-muted {
+  color: var(--app-text-muted);
+}
+
+.app-text-subtle {
+  color: var(--app-text-subtle);
+}
+
+.app-primary-text {
+  color: var(--app-primary);
+}
+
+.app-border {
+  border-color: var(--app-border);
+}
+
+.app-chat-composer {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+}
+
+.app-chat-composer-input,
+.app-chat-composer-input.arco-input-wrapper {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.app-chat-composer-input .arco-input,
+.app-chat-composer-input input {
+  background: transparent !important;
+  color: var(--app-text) !important;
+}
+
+.app-chat-composer-input .arco-input::placeholder,
+.app-chat-composer-input input::placeholder {
+  color: var(--app-text-subtle) !important;
+}
+
+.app-theme-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--app-primary) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--app-primary) 12%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.arco-layout,
+.arco-layout-content,
+.arco-layout-sider {
+  background: var(--app-bg-muted);
+  color: var(--app-text);
+}
+
+.arco-card,
+.arco-modal,
+.arco-drawer,
+.arco-drawer-header,
+.arco-drawer-body,
+.arco-modal-header,
+.arco-modal-body,
+.arco-modal-footer,
+.arco-trigger-popup,
+.arco-popover-popup-content,
+.arco-dropdown,
+.arco-select-popup,
+.arco-dropdown-list,
+.arco-select-dropdown,
+.arco-table,
+.arco-table-container {
+  background: var(--app-surface);
+  color: var(--app-text);
+}
+
+.arco-card,
+.arco-modal,
+.arco-drawer,
+.arco-table-container,
+.arco-input-wrapper,
+.arco-textarea-wrapper,
+.arco-select-view-single,
+.arco-select-view-multiple {
+  border-color: var(--app-border);
+  border-radius: var(--app-radius);
+}
+
+.arco-input-wrapper,
+.arco-textarea-wrapper,
+.arco-select-view-single,
+.arco-select-view-multiple {
+  background: var(--app-surface-elevated);
+  color: var(--app-text);
+}
+
+[data-theme] .arco-input-wrapper.arco-input-focus,
+[data-theme] .arco-textarea-wrapper.arco-textarea-focus,
+[data-theme] .arco-select-view-focus,
+[data-theme] .arco-select-view-opened,
+[data-theme] .arco-select-view-single.arco-select-view-focus,
+[data-theme] .arco-select-view-single.arco-select-view-opened,
+[data-theme] .arco-select-view-multiple.arco-select-view-focus,
+[data-theme] .arco-select-view-multiple.arco-select-view-opened {
+  background-color: var(--app-surface-elevated) !important;
+  border-color: var(--app-primary) !important;
+  color: var(--app-text) !important;
+}
+
+.arco-input,
+.arco-textarea,
+.arco-select-view-value,
+.arco-select-view-input,
+.arco-dropdown-option,
+.arco-select-dropdown .arco-select-option,
+.arco-radio-button-content,
+.arco-segmented-item {
+  color: var(--app-text);
+}
+
+.arco-input::placeholder,
+.arco-textarea::placeholder {
+  color: var(--app-text-subtle);
+}
+
+[data-theme] .arco-btn-primary,
+[data-theme] .arco-btn-primary[type='button'],
+[data-theme] .arco-btn-primary[type='submit'],
+[data-theme] .arco-btn-primary.arco-btn-status-normal {
+  background-color: var(--app-primary) !important;
+  border-color: var(--app-primary) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+[data-theme] .arco-btn-primary:hover,
+[data-theme] .arco-btn-primary[type='button']:hover,
+[data-theme] .arco-btn-primary[type='submit']:hover {
+  background-color: var(--app-primary-hover) !important;
+  border-color: var(--app-primary-hover) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+[data-theme] .arco-btn-primary:active,
+[data-theme] .arco-btn-primary[type='button']:active,
+[data-theme] .arco-btn-primary[type='submit']:active {
+  background-color: color-mix(in srgb, var(--app-primary) 82%, #000000) !important;
+  border-color: color-mix(in srgb, var(--app-primary) 82%, #000000) !important;
+}
+
+[data-theme] .arco-btn-secondary,
+[data-theme] .arco-btn-secondary[type='button'],
+[data-theme] .arco-btn-secondary[type='submit'],
+[data-theme] .arco-btn-outline,
+[data-theme] .arco-btn-outline[type='button'],
+[data-theme] .arco-btn-outline[type='submit'],
+[data-theme] .arco-btn-dashed,
+[data-theme] .arco-btn-dashed[type='button'],
+[data-theme] .arco-btn-dashed[type='submit'] {
+  background-color: var(--app-surface-muted) !important;
+  border-color: var(--app-border) !important;
+  color: var(--app-text) !important;
+}
+
+[data-theme] .arco-btn-secondary:hover,
+[data-theme] .arco-btn-outline:hover,
+[data-theme] .arco-btn-dashed:hover {
+  background-color: var(--app-primary-soft) !important;
+  border-color: var(--app-border-strong) !important;
+  color: var(--app-text) !important;
+}
+
+[data-theme] .arco-btn-text,
+[data-theme] .arco-btn-text[type='button'],
+[data-theme] .arco-btn-text[type='submit'] {
+  color: var(--app-text) !important;
+}
+
+[data-theme] .arco-btn-status-danger,
+[data-theme] .arco-btn-text.arco-btn-status-danger,
+[data-theme] .arco-btn-outline.arco-btn-status-danger,
+[data-theme] .arco-btn-dashed.arco-btn-status-danger {
+  color: var(--app-danger) !important;
+}
+
+[data-theme] .arco-btn-primary.arco-btn-status-danger,
+[data-theme] .arco-btn-primary.arco-btn-status-danger[type='button'],
+[data-theme] .arco-btn-primary.arco-btn-status-danger[type='submit'] {
+  background-color: var(--app-danger) !important;
+  border-color: var(--app-danger) !important;
+  color: #ffffff !important;
+}
+
+[data-theme] .arco-dropdown-option,
+[data-theme] .arco-select-dropdown .arco-select-option {
+  background-color: transparent !important;
+  color: var(--app-text) !important;
+}
+
+[data-theme] .arco-dropdown-option-active,
+[data-theme] .arco-dropdown-option:not(.arco-dropdown-option-disabled):hover,
+[data-theme] .arco-select-dropdown .arco-select-option-active,
+[data-theme] .arco-select-dropdown .arco-select-option:not(.arco-select-dropdown .arco-select-option-disabled):hover,
+[data-theme] .arco-radio-button-checked,
+[data-theme] .arco-radio-button.arco-radio-checked,
+[data-theme] .arco-segmented-item-selected {
+  background-color: var(--app-primary-soft) !important;
+  color: var(--app-text) !important;
+}
+
+[data-theme] .arco-select-dropdown .arco-select-option-selected,
+[data-theme] .arco-radio-button-checked .arco-radio-button-content,
+[data-theme] .arco-radio-button-checked .arco-radio-button-inner,
+[data-theme] .arco-radio-button.arco-radio-checked .arco-radio-button-content,
+[data-theme] .arco-segmented-item-selected {
+  color: var(--app-primary) !important;
+}
+
+[data-theme] .arco-radio-group-button {
+  background-color: var(--app-surface-muted) !important;
+  border-color: var(--app-border) !important;
+}
+
+[data-theme] .arco-radio-button {
+  color: var(--app-text-muted) !important;
+}
+
+[data-theme] .arco-radio-button:hover {
+  color: var(--app-text) !important;
+}
+
+.arco-link,
+.arco-tabs-tab-active {
+  color: var(--app-primary);
+}
+
+.arco-tabs-tab,
+.arco-checkbox-label {
+  color: var(--app-text-muted);
+}
+
+.arco-tabs-tab:hover {
+  color: var(--app-text);
+}
+
+.arco-table-th {
+  background: var(--app-surface-muted);
+  color: var(--app-text);
+}
+
+.arco-table-td {
+  background: var(--app-surface);
+  color: var(--app-text);
+}
+
+.arco-empty-description,
+.arco-form-item-label,
+.arco-table-pagination,
+.arco-pagination-total,
+.arco-drawer-title,
+.arco-modal-title,
+.arco-dropdown-option-disabled,
+.arco-select-dropdown .arco-select-option-disabled {
+  color: var(--app-text-muted);
+}
+
+.arco-avatar {
+  background: var(--app-primary);
+  color: hsl(var(--primary-foreground));
+}
+
+[data-theme] .bg-white {
+  background-color: var(--app-surface) !important;
+}
+
+[data-theme] .bg-gray-50,
+[data-theme] .bg-gray-100 {
+  background-color: var(--app-bg-muted) !important;
+}
+
+[data-theme] .bg-gray-200,
+[data-theme] .hover\:bg-gray-200:hover,
+[data-theme] .hover\:bg-gray-100:hover {
+  background-color: var(--app-surface-muted) !important;
+}
+
+[data-theme] .bg-blue-700,
+[data-theme] .bg-blue-600 {
+  background-color: var(--app-primary) !important;
+}
+
+[data-theme] .bg-gray-900,
+[data-theme] .bg-black,
+[data-theme] [class*='bg-gray-900'],
+[data-theme] [class*='bg-black'] {
+  background-color: #0f0f0f !important;
+  color: #ffffff !important;
+}
+
+[data-theme] .bg-gray-900 *,
+[data-theme] .bg-black *,
+[data-theme] [class*='bg-gray-900'] *,
+[data-theme] [class*='bg-black'] * {
+  color: #ffffff !important;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+[data-theme] .text-gray-900,
+[data-theme] .text-gray-800,
+[data-theme] .text-gray-700 {
+  color: var(--app-text) !important;
+}
+
+[data-theme] .text-gray-600,
+[data-theme] .text-gray-500,
+[data-theme] .text-gray-400 {
+  color: var(--app-text-muted) !important;
+}
+
+[data-theme] .text-blue-700,
+[data-theme] .\!text-blue-700 {
+  color: var(--app-primary) !important;
+}
+
+[data-theme] .text-black {
+  color: var(--app-text) !important;
+}
+
+[data-theme] .text-green-700,
+[data-theme] .\!text-green-700 {
+  color: var(--app-success) !important;
+}
+
+[data-theme] .text-red-700,
+[data-theme] .\!text-red-700,
+[data-theme] .text-red-500,
+[data-theme] .\!text-red-500 {
+  color: var(--app-danger) !important;
+}
+
+[data-theme] .bg-red-50 {
+  background-color: color-mix(in srgb, var(--app-danger) 10%, var(--app-surface)) !important;
+}
+
+[data-theme] .border,
+[data-theme] .border-r,
+[data-theme] .border-b,
+[data-theme] .border-gray-200,
+[data-theme] .border-gray-300 {
+  border-color: var(--app-border) !important;
+}
+
+[data-theme='workflow-grid'] .arco-card,
+[data-theme='workflow-grid'] .app-panel {
+  box-shadow: 4px 4px 0 var(--app-border);
+}
+
+[data-theme='local-lab'] body,
+[data-theme='local-lab'] .app-shell {
+  background-image:
+    linear-gradient(to right, rgba(31, 43, 224, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 43, 224, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+[data-theme] .workflow-detail-page {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+[data-theme] .workflow-detail-page .vue-flow,
+[data-theme] .workflow-detail-page .vue-flow__pane {
+  background: var(--app-bg-muted);
+}
+
+[data-theme] .workflow-detail-page .bg-white,
+[data-theme] .workflow-detail-page [class*='bg-white'] {
+  background-color: var(--app-surface) !important;
+  color: var(--app-text) !important;
+}
+
+[data-theme] .workflow-detail-page .bg-gray-50,
+[data-theme] .workflow-detail-page .bg-gray-100,
+[data-theme] .workflow-detail-page [class*='bg-gray-50'],
+[data-theme] .workflow-detail-page [class*='bg-gray-100'] {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+}
+
+[data-theme] .workflow-detail-page .text-gray-900,
+[data-theme] .workflow-detail-page .text-gray-800,
+[data-theme] .workflow-detail-page .text-gray-700,
+[data-theme] .workflow-detail-page [class*='text-gray-900'],
+[data-theme] .workflow-detail-page [class*='text-gray-800'],
+[data-theme] .workflow-detail-page [class*='text-gray-700'] {
+  color: var(--app-text) !important;
+}
+
+[data-theme] .workflow-detail-page .text-gray-600,
+[data-theme] .workflow-detail-page .text-gray-500,
+[data-theme] .workflow-detail-page .text-gray-400,
+[data-theme] .workflow-detail-page [class*='text-gray-600'],
+[data-theme] .workflow-detail-page [class*='text-gray-500'],
+[data-theme] .workflow-detail-page [class*='text-gray-400'] {
+  color: var(--app-text-muted) !important;
+}
+
+[data-theme] .workflow-detail-page .border,
+[data-theme] .workflow-detail-page .border-l,
+[data-theme] .workflow-detail-page .border-r,
+[data-theme] .workflow-detail-page .border-t,
+[data-theme] .workflow-detail-page .border-b,
+[data-theme] .workflow-detail-page [class*='border-gray-100'],
+[data-theme] .workflow-detail-page [class*='border-gray-200'],
+[data-theme] .workflow-detail-page [class*='border-gray-300'] {
+  border-color: var(--app-border) !important;
+}
+
+/* Assistant builder has its own dense configuration surfaces. Keep these scoped. */
+[data-theme] .assistant-detail-page {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+[data-theme] .assistant-detail-page,
+[data-theme] .assistant-detail-page > div,
+[data-theme] .assistant-detail-page .relative,
+[data-theme] .assistant-detail-page .absolute {
+  color: var(--app-text);
+}
+
+[data-theme] .assistant-detail-page > .grid > div {
+  background-color: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+[data-theme] .assistant-detail-page > .grid > div > .h-16 {
+  background-color: var(--app-surface) !important;
+  border-color: var(--app-border) !important;
+  color: var(--app-text) !important;
+}
+
+[data-theme] .assistant-detail-page > .grid,
+[data-theme] .assistant-detail-page .config-scroll-container,
+[data-theme] .assistant-detail-page .arco-collapse,
+[data-theme] .assistant-detail-page .arco-collapse-item,
+[data-theme] .assistant-detail-page .arco-collapse-header,
+[data-theme] .assistant-detail-page .arco-collapse-content,
+[data-theme] .assistant-detail-page .arco-collapse-content-box {
+  background: var(--app-bg) !important;
+  color: var(--app-text) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-collapse-header {
+  border-color: var(--app-border) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-collapse-header-title,
+[data-theme] .assistant-detail-page .arco-collapse-header-icon,
+[data-theme] .assistant-detail-page .arco-radio-label,
+[data-theme] .assistant-detail-page .arco-checkbox-label {
+  color: var(--app-text) !important;
+}
+
+[data-theme] .assistant-detail-page .bg-gray-50,
+[data-theme] .assistant-detail-page .bg-gray-100,
+[data-theme] .assistant-detail-page .bg-white,
+[data-theme] .assistant-detail-page [class*='bg-gray-50'],
+[data-theme] .assistant-detail-page [class*='bg-gray-100'],
+[data-theme] .assistant-detail-page [class*='bg-white'],
+[data-theme] .assistant-detail-page .arco-alert,
+[data-theme] .assistant-detail-page .arco-tag {
+  background-color: var(--app-surface-muted) !important;
+  color: var(--app-text) !important;
+  border-color: var(--app-border) !important;
+}
+
+[data-theme] .assistant-detail-page .workflow-link {
+  background-color: color-mix(in srgb, var(--app-primary) 12%, var(--app-surface)) !important;
+  border-color: color-mix(in srgb, var(--app-primary) 35%, var(--app-border)) !important;
+}
+
+[data-theme] .assistant-detail-page .text-gray-700,
+[data-theme] .assistant-detail-page .text-gray-600,
+[data-theme] .assistant-detail-page .text-gray-500,
+[data-theme] .assistant-detail-page .text-gray-400,
+[data-theme] .assistant-detail-page [class*='text-gray-700'],
+[data-theme] .assistant-detail-page [class*='text-gray-600'],
+[data-theme] .assistant-detail-page [class*='text-gray-500'],
+[data-theme] .assistant-detail-page [class*='text-gray-400'] {
+  color: var(--app-text-muted) !important;
+}
+
+[data-theme] .assistant-detail-page .text-blue-600,
+[data-theme] .assistant-detail-page .text-blue-500,
+[data-theme] .assistant-detail-page .text-blue-400,
+[data-theme] .assistant-detail-page [class*='text-blue-600'],
+[data-theme] .assistant-detail-page [class*='text-blue-500'],
+[data-theme] .assistant-detail-page [class*='text-blue-400'] {
+  color: var(--app-primary) !important;
+}
+
+[data-theme] .assistant-detail-page .border,
+[data-theme] .assistant-detail-page .border-l,
+[data-theme] .assistant-detail-page .border-r,
+[data-theme] .assistant-detail-page .border-t,
+[data-theme] .assistant-detail-page .border-b,
+[data-theme] .assistant-detail-page [class*='border-gray-100'],
+[data-theme] .assistant-detail-page [class*='border-gray-200'],
+[data-theme] .assistant-detail-page [class*='border-gray-300'] {
+  border-color: var(--app-border) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-input-wrapper,
+[data-theme] .assistant-detail-page .arco-textarea-wrapper,
+[data-theme] .assistant-detail-page .arco-input-number,
+[data-theme] .assistant-detail-page .arco-picker,
+[data-theme] .assistant-detail-page .arco-input-tag,
+[data-theme] .assistant-detail-page .arco-select-view {
+  background-color: var(--app-surface-elevated) !important;
+  border-color: var(--app-border) !important;
+  color: var(--app-text) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-input,
+[data-theme] .assistant-detail-page .arco-textarea,
+[data-theme] .assistant-detail-page .arco-input-number-input,
+[data-theme] .assistant-detail-page .arco-input-tag-input,
+[data-theme] .assistant-detail-page .arco-picker-input input,
+[data-theme] .assistant-detail-page .arco-select-view-value,
+[data-theme] .assistant-detail-page .arco-select-view-input {
+  color: var(--app-text) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-input::placeholder,
+[data-theme] .assistant-detail-page .arco-textarea::placeholder,
+[data-theme] .assistant-detail-page .arco-input-number-input::placeholder,
+[data-theme] .assistant-detail-page .arco-input-tag-input::placeholder,
+[data-theme] .assistant-detail-page .arco-picker-input input::placeholder,
+[data-theme] .assistant-detail-page .arco-select-view-input::placeholder {
+  color: var(--app-text-subtle) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-radio,
+[data-theme] .assistant-detail-page .arco-checkbox {
+  color: var(--app-text) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-radio-icon,
+[data-theme] .assistant-detail-page .arco-checkbox-icon {
+  background-color: var(--app-surface-elevated) !important;
+  border-color: var(--app-border-strong) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-radio-checked .arco-radio-icon,
+[data-theme] .assistant-detail-page .arco-checkbox-checked .arco-checkbox-icon {
+  background-color: var(--app-primary) !important;
+  border-color: var(--app-primary) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-slider-track {
+  background-color: var(--app-primary) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-slider-road {
+  background-color: var(--app-border) !important;
+}
+
+[data-theme] .assistant-detail-page .arco-slider-button {
+  background-color: var(--app-surface) !important;
+  border-color: var(--app-primary) !important;
+}
+
+[data-theme] .assistant-detail-page [class*='formContainer'] {
+  border-color: var(--app-border) !important;
+}
+
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-input-wrapper,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-textarea-wrapper,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-input-number,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-picker,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-input-tag,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-select-view {
+  background-color: #111111 !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-input,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-textarea,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-input-number-input,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-input-tag-input,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-picker-input input,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-select-view-value,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-select-view-input {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-input::placeholder,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-textarea::placeholder,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-input-number-input::placeholder,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-input-tag-input::placeholder,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-picker-input input::placeholder,
+[data-theme] .assistant-detail-page [class*='formContainer'] .arco-select-view-input::placeholder {
+  color: rgba(255, 255, 255, 0.68) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.68) !important;
+}
+
+[data-theme] .assistant-detail-page .standard-input,
+[data-theme] .assistant-detail-page .input-glow-border-input,
+[data-theme] .assistant-detail-page .input-placeholders-and-vanish-input,
+[data-theme] .assistant-detail-page .arco-input-wrapper.standard-input,
+[data-theme] .assistant-detail-page .arco-textarea-wrapper.standard-input,
+[data-theme] .assistant-detail-page .arco-select-view.standard-input {
+  background-color: #111111 !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+[data-theme] .assistant-detail-page .standard-input *,
+[data-theme] .assistant-detail-page .input-glow-border-input *,
+[data-theme] .assistant-detail-page .input-placeholders-and-vanish-input * {
+  color: #ffffff !important;
+}
+
+[data-theme] .assistant-detail-page .standard-input input,
+[data-theme] .assistant-detail-page .standard-input textarea,
+[data-theme] .assistant-detail-page .input-glow-border-input input,
+[data-theme] .assistant-detail-page .input-glow-border-input textarea,
+[data-theme] .assistant-detail-page .input-placeholders-and-vanish-input input,
+[data-theme] .assistant-detail-page .input-placeholders-and-vanish-input textarea {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+[data-theme] .assistant-detail-page .standard-input input::placeholder,
+[data-theme] .assistant-detail-page .standard-input textarea::placeholder,
+[data-theme] .assistant-detail-page .input-glow-border-input input::placeholder,
+[data-theme] .assistant-detail-page .input-glow-border-input textarea::placeholder,
+[data-theme] .assistant-detail-page .input-placeholders-and-vanish-input input::placeholder,
+[data-theme] .assistant-detail-page .input-placeholders-and-vanish-input textarea::placeholder {
+  color: rgba(255, 255, 255, 0.68) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.68) !important;
+}
+
+[data-theme] .assistant-detail-page .config-scroll-container {
+  scrollbar-color: var(--app-border-strong) var(--app-bg-muted) !important;
+}
+
+[data-theme] .assistant-detail-page .config-scroll-container::-webkit-scrollbar-track {
+  background: var(--app-bg-muted) !important;
+}
+
+[data-theme] .assistant-detail-page .config-scroll-container::-webkit-scrollbar-thumb {
+  background-color: var(--app-border-strong) !important;
+}

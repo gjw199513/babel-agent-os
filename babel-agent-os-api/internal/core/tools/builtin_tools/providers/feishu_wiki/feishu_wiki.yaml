@@ -1,0 +1,4 @@
+name: feishu_wiki_search
+label: 飞书知识库搜索
+description: 搜索飞书知识库内容，返回与关键词相关的知识库条目。
+params: []

@@ -1,0 +1,21 @@
+name: update_book_table_of_contents
+label: 更新知识库目录
+description: 更新语雀知识库的目录结构
+icon: icon.svg
+type: builtin
+parameters:
+  - name: book_id
+    label: 知识库ID
+    type: string
+    required: true
+    description: 知识库ID
+  - name: toc
+    label: 目录结构
+    type: string
+    required: true
+    description: 目录结构，JSON格式
+  - name: api_key
+    label: API密钥
+    type: string
+    required: true
+    description: 语雀API密钥，可以从语雀个人设置中获取

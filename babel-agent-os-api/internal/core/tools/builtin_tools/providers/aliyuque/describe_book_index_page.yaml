@@ -1,0 +1,16 @@
+name: describe_book_index_page
+label: 获取知识库目录
+description: 获取语雀知识库的目录结构
+icon: icon.svg
+type: builtin
+parameters:
+  - name: book_id
+    label: 知识库ID
+    type: string
+    required: true
+    description: 知识库ID
+  - name: api_key
+    label: API密钥
+    type: string
+    required: true
+    description: 语雀API密钥，可以从语雀个人设置中获取

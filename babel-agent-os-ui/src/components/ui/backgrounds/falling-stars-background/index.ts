@@ -1,0 +1,1 @@
+export { default as FallingStarsBackground } from './FallingStarsBackground.vue';

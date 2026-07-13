@@ -1,0 +1,4 @@
+name: code
+label: 代码执行
+description: 一个执行简单代码的工具，支持Python和JavaScript代码的运行和结果展示
+params: []

@@ -1,0 +1,6 @@
+- read_uploaded_file
+- read_uploaded_folder
+- read_local_path
+- list_local_directory
+- copy_to_workspace
+- delete_local_file

@@ -1,0 +1,8 @@
+name: md_to_xml
+label: Markdown转XML
+description: 将Markdown表格转换为XML格式
+params:
+  - name: md_text
+    label: Markdown表格文本
+    type: string
+    required: true

@@ -1,0 +1,174 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""
+@Time    : 2024/11/5 16:17
+@Author  : Open Source Contributors
+@File    : agent_queue_manager.py
+"""
+import time
+import uuid
+from typing import Generator
+from uuid import UUID
+
+from internal.core.agent.entities.queue_entity import AgentThought, QueueEvent
+from internal.entity.conversation_entity import InvokeFrom
+from internal.runtime.agent_event import AgentEventChannel, AgentEventChannelClosed, AgentEventChannelTimeout
+from internal.runtime.state_store import RuntimeStateStore
+
+
+class AgentQueueManager:
+    """智能体队列管理器"""
+    user_id: UUID
+    invoke_from: InvokeFrom
+    runtime_state: RuntimeStateStore
+    agent_event_channel: AgentEventChannel
+    _registered_task_ids: set[str]
+
+    def __init__(
+            self,
+            user_id: UUID,
+            invoke_from: InvokeFrom,
+    ) -> None:
+        """构造函数，初始化智能体队列管理器"""
+        # 1.初始化数据
+        self.user_id = user_id
+        self.invoke_from = invoke_from
+        self._registered_task_ids = set()
+
+        # 2.内部初始化运行态依赖
+        from app.http.module import injector
+        self.runtime_state = injector.get(RuntimeStateStore)
+        self.agent_event_channel = injector.get(AgentEventChannel)
+
+    def listen(self, task_id: UUID) -> Generator:
+        """监听队列返回的生成式数据"""
+        # 1.定义基础数据记录超时时间、开始时间、最后一次ping通时间
+        listen_timeout = 600
+        start_time = time.time()
+        last_ping_time = 0
+        self._ensure_task_registered(task_id)
+
+        # 2.创建循环队列执行死循环读取数据，直到超时或者数据读取完毕
+        while True:
+            channel_closed = False
+            try:
+                # 3.从队列中提取数据并检测数据是否存在，如果存在则使用yield关键字返回
+                item = self.agent_event_channel.receive(task_id, timeout=1)
+                yield item
+            except AgentEventChannelTimeout:
+                continue
+            except AgentEventChannelClosed:
+                channel_closed = True
+                break
+            finally:
+                if not channel_closed:
+                    # 4.计算获取数据的总耗时
+                    elapsed_time = time.time() - start_time
+
+                    # 5.每10秒发起一个ping请求
+                    if elapsed_time // 10 > last_ping_time:
+                        self.publish(task_id, AgentThought(
+                            id=uuid.uuid4(),
+                            task_id=task_id,
+                            event=QueueEvent.PING,
+                        ))
+                        last_ping_time = elapsed_time // 10
+
+                    # 6.判断总耗时是否超时，如果超时则往队列中添加超时事件
+                    if elapsed_time >= listen_timeout:
+                        self.publish(task_id, AgentThought(
+                            id=uuid.uuid4(),
+                            task_id=task_id,
+                            event=QueueEvent.TIMEOUT,
+                        ))
+
+                    # 7.检测是否停止，如果已经停止则添加停止事件
+                    if self._is_stopped(task_id):
+                        self.publish(task_id, AgentThought(
+                            id=uuid.uuid4(),
+                            task_id=task_id,
+                            event=QueueEvent.STOP,
+                        ))
+
+    def stop_listen(self, task_id: UUID) -> None:
+        """停止监听队列信息"""
+        self._ensure_task_registered(task_id)
+        self.agent_event_channel.close(task_id)
+
+    def publish(self, task_id: UUID, agent_thought: AgentThought) -> None:
+        """发布事件信息到队列"""
+        # 1.将事件添加到队列中
+        self._ensure_task_registered(task_id)
+        self.agent_event_channel.publish(task_id, agent_thought)
+
+        # 2.检测事件类型是否为需要停止的类型，涵盖STOP、ERROR、TIMEOUT、AGENT_END
+        if agent_thought.event in [QueueEvent.STOP, QueueEvent.ERROR, QueueEvent.TIMEOUT, QueueEvent.AGENT_END]:
+            self.stop_listen(task_id)
+
+    def publish_error(self, task_id: UUID, error) -> None:
+        """发布错误信息到队列"""
+        self.publish(task_id, AgentThought(
+            id=uuid.uuid4(),
+            task_id=task_id,
+            event=QueueEvent.ERROR,
+            observation=str(error),
+        ))
+
+    def _is_stopped(self, task_id: UUID) -> bool:
+        """检测任务是否停止"""
+        task_stopped_cache_key = self.generate_task_stopped_cache_key(task_id)
+        result = self.runtime_state.get(task_stopped_cache_key)
+
+        if result is not None:
+            return True
+        return False
+
+    def _ensure_task_registered(self, task_id: UUID) -> None:
+        """记录任务归属，供停止接口校验调用者身份。"""
+        task_key = str(task_id)
+        if task_key in self._registered_task_ids:
+            return
+
+        user_prefix = "account" if self.invoke_from in [
+            InvokeFrom.WEB_APP, InvokeFrom.DEBUGGER, InvokeFrom.ASSISTANT_AGENT,
+        ] else "end-user"
+
+        self.runtime_state.setex(
+            self.generate_task_belong_cache_key(task_id),
+            1800,
+            f"{user_prefix}-{str(self.user_id)}",
+        )
+        self._registered_task_ids.add(task_key)
+
+    @classmethod
+    def set_stop_flag(cls, task_id: UUID, invoke_from: InvokeFrom, user_id: UUID) -> None:
+        """根据传递的任务id+调用来源停止某次会话"""
+        # 1.获取运行态状态存储
+        from app.http.module import injector
+        runtime_state = injector.get(RuntimeStateStore)
+
+        # 2.获取当前任务的缓存键，如果任务没执行，则不需要停止
+        result = runtime_state.get(cls.generate_task_belong_cache_key(task_id))
+        if not result:
+            return
+
+        # 3.计算对应缓存键的结果
+        user_prefix = "account" if invoke_from in [
+            InvokeFrom.WEB_APP, InvokeFrom.DEBUGGER, InvokeFrom.ASSISTANT_AGENT,
+        ] else "end-user"
+        if result.decode("utf-8") != f"{user_prefix}-{str(user_id)}":
+            return
+
+        # 4.生成停止键标识
+        stopped_cache_key = cls.generate_task_stopped_cache_key(task_id)
+        runtime_state.setex(stopped_cache_key, 600, 1)
+
+    @classmethod
+    def generate_task_belong_cache_key(cls, task_id: UUID) -> str:
+        """生成任务专属的缓存键"""
+        return f"generate_task_belong:{str(task_id)}"
+
+    @classmethod
+    def generate_task_stopped_cache_key(cls, task_id: UUID) -> str:
+        """生成任务已停止的缓存键"""
+        return f"generate_task_stopped:{str(task_id)}"

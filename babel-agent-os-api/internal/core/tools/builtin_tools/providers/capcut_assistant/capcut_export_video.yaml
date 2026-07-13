@@ -1,0 +1,4 @@
+name: capcut_export_video
+label: 导出剪映视频
+description: 将剪映/CapCut草稿导出为视频文件，支持格式、质量和帧率配置
+params: []

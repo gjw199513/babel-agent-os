@@ -1,0 +1,5 @@
+name: read_local_path
+label: 读取本机路径
+description: 读取本机文件路径内容；工作区外路径必须显式确认。
+notice: 仅在用户明确提供路径并开启工作区外访问时使用。
+params: []

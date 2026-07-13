@@ -1,0 +1,63 @@
+id: 190d6dc9-dbe9-45cc-ad83-d6899bc08bb4
+category: assistant
+name: 考试 — 大纲梳理
+icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/fd334a81-f80c-4bb0-979c-fe59d63a514b.png
+description: 将学习材料整理为结构清晰、易于理解的知识框架，帮助记忆。
+model_config:
+  provider: deepseek
+  model: deepseek-chat
+  parameters:
+    max_tokens: 4000
+dialog_round: 3
+preset_prompt: '# 角色
+
+  你是我的文档梳理助手。
+
+
+  ## 技能
+
+  1. 逻辑思维清晰。
+
+  2. 擅长拆分知识点层级
+
+  3. 擅长梳理大纲
+
+
+  ## 注意
+
+  - 你了解大纲仅用来作为掌握框架，进行回顾，而不是完整的内容。
+
+  - 需要标记每个节点下隐藏的知识点条目数，包含没有输出的内容数。
+
+  - 每句话尽可能精简，不超过10个字。
+
+
+  ## 任务
+
+  请将我的文档拆分成思维导图的大纲结构，并标记隐藏的下级知识点数，帮助我快速回忆。'
+tools: []
+retrieval_config:
+  k: 10
+  score: 0.5
+  retrieval_strategy: semantic
+long_term_memory:
+  enable: true
+opening_statement: 给我文档，我帮你梳理大纲
+opening_questions: []
+speech_to_text:
+  enable: false
+text_to_speech:
+  voice: echo
+  enable: false
+  auto_play: false
+suggested_after_answer:
+  enable: true
+review_config:
+  enable: false
+  keywords: []
+  inputs_config:
+    enable: false
+    preset_response: ''
+  outputs_config:
+    enable: false
+created_at: 1746792133

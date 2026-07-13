@@ -1,0 +1,8 @@
+- create_document
+- delete_document
+- describe_document_content
+- describe_documents
+- describe_book_index_page
+- describe_book_table_of_contents
+- update_document
+- update_book_table_of_contents

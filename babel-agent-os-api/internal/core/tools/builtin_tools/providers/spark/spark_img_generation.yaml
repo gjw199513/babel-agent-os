@@ -1,0 +1,26 @@
+id: spark_img_generation
+name: spark_img_generation
+author: Open Source Contributors
+version: 1.0.0
+label: 讯飞星火图像生成
+description: 使用讯飞星火AI生成图像的工具
+params:
+  - name: SPARK_APPID
+    type: string
+    required: true
+    label: 星火APPID
+    help: 请输入您的讯飞星火平台APPID
+    placeholder: 请输入您的APPID
+  - name: SPARK_API_KEY
+    type: string
+    required: true
+    label: 星火API Key
+    help: 请输入您的讯飞星火平台API Key
+    placeholder: 请输入您的API Key
+  - name: SPARK_API_SECRET
+    type: string
+    required: true
+    label: 星火API Secret
+    help: 请输入您的讯飞星火平台API Secret
+    placeholder: 请输入您的API Secret
+    url: https://console.xfyun.cn/services

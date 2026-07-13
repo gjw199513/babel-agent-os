@@ -1,0 +1,4 @@
+name: capcut_create_draft
+label: 创建剪映草稿
+description: 创建剪映/CapCut视频项目草稿，返回草稿信息或草稿ID
+params: []
