@@ -106,9 +106,13 @@ function Configure-SystemProxyForBootstrap {
         # Do not let an old HTTP_PROXY, ALL_PROXY, or npm .npmrc proxy send
         # downloads to a stopped local proxy. The browser was not using one,
         # so make this bootstrap process use a direct connection as well.
+        # The literal "null" overrides proxy values from the user's .npmrc
+        # for this process without modifying that file.
         foreach ($variable in $script:BootstrapProxyVariables) {
             Remove-Item "Env:$variable" -ErrorAction SilentlyContinue
         }
+        $env:NPM_CONFIG_PROXY = 'null'
+        $env:NPM_CONFIG_HTTPS_PROXY = 'null'
         Write-Host 'No usable Windows browser proxy detected; using direct dependency downloads.'
     }
 }
