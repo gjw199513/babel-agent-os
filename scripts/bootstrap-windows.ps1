@@ -457,6 +457,7 @@ function Wait-ForHttp([string]$Url, [string]$Label, [System.Diagnostics.Process]
             return
         }
         if ($Process -and $Process.HasExited) {
+            $Process.Refresh()
             throw "$Label process exited before becoming ready (exit code: $($Process.ExitCode)). Check $LogDir."
         }
         if ($i % 15 -eq 0) {
@@ -523,6 +524,8 @@ try {
     Write-Host "Please send this file to the developer: $StartupLog" -ForegroundColor Yellow
     exit 1
 } finally {
+    if ($apiProcess -and -not $apiProcess.HasExited) { Stop-Process -Id $apiProcess.Id -Force -ErrorAction SilentlyContinue }
+    if ($uiProcess -and -not $uiProcess.HasExited) { Stop-Process -Id $uiProcess.Id -Force -ErrorAction SilentlyContinue }
     Clear-SystemProxyForBootstrap
     if ($TranscriptStarted) {
         Stop-Transcript | Out-Null
