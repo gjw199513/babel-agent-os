@@ -245,29 +245,25 @@ function Get-ConfiguredNpmRegistry([string]$Npm) {
     return $null
 }
 
-function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string[]]$Registries, [int]$Attempts = 2) {
+function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string[]]$Registries) {
     $exitCode = 1
     foreach ($registry in $Registries) {
-        for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
-            Write-Host "Installing frontend dependencies from $registry (attempt $attempt/$Attempts)..."
-            Write-Host "npm registry: $registry"
-            Write-Host 'npm is downloading and unpacking frontend packages; progress will appear below. This may take a few minutes on the first run.'
-            & $Npm ci --prefix $UiDir --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=1 --fetch-retry-factor=1 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=5000 --registry $registry
-            $exitCode = $LASTEXITCODE
-            if ($exitCode -eq 0) { return }
+        Write-Host "Installing frontend dependencies from $registry..."
+        Write-Host "npm registry: $registry"
+        Write-Host 'npm is downloading and unpacking frontend packages; progress will appear below. This may take a few minutes on the first run.'
+        & $Npm ci --prefix $UiDir --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=0 --fetch-retry-factor=1 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=5000 --registry $registry
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -eq 0) { return }
+        Write-Host "The npm registry $registry failed for npm ci; switching to the next configured registry." -ForegroundColor Yellow
+    }
 
-            Write-Host 'npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile.' -ForegroundColor Yellow
-            Write-Host 'npm is retrying with the project package manifest; progress will appear below.'
-            & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=1 --fetch-retry-factor=1 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=5000 --registry $registry
-            $exitCode = $LASTEXITCODE
-            if ($exitCode -eq 0) { return }
-
-            if ($attempt -lt $Attempts) {
-                Write-Host "Frontend dependency installation failed with exit code $exitCode; retrying..." -ForegroundColor Yellow
-                Start-Sleep -Seconds ([Math]::Min(5 * $attempt, 15))
-            }
-        }
-        Write-Host "The npm mirror $registry was unavailable; trying the next configured registry." -ForegroundColor Yellow
+    Write-Host 'All registries failed with npm ci; trying npm install once per registry without rewriting the lockfile.' -ForegroundColor Yellow
+    foreach ($registry in $Registries) {
+        Write-Host "Trying npm install from $registry..."
+        & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=0 --fetch-retry-factor=1 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=5000 --registry $registry
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -eq 0) { return }
+        Write-Host "The npm registry $registry also failed; trying the next configured registry." -ForegroundColor Yellow
     }
     throw "Frontend dependency installation failed for all configured registries (last exit code $exitCode)."
 }
@@ -365,7 +361,7 @@ function Prepare-Environment([string]$Uv, [string]$Npm) {
             $registries += 'https://registry.npmjs.org'
             Write-Host 'The official npm registry is available as the final fallback.'
         }
-        Install-FrontendDependencies $Npm $UiDir $registries 2
+        Install-FrontendDependencies $Npm $UiDir $registries
     } else {
         Write-Host 'Frontend dependencies already installed; skipping npm ci.'
     }
