@@ -199,12 +199,14 @@ function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string]$Reg
     for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
         Write-Host "Installing frontend dependencies (attempt $attempt/$Attempts)..."
         Write-Host "npm registry: $Registry"
-        & $Npm ci --prefix $UiDir --no-audit --no-fund --loglevel=error --registry $Registry
+        Write-Host 'npm is downloading and unpacking frontend packages; progress will appear below. This may take a few minutes on the first run.'
+        & $Npm ci --prefix $UiDir --no-audit --no-fund --progress=true --loglevel=info --registry $Registry
         $exitCode = $LASTEXITCODE
         if ($exitCode -eq 0) { return }
 
         Write-Host 'npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile.' -ForegroundColor Yellow
-        & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --loglevel=error --registry $Registry
+        Write-Host 'npm is retrying with the project package manifest; progress will appear below.'
+        & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --progress=true --loglevel=info --registry $Registry
         $exitCode = $LASTEXITCODE
         if ($exitCode -eq 0) { return }
 

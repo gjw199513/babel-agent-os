@@ -119,11 +119,13 @@ install_frontend_dependencies() {
   (
     cd "$UI_DIR"
     echo "npm registry: $registry"
-    if npm ci --no-audit --no-fund --loglevel=error --registry "$registry"; then
+    echo "npm is downloading and unpacking frontend packages; progress will appear below. This may take a few minutes on the first run."
+    if npm ci --no-audit --no-fund --progress=true --loglevel=info --registry "$registry"; then
       exit 0
     fi
     echo "npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile..." >&2
-    npm install --no-package-lock --no-audit --no-fund --loglevel=error --registry "$registry"
+    echo "npm is retrying with the project package manifest; progress will appear below."
+    npm install --no-package-lock --no-audit --no-fund --progress=true --loglevel=info --registry "$registry"
   )
 }
 
