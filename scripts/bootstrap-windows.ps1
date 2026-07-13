@@ -252,13 +252,13 @@ function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string[]]$R
             Write-Host "Installing frontend dependencies from $registry (attempt $attempt/$Attempts)..."
             Write-Host "npm registry: $registry"
             Write-Host 'npm is downloading and unpacking frontend packages; progress will appear below. This may take a few minutes on the first run.'
-            & $Npm ci --prefix $UiDir --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=5 --fetch-retry-factor=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=30000 --registry $registry
+            & $Npm ci --prefix $UiDir --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=1 --fetch-retry-factor=1 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=5000 --registry $registry
             $exitCode = $LASTEXITCODE
             if ($exitCode -eq 0) { return }
 
             Write-Host 'npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile.' -ForegroundColor Yellow
             Write-Host 'npm is retrying with the project package manifest; progress will appear below.'
-            & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=5 --fetch-retry-factor=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=30000 --registry $registry
+            & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=1 --fetch-retry-factor=1 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=5000 --registry $registry
             $exitCode = $LASTEXITCODE
             if ($exitCode -eq 0) { return }
 
@@ -360,6 +360,10 @@ function Prepare-Environment([string]$Uv, [string]$Npm) {
         if ($configuredRegistry -and $registries -notcontains $configuredRegistry) {
             $registries += $configuredRegistry
             Write-Host "A second npm registry from the user's normal configuration is available as fallback."
+        }
+        if ($registries -notcontains 'https://registry.npmjs.org') {
+            $registries += 'https://registry.npmjs.org'
+            Write-Host 'The official npm registry is available as the final fallback.'
         }
         Install-FrontendDependencies $Npm $UiDir $registries 2
     } else {
