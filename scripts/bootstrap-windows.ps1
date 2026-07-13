@@ -229,28 +229,47 @@ function Ensure-EnvLine([string]$File, [string]$Key, [string]$Value) {
     }
 }
 
-function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string]$Registry, [int]$Attempts = 3) {
-    $exitCode = 1
-    for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
-        Write-Host "Installing frontend dependencies (attempt $attempt/$Attempts)..."
-        Write-Host "npm registry: $Registry"
-        Write-Host 'npm is downloading and unpacking frontend packages; progress will appear below. This may take a few minutes on the first run.'
-        & $Npm ci --prefix $UiDir --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=5 --fetch-retry-factor=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=30000 --registry $Registry
-        $exitCode = $LASTEXITCODE
-        if ($exitCode -eq 0) { return }
-
-        Write-Host 'npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile.' -ForegroundColor Yellow
-        Write-Host 'npm is retrying with the project package manifest; progress will appear below.'
-        & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=5 --fetch-retry-factor=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=30000 --registry $Registry
-        $exitCode = $LASTEXITCODE
-        if ($exitCode -eq 0) { return }
-
-        if ($attempt -lt $Attempts) {
-            Write-Host "Frontend dependency installation failed with exit code $exitCode; retrying..." -ForegroundColor Yellow
-            Start-Sleep -Seconds ([Math]::Min(5 * $attempt, 15))
-        }
+function Get-ConfiguredNpmRegistry([string]$Npm) {
+    $savedRegistry = $env:NPM_CONFIG_REGISTRY
+    try {
+        # Read the user's normal npm configuration without the bootstrap
+        # mirror temporarily injected by Configure-Network.
+        Remove-Item Env:NPM_CONFIG_REGISTRY -ErrorAction SilentlyContinue
+        $configured = (& $Npm config get registry 2>$null | Select-Object -Last 1).Trim()
+        if ($configured -and $configured -notmatch '^undefined$') { return $configured.TrimEnd('/') }
+    } catch {
+        return $null
+    } finally {
+        if ($savedRegistry) { $env:NPM_CONFIG_REGISTRY = $savedRegistry }
     }
-    throw "Frontend dependency installation failed after $Attempts attempts (exit code $exitCode)."
+    return $null
+}
+
+function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string[]]$Registries, [int]$Attempts = 2) {
+    $exitCode = 1
+    foreach ($registry in $Registries) {
+        for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+            Write-Host "Installing frontend dependencies from $registry (attempt $attempt/$Attempts)..."
+            Write-Host "npm registry: $registry"
+            Write-Host 'npm is downloading and unpacking frontend packages; progress will appear below. This may take a few minutes on the first run.'
+            & $Npm ci --prefix $UiDir --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=5 --fetch-retry-factor=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=30000 --registry $registry
+            $exitCode = $LASTEXITCODE
+            if ($exitCode -eq 0) { return }
+
+            Write-Host 'npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile.' -ForegroundColor Yellow
+            Write-Host 'npm is retrying with the project package manifest; progress will appear below.'
+            & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=5 --fetch-retry-factor=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=30000 --registry $registry
+            $exitCode = $LASTEXITCODE
+            if ($exitCode -eq 0) { return }
+
+            if ($attempt -lt $Attempts) {
+                Write-Host "Frontend dependency installation failed with exit code $exitCode; retrying..." -ForegroundColor Yellow
+                Start-Sleep -Seconds ([Math]::Min(5 * $attempt, 15))
+            }
+        }
+        Write-Host "The npm mirror $registry was unavailable; trying the next configured registry." -ForegroundColor Yellow
+    }
+    throw "Frontend dependency installation failed for all configured registries (last exit code $exitCode)."
 }
 
 function Set-EnvLine([string]$File, [string]$Key, [string]$Value) {
@@ -334,9 +353,15 @@ function Prepare-Environment([string]$Uv, [string]$Npm) {
         'pip', 'sync', '--python', $venvPython, '--default-index', $pythonIndex, $requirementsFile
     ) 'Installing Python dependencies from the selected index' 3
     if (-not (Test-Path (Join-Path $UiDir 'node_modules\.bin\vite.cmd'))) {
-        $registry = $env:NPM_CONFIG_REGISTRY
-        if (-not $registry) { $registry = 'https://registry.npmjs.org' }
-        Install-FrontendDependencies $Npm $UiDir $registry 3
+        $primaryRegistry = $env:NPM_CONFIG_REGISTRY
+        if (-not $primaryRegistry) { $primaryRegistry = 'https://registry.npmjs.org' }
+        $registries = @($primaryRegistry.TrimEnd('/'))
+        $configuredRegistry = Get-ConfiguredNpmRegistry $Npm
+        if ($configuredRegistry -and $registries -notcontains $configuredRegistry) {
+            $registries += $configuredRegistry
+            Write-Host "A second npm registry from the user's normal configuration is available as fallback."
+        }
+        Install-FrontendDependencies $Npm $UiDir $registries 2
     } else {
         Write-Host 'Frontend dependencies already installed; skipping npm ci.'
     }
