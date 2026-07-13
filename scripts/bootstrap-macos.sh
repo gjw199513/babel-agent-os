@@ -47,6 +47,12 @@ export UV_HTTP_RETRIES=8
 export NPM_CONFIG_CACHE="$RUNTIME_DIR/npm-cache"
 export HF_HOME="$RUNTIME_DIR/huggingface"
 
+# Some networks serve the registry over IPv4 but refuse Node.js IPv6
+# connections. Browsers usually fall back automatically; npm may not.
+if [[ "${NODE_OPTIONS:-}" != *"--dns-result-order"* ]]; then
+  export NODE_OPTIONS="${NODE_OPTIONS:-} --dns-result-order=ipv4first"
+fi
+
 if [[ ! -d "$API_DIR" || ! -d "$UI_DIR" ]]; then
   echo "This script must run from the project root." >&2
   exit 1
@@ -88,6 +94,7 @@ configure_network() {
     echo "Network: international endpoints unavailable; using Tencent PyPI, ghfast.top, npmmirror and hf-mirror."
     echo "Sources: Node.js=cdn.npmmirror.com | PyPI=mirrors.cloud.tencent.com | npm=registry.npmmirror.com | models=hf-mirror.com"
   fi
+  echo "Node.js network mode: IPv4 first (for networks that reject IPv6 connections)."
   export HF_HUB_DISABLE_TELEMETRY=1
 }
 

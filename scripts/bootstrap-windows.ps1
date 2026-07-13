@@ -56,6 +56,11 @@ function Test-GlobalNetwork {
 }
 
 function Configure-Network {
+    # Some networks serve the registry over IPv4 but refuse Node.js IPv6
+    # connections. Browsers usually fall back automatically; npm may not.
+    if ($env:NODE_OPTIONS -notmatch '--dns-result-order') {
+        $env:NODE_OPTIONS = "$($env:NODE_OPTIONS) --dns-result-order=ipv4first".Trim()
+    }
     if (Test-GlobalNetwork) {
         $env:BABEL_AGENT_OS_NETWORK = 'global'
         Remove-Item Env:UV_DEFAULT_INDEX -ErrorAction SilentlyContinue
@@ -81,6 +86,7 @@ function Configure-Network {
         Write-Host 'Network: international endpoints unavailable; using Tencent PyPI, ghfast.top, npmmirror and hf-mirror.'
         Write-Host 'Sources: Node.js=cdn.npmmirror.com | PyPI=mirrors.cloud.tencent.com | npm=registry.npmmirror.com | models=hf-mirror.com'
     }
+    Write-Host 'Node.js network mode: IPv4 first (for networks that reject IPv6 connections).'
     $env:HF_HUB_DISABLE_TELEMETRY = '1'
 }
 
