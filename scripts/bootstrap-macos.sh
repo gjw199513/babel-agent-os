@@ -24,7 +24,9 @@ cleanup() {
   trap - EXIT INT TERM
   [[ -n "$API_PID" ]] && kill "$API_PID" 2>/dev/null || true
   [[ -n "$UI_PID" ]] && kill "$UI_PID" 2>/dev/null || true
-  if [[ "$status" -ne 0 ]]; then
+  # Ctrl+C is an intentional manual shutdown after a successful launch, not
+  # a bootstrap failure that should be reported to the developer.
+  if [[ "$status" -ne 0 && "$status" -ne 130 ]]; then
     echo
     echo "Babel Agent OS startup failed (exit code: $status)."
     echo "Please send this file to the developer: $STARTUP_LOG"
