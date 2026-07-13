@@ -9,7 +9,8 @@ $LogDir = Join-Path $RuntimeDir 'logs'
 $StartupLog = Join-Path $LogDir 'startup.log'
 $ApiUrl = 'http://127.0.0.1:52301/runtime/bootstrap-status'
 $UiUrl = 'http://127.0.0.1:52300'
-$BootstrapProxyConfigured = $false
+$BootstrapProxyVariables = @('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NPM_CONFIG_PROXY', 'NPM_CONFIG_HTTPS_PROXY')
+$BootstrapProxyOriginalValues = @{}
 
 # Keep one easy-to-find diagnostic file for the latest launch attempt. It is
 # intentionally overwritten on every start so users only need to send one
@@ -56,31 +57,72 @@ function Test-GlobalNetwork {
         (Test-Http 'https://huggingface.co/api/models/nomic-ai/nomic-embed-text-v1.5')
 }
 
-function Configure-SystemProxyForBootstrap {
-    if ($env:HTTP_PROXY -or $env:HTTPS_PROXY -or $env:ALL_PROXY) { return }
+function Get-WindowsBrowserProxy([Uri]$Target) {
     try {
-        $probeUrl = [Uri]'https://registry.npmmirror.com'
+        $settings = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
+        if ($settings -and $settings.ProxyEnable -eq 1 -and $settings.ProxyServer) {
+            $proxyText = [string]$settings.ProxyServer
+            $selected = ($proxyText -split ';' | Where-Object { $_ -match '^https?=' } | Select-Object -First 1)
+            if (-not $selected) { $selected = ($proxyText -split ';' | Select-Object -First 1) }
+            $proxyText = ($selected -replace '^https?=', '').Trim()
+            if ($proxyText -and $proxyText -notmatch '^https?://') { $proxyText = "http://$proxyText" }
+            $fixedProxy = [Uri]$proxyText
+            if ($fixedProxy.Host) { return $fixedProxy }
+        }
+
         $defaultProxy = [Net.WebRequest]::DefaultWebProxy
-        if (-not $defaultProxy) { return }
-        $proxyUri = $defaultProxy.GetProxy($probeUrl)
-        if ($proxyUri -and $proxyUri.AbsoluteUri -ne $probeUrl.AbsoluteUri -and
-            @('http', 'https') -contains $proxyUri.Scheme) {
-            $env:HTTP_PROXY = $proxyUri.AbsoluteUri
-            $env:HTTPS_PROXY = $proxyUri.AbsoluteUri
-            $script:BootstrapProxyConfigured = $true
-            Write-Host 'Windows system proxy detected; using it for dependency downloads.'
+        if ($defaultProxy) {
+            $proxyUri = $defaultProxy.GetProxy($Target)
+            if ($proxyUri -and $proxyUri.AbsoluteUri -ne $Target.AbsoluteUri -and
+                @('http', 'https') -contains $proxyUri.Scheme) {
+                return $proxyUri
+            }
         }
     } catch {
-        Write-Host 'Could not read the Windows system proxy; continuing with direct network access.' -ForegroundColor Yellow
+        Write-Host "Could not read the Windows browser proxy: $($_.Exception.Message)" -ForegroundColor Yellow
+    }
+    return $null
+}
+
+function Configure-SystemProxyForBootstrap {
+    foreach ($variable in $script:BootstrapProxyVariables) {
+        if (-not $script:BootstrapProxyOriginalValues.ContainsKey($variable)) {
+            $script:BootstrapProxyOriginalValues[$variable] = [Environment]::GetEnvironmentVariable($variable, 'Process')
+        }
+    }
+    $probeUrl = [Uri]'https://registry.npmmirror.com'
+    $proxyUri = Get-WindowsBrowserProxy $probeUrl
+    if ($proxyUri) {
+        # npm honors these environment variables through make-fetch-happen.
+        # Set the npm-specific names too, so a user's stale .npmrc proxy does
+        # not silently override the proxy used by the browser.
+        $proxy = $proxyUri.AbsoluteUri.TrimEnd('/')
+        $env:HTTP_PROXY = $proxy
+        $env:HTTPS_PROXY = $proxy
+        $env:NPM_CONFIG_PROXY = $proxy
+        $env:NPM_CONFIG_HTTPS_PROXY = $proxy
+        Write-Host 'Windows browser proxy detected; using it for dependency downloads.'
+    } else {
+        # Do not let an old HTTP_PROXY, ALL_PROXY, or npm .npmrc proxy send
+        # downloads to a stopped local proxy. The browser was not using one,
+        # so make this bootstrap process use a direct connection as well.
+        foreach ($variable in $script:BootstrapProxyVariables) {
+            Remove-Item "Env:$variable" -ErrorAction SilentlyContinue
+        }
+        Write-Host 'No usable Windows browser proxy detected; using direct dependency downloads.'
     }
 }
 
 function Clear-SystemProxyForBootstrap {
-    if ($script:BootstrapProxyConfigured) {
-        Remove-Item Env:HTTP_PROXY -ErrorAction SilentlyContinue
-        Remove-Item Env:HTTPS_PROXY -ErrorAction SilentlyContinue
-        $script:BootstrapProxyConfigured = $false
+    foreach ($variable in $script:BootstrapProxyVariables) {
+        $original = $script:BootstrapProxyOriginalValues[$variable]
+        if ($null -eq $original) {
+            Remove-Item "Env:$variable" -ErrorAction SilentlyContinue
+        } else {
+            Set-Item "Env:$variable" $original
+        }
     }
+    $script:BootstrapProxyOriginalValues = @{}
 }
 
 function Configure-Network {
@@ -251,7 +293,7 @@ function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string[]]$R
         Write-Host "Installing frontend dependencies from $registry..."
         Write-Host "npm registry: $registry"
         Write-Host 'npm is downloading and unpacking frontend packages; progress will appear below. This may take a few minutes on the first run.'
-        & $Npm ci --prefix $UiDir --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=0 --fetch-retry-factor=1 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=5000 --registry $registry
+        & $Npm ci --prefix $UiDir --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=1 --fetch-retries=0 --fetch-retry-factor=1 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=5000 --registry $registry
         $exitCode = $LASTEXITCODE
         if ($exitCode -eq 0) { return }
         Write-Host "The npm registry $registry failed for npm ci; switching to the next configured registry." -ForegroundColor Yellow
@@ -260,7 +302,7 @@ function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string[]]$R
     Write-Host 'All registries failed with npm ci; trying npm install once per registry without rewriting the lockfile.' -ForegroundColor Yellow
     foreach ($registry in $Registries) {
         Write-Host "Trying npm install from $registry..."
-        & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=0 --fetch-retry-factor=1 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=5000 --registry $registry
+        & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=1 --fetch-retries=0 --fetch-retry-factor=1 --fetch-retry-mintimeout=1000 --fetch-retry-maxtimeout=5000 --registry $registry
         $exitCode = $LASTEXITCODE
         if ($exitCode -eq 0) { return }
         Write-Host "The npm registry $registry also failed; trying the next configured registry." -ForegroundColor Yellow
@@ -360,6 +402,10 @@ function Prepare-Environment([string]$Uv, [string]$Npm) {
         if ($registries -notcontains 'https://registry.npmjs.org') {
             $registries += 'https://registry.npmjs.org'
             Write-Host 'The official npm registry is available as the final fallback.'
+        }
+        if ($env:BABEL_AGENT_OS_NETWORK -eq 'cn' -and $registries -notcontains 'https://mirrors.cloud.tencent.com/npm') {
+            $registries += 'https://mirrors.cloud.tencent.com/npm'
+            Write-Host 'Tencent npm mirror is available as an additional domestic fallback.'
         }
         Install-FrontendDependencies $Npm $UiDir $registries
     } else {
