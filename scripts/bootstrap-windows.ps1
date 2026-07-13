@@ -275,15 +275,21 @@ function Prepare-Environment([string]$Uv, [string]$Npm) {
     }
 }
 
-function Wait-ForHttp([string]$Url, [string]$Label) {
-    for ($i = 0; $i -lt 60; $i++) {
+function Wait-ForHttp([string]$Url, [string]$Label, [System.Diagnostics.Process]$Process, [int]$TimeoutSeconds = 300) {
+    for ($i = 1; $i -le $TimeoutSeconds; $i++) {
         if (Test-Http $Url) {
             Write-Host "$Label is ready."
             return
         }
+        if ($Process -and $Process.HasExited) {
+            throw "$Label process exited before becoming ready (exit code: $($Process.ExitCode)). Check $LogDir."
+        }
+        if ($i % 15 -eq 0) {
+            Write-Host "$Label is still starting (${i}s elapsed)..."
+        }
         Start-Sleep -Seconds 1
     }
-    throw "$Label did not become ready. Check $LogDir."
+    throw "$Label did not become ready within ${TimeoutSeconds}s. Check $LogDir."
 }
 
 try {
@@ -306,7 +312,7 @@ try {
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $ApiDir 'start-local.ps1'),
             '-UvPath', $uv, '-BindHost', '127.0.0.1', '-Port', '52301'
         ) -WorkingDirectory $ApiDir -RedirectStandardOutput (Join-Path $LogDir 'api.log') -RedirectStandardError (Join-Path $LogDir 'api-error.log') -PassThru
-        Wait-ForHttp $ApiUrl 'API'
+        Wait-ForHttp $ApiUrl 'API' $apiProcess 300
     }
 
     Step '7' 'Starting UI after API health check'
@@ -317,7 +323,7 @@ try {
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $UiDir 'start-local.ps1'),
             '-NpmPath', $npm, '-BindHost', '127.0.0.1', '-Port', '52300'
         ) -WorkingDirectory $UiDir -RedirectStandardOutput (Join-Path $LogDir 'ui.log') -RedirectStandardError (Join-Path $LogDir 'ui-error.log') -PassThru
-        Wait-ForHttp $UiUrl 'UI'
+        Wait-ForHttp $UiUrl 'UI' $uiProcess 120
     }
 
     Step '8' 'Opening the local application'

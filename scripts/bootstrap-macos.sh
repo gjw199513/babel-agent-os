@@ -284,15 +284,22 @@ http_ready() {
 }
 
 wait_for_http() {
-  local url="$1" label="$2" i
-  for i in {1..60}; do
+  local url="$1" label="$2" pid="$3" timeout="${4:-300}" i
+  for ((i = 1; i <= timeout; i++)); do
     if http_ready "$url"; then
       echo "$label is ready."
       return 0
     fi
+    if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then
+      echo "$label process exited before becoming ready (pid: $pid). Check $LOG_DIR." >&2
+      return 1
+    fi
+    if (( i % 15 == 0 )); then
+      echo "$label is still starting (${i}s elapsed)..."
+    fi
     sleep 1
   done
-  echo "$label did not become ready. Check $LOG_DIR." >&2
+  echo "$label did not become ready within ${timeout}s. Check $LOG_DIR." >&2
   return 1
 }
 
@@ -310,7 +317,7 @@ else
   UV_BIN="$(command -v uv)" BABEL_AGENT_OS_API_HOST=127.0.0.1 BABEL_AGENT_OS_API_PORT=52301 \
     bash "$API_DIR/start-local.sh" >"$LOG_DIR/api.log" 2>&1 &
   API_PID=$!
-  wait_for_http "$API_URL" "API"
+  wait_for_http "$API_URL" "API" "$API_PID" 300
 fi
 
 step 7 "Starting UI after API health check"
@@ -320,7 +327,7 @@ else
   BABEL_AGENT_OS_UI_HOST=127.0.0.1 BABEL_AGENT_OS_UI_PORT=52300 \
     bash "$UI_DIR/start-local.sh" >"$LOG_DIR/ui.log" 2>&1 &
   UI_PID=$!
-  wait_for_http "$UI_URL" "UI"
+  wait_for_http "$UI_URL" "UI" "$UI_PID" 120
 fi
 
 step 8 "Opening the local application"
