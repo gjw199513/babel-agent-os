@@ -1,0 +1,4 @@
+name: judge0ce_execute
+label: Judge0 CE代码执行
+description: 使用Judge0 CE执行多种编程语言的代码，支持C、C++、Python、Java等语言。
+params: []

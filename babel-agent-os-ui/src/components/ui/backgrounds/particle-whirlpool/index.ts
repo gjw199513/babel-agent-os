@@ -1,0 +1,1 @@
+export { default as ParticleWhirlpool } from './ParticleWhirlpool.vue';

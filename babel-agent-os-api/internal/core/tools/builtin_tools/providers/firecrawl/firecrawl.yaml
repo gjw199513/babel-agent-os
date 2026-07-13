@@ -1,0 +1,30 @@
+id: firecrawl
+name: firecrawl_scrape
+author: Open Source Contributors
+version: 1.0.0
+label: Firecrawl网页抓取
+description: 从指定的URL抓取网页内容，可以提取网页中的文本、链接、图片等信息。
+type:
+  - web_crawling
+  - data_extraction
+requirements:
+  - requests>=2.25.0
+additional_info:
+  docs_url: https://docs.firecrawl.dev/
+  source_url: https://www.firecrawl.dev/
+  examples:
+    - "Extract the main content from a blog post"
+    - "Crawl a documentation website to extract all pages"
+    - "Get a site map of all URLs on a website"
+  usage_tips:
+    - "Use 'web_scrape' for single pages and 'web_crawl' for multiple pages"
+    - "For large websites, set wait_for_results=false and use crawl_job to check status later"
+    - "Use the include_paths parameter to focus crawling on specific sections of a website"
+security:
+  requires_api_key: true
+  requires_auth: true
+  auth_type: api_key
+  api_key_env_var: FIRECRAWL_API_KEY
+  additional_auth_env_vars:
+    - FIRECRAWL_BASE_URL
+params: []

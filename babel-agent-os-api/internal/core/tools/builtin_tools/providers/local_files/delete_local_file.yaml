@@ -1,0 +1,5 @@
+name: delete_local_file
+label: 移入本地回收区
+description: 将本机文件移入 Babel Agent OS 本地回收区，不会直接永久删除。
+notice: 存在风险。必须显式确认；只支持文件，不会递归删除文件夹。
+params: []

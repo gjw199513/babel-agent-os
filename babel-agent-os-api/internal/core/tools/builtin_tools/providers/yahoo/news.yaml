@@ -1,0 +1,9 @@
+name: news
+label: 雅虎财经新闻
+description: 从雅虎财经获取股票相关新闻
+params:
+  - name: symbol
+    label: 股票代码
+    type: string
+    description: 股票代码，例如 AAPL、MSFT、GOOG 等
+    required: true

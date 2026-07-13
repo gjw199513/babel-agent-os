@@ -1,0 +1,57 @@
+id: getimgai
+name: getimgai
+label: GetimgAI图像生成器
+description: 使用GetimgAI的稳定扩散模型生成各种风格和宽高比的高质量图像。
+parameters:
+  - name: prompt
+    required: true
+    label: 图像描述
+    description: 您想要生成的图像的详细描述。
+  - name: style
+    required: false
+    label: 图像风格
+    description: 应用于生成图像的艺术风格。
+    enum:
+      - photographic
+      - enhance
+      - anime
+      - creative
+      - cinematic
+      - realistic
+      - modeling_3d
+      - digital_art
+      - pixel_art
+      - illustration
+      - painting
+      - comic_book
+      - fantasy_art
+      - line_art
+      - analog_film
+      - neon_punk
+      - isometric
+      - vector
+      - watercolor
+      - sketch
+      - abstract
+      - pop_art
+      - origami
+  - name: aspect_ratio
+    required: false
+    label: 宽高比
+    description: 生成图像的宽高比。
+    enum:
+      - "1:1"
+      - "3:2"
+      - "2:3"
+      - "4:3"
+      - "3:4"
+      - "16:9"
+      - "9:16"
+  - name: negative_prompt
+    required: false
+    label: 负面提示词
+    description: 您希望从生成的图像中排除的元素的描述。
+  - name: image_count
+    required: false
+    label: 图像数量
+    description: 要生成的图像数量（1-4）。

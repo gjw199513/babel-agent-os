@@ -1,0 +1,4 @@
+name: feishu_task_create
+label: 飞书任务创建
+description: 在飞书中创建新任务，可指定标题、描述、截止日期和负责人。
+params: []

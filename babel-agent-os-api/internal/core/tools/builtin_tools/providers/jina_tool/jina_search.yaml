@@ -1,0 +1,9 @@
+name: jina_search
+label: Jina搜索
+description: 在网络上搜索信息的工具。输入应该是简单的问题。
+params:
+  - name: JINA_API_KEY
+    label: API密钥
+    type: string
+    required: false
+    placeholder: 请输入Jina API密钥

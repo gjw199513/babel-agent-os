@@ -1,0 +1,21 @@
+id: website_map
+name: website_map
+label: 网站地图生成器
+description: 为探索或内容发现生成网站上所有URL的地图。
+parameters:
+  - name: url
+    required: true
+    label: 网站URL
+    description: 要映射的网站的基本URL。必须以http://或https://开头。
+  - name: limit
+    required: false
+    label: URL限制
+    description: 地图中要返回的最大URL数量（1-1000）。
+  - name: include_subdomains
+    required: false
+    label: 包含子域名
+    description: 是否在地图中包含网站的子域名。
+  - name: search
+    required: false
+    label: 搜索模式
+    description: 在URL中搜索的模式，例如"blog"查找所有包含"blog"的URL。

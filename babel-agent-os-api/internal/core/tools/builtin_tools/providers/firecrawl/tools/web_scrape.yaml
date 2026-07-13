@@ -1,0 +1,25 @@
+id: web_scrape
+name: web_scrape
+label: 网页内容抓取
+description: 从单个网页提取内容，聚焦于主要内容并去除导航、广告和其他干扰元素。
+parameters:
+  - name: url
+    required: true
+    label: 网址
+    description: 要抓取内容的网页URL。必须以http://或https://开头。
+  - name: only_main_content
+    required: false
+    label: 仅主要内容
+    description: 是否只提取页面的主要内容，过滤掉导航栏、页脚等。
+  - name: extract_format
+    required: false
+    label: 输出格式
+    description: 返回提取内容的格式。选项包括markdown、html或text。
+    enum:
+      - markdown
+      - html
+      - text
+  - name: include_images
+    required: false
+    label: 包含图片
+    description: 是否包含页面上的图片描述。

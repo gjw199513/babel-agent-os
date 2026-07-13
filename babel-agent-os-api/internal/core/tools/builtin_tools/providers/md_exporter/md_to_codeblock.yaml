@@ -1,0 +1,8 @@
+name: md_to_codeblock
+label: Markdown代码块提取
+description: 提取Markdown中的代码块内容
+params:
+  - name: md_text
+    label: Markdown文本
+    type: string
+    required: true

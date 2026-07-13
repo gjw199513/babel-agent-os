@@ -1,0 +1,4 @@
+name: gitlab_search
+label: GitLab搜索
+description: GitLab搜索工具
+params: []

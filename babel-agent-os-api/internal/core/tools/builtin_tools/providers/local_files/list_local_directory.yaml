@@ -1,0 +1,5 @@
+name: list_local_directory
+label: 浏览本机文件夹
+description: 列出本机文件夹中的一级文件和子目录。
+notice: 仅在用户明确提供路径并开启工作区外访问时使用。
+params: []

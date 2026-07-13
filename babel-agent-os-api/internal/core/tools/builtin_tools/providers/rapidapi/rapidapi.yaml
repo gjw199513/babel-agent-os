@@ -1,0 +1,46 @@
+name: rapidapi_request
+label: RapidAPI请求工具
+description: 向RapidAPI发送HTTP请求，支持各种API服务的调用，包括GET、POST等多种请求方法
+params:
+  - name: api_name
+    type: string
+    required: true
+    label: API名称
+    description: RapidAPI平台上的API服务名称
+  - name: endpoint
+    type: string
+    required: true
+    label: 端点路径
+    description: API的端点路径，如/api/v1/search
+  - name: method
+    type: string
+    required: false
+    label: 请求方法
+    description: HTTP请求方法，如GET、POST、PUT、DELETE等
+    default: GET
+  - name: headers
+    type: object
+    required: false
+    label: 请求头
+    description: 自定义HTTP请求头，会与X-RapidAPI-Key和X-RapidAPI-Host合并
+  - name: params
+    type: object
+    required: false
+    label: 查询参数
+    description: URL查询参数，用于GET请求
+  - name: body
+    type: any
+    required: false
+    label: 请求体
+    description: 请求体数据，用于POST、PUT请求
+  - name: api_key
+    type: string
+    required: false
+    label: API密钥
+    description: RapidAPI平台的API密钥，如不提供则使用环境变量
+  - name: timeout
+    type: number
+    required: false
+    label: 超时时间
+    description: 请求超时时间，以秒为单位
+    default: 30

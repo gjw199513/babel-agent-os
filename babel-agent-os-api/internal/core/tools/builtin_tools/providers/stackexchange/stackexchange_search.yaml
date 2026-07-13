@@ -1,0 +1,4 @@
+name: stackexchange_search
+label: StackExchange搜索
+description: 在StackExchange网络（如Stack Overflow）上搜索问题
+params: []

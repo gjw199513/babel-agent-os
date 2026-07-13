@@ -1,0 +1,4 @@
+name: feishu_calendar_event
+label: 飞书日历事件创建
+description: 在飞书日历中创建新事件，可设置标题、时间、描述和参与者。
+params: []

@@ -1,0 +1,17 @@
+id: google_search
+name: google_search
+label: Google搜索
+description: 使用Google搜索引擎在网络上查找信息。
+parameters:
+  - name: query
+    required: true
+    label: 搜索查询
+    description: 在Google上查询的搜索词或问题。
+  - name: num_results
+    required: false
+    label: 结果数量
+    description: 返回多少搜索结果（1-10）。
+  - name: include_snippets
+    required: false
+    label: 包含摘要
+    description: 是否在结果中包含网页的简短摘录。

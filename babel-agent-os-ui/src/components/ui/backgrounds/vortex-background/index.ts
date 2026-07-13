@@ -1,0 +1,1 @@
+export { default as VortexBackground } from './VortexBackground.vue';

@@ -1,0 +1,87 @@
+id: flux_dev
+name: flux_dev
+label:
+  en_us: Flux Dev Image Generator
+  zh_cn: Flux Dev图像生成器
+  pt_br: Gerador de Imagens Flux Dev
+description:
+  en_us: Generates high-quality images based on text descriptions using FAL's Flux Dev model.
+  zh_cn: 使用FAL的Flux Dev模型根据文本描述生成高质量图像。
+  pt_br: Gera imagens de alta qualidade baseadas em descrições de texto usando o modelo Flux Dev da FAL.
+parameters:
+  - name: prompt
+    required: true
+    label:
+      en_us: Image Description
+      zh_cn: 图像描述
+      pt_br: Descrição da Imagem
+    description:
+      en_us: Detailed description of the image you want to generate. Be specific about subject, style, setting, lighting, etc.
+      zh_cn: 您想要生成的图像的详细描述。请具体说明主题、风格、场景、光线等。
+      pt_br: Descrição detalhada da imagem que você deseja gerar. Seja específico sobre o assunto, estilo, ambiente, iluminação, etc.
+  - name: image_size
+    required: false
+    label:
+      en_us: Image Size
+      zh_cn: 图像尺寸
+      pt_br: Tamanho da Imagem
+    description:
+      en_us: Choose the aspect ratio for your image. Options include square, landscape (16:9 or 4:3), or portrait (9:16 or 3:4).
+      zh_cn: 选择图像的宽高比。选项包括正方形、横向（16:9或4:3）或纵向（9:16或3:4）。
+      pt_br: Escolha a proporção para sua imagem. As opções incluem quadrado, paisagem (16:9 ou 4:3) ou retrato (9:16 ou 3:4).
+    enum:
+      - square
+      - landscape_16_9
+      - landscape_4_3
+      - portrait_9_16
+      - portrait_3_4
+  - name: num_inference_steps
+    required: false
+    label:
+      en_us: Inference Steps
+      zh_cn: 推理步数
+      pt_br: Etapas de Inferência
+    description:
+      en_us: Number of denoising steps (1-50). Higher values may produce better quality but take longer.
+      zh_cn: 去噪步骤数（1-50）。较高的值可能会产生更好的质量，但需要更长的时间。
+      pt_br: Número de etapas de remoção de ruído (1-50). Valores mais altos podem produzir melhor qualidade, mas levam mais tempo.
+  - name: guidance_scale
+    required: false
+    label:
+      en_us: Guidance Scale
+      zh_cn: 引导尺度
+      pt_br: Escala de Orientação
+    description:
+      en_us: Controls how closely the image follows your prompt (1.0-10.0). Higher values adhere more strictly to the prompt.
+      zh_cn: 控制图像与提示词的匹配程度（1.0-10.0）。较高的值会更严格地遵循提示词。
+      pt_br: Controla o quão próximo a imagem segue seu comando (1.0-10.0). Valores mais altos aderem mais estritamente ao comando.
+  - name: seed
+    required: false
+    label:
+      en_us: Random Seed
+      zh_cn: 随机种子
+      pt_br: Semente Aleatória
+    description:
+      en_us: A number to control randomness. Using the same seed and prompt will produce similar images.
+      zh_cn: 控制随机性的数字。使用相同的种子和提示词将产生相似的图像。
+      pt_br: Um número para controlar aleatoriedade. Usar a mesma semente e comando produzirá imagens semelhantes.
+  - name: num_images
+    required: false
+    label:
+      en_us: Number of Images
+      zh_cn: 图像数量
+      pt_br: Número de Imagens
+    description:
+      en_us: The number of images to generate (1-4).
+      zh_cn: 要生成的图像数量（1-4）。
+      pt_br: O número de imagens a serem geradas (1-4).
+  - name: enable_safety_checker
+    required: false
+    label:
+      en_us: Enable Safety Checker
+      zh_cn: 启用安全检查器
+      pt_br: Ativar Verificador de Segurança
+    description:
+      en_us: Whether to apply content safety filtering to generated images.
+      zh_cn: 是否对生成的图像应用内容安全过滤。
+      pt_br: Se deve aplicar filtragem de segurança de conteúdo às imagens geradas.

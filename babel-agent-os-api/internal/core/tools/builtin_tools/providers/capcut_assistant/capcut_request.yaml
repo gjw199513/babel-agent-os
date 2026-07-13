@@ -1,0 +1,4 @@
+name: capcut_request
+label: 剪映API自定义请求
+description: 向剪映小助手CapCutAPI服务发送自定义HTTP请求，用于调用尚未封装的新增端点
+params: []

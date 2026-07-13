@@ -1,0 +1,27 @@
+name: describe_document_content
+label: 获取文档内容
+description: 获取语雀知识库中指定文档的内容
+icon: icon.svg
+type: builtin
+parameters:
+  - name: book_id
+    label: 知识库ID
+    type: string
+    required: true
+    description: 知识库ID
+  - name: doc_id
+    label: 文档ID
+    type: string
+    required: true
+    description: 文档ID
+  - name: raw
+    label: 原始格式
+    type: number
+    required: false
+    default: 0
+    description: 是否返回原始格式，0 为否，1 为是
+  - name: api_key
+    label: API密钥
+    type: string
+    required: true
+    description: 语雀API密钥，可以从语雀个人设置中获取

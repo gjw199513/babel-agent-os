@@ -1,0 +1,8 @@
+name: md_to_csv
+label: Markdown转CSV
+description: 将Markdown表格转换为CSV格式
+params:
+  - name: md_text
+    label: Markdown表格文本
+    type: string
+    required: true

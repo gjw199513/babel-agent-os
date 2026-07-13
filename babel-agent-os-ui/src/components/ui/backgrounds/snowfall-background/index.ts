@@ -1,0 +1,1 @@
+export { default as SnowfallBackground } from './SnowfallBackground.vue';

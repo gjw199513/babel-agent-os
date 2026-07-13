@@ -1,0 +1,62 @@
+name: searchapi
+label: SearchAPI搜索工具
+description: 使用SearchAPI执行多种搜索类型，包括Google搜索、新闻搜索、招聘搜索和YouTube字幕获取
+params:
+  # Google搜索工具参数
+  - name: query
+    type: string
+    required: true
+    label: 搜索查询
+    description: 需要搜索的内容
+  - name: result_type
+    type: select
+    required: false
+    label: 结果类型
+    description: 需要返回的结果类型
+    default: organic
+    options:
+      - value: organic
+        label: 普通结果
+      - value: knowledge_graph
+        label: 知识图谱
+      - value: people_also_ask
+        label: 相关问题
+      - value: related_searches
+        label: 相关搜索
+      - value: images
+        label: 图像结果
+  - name: num_results
+    type: number
+    required: false
+    label: 结果数量
+    description: 要返回的结果数量
+    default: 10
+    min: 1
+    max: 100
+  - name: language
+    type: string
+    required: false
+    label: 搜索语言
+    description: 搜索使用的语言代码，如zh-CN, en
+    default: zh-CN
+  - name: country
+    type: string
+    required: false
+    label: 搜索国家/地区
+    description: 搜索的国家/地区代码，如cn, us
+    default: cn
+  - name: location
+    type: string
+    required: false
+    label: 位置
+    description: 具体搜索位置
+    default: China
+
+credentials:
+  SEARCHAPI_API_KEY:
+    type: string
+    required: true
+    label: SearchAPI密钥
+    help: 请输入您的SearchAPI API密钥
+    placeholder: 请输入密钥
+    url: https://www.searchapi.io/

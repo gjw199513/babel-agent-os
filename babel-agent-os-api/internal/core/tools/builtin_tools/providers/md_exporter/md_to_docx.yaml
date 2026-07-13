@@ -1,0 +1,8 @@
+name: md_to_docx
+label: Markdown转DOCX文件
+description: 将Markdown文本转换为DOCX文件格式
+params:
+  - name: md_text
+    label: Markdown文本
+    type: string
+    required: true

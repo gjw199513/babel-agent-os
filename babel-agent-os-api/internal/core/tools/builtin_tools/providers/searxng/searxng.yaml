@@ -1,0 +1,43 @@
+name: searxng
+label: SearXNG元搜索
+description: 使用SearXNG元搜索引擎进行互联网搜索，支持多种搜索类别和结果格式
+params:
+  - name: query
+    type: string
+    required: true
+    label: 搜索查询
+    description: 要搜索的内容
+  - name: search_type
+    type: select
+    required: false
+    label: 搜索类别
+    description: 搜索内容的类别
+    default: general
+    options:
+      - value: general
+        label: 通用搜索
+      - value: images
+        label: 图片搜索
+      - value: videos
+        label: 视频搜索
+      - value: news
+        label: 新闻搜索
+      - value: music
+        label: 音乐搜索
+      - value: files
+        label: 文件搜索
+      - value: it
+        label: IT搜索
+      - value: science
+        label: 科学搜索
+  - name: result_format
+    type: select
+    required: false
+    label: 结果格式
+    description: 返回结果的格式
+    default: text
+    options:
+      - value: text
+        label: 文本格式
+      - value: json
+        label: JSON格式

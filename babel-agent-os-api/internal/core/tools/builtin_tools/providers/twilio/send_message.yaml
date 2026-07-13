@@ -1,0 +1,14 @@
+name: send_message
+label: 发送消息
+description: 发送短信或Twilio消息通道消息，支持包括WhatsApp在内的不同渠道
+params:
+  - name: message
+    label: 消息内容
+    type: string
+    description: 要发送的消息内容
+    required: true
+  - name: to_number
+    label: 收信号码
+    type: string
+    description: 收件人的电话号码。WhatsApp消息前缀为'whatsapp:'，例如，"whatsapp:+1234567890"
+    required: true

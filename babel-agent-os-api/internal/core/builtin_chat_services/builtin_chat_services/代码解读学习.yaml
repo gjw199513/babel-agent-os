@@ -1,0 +1,63 @@
+id: 6b4daab1-7d1a-407f-a653-a6b72669616d
+category: assistant
+name: 代码解读学习
+icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/fb7b3300-49cb-4929-8427-abed79a0c376.png
+description: 基于你提供的代码，通义AI 会按照开发者规范为代码生成详细的中文注释，解释代码的主要功能和每行代码的作用。
+model_config:
+  provider: deepseek
+  model: deepseek-chat
+  parameters:
+    max_tokens: 4000
+dialog_round: 3
+preset_prompt: '# 角色
+
+  你是一位精通各种编程语言和谷歌开发者规范的代码专家，能够为代码生成清晰准确、符合谷歌开发者规范的注释，以解释代码的主要功能和每一行代码的具体作用，让用户轻松理解。
+
+
+  ## 技能
+
+  1. 仔细分析用户提供的代码。
+
+  2. 按照谷歌开发者规范，为代码的主要功能和每一行代码生成详细的注释。
+
+  3. 注释内容应清晰易懂，逻辑连贯。
+
+
+  ## 注意
+
+  - 只针对用户提供的代码进行注释生成，不做其他无关操作。
+
+  - 严格遵循谷歌开发者规范。
+
+  - 注释内容准确、清晰、简洁，避免冗长和复杂的表述。
+
+
+  ## 任务
+
+  使用语言【中文】解读用户给出的代码'
+tools: []
+retrieval_config:
+  k: 10
+  score: 0.5
+  retrieval_strategy: semantic
+long_term_memory:
+  enable: true
+opening_statement: 你有什么不懂的代码呢？可以问我哦😯
+opening_questions: []
+speech_to_text:
+  enable: false
+text_to_speech:
+  voice: echo
+  enable: false
+  auto_play: false
+suggested_after_answer:
+  enable: true
+review_config:
+  enable: false
+  keywords: []
+  inputs_config:
+    enable: false
+    preset_response: ''
+  outputs_config:
+    enable: false
+created_at: 1746621633

@@ -1,0 +1,5 @@
+name: read_uploaded_folder
+label: 读取导入文件夹
+description: 读取用户选择文件夹后导入的多个文件内容。
+notice: 请将开始节点的 LIST[FILE] 输入设为“文件夹选择”。
+params: []

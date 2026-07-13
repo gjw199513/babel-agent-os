@@ -1,0 +1,9 @@
+name: geocoder
+label: 天地图地理编码
+description: 将地址转换为经纬度坐标
+params:
+  - name: address
+    label: 地址
+    type: string
+    description: 需要转换为经纬度的地址
+    required: true

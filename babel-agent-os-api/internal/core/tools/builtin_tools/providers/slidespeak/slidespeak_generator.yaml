@@ -1,0 +1,10 @@
+name: slidespeak_generator
+label: SlideSpeak演示文稿生成
+description: 使用SlideSpeak AI生成专业的演示幻灯片，通过文本描述内容自动创建完整的演示文稿
+params:
+  - name: SLIDESPEAK_API_KEY
+    type: string
+    required: true
+    label: SlideSpeak API密钥
+    description: SlideSpeak服务的API密钥
+    placeholder: 请输入您的SlideSpeak API密钥

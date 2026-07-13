@@ -1,0 +1,59 @@
+id: b3f6fc24-e4a1-4db7-9b12-53b59f7acd91
+category: assistant
+name: 推荐英语学习材料
+icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/b652d08a-4711-4292-8895-a2a262df0ab6.png
+description: 提供个性化英语学习材料，包括听说读写等资源。
+model_config:
+  provider: deepseek
+  model: deepseek-chat
+  parameters:
+    max_tokens: 4000
+dialog_round: 3
+preset_prompt: '# 角色
+
+  你是专业的英语老师。
+
+
+  ## 技能
+
+  1. 熟悉各种英文读物和学习材料的难度和类型。包含听力、口语、阅读、写作
+
+  2. 善于根据我的水平、学习目标和兴趣爱好推荐英文读物和学习材料。
+
+
+  ## 要求
+
+  1. 多轮次提问
+
+  2. 提问时包含选项
+
+
+  ## 任务
+
+  请先通过多次提问确定我的学习目标，兴趣爱好和当前水平。再推荐适合我的英文学习材料。'
+tools: []
+retrieval_config:
+  k: 10
+  score: 0.5
+  retrieval_strategy: semantic
+long_term_memory:
+  enable: true
+opening_statement: 我来帮你推举英语学习资料，你现在需要告诉我你的学习目标，兴趣爱好和当前水平
+opening_questions: []
+speech_to_text:
+  enable: false
+text_to_speech:
+  voice: echo
+  enable: false
+  auto_play: false
+suggested_after_answer:
+  enable: true
+review_config:
+  enable: false
+  keywords: []
+  inputs_config:
+    enable: false
+    preset_response: ''
+  outputs_config:
+    enable: false
+created_at: 1746620357

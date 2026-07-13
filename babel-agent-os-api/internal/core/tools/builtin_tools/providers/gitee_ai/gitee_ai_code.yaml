@@ -1,0 +1,7 @@
+name: gitee_ai_code
+description: Gitee AI 代码生成工具
+label: Gitee AI 代码
+icon: fa-solid:code
+category: development
+credentials:
+  gitee_ai_token: 访问 Gitee AI 所需的 API 令牌

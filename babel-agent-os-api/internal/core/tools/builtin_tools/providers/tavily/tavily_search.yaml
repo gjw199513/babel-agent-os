@@ -1,0 +1,86 @@
+name: tavily_search
+label: Tavily搜索工具
+description: Tavily搜索是一个强大的网络搜索工具，可以搜索互联网获取最新信息。
+params:
+  - name: search_depth
+    label: 搜索深度
+    type: select
+    default: basic
+    required: true
+    options:
+      - value: basic
+        label: "基础搜索"
+      - value: advanced
+        label: "高级搜索"
+  - name: topic
+    label: 搜索主题
+    type: select
+    default: general
+    required: true
+    options:
+      - value: general
+        label: "通用"
+      - value: news
+        label: "新闻"
+  - name: max_results
+    label: 最大结果数
+    type: number
+    default: 5
+    required: true
+  - name: include_domains
+    label: 包含域名
+    type: string
+    default: ""
+    required: false
+    placeholder: "例如：example.com, sample.org"
+  - name: exclude_domains
+    label: 排除域名
+    type: string
+    default: ""
+    required: false
+    placeholder: "例如：example.com, sample.org"
+  - name: include_images
+    label: 包含图片
+    type: boolean
+    default: false
+    required: false
+  - name: include_image_descriptions
+    label: 包含图片描述
+    type: boolean
+    default: false
+    required: false
+  - name: include_answer
+    label: 包含AI答案
+    type: boolean
+    default: false
+    required: false
+  - name: include_raw_content
+    label: 包含原始内容
+    type: boolean
+    default: false
+    required: false
+  - name: time_range
+    label: 时间范围
+    type: select
+    default: ""
+    required: false
+    options:
+      - value: ""
+        label: "不限"
+      - value: 1d
+        label: "最近一天"
+      - value: 1w
+        label: "最近一周"
+      - value: 1m
+        label: "最近一个月"
+  - name: days
+    label: 新闻天数(仅限新闻主题)
+    type: number
+    default: 3
+    required: false
+  - name: TAVILY_API_KEY
+    label: Tavily API密钥
+    type: string
+    required: false
+    description: 可选。默认使用服务端环境变量 TAVILY_API_KEY；仅在需要覆盖服务端配置时填写。
+    placeholder: 默认使用服务端配置

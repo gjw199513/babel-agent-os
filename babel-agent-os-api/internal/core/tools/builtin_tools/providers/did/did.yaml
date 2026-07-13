@@ -1,0 +1,14 @@
+name: did
+label: D-ID
+description: D-ID是一个能够从单张图像创建数字人高质量视频的工具
+params:
+  - name: did_api_key
+    label: D-ID API密钥
+    type: string
+    required: true
+    placeholder: 请输入您的D-ID API密钥
+  - name: base_url
+    label: D-ID服务器基础URL
+    type: string
+    required: false
+    placeholder: https://api.d-id.com

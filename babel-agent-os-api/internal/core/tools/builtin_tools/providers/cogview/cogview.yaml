@@ -1,0 +1,14 @@
+name: cogview
+label: CogView绘画
+description: 智谱AI的CogView3绘画工具，能够根据文本提示词生成高质量图像
+params:
+  - name: zhipuai_api_key
+    label: 智谱AI API密钥
+    type: string
+    required: true
+    placeholder: 请输入您的智谱AI API密钥
+  - name: zhipuai_base_url
+    label: 智谱AI基础URL
+    type: string
+    required: false
+    placeholder: 请输入智谱AI的基础URL

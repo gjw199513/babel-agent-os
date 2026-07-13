@@ -1,0 +1,4 @@
+name: feishu_spreadsheet_read
+label: 飞书电子表格读取
+description: 读取飞书电子表格数据，支持指定工作表和单元格范围。
+params: []

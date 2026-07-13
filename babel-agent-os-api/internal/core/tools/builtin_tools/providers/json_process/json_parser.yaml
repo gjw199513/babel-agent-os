@@ -1,0 +1,4 @@
+name: json_parser
+label: JSON解析器
+description: 使用JSONPath语法从JSON数据中提取指定的信息
+params: []

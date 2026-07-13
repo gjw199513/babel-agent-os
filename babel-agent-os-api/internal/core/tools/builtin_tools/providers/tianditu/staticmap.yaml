@@ -1,0 +1,24 @@
+name: staticmap
+label: 天地图静态地图
+description: 根据地址生成静态地图的URL
+params:
+  - name: address
+    label: 地址
+    type: string
+    description: 需要生成静态地图的地址
+    required: true
+  - name: width
+    label: 宽度
+    type: number
+    description: 地图宽度(像素)
+    default: 500
+  - name: height
+    label: 高度
+    type: number
+    description: 地图高度(像素)
+    default: 500
+  - name: zoom
+    label: 缩放级别
+    type: number
+    description: 地图缩放级别(1-18)
+    default: 12

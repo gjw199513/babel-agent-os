@@ -1,0 +1,9 @@
+name: jina_tokenizer
+label: Jina分词器
+description: 用于文本分词的工具，可以计算令牌数量并返回令牌信息。
+params:
+  - name: JINA_API_KEY
+    label: API密钥
+    type: string
+    required: false
+    placeholder: 请输入Jina API密钥

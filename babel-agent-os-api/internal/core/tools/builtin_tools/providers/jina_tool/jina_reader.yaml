@@ -1,0 +1,9 @@
+name: jina_reader
+label: Jina阅读器
+description: 从网页中读取和提取内容的工具。输入是网页的URL。
+params:
+  - name: JINA_API_KEY
+    label: API密钥
+    type: string
+    required: false
+    placeholder: 请输入Jina API密钥

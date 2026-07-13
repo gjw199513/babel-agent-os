@@ -1,0 +1,5 @@
+name: capcut_generate_draft
+label: 一键生成剪映草稿
+description: 用一个工具完成剪映草稿创建、视频/音频/文字/特效添加和草稿保存，适合普通用户快速生成本地草稿。
+notice: 复杂素材列表请用JSON数组传入；本地路径需要剪映小助手服务所在机器可访问。
+params: []

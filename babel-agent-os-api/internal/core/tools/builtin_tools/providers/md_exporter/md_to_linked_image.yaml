@@ -1,0 +1,8 @@
+name: md_to_linked_image
+label: Markdown图片链接提取
+description: 从Markdown文本中提取所有图片链接
+params:
+  - name: md_text
+    label: Markdown文本
+    type: string
+    required: true

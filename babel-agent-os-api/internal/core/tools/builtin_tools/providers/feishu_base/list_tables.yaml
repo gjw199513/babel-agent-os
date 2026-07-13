@@ -1,0 +1,16 @@
+name: list_tables
+label: 列出表格
+description: 列出多维表格下的全部数据表
+url: https://open.larkoffice.com/app
+notice: ⚠️ 请确保已在飞书开放平台创建应用并需要开通bitable:app权限。
+params:
+  - name: app_id
+    label: 飞书应用ID
+    type: string
+    required: true
+    placeholder: 请输入飞书应用ID
+  - name: app_secret
+    label: 飞书应用密钥
+    type: string
+    required: true
+    placeholder: 请输入飞书应用密钥

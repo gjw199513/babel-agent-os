@@ -1,0 +1,4 @@
+name: capcut_add_text
+label: 添加文字字幕
+description: 向剪映/CapCut草稿添加文字或字幕片段，支持设置时间、位置、字号和颜色
+params: []
