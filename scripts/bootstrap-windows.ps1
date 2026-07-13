@@ -9,6 +9,7 @@ $LogDir = Join-Path $RuntimeDir 'logs'
 $StartupLog = Join-Path $LogDir 'startup.log'
 $ApiUrl = 'http://127.0.0.1:52301/runtime/bootstrap-status'
 $UiUrl = 'http://127.0.0.1:52300'
+$BootstrapProxyConfigured = $false
 
 # Keep one easy-to-find diagnostic file for the latest launch attempt. It is
 # intentionally overwritten on every start so users only need to send one
@@ -55,7 +56,35 @@ function Test-GlobalNetwork {
         (Test-Http 'https://huggingface.co/api/models/nomic-ai/nomic-embed-text-v1.5')
 }
 
+function Configure-SystemProxyForBootstrap {
+    if ($env:HTTP_PROXY -or $env:HTTPS_PROXY -or $env:ALL_PROXY) { return }
+    try {
+        $probeUrl = [Uri]'https://registry.npmmirror.com'
+        $defaultProxy = [Net.WebRequest]::DefaultWebProxy
+        if (-not $defaultProxy) { return }
+        $proxyUri = $defaultProxy.GetProxy($probeUrl)
+        if ($proxyUri -and $proxyUri.AbsoluteUri -ne $probeUrl.AbsoluteUri -and
+            @('http', 'https') -contains $proxyUri.Scheme) {
+            $env:HTTP_PROXY = $proxyUri.AbsoluteUri
+            $env:HTTPS_PROXY = $proxyUri.AbsoluteUri
+            $script:BootstrapProxyConfigured = $true
+            Write-Host 'Windows system proxy detected; using it for dependency downloads.'
+        }
+    } catch {
+        Write-Host 'Could not read the Windows system proxy; continuing with direct network access.' -ForegroundColor Yellow
+    }
+}
+
+function Clear-SystemProxyForBootstrap {
+    if ($script:BootstrapProxyConfigured) {
+        Remove-Item Env:HTTP_PROXY -ErrorAction SilentlyContinue
+        Remove-Item Env:HTTPS_PROXY -ErrorAction SilentlyContinue
+        $script:BootstrapProxyConfigured = $false
+    }
+}
+
 function Configure-Network {
+    Configure-SystemProxyForBootstrap
     # Some networks serve the registry over IPv4 but refuse Node.js IPv6
     # connections. Browsers usually fall back automatically; npm may not.
     if ($env:NODE_OPTIONS -notmatch '--dns-result-order') {
@@ -385,6 +414,7 @@ try {
     Write-Host "Please send this file to the developer: $StartupLog" -ForegroundColor Yellow
     exit 1
 } finally {
+    Clear-SystemProxyForBootstrap
     if ($TranscriptStarted) {
         Stop-Transcript | Out-Null
     }
