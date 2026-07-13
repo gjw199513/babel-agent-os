@@ -314,6 +314,31 @@ function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string[]]$R
     throw "Frontend dependency installation failed for all configured registries (last exit code $exitCode)."
 }
 
+function Repair-WindowsRollupOptionalDependency([string]$Npm, [string]$UiDir, [string[]]$Registries) {
+    $packageName = switch ($env:PROCESSOR_ARCHITECTURE) {
+        'ARM64' { '@rollup/rollup-win32-arm64-msvc' ; break }
+        'x86' { '@rollup/rollup-win32-ia32-msvc' ; break }
+        default { '@rollup/rollup-win32-x64-msvc' }
+    }
+    $packagePath = Join-Path $UiDir ("node_modules\" + ($packageName -replace '/', '\'))
+    if (Test-Path (Join-Path $packagePath 'package.json')) {
+        Write-Host "Windows frontend native dependency is already installed: $packageName"
+        return
+    }
+
+    Write-Host "Repairing the missing Windows frontend native dependency: $packageName..." -ForegroundColor Yellow
+    foreach ($registry in $Registries) {
+        & $Npm install --prefix $UiDir "$packageName@4.18.0" --no-save --package-lock=false --include=optional --ignore-scripts --no-audit --no-fund --prefer-offline --progress=true --loglevel=warn --maxsockets=1 --fetch-retries=0 --registry $registry
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -eq 0 -and (Test-Path (Join-Path $packagePath 'package.json'))) {
+            Write-Host "Windows frontend native dependency is ready: $packageName"
+            return
+        }
+        Write-Host "Could not repair $packageName from $registry; trying the next configured registry." -ForegroundColor Yellow
+    }
+    throw "The Windows frontend native dependency is missing: $packageName. Check $LogDir."
+}
+
 function Set-EnvLine([string]$File, [string]$Key, [string]$Value) {
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     if (-not (Test-Path $File)) { [IO.File]::WriteAllText($File, "", $utf8NoBom) }
@@ -414,7 +439,15 @@ function Prepare-Environment([string]$Uv, [string]$Npm) {
         Install-FrontendDependencies $Npm $UiDir $registries
     } else {
         Write-Host 'Frontend dependencies already installed; skipping npm ci.'
+        $primaryRegistry = $env:NPM_CONFIG_REGISTRY
+        if (-not $primaryRegistry) { $primaryRegistry = 'https://registry.npmjs.org' }
+        $registries = @($primaryRegistry.TrimEnd('/'))
+        if ($registries -notcontains 'https://registry.npmjs.org') { $registries += 'https://registry.npmjs.org' }
+        if ($env:BABEL_AGENT_OS_NETWORK -eq 'cn' -and $registries -notcontains 'https://mirrors.cloud.tencent.com/npm') {
+            $registries += 'https://mirrors.cloud.tencent.com/npm'
+        }
     }
+    Repair-WindowsRollupOptionalDependency $Npm $UiDir $registries
 }
 
 function Wait-ForHttp([string]$Url, [string]$Label, [System.Diagnostics.Process]$Process, [int]$TimeoutSeconds = 300) {
@@ -427,7 +460,7 @@ function Wait-ForHttp([string]$Url, [string]$Label, [System.Diagnostics.Process]
             throw "$Label process exited before becoming ready (exit code: $($Process.ExitCode)). Check $LogDir."
         }
         if ($i % 15 -eq 0) {
-            Write-Host "$Label is still starting (${i}s elapsed)..."
+            Write-Host "$Label is initializing (${i}s elapsed); please wait. Startup details are being saved to $LogDir."
         }
         Start-Sleep -Seconds 1
     }
@@ -454,7 +487,7 @@ try {
         $apiProcess = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $ApiDir 'start-local.ps1'),
             '-UvPath', $uv, '-BindHost', '127.0.0.1', '-Port', '52301'
-        ) -WorkingDirectory $ApiDir -RedirectStandardOutput (Join-Path $LogDir 'api.log') -RedirectStandardError (Join-Path $LogDir 'api-error.log') -PassThru
+        ) -WorkingDirectory $ApiDir -WindowStyle Hidden -RedirectStandardOutput (Join-Path $LogDir 'api.log') -RedirectStandardError (Join-Path $LogDir 'api-error.log') -PassThru
         Wait-ForHttp $ApiUrl 'API' $apiProcess 300
     }
 
@@ -465,7 +498,7 @@ try {
         $uiProcess = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $UiDir 'start-local.ps1'),
             '-NpmPath', $npm, '-BindHost', '127.0.0.1', '-Port', '52300'
-        ) -WorkingDirectory $UiDir -RedirectStandardOutput (Join-Path $LogDir 'ui.log') -RedirectStandardError (Join-Path $LogDir 'ui-error.log') -PassThru
+        ) -WorkingDirectory $UiDir -WindowStyle Hidden -RedirectStandardOutput (Join-Path $LogDir 'ui.log') -RedirectStandardError (Join-Path $LogDir 'ui-error.log') -PassThru
         Wait-ForHttp $UiUrl 'UI' $uiProcess 120
     }
 
