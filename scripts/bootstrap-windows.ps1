@@ -368,6 +368,7 @@ try {
     $uv = Ensure-Uv
     $npm = Ensure-Node
     Prepare-Environment $uv $npm
+    Clear-SystemProxyForBootstrap
 
     $apiProcess = $null
     $uiProcess = $null
