@@ -140,7 +140,11 @@ function Ensure-Uv {
 }
 
 function Ensure-Node {
-    $localNode = Get-ChildItem -Path (Join-Path $RuntimeDir 'node') -Filter 'node.exe' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    $localNode = Get-ChildItem -Path (Join-Path $RuntimeDir 'node') -Filter 'node.exe' -File -Recurse -ErrorAction SilentlyContinue |
+        Where-Object {
+            try { ([version]((& $_.FullName --version) -replace '^v', '')).Major -ge 22 } catch { $false }
+        } |
+        Select-Object -First 1
     if ($localNode) {
         $nodeBin = Split-Path $localNode.FullName
         $localNpm = Join-Path $nodeBin 'npm.cmd'
@@ -150,18 +154,18 @@ function Ensure-Node {
         }
     }
 
-    Step '4' 'Installing Node.js 20 (only if Node.js 20 is missing)'
+    Step '4' 'Installing Node.js 22 (only if Node.js 22 is missing)'
     $nodeArch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
     $base = if ($env:BABEL_AGENT_OS_NETWORK -eq 'global') {
-        'https://nodejs.org/dist/latest-v20.x'
+        'https://nodejs.org/dist/latest-v22.x'
     } else {
-        'https://cdn.npmmirror.com/binaries/node/latest-v20.x'
+        'https://cdn.npmmirror.com/binaries/node/latest-v22.x'
     }
     $nodeRoot = Join-Path $RuntimeDir 'node'
     New-Item -ItemType Directory -Force -Path $nodeRoot | Out-Null
     $checksums = (Invoke-WebRequest -UseBasicParsing -Uri "$base/SHASUMS256.txt" -TimeoutSec 180).Content
     $line = ($checksums -split "`n" | Where-Object { $_ -match "win-$nodeArch\.zip$" } | Select-Object -First 1).Trim()
-    if (-not $line) { throw 'Could not resolve Node.js 20 archive.' }
+    if (-not $line) { throw 'Could not resolve Node.js 22 archive.' }
     $parts = $line -split '\s+'
     $expected = $parts[0]
     $nodeFile = $parts[1]
@@ -190,12 +194,12 @@ function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string]$Reg
     $exitCode = 1
     for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
         Write-Host "Installing frontend dependencies (attempt $attempt/$Attempts)..."
-        & $Npm ci --prefix $UiDir --no-audit --no-fund --registry $Registry
+        & $Npm ci --prefix $UiDir --no-audit --no-fund --loglevel=error --registry $Registry
         $exitCode = $LASTEXITCODE
         if ($exitCode -eq 0) { return }
 
         Write-Host 'npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile.' -ForegroundColor Yellow
-        & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --registry $Registry
+        & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --loglevel=error --registry $Registry
         $exitCode = $LASTEXITCODE
         if ($exitCode -eq 0) { return }
 

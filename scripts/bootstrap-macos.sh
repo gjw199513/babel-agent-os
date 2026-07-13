@@ -116,11 +116,11 @@ install_frontend_dependencies() {
   local registry="${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}"
   (
     cd "$UI_DIR"
-    if npm ci --no-audit --no-fund --registry "$registry"; then
+    if npm ci --no-audit --no-fund --loglevel=error --registry "$registry"; then
       exit 0
     fi
     echo "npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile..." >&2
-    npm install --no-package-lock --no-audit --no-fund --registry "$registry"
+    npm install --no-package-lock --no-audit --no-fund --loglevel=error --registry "$registry"
   )
 }
 
@@ -173,13 +173,19 @@ ensure_uv() {
 
 ensure_node() {
   local local_node local_node_bin
-  local_node="$(find "$RUNTIME_DIR/node" -type f -path '*/bin/node' -perm -111 -print -quit 2>/dev/null || true)"
+  local_node="$(find "$RUNTIME_DIR/node" -type f -path '*/bin/node' -perm -111 -print 2>/dev/null | while IFS= read -r candidate; do
+    major="$("$candidate" --version 2>/dev/null | sed -E 's/^v([0-9]+).*$/\1/')"
+    if [[ "$major" =~ ^[0-9]+$ && "$major" -ge 22 ]]; then
+      echo "$candidate"
+      break
+    fi
+  done)"
   if [[ -n "$local_node" && -x "${local_node%/node}/npm" ]]; then
     local_node_bin="${local_node%/node}"
     export PATH="$local_node_bin:$PATH"
     return
   fi
-  step 4 "Installing Node.js 20 (only if Node.js 20 is missing)"
+  step 4 "Installing Node.js 22 (only if Node.js 22 is missing)"
   local arch node_arch base checksums node_file expected actual archive node_dir
   arch="$(uname -m)"
   case "$arch" in
@@ -188,15 +194,15 @@ ensure_node() {
     *) echo "Unsupported macOS architecture: $arch" >&2; exit 1 ;;
   esac
   if [[ "$BABEL_AGENT_OS_NETWORK" == global ]]; then
-    base="https://nodejs.org/dist/latest-v20.x"
+    base="https://nodejs.org/dist/latest-v22.x"
   else
-    base="https://cdn.npmmirror.com/binaries/node/latest-v20.x"
+    base="https://cdn.npmmirror.com/binaries/node/latest-v22.x"
   fi
   mkdir -p "$RUNTIME_DIR/node"
   checksums="$(/usr/bin/curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 30 --max-time 180 "$base/SHASUMS256.txt")"
   node_file="$(printf '%s\n' "$checksums" | awk -v suffix="darwin-${node_arch}.tar.gz" '$2 ~ suffix "\$" {print $2; exit}')"
   expected="$(printf '%s\n' "$checksums" | awk -v file="$node_file" '$2 == file {print $1; exit}')"
-  [[ -n "$node_file" && -n "$expected" ]] || { echo "Could not resolve Node.js 20 archive." >&2; exit 1; }
+  [[ -n "$node_file" && -n "$expected" ]] || { echo "Could not resolve Node.js 22 archive." >&2; exit 1; }
   archive="$RUNTIME_DIR/node/$node_file"
   /usr/bin/curl -fL --retry 3 --retry-delay 2 --connect-timeout 30 --max-time 180 \
     "$base/$node_file" -o "$archive"
