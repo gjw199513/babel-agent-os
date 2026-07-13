@@ -120,12 +120,12 @@ install_frontend_dependencies() {
     cd "$UI_DIR"
     echo "npm registry: $registry"
     echo "npm is downloading and unpacking frontend packages; progress will appear below. This may take a few minutes on the first run."
-    if npm ci --no-audit --no-fund --progress=true --loglevel=info --replace-registry-host=always --registry "$registry"; then
+    if npm ci --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=5 --fetch-retry-factor=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=30000 --registry "$registry"; then
       exit 0
     fi
     echo "npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile..." >&2
     echo "npm is retrying with the project package manifest; progress will appear below."
-    npm install --no-package-lock --no-audit --no-fund --progress=true --loglevel=info --replace-registry-host=always --registry "$registry"
+    npm install --no-package-lock --no-audit --no-fund --prefer-offline --progress=true --loglevel=info --replace-registry-host=always --maxsockets=4 --fetch-retries=5 --fetch-retry-factor=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=30000 --registry "$registry"
   )
 }
 
