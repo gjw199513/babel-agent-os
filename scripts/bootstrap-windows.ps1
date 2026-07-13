@@ -67,6 +67,7 @@ function Configure-Network {
         Remove-Item Env:GIT_CONFIG_KEY_0 -ErrorAction SilentlyContinue
         Remove-Item Env:GIT_CONFIG_VALUE_0 -ErrorAction SilentlyContinue
         Write-Host 'Network: international endpoints available; using native Git, PyPI, npm and Hugging Face.'
+        Write-Host 'Sources: Node.js=nodejs.org | PyPI=pypi.org | npm=registry.npmjs.org | models=huggingface.co'
     } else {
         $env:BABEL_AGENT_OS_NETWORK = 'cn'
         $env:UV_DEFAULT_INDEX = 'https://mirrors.cloud.tencent.com/pypi/simple/'
@@ -78,6 +79,7 @@ function Configure-Network {
         $env:GIT_CONFIG_KEY_0 = 'url.https://ghfast.top/https://github.com/.insteadOf'
         $env:GIT_CONFIG_VALUE_0 = 'https://github.com/'
         Write-Host 'Network: international endpoints unavailable; using Tencent PyPI, ghfast.top, npmmirror and hf-mirror.'
+        Write-Host 'Sources: Node.js=cdn.npmmirror.com | PyPI=mirrors.cloud.tencent.com | npm=registry.npmmirror.com | models=hf-mirror.com'
     }
     $env:HF_HUB_DISABLE_TELEMETRY = '1'
 }
@@ -170,7 +172,9 @@ function Ensure-Node {
     $expected = $parts[0]
     $nodeFile = $parts[1]
     $archive = Join-Path $nodeRoot $nodeFile
+    Write-Host 'Downloading Node.js archive...'
     Invoke-WebRequest -UseBasicParsing -Uri "$base/$nodeFile" -OutFile $archive -TimeoutSec 180
+    Write-Host 'Node.js archive downloaded.'
     $actual = (Get-FileHash -Algorithm SHA256 $archive).Hash.ToLowerInvariant()
     if ($actual -ne $expected.ToLowerInvariant()) { throw 'Node.js checksum verification failed.' }
     Expand-Archive -Path $archive -DestinationPath $nodeRoot -Force
@@ -194,6 +198,7 @@ function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string]$Reg
     $exitCode = 1
     for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
         Write-Host "Installing frontend dependencies (attempt $attempt/$Attempts)..."
+        Write-Host "npm registry: $Registry"
         & $Npm ci --prefix $UiDir --no-audit --no-fund --loglevel=error --registry $Registry
         $exitCode = $LASTEXITCODE
         if ($exitCode -eq 0) { return }

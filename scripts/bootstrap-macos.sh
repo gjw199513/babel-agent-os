@@ -74,6 +74,7 @@ configure_network() {
     unset UV_DEFAULT_INDEX UV_INDEX_URL UV_PYTHON_INSTALL_MIRROR NPM_CONFIG_REGISTRY HF_ENDPOINT
     unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
     echo "Network: international endpoints available; using native Git, PyPI, npm and Hugging Face."
+    echo "Sources: Node.js=nodejs.org | PyPI=pypi.org | npm=registry.npmjs.org | models=huggingface.co"
   else
     export BABEL_AGENT_OS_NETWORK=cn
     export UV_DEFAULT_INDEX="https://mirrors.cloud.tencent.com/pypi/simple/"
@@ -85,6 +86,7 @@ configure_network() {
     export GIT_CONFIG_KEY_0='url.https://ghfast.top/https://github.com/.insteadOf'
     export GIT_CONFIG_VALUE_0='https://github.com/'
     echo "Network: international endpoints unavailable; using Tencent PyPI, ghfast.top, npmmirror and hf-mirror."
+    echo "Sources: Node.js=cdn.npmmirror.com | PyPI=mirrors.cloud.tencent.com | npm=registry.npmmirror.com | models=hf-mirror.com"
   fi
   export HF_HUB_DISABLE_TELEMETRY=1
 }
@@ -116,6 +118,7 @@ install_frontend_dependencies() {
   local registry="${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}"
   (
     cd "$UI_DIR"
+    echo "npm registry: $registry"
     if npm ci --no-audit --no-fund --loglevel=error --registry "$registry"; then
       exit 0
     fi
@@ -204,8 +207,10 @@ ensure_node() {
   expected="$(printf '%s\n' "$checksums" | awk -v file="$node_file" '$2 == file {print $1; exit}')"
   [[ -n "$node_file" && -n "$expected" ]] || { echo "Could not resolve Node.js 22 archive." >&2; exit 1; }
   archive="$RUNTIME_DIR/node/$node_file"
-  /usr/bin/curl -fL --retry 3 --retry-delay 2 --connect-timeout 30 --max-time 180 \
+  echo "Downloading Node.js archive..."
+  /usr/bin/curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 30 --max-time 180 \
     "$base/$node_file" -o "$archive"
+  echo "Node.js archive downloaded."
   actual="$(shasum -a 256 "$archive" | awk '{print $1}')"
   [[ "$actual" == "$expected" ]] || { echo "Node.js checksum verification failed." >&2; exit 1; }
   tar -xzf "$archive" -C "$RUNTIME_DIR/node"
