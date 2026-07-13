@@ -110,6 +110,18 @@ export_locked_requirements() {
     --output-file "$RUNTIME_DIR/api-requirements.txt" >/dev/null
 }
 
+install_frontend_dependencies() {
+  local registry="${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}"
+  (
+    cd "$UI_DIR"
+    if npm ci --no-audit --no-fund --registry "$registry"; then
+      exit 0
+    fi
+    echo "npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile..." >&2
+    npm install --no-package-lock --no-audit --no-fund --registry "$registry"
+  )
+}
+
 install_uv_from_release() {
   local arch asset release_base latest_url version archive extract_dir uv_path
   arch="$(uname -m)"
@@ -273,7 +285,7 @@ prepare_environment() {
     uv pip sync --python "$venv_python" --default-index "$python_index" "$requirements_file"
   if [[ ! -x "$UI_DIR/node_modules/.bin/vite" ]]; then
     run_with_retry "Installing frontend dependencies" 3 \
-      npm ci --registry "${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}"
+      install_frontend_dependencies
   else
     echo "Frontend dependencies already installed; skipping npm ci."
   fi

@@ -186,6 +186,27 @@ function Ensure-EnvLine([string]$File, [string]$Key, [string]$Value) {
     }
 }
 
+function Install-FrontendDependencies([string]$Npm, [string]$UiDir, [string]$Registry, [int]$Attempts = 3) {
+    $exitCode = 1
+    for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+        Write-Host "Installing frontend dependencies (attempt $attempt/$Attempts)..."
+        & $Npm ci --prefix $UiDir --no-audit --no-fund --registry $Registry
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -eq 0) { return }
+
+        Write-Host 'npm ci could not use package-lock.json; falling back to npm install without rewriting the lockfile.' -ForegroundColor Yellow
+        & $Npm install --prefix $UiDir --no-package-lock --no-audit --no-fund --registry $Registry
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -eq 0) { return }
+
+        if ($attempt -lt $Attempts) {
+            Write-Host "Frontend dependency installation failed with exit code $exitCode; retrying..." -ForegroundColor Yellow
+            Start-Sleep -Seconds ([Math]::Min(5 * $attempt, 15))
+        }
+    }
+    throw "Frontend dependency installation failed after $Attempts attempts (exit code $exitCode)."
+}
+
 function Set-EnvLine([string]$File, [string]$Key, [string]$Value) {
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     if (-not (Test-Path $File)) { [IO.File]::WriteAllText($File, "", $utf8NoBom) }
@@ -269,7 +290,7 @@ function Prepare-Environment([string]$Uv, [string]$Npm) {
     if (-not (Test-Path (Join-Path $UiDir 'node_modules\.bin\vite.cmd'))) {
         $registry = $env:NPM_CONFIG_REGISTRY
         if (-not $registry) { $registry = 'https://registry.npmjs.org' }
-        Invoke-NativeWithRetry $Npm @('ci', '--prefix', $UiDir, '--registry', $registry) 'Installing frontend dependencies' 3
+        Install-FrontendDependencies $Npm $UiDir $registry 3
     } else {
         Write-Host 'Frontend dependencies already installed; skipping npm ci.'
     }
