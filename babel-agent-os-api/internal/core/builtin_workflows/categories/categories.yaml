@@ -1,0 +1,20 @@
+- category: general
+  name: 通用
+
+- category: customer_service
+  name: 客服
+
+- category: data_analysis
+  name: 数据分析
+
+- category: content_generation
+  name: 内容生成
+
+- category: knowledge_assistant
+  name: 知识库助手
+
+- category: code_assistant
+  name: 代码助手
+
+- category: creative_writing
+  name: 创意写作

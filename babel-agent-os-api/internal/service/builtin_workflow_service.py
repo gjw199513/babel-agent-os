@@ -17,9 +17,37 @@ from internal.exception import NotFoundException
 from internal.model.workflow import Workflow
 from pkg.sqlalchemy import SQLAlchemy
 from .base_service import BaseService
-from ..core.builtin_workflows.builtin_workflow_manager import BuiltinWorkflowManager
-from ..core.builtin_workflows.entities.builtin_workflow_entity import BuiltinWorkflowEntity
 from ..model import Account
+
+try:
+    from ..core.builtin_workflows.builtin_workflow_manager import BuiltinWorkflowManager
+    from ..core.builtin_workflows.entities.builtin_workflow_entity import BuiltinWorkflowEntity
+except ModuleNotFoundError as exc:
+    # The public distribution intentionally omits built-in workflow templates.
+    # Keep the service importable so the rest of the API can start without them.
+    if not (exc.name or "").startswith("internal.core.builtin_workflows"):
+        raise
+
+    class BuiltinWorkflowManager:
+        """No-op manager used when workflow templates are not distributed."""
+
+        def get_categories(self):
+            return []
+
+        def get_builtin_workflows(self):
+            return []
+
+        def get_builtin_workflow(self, builtin_workflow_id):
+            return None
+
+    class BuiltinWorkflowEntity:
+        """Type placeholder for the optional workflow package."""
+
+        pass
+
+    BUILTIN_WORKFLOWS_AVAILABLE = False
+else:
+    BUILTIN_WORKFLOWS_AVAILABLE = True
 
 
 @inject
@@ -29,16 +57,23 @@ class BuiltinWorkflowService(BaseService):
     db: SQLAlchemy
     builtin_workflow_manager: BuiltinWorkflowManager
 
+    def _ensure_available(self):
+        if not BUILTIN_WORKFLOWS_AVAILABLE:
+            raise NotFoundException("内置工作流未包含在当前公开版本中")
+
     def get_categories(self) -> List[CategoryEntity]:
         """获取内置工作流分类列表"""
+        self._ensure_available()
         return self.builtin_workflow_manager.get_categories()
 
     def get_builtin_workflows(self) -> List[BuiltinWorkflowEntity]:
         """获取内置工作流列表"""
+        self._ensure_available()
         return self.builtin_workflow_manager.get_builtin_workflows()
 
     def add_builtin_workflow_to_space(self, builtin_workflow_id: str, account: Account) -> Workflow:
         """添加内置工作流到工作区"""
+        self._ensure_available()
         # 1.获取内置工作流
         workflow_entity = self.builtin_workflow_manager.get_builtin_workflow(builtin_workflow_id)
         if not workflow_entity:

@@ -1,0 +1,85 @@
+id: babel-agent-os-demo
+name: Babel Agent OS 示例工作流
+tool_call_name: babel_agent_os_demo
+category: general
+description: 使用一个输入和一个模型节点完成基础文本处理的公开示例。
+nodes:
+  - id: start
+    title: 开始
+    inputs:
+      - name: input
+        type: string
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 输入需要处理的文本
+    position:
+      x: 32
+      y: 220
+    node_type: start
+    description: 工作流的起点节点。
+  - id: model
+    title: 大语言模型
+    inputs:
+      - name: input
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: start
+            ref_var_name: input
+        required: true
+        description: ''
+    prompt: '请处理下面的文本，并用清晰简洁的方式回答：{{input}}'
+    outputs:
+      - name: output
+        type: string
+        value:
+          type: generated
+          content: null
+        required: true
+        description: 模型输出
+    position:
+      x: 360
+      y: 220
+    node_type: llm
+    description: 调用配置的大语言模型处理输入。
+    output_parser: none
+    language_model_config:
+      model: deepseek-chat
+      provider: deepseek
+      parameters:
+        top_p: 0.85
+        max_tokens: 2048
+        temperature: 0.5
+  - id: end
+    title: 结束
+    outputs:
+      - name: result
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: model
+            ref_var_name: output
+        required: true
+        description: 最终结果
+    position:
+      x: 720
+      y: 220
+    node_type: end
+    description: 工作流的结束节点。
+edges:
+  - id: start-model
+    source: start
+    target: model
+    source_type: start
+    target_type: llm
+    source_handle_id: null
+  - id: model-end
+    source: model
+    target: end
+    source_type: llm
+    target_type: end
+    source_handle_id: null
