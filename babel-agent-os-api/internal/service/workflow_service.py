@@ -45,6 +45,8 @@ from internal.core.workflow.nodes import (
     TemplateTransformNodeData,
     ToolNodeData,
     QuestionClassifierNodeData,
+    ParameterExtractorNodeData,
+    VariableAssignerNodeData,
     IterationNodeData,
     IterationContainerNodeData,
     IterationStartNodeData,
@@ -3224,6 +3226,8 @@ class WorkflowService(BaseService):
             NodeType.HTTP_REQUEST: HttpRequestNodeData,
             # 添加意图识别类型节点
             NodeType.QUESTION_CLASSIFIER: QuestionClassifierNodeData,
+            NodeType.PARAMETER_EXTRACTOR: ParameterExtractorNodeData,
+            NodeType.VARIABLE_ASSIGNER: VariableAssignerNodeData,
             # 添加条件分支类型节点
             NodeType.IFELSE: IfElseNodeData,
             # 添加迭代类型节点
@@ -3314,7 +3318,11 @@ class WorkflowService(BaseService):
                         node_data.termination_conditions = []
                     if not hasattr(node_data, 'max_loops') or node_data.max_loops is None or node_data.max_loops < 1:
                         node_data.max_loops = 100
-                elif node_data.node_type == NodeType.LLM:
+                elif node_data.node_type in {
+                    NodeType.LLM,
+                    NodeType.QUESTION_CLASSIFIER,
+                    NodeType.PARAMETER_EXTRACTOR,
+                }:
                     prompt_reference, referenced_prompt = self.prompt_service.normalize_reference(
                         node_data.prompt_reference,
                         account,

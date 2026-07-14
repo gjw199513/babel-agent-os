@@ -87,6 +87,8 @@ class WorkflowConfig(BaseModel):
             ToolNodeData,
             # 新增意图识别类型数据与当前项目扩展节点
             QuestionClassifierNodeData,
+            ParameterExtractorNodeData,
+            VariableAssignerNodeData,
             IterationNodeData,
             IterationContainerNodeData,
             IterationStartNodeData,
@@ -113,6 +115,8 @@ class WorkflowConfig(BaseModel):
             NodeType.HTTP_REQUEST: HttpRequestNodeData,
             # 新增意图识别类与当前项目扩展节点
             NodeType.QUESTION_CLASSIFIER: QuestionClassifierNodeData,
+            NodeType.PARAMETER_EXTRACTOR: ParameterExtractorNodeData,
+            NodeType.VARIABLE_ASSIGNER: VariableAssignerNodeData,
             NodeType.ITERATION: IterationNodeData,
             NodeType.ITERATION_CONTAINER: IterationContainerNodeData,
             NodeType.ITERATION_START: IterationStartNodeData,

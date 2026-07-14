@@ -7,6 +7,7 @@ import re
 import tempfile
 import time
 import zipfile
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, cast
@@ -2898,8 +2899,13 @@ class SpecToGraphService(BaseService):
                 continue
             node_id = str(item.get("node_id", ""))
             refs = [*item.get("upstream", []), *item.get("downstream", [])]
-            has_io = bool(item.get("outputs")) and (
-                item.get("workflow_node_type") == "start" or bool(item.get("inputs"))
+            node_type = item.get("workflow_node_type")
+            has_io = (
+                node_type in {"question_classifier", "ifelse"}
+                and bool(item.get("inputs"))
+            ) or (
+                bool(item.get("outputs"))
+                and (node_type == "start" or bool(item.get("inputs")))
             )
             if not has_io or any(str(ref) not in node_by_id for ref in refs):
                 broken_nodes.append(node_id)
@@ -2952,15 +2958,28 @@ class SpecToGraphService(BaseService):
                 )
             elif node_type == "dataset_retrieval":
                 invalid = invalid or not bool(implementation.get("dataset_ids"))
+            elif node_type == "parameter_extractor":
+                invalid = invalid or not isinstance(implementation.get("parameters"), list) or not implementation.get("parameters")
+            elif node_type == "variable_assigner":
+                invalid = invalid or not isinstance(implementation.get("assignments"), list) or not implementation.get("assignments")
             elif node_type in {"loop_container", "iteration_container"}:
                 body_steps = implementation.get("body_steps")
                 invalid = invalid or not isinstance(body_steps, list) or not body_steps
                 if isinstance(body_steps, list):
-                    invalid = invalid or any(
-                        validate_code_implementation(_clean_text(step.get("code")))
-                        for step in body_steps
-                        if isinstance(step, dict)
-                    )
+                    for step in body_steps:
+                        if not isinstance(step, dict):
+                            invalid = True
+                            continue
+                        if step.get("type") == "llm":
+                            invalid = invalid or not _clean_text(
+                                step.get("prompt") or step.get("instruction")
+                            )
+                        else:
+                            invalid = invalid or bool(
+                                validate_code_implementation(
+                                    _clean_text(step.get("code"))
+                                )
+                            )
             elif node_type == "human_in_loop":
                 invalid = invalid or not _clean_text(implementation.get("prompt"))
             if invalid:
@@ -3035,6 +3054,10 @@ class SpecToGraphService(BaseService):
             ):
                 invalid_draft_nodes.append(_clean_text(item.get("id")))
             elif node_type == "dataset_retrieval" and not item.get("dataset_ids"):
+                invalid_draft_nodes.append(_clean_text(item.get("id")))
+            elif node_type == "parameter_extractor" and not item.get("parameters"):
+                invalid_draft_nodes.append(_clean_text(item.get("id")))
+            elif node_type == "variable_assigner" and not item.get("assignments"):
                 invalid_draft_nodes.append(_clean_text(item.get("id")))
         # Local loop/iteration canvases are persisted as child workflow nodes.
         # Therefore a valid DSL can legitimately contain more draft nodes than
@@ -3184,6 +3207,18 @@ class SpecToGraphService(BaseService):
             }, "failed"
 
     def _build_node_summaries(self, spec: dict[str, Any]) -> list[dict[str, Any]]:
+        """Compile summaries and preserve explicit multi-path semantics.
+
+        The ordinary compiler still owns node creation.  A small structural
+        pass then rewires a natural-language branch declaration into the same
+        first-class conditional/classifier/aggregation graph that the runtime
+        already supports.  This keeps the generated Graph a compiler product;
+        callers never patch the resulting nodes or edges themselves.
+        """
+        summaries = self._build_linear_node_summaries(spec)
+        return self._apply_declared_branch_structure(summaries)
+
+    def _build_linear_node_summaries(self, spec: dict[str, Any]) -> list[dict[str, Any]]:
         is_word_flow = _is_word_to_markdown_request("", spec)
         detail_answers = spec.get("execution_details", {})
         nodes = [
@@ -3229,6 +3264,28 @@ class SpecToGraphService(BaseService):
             if is_word_flow
             else spec["key_steps"]
         )
+        # Dify marketplace workflows often describe one branch as a compact
+        # chain such as "code node prepares context -> LLM drafts reply".
+        # Preserve that executable topology instead of letting the first
+        # classifier match the whole sentence as one generic LLM node.
+        expanded_steps: list[str] = []
+        for step in steps:
+            parts = re.split(
+                r"\s*(?:->|→|⟶|再由|然后由|随后由)\s*",
+                _clean_text(step),
+                maxsplit=1,
+            )
+            if len(parts) == 2 and re.search(
+                r"(代码|脚本|清洗|解析|转换|整理)", parts[0], re.IGNORECASE
+            ) and re.search(
+                r"(大模型|语言模型|\bLLM\b|模型节点|调用模型)",
+                parts[1],
+                re.IGNORECASE,
+            ):
+                expanded_steps.extend([parts[0].strip(), parts[1].strip()])
+            else:
+                expanded_steps.append(_clean_text(step))
+        steps = expanded_steps
         for index, step in enumerate(steps, start=1):
             classified_type = self._classify_step(step)
             if re.search(r"(?:迭代|遍历|逐项|每个|批量处理)", step, flags=re.IGNORECASE):
@@ -3283,6 +3340,8 @@ class SpecToGraphService(BaseService):
             annotation = f"职责：{step}"
             node_status = "generated"
             implementation: dict[str, Any]
+            summary_inputs = ["input" if previous_id == "n_start" else "output"]
+            summary_outputs = ["output"]
             if is_word_flow and index == 1:
                 node_type = "code"
                 implementation, node_status = self._build_code_node_implementation(
@@ -3319,6 +3378,44 @@ class SpecToGraphService(BaseService):
                     document_extract_code(), input_type="file", output_type="string"
                 )
                 annotation = "使用已安装的 unstructured 完成真实文档内容抽取。"
+            elif classified_type == "parameter_extractor":
+                parameter_specs = self._build_parameter_extractor_specs(step)
+                implementation = {
+                    "type": "parameter_extractor",
+                    "instruction": step,
+                    "parameters": parameter_specs,
+                }
+                summary_outputs = [item["name"] for item in parameter_specs]
+                annotation = "使用模型节点把上游文本解析为声明字段，供迭代、条件和后续节点引用。"
+            elif classified_type == "variable_assigner":
+                assignment_specs = self._build_variable_assigner_specs(step)
+                implementation = {
+                    "type": "variable_assigner",
+                    "assignments": assignment_specs,
+                }
+                summary_outputs = [item["name"] for item in assignment_specs]
+                annotation = "把上游引用物化为命名变量，供后续节点稳定引用。"
+            elif classified_type == "question_classifier":
+                implementation = {"type": "question_classifier", "classes": []}
+                summary_outputs = []
+                annotation = "使用意图识别节点把输入分流到已声明的业务分支。"
+            elif classified_type == "ifelse":
+                implementation = {"type": "ifelse", "conditions": []}
+                summary_outputs = []
+                annotation = "使用 IF/ELSE 条件节点按输入选择执行分支。"
+            elif classified_type == "variable_aggregator":
+                implementation = {"type": "variable_aggregator", "enable_grouping": False}
+                annotation = "使用变量聚合器合并多路分支结果，保留第一个可用值。"
+            elif classified_type == "template_transform":
+                implementation = {"type": "template_transform", "template": "{{ input }}"}
+                annotation = "使用模板转换节点输出稳定的文本格式。"
+            elif classified_type == "http_request":
+                implementation = {
+                    "type": "http_request",
+                    "url": "https://example.invalid/placeholder",
+                    "method": "get",
+                }
+                annotation = "使用 HTTP 请求节点调用已声明的接口。"
             elif classified_type == "code":
                 implementation, node_status = self._build_code_node_implementation(
                     json_transform_code(step), output_type="object"
@@ -3342,6 +3439,13 @@ class SpecToGraphService(BaseService):
                 }
                 annotation = "当前工作流内循环体；循环体不能再嵌套循环，可按 score 选择最佳结果。"
             elif classified_type == "iteration_container":
+                iteration_uses_model = bool(
+                    re.search(
+                        r"(大模型|语言模型|\bLLM\b|模型节点|调用模型|生成正文|生成内容|生成文本|写作|改写|润色)",
+                        step,
+                        re.IGNORECASE,
+                    )
+                )
                 implementation = {
                     "type": "iteration_container",
                     "parallelism": 1,
@@ -3349,10 +3453,27 @@ class SpecToGraphService(BaseService):
                     "body_steps": [{
                         "id": "item_handler",
                         "title": "逐项处理",
-                        "code": loop_candidate_code(step),
+                        "type": "llm" if iteration_uses_model else "code",
+                        "instruction": step,
+                        "prompt": (
+                            "你正在执行迭代体步骤：{step}\n"
+                            "请根据当前章节对象生成该章节的完整正文，保持章节标题和叙事上下文，"
+                            "只输出章节正文，不要输出解释。\n\n"
+                            "当前章节：{{ item }}\n当前章节序号：{{ index }}"
+                        ).format(step=step)
+                        if iteration_uses_model
+                        else "",
+                        "code": loop_candidate_code(step)
+                        if not iteration_uses_model
+                        else "",
                     }],
                 }
-                annotation = "当前工作流内迭代体；对输入列表逐项执行本地子画布，子画布不能再嵌套循环或迭代。"
+                annotation = (
+                    "当前工作流内迭代体；每个章节进入独立模型子节点生成正文，"
+                    "子画布不能再嵌套循环或迭代。"
+                    if iteration_uses_model
+                    else "当前工作流内迭代体；对输入列表逐项执行本地子画布，子画布不能再嵌套循环或迭代。"
+                )
             elif classified_type == "tool":
                 implementation = {
                     "type": "tool",
@@ -3378,8 +3499,8 @@ class SpecToGraphService(BaseService):
                     "node_type": node_type,
                     "workflow_node_type": node_type,
                     "responsibility": step,
-                    "inputs": ["input" if previous_id == "n_start" else "output"],
-                    "outputs": ["output"],
+                    "inputs": summary_inputs,
+                    "outputs": summary_outputs,
                     "upstream": [previous_id],
                     "downstream": [],
                     "status": node_status,
@@ -3420,11 +3541,366 @@ class SpecToGraphService(BaseService):
         nodes[-2]["downstream"].append("n_end")
         return nodes
 
+    @staticmethod
+    def _apply_declared_branch_structure(
+        nodes: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Turn an explicit natural-language branch block into a DAG.
+
+        The accepted conversational form is intentionally plain language:
+        one classifier/condition step, two immediately following branch
+        steps, and a later "variable aggregator"/"merge" step.  The model is
+        free to phrase the steps naturally; the compiler only recognizes the
+        already declared structure and assigns stable runtime handles.
+        """
+        gate_index = next(
+            (
+                index
+                for index, item in enumerate(nodes)
+                if item.get("workflow_node_type") in {"ifelse", "question_classifier"}
+                and index > 0
+                and index + 2 < len(nodes)
+                and nodes[index + 1].get("workflow_node_type") not in {"end"}
+                and nodes[index + 2].get("workflow_node_type") not in {"end"}
+            ),
+            None,
+        )
+        if gate_index is None:
+            return nodes
+
+        gate = nodes[gate_index]
+        if gate.get("workflow_node_type") == "question_classifier":
+            return SpecToGraphService._apply_question_classifier_branch_structure(
+                nodes, gate_index
+            )
+        branch_one = nodes[gate_index + 1]
+        join_types = {"variable_aggregator", "template_transform", "code"}
+        immediate_join = nodes[gate_index + 2]
+        compressed_branch_text = branch_one.get("responsibility", "")
+        has_compressed_branches = bool(
+            re.search(
+                r"(或|分别|两个分支|无背景|本地化|通用|有国家|国家信息)",
+                compressed_branch_text,
+            )
+        )
+        if (
+            immediate_join.get("workflow_node_type") in join_types
+            and has_compressed_branches
+        ):
+            # Gemma may summarize two semantically distinct paths into one
+            # sentence (for example, "use the general or localized expert
+            # suggestion"). Materialize the second path here so the final
+            # graph still has two executable branches and an explicit join.
+            join_index = gate_index + 2
+            branch_two = {
+                **branch_one,
+                "node_id": f"{branch_one['node_id']}_branch_2",
+                "node_name": f"{branch_one.get('node_name', '分支处理')}（第二分支）",
+                "responsibility": f"{compressed_branch_text}（第二分支）",
+                "upstream": [],
+                "downstream": [],
+                "todo": list(branch_one.get("todo", [])),
+                "implementation": dict(branch_one.get("implementation", {})),
+            }
+            nodes.insert(join_index, branch_two)
+            join_index += 1
+        else:
+            branch_two = nodes[gate_index + 2]
+            join_index = next(
+                (
+                    index
+                    for index in range(gate_index + 3, len(nodes))
+                    if nodes[index].get("workflow_node_type") in join_types
+                ),
+                None,
+            )
+        if join_index is None:
+            return nodes
+        join = nodes[join_index]
+
+        previous_id = gate.get("upstream", [""])[0]
+        if not previous_id:
+            return nodes
+        gate_handle = str(uuid4())
+        else_handle = str(uuid4())
+        gate_type = gate.get("workflow_node_type")
+        gate["downstream"] = [branch_one["node_id"], branch_two["node_id"]]
+        gate["branch_handle_by_target"] = {
+            branch_one["node_id"]: gate_handle,
+            branch_two["node_id"]: else_handle,
+        }
+        gate["implementation"] = {
+            "type": gate_type,
+            "input_name": "query" if gate_type == "question_classifier" else "input",
+            "classes": [
+                {
+                    "query": branch_one.get("responsibility", "第一分支"),
+                    "label": "branch_1",
+                    "branch_type": "if",
+                    "source_handle_id": gate_handle,
+                },
+                {
+                    "query": branch_two.get("responsibility", "第二分支"),
+                    "label": "branch_2",
+                    "branch_type": "else",
+                    "source_handle_id": else_handle,
+                },
+            ],
+            "else_source_handle_id": else_handle,
+            "conditions": [
+                {
+                    "variable_name": "input",
+                    "condition_type": (
+                        "is_empty"
+                        if re.search(r"(为空|没有|缺失|未提供)", gate.get("responsibility", ""))
+                        else "is_not_empty"
+                    ),
+                    "value": "",
+                    "operator": "and",
+                    "branch_type": "if",
+                    "source_handle_id": gate_handle,
+                }
+            ],
+        }
+        branch_one["upstream"] = [gate["node_id"]]
+        branch_two["upstream"] = [gate["node_id"]]
+        branch_one["branch_input_source"] = previous_id
+        branch_two["branch_input_source"] = previous_id
+        branch_one["downstream"] = [join["node_id"]]
+        branch_two["downstream"] = [join["node_id"]]
+        join["upstream"] = [branch_one["node_id"], branch_two["node_id"]]
+        for item in nodes:
+            if item["node_id"] in {
+                join["node_id"],
+                branch_one["node_id"],
+                branch_two["node_id"],
+            }:
+                continue
+            if join["node_id"] in item.get("downstream", []):
+                item["downstream"] = [
+                    value for value in item["downstream"] if value != join["node_id"]
+                ]
+        return nodes
+
+    @staticmethod
+    def _apply_question_classifier_branch_structure(
+        nodes: list[dict[str, Any]],
+        gate_index: int,
+    ) -> list[dict[str, Any]]:
+        """Compile a classifier into labelled multi-node branch paths.
+
+        Marketplace workflows commonly put more than one node in each
+        classifier path (for example, retrieve ticket context and then draft
+        a reply).  The natural-language compiler keeps those nodes grouped by
+        the explicit branch labels in the user's description and connects
+        every path to the first declared merge node.
+        """
+        gate = nodes[gate_index]
+        join_types = {"variable_aggregator", "template_transform"}
+        join_index = next(
+            (
+                index
+                for index in range(gate_index + 1, len(nodes))
+                if nodes[index].get("workflow_node_type") in join_types
+            ),
+            None,
+        )
+        if join_index is None:
+            return nodes
+
+        candidates = nodes[gate_index + 1 : join_index]
+        groups: dict[str, list[dict[str, Any]]] = {}
+        current_label = ""
+        label_patterns = [
+            ("return", r"(退货|退款|退换|售后)"),
+            ("account", r"(账户|账号|登录|密码)"),
+            ("product", r"(产品|商品|使用|安装|功能|技术)"),
+            ("billing", r"(账单|付款|支付|发票)"),
+            ("other", r"(其他|无法分类|通用|兜底)"),
+        ]
+        for item in candidates:
+            responsibility = str(item.get("responsibility", ""))
+            label = next(
+                (
+                    alias
+                    for alias, pattern in label_patterns
+                    if re.search(pattern, responsibility, flags=re.IGNORECASE)
+                ),
+                "",
+            )
+            if not label:
+                marker = re.search(
+                    r"([^\s：:，,。]{1,16})(?:类|分类|分支|路径)",
+                    responsibility,
+                )
+                if marker:
+                    label = marker.group(1)
+            if label:
+                current_label = label
+            if not current_label:
+                current_label = f"branch_{len(groups) + 1}"
+            groups.setdefault(current_label, []).append(item)
+
+        generic_branch_block = any(
+            re.search(r"(各分支|每个分支|分别|四个路径|多个路径)", str(item.get("responsibility", "")))
+            for item in candidates
+        )
+        declared_labels: list[str] = []
+        for alias, pattern in label_patterns:
+            if re.search(pattern, str(gate.get("responsibility", "")), flags=re.IGNORECASE):
+                declared_labels.append(alias)
+        if generic_branch_block and len(declared_labels) >= 3 and len(candidates) >= 2:
+            # Gemma often compresses a repeated branch chain into two generic
+            # steps ("each path prepares context" and "each path drafts").
+            # Expand that declared sequence into one independent path per
+            # classifier class while retaining the compiler as the owner of
+            # all generated node IDs and edges.
+            expanded_groups: dict[str, list[dict[str, Any]]] = {}
+            for branch_index, label in enumerate(declared_labels, start=1):
+                branch_nodes: list[dict[str, Any]] = []
+                for item_index, item in enumerate(candidates, start=1):
+                    if branch_index == 1:
+                        branch_node = item
+                    else:
+                        branch_node = deepcopy(item)
+                        branch_node["node_id"] = f"{item['node_id']}_{label}_{item_index}"
+                    branch_node["node_name"] = (
+                        f"{branch_node.get('node_name', '分支节点')}（{label}类分支）"
+                    )
+                    branch_node["responsibility"] = (
+                        f"{label}类分支：{branch_node.get('responsibility', '')}"
+                    )
+                    branch_nodes.append(branch_node)
+                expanded_groups[label] = branch_nodes
+            nodes[gate_index + 1 : join_index] = [
+                item for branch_nodes in expanded_groups.values() for item in branch_nodes
+            ]
+            groups = expanded_groups
+            join_index = gate_index + 1 + sum(len(item) for item in groups.values())
+            join = nodes[join_index]
+
+        if len(groups) < 3:
+            return nodes
+
+        join = nodes[join_index]
+        previous_id = gate.get("upstream", [""])[0]
+        if not previous_id:
+            return nodes
+
+        branch_handle_by_first_node: dict[str, str] = {}
+        branch_classes: list[dict[str, Any]] = []
+        terminal_ids: list[str] = []
+        first_ids: list[str] = []
+        for group_index, (label, branch_nodes) in enumerate(groups.items(), start=1):
+            handle = str(uuid4())
+            first_ids.append(branch_nodes[0]["node_id"])
+            branch_handle_by_first_node[branch_nodes[0]["node_id"]] = handle
+            branch_classes.append(
+                {
+                    "query": f"{label}类工单或请求",
+                    "label": label,
+                    "branch_type": "class",
+                    "source_handle_id": handle,
+                }
+            )
+            for node_index, item in enumerate(branch_nodes):
+                item["upstream"] = [
+                    gate["node_id"] if node_index == 0 else branch_nodes[node_index - 1]["node_id"]
+                ]
+                item["downstream"] = [
+                    join["node_id"]
+                    if node_index == len(branch_nodes) - 1
+                    else branch_nodes[node_index + 1]["node_id"]
+                ]
+                item.pop("branch_input_source", None)
+                if node_index == 0:
+                    item["branch_input_source"] = previous_id
+            terminal_ids.append(branch_nodes[-1]["node_id"])
+
+        gate["downstream"] = first_ids
+        gate["branch_handle_by_target"] = branch_handle_by_first_node
+        gate["implementation"] = {
+            "type": "question_classifier",
+            "input_name": "query",
+            "classes": branch_classes,
+        }
+        join["upstream"] = terminal_ids
+        branch_node_ids = {
+            item["node_id"] for branch_nodes in groups.values() for item in branch_nodes
+        }
+        for item in nodes:
+            if item["node_id"] in branch_node_ids or item["node_id"] == join["node_id"]:
+                continue
+            if join["node_id"] in item.get("downstream", []):
+                item["downstream"] = [
+                    value for value in item["downstream"] if value != join["node_id"]
+                ]
+        return nodes
+
     def _classify_step(self, step: str) -> str:
         for node_type, pattern in NODE_CLASSIFICATION_RULES:
             if re.search(pattern, step, flags=re.IGNORECASE):
                 return node_type
         return "llm"
+
+    @staticmethod
+    def _build_parameter_extractor_specs(step: str) -> list[dict[str, Any]]:
+        """Derive a small declared schema from the natural-language step.
+
+        The model node remains responsible for extraction at runtime.  This
+        deterministic compiler only chooses the declared output contract so a
+        Dify-style ``LLM -> structured JSON -> iteration`` description does
+        not collapse into a generic code node.
+        """
+        if re.search(r"(章节|chapter)", step, flags=re.IGNORECASE):
+            return [{
+                "name": "chapters",
+                "type": "array[object]",
+                "description": "按顺序排列的章节对象列表",
+                "required": True,
+            }]
+        if re.search(r"(列表|清单|数组|items?)", step, flags=re.IGNORECASE):
+            return [{
+                "name": "items",
+                "type": "array[object]",
+                "description": "供后续逐项处理的结构化对象列表",
+                "required": True,
+            }]
+        return [{
+            "name": "value",
+            "type": "array[object]",
+            "description": "从上游文本提取的结构化结果",
+            "required": True,
+        }]
+
+    @staticmethod
+    def _build_variable_assigner_specs(step: str) -> list[dict[str, Any]]:
+        match = re.search(
+            r"(?:命名为|叫做|设置变量|变量名(?:为|是))\s*([A-Za-z_][A-Za-z0-9_-]*)",
+            step,
+            flags=re.IGNORECASE,
+        )
+        name = match.group(1) if match else "value"
+        return [{
+            "name": name,
+            "type": "object",
+            "value_source": "previous",
+            "description": step[:180],
+            "required": False,
+        }]
+
+    @staticmethod
+    def _parameter_output_variable_type(parameter_type: object) -> str:
+        return {
+            "string": "string",
+            "select": "string",
+            "number": "float",
+            "bool": "boolean",
+            "array[string]": "list[string]",
+            "array[number]": "list[float]",
+            "array[object]": "list[object]",
+            "object": "object",
+        }.get(str(parameter_type or "string"), "string")
 
     def _build_mermaid(self, node_summaries: list[dict[str, Any]]) -> str:
         lines = ["flowchart TD"]
@@ -3452,6 +3928,9 @@ class SpecToGraphService(BaseService):
             previous = item["upstream"][0] if item.get("upstream") else ""
             previous_uuid = id_map.get(previous)
             previous_output = output_name_by_node.get(previous, "output")
+            value_source = item.get("branch_input_source") or previous
+            value_source_uuid = id_map.get(value_source)
+            value_source_output = output_name_by_node.get(value_source, "output")
             base = {
                 "id": node_id,
                 "source_node_id": item["node_id"],
@@ -3496,8 +3975,8 @@ class SpecToGraphService(BaseService):
                             _variable(
                                 "input",
                                 item["responsibility"],
-                                _variable_ref(previous_uuid, previous_output)
-                                if previous_uuid
+                                _variable_ref(value_source_uuid, value_source_output)
+                                if value_source_uuid
                                 else _literal_value(""),
                                 True,
                             )
@@ -3510,6 +3989,199 @@ class SpecToGraphService(BaseService):
                     }
                 )
                 output_name_by_node[item["node_id"]] = "output"
+                output_type_by_node[item["node_id"]] = "string"
+            elif workflow_type == "parameter_extractor":
+                implementation = item.get("implementation", {})
+                parameter_specs = [
+                    value
+                    for value in implementation.get("parameters", [])
+                    if isinstance(value, dict) and value.get("name")
+                ]
+                base.update(
+                    {
+                        "instruction": implementation.get("instruction", item["responsibility"]),
+                        "model_config": dict(model_config),
+                        "inputs": [
+                            _variable(
+                                "query",
+                                item["responsibility"],
+                                _variable_ref(previous_uuid, previous_output)
+                                if previous_uuid
+                                else _literal_value(""),
+                                True,
+                            )
+                        ],
+                        "parameters": parameter_specs,
+                        "outputs": [
+                            _variable(
+                                parameter["name"],
+                                parameter.get("description", "结构化提取字段"),
+                                {"type": "generated"},
+                                bool(parameter.get("required", True)),
+                                self._parameter_output_variable_type(parameter.get("type")),
+                            )
+                            for parameter in parameter_specs
+                        ],
+                    }
+                )
+                if parameter_specs:
+                    selected_parameter = next(
+                        (
+                            parameter
+                            for parameter in parameter_specs
+                            if str(parameter.get("type", "")).startswith("array[")
+                        ),
+                        parameter_specs[0],
+                    )
+                    output_name_by_node[item["node_id"]] = selected_parameter["name"]
+                    output_type_by_node[item["node_id"]] = self._parameter_output_variable_type(
+                        selected_parameter.get("type")
+                    )
+            elif workflow_type == "variable_assigner":
+                implementation = item.get("implementation", {})
+                assignment_specs = [
+                    value
+                    for value in implementation.get("assignments", [])
+                    if isinstance(value, dict) and value.get("name")
+                ]
+                assignments = [
+                    _variable(
+                        assignment["name"],
+                        assignment.get("description", "变量赋值"),
+                        _variable_ref(previous_uuid, previous_output)
+                        if previous_uuid and assignment.get("value_source") == "previous"
+                        else _literal_value(""),
+                        bool(assignment.get("required", False)),
+                        assignment.get("type", "object"),
+                    )
+                    for assignment in assignment_specs
+                ]
+                base.update(
+                    {
+                        "assignments": assignments,
+                        "inputs": assignments,
+                        "outputs": [
+                            _variable(
+                                assignment["name"],
+                                assignment.get("description", "变量赋值结果"),
+                                {"type": "generated"},
+                                False,
+                                assignment.get("type", "object"),
+                            )
+                            for assignment in assignment_specs
+                        ],
+                    }
+                )
+                if assignment_specs:
+                    output_name_by_node[item["node_id"]] = assignment_specs[0]["name"]
+                    output_type_by_node[item["node_id"]] = assignment_specs[0].get("type", "object")
+            elif workflow_type in {"question_classifier", "ifelse"}:
+                implementation = item.get("implementation", {})
+                branch_input_source = item.get("upstream", [previous])[0] if item.get("upstream") else previous
+                branch_input_uuid = id_map.get(branch_input_source)
+                branch_input_output = output_name_by_node.get(branch_input_source, "output")
+                input_name = "query" if workflow_type == "question_classifier" else "input"
+                base["inputs"] = [
+                    _variable(
+                        input_name,
+                        item["responsibility"],
+                        _variable_ref(branch_input_uuid, branch_input_output)
+                        if branch_input_uuid else _literal_value(""),
+                        True,
+                    )
+                ]
+                base["outputs"] = []
+                if workflow_type == "question_classifier":
+                    base["classes"] = [
+                        {
+                            "query": value.get("query", ""),
+                            "node_id": "",
+                            "node_type": "",
+                            "source_handle_id": value.get("source_handle_id"),
+                        }
+                        for value in implementation.get("classes", [])
+                    ]
+                    base["model_config"] = dict(model_config)
+                else:
+                    base["classes"] = implementation.get("conditions", [])
+                    base["else_source_handle_id"] = implementation.get(
+                        "else_source_handle_id"
+                    )
+            elif workflow_type == "variable_aggregator":
+                implementation = item.get("implementation", {})
+                upstream_ids = item.get("upstream", [])
+                base["inputs"] = [
+                    _variable(
+                        f"branch_{input_index + 1}",
+                        f"分支 {upstream_id} 的输出",
+                        _variable_ref(
+                            id_map[upstream_id],
+                            output_name_by_node.get(upstream_id, "output"),
+                        ),
+                        False,
+                        output_type_by_node.get(upstream_id, "object"),
+                    )
+                    for input_index, upstream_id in enumerate(upstream_ids)
+                    if upstream_id in id_map
+                ] or [
+                    _variable(
+                        "input",
+                        item["responsibility"],
+                        _variable_ref(previous_uuid, previous_output)
+                        if previous_uuid else _literal_value(""),
+                        True,
+                    )
+                ]
+                base["enable_grouping"] = False
+                base["groups"] = []
+                base["outputs"] = [_variable("output", "聚合结果", {"type": "generated"}, True, "object")]
+                output_name_by_node[item["node_id"]] = "output"
+                output_type_by_node[item["node_id"]] = "object"
+            elif workflow_type == "template_transform":
+                implementation = item.get("implementation", {})
+                upstream_ids = item.get("upstream", [])
+                base["template"] = implementation.get("template", "{{ input }}")
+                base["inputs"] = [
+                    _variable(
+                        f"branch_{input_index + 1}" if len(upstream_ids) > 1 else "input",
+                        f"上游 {upstream_id} 的输出",
+                        _variable_ref(
+                            id_map[upstream_id],
+                            output_name_by_node.get(upstream_id, "output"),
+                        ),
+                        False,
+                        output_type_by_node.get(upstream_id, "object"),
+                    )
+                    for input_index, upstream_id in enumerate(upstream_ids)
+                    if upstream_id in id_map
+                ]
+                base["outputs"] = [_variable("output", "模板转换结果", {"type": "generated"}, True, "string")]
+                output_name_by_node[item["node_id"]] = "output"
+                output_type_by_node[item["node_id"]] = "string"
+            elif workflow_type == "http_request":
+                implementation = item.get("implementation", {})
+                base.update(
+                    {
+                        "url": implementation.get("url"),
+                        "method": implementation.get("method", "get"),
+                        "inputs": [
+                            _variable(
+                                "input",
+                                item["responsibility"],
+                                _variable_ref(previous_uuid, previous_output)
+                                if previous_uuid else _literal_value(""),
+                                False,
+                                "string",
+                                {"type": "params"},
+                            )
+                        ],
+                        "outputs": [
+                            _variable("status_code", "HTTP 状态码", {"type": "generated"}, True, "int"),
+                            _variable("text", "HTTP 响应正文", {"type": "generated"}, True, "string"),
+                        ],
+                    }
+                )
+                output_name_by_node[item["node_id"]] = "text"
                 output_type_by_node[item["node_id"]] = "string"
             elif workflow_type == "code":
                 implementation = item.get("implementation", {})
@@ -3535,13 +4207,13 @@ class SpecToGraphService(BaseService):
                     # ``list[object]``. Treating that as ``object`` causes the
                     # generic variable helper to coerce the list through
                     # ``dict(...)`` and silently changes downstream data.
-                    inferred_input_type = output_type_by_node.get(previous)
+                    inferred_input_type = output_type_by_node.get(value_source)
                     code_inputs = [
                         _variable(
                             "input",
                             item["responsibility"],
-                            _variable_ref(previous_uuid, previous_output)
-                            if previous_uuid
+                            _variable_ref(value_source_uuid, value_source_output)
+                            if value_source_uuid
                             else _literal_value(""),
                             True,
                             inferred_input_type or implementation.get("input_type", "object"),
@@ -3730,7 +4402,9 @@ class SpecToGraphService(BaseService):
             if workflow_type in {"loop_container", "iteration_container"}:
                 implementation = item.get("implementation", {})
                 body_steps = implementation.get("body_steps", [])
-                body_code = body_steps[0].get("code", "") if body_steps else ""
+                body_step = body_steps[0] if body_steps and isinstance(body_steps[0], dict) else {}
+                body_type = body_step.get("type", "code")
+                body_code = body_step.get("code", "")
                 body_code_id = str(uuid4())
                 body_parent_id = id_map[item["node_id"]]
                 body_label = "迭代处理" if workflow_type == "iteration_container" else "循环处理"
@@ -3747,20 +4421,40 @@ class SpecToGraphService(BaseService):
                 )
                 # 循环/迭代体左右边界就是运行时入口/出口，不再生成 loop_start / loop_end
                 # 这两个占位节点。子节点通过 meta 显式读取当前轮次上下文。
-                nodes.append({
-                    "id": body_code_id,
-                    "node_type": "code",
-                    "parent_id": body_parent_id,
-                    "title": f"{body_label}_{item['node_id']}",
-                    "description": f"{body_label}体内的首个可编辑代码节点",
-                    "position": {"x": 250, "y": 128},
-                    "code": body_code or "def main(params):\n    return {'output': params.get('item'), 'score': params.get('index', 0)}\n",
-                    "inputs": body_inputs,
-                    "outputs": [
-                        _variable("output", "循环处理结果", {"type": "generated"}, True, "object"),
-                        _variable("score", "结果评分", {"type": "generated"}, True, "int"),
-                    ],
-                })
+                if body_type == "llm":
+                    nodes.append({
+                        "id": body_code_id,
+                        "node_type": "llm",
+                        "parent_id": body_parent_id,
+                        "title": f"{body_label}_{item['node_id']}",
+                        "description": f"{body_label}体内按当前迭代项调用模型",
+                        "position": {"x": 250, "y": 128},
+                        "prompt": body_step.get(
+                            "prompt",
+                            "请根据当前迭代项生成可继续传递的结果：{{ item }}",
+                        ),
+                        "output_parser": "none",
+                        "model_config": dict(model_config),
+                        "inputs": body_inputs,
+                        "outputs": [
+                            _variable("output", "迭代模型结果", {"type": "generated"}, True, "string"),
+                        ],
+                    })
+                else:
+                    nodes.append({
+                        "id": body_code_id,
+                        "node_type": "code",
+                        "parent_id": body_parent_id,
+                        "title": f"{body_label}_{item['node_id']}",
+                        "description": f"{body_label}体内的首个可编辑代码节点",
+                        "position": {"x": 250, "y": 128},
+                        "code": body_code or "def main(params):\n    return {'output': params.get('item'), 'score': params.get('index', 0)}\n",
+                        "inputs": body_inputs,
+                        "outputs": [
+                            _variable("output", "循环处理结果", {"type": "generated"}, True, "object"),
+                            _variable("score", "结果评分", {"type": "generated"}, True, "int"),
+                        ],
+                    })
 
         for item in node_summaries:
             for downstream in item.get("downstream", []):
@@ -3769,7 +4463,7 @@ class SpecToGraphService(BaseService):
                         "id": str(uuid4()),
                         "source": id_map[item["node_id"]],
                         "source_type": item["workflow_node_type"],
-                        "source_handle_id": None,
+                        "source_handle_id": item.get("branch_handle_by_target", {}).get(downstream),
                         "target": id_map[downstream],
                         "target_type": next(
                             node["workflow_node_type"]

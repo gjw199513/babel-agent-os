@@ -81,7 +81,7 @@ class TestFeishuAddRecordsFix(unittest.TestCase):
     def test_parse_app_token_and_table_id(self):
         """测试从URL解析app_token和table_id"""
         # 模拟从URL中解析app_token和table_id的函数
-        url = "https://hwpzh7iqau.feishu.cn/base/W1gFbxsSoaZhxJsnMincHLPBnoc?table=tblvDANYEkSkNdUI&view=vewOLmbCW5"
+        url = "https://hwpzh7iqau.feishu.cn/base/bascnTestAppToken?table=tblvDANYEkSkNdUI&view=vewOLmbCW5"
 
         # 示例解析逻辑
         parts = url.split("/base/")
@@ -97,7 +97,7 @@ class TestFeishuAddRecordsFix(unittest.TestCase):
                     table_id = param.replace("table=", "")
                     break
 
-            self.assertEqual(app_token, "W1gFbxsSoaZhxJsnMincHLPBnoc")
+            self.assertEqual(app_token, "bascnTestAppToken")
             self.assertEqual(table_id, "tblvDANYEkSkNdUI")
 
 

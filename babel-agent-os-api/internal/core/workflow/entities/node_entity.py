@@ -23,6 +23,8 @@ class NodeType(str, Enum):
     TEMPLATE_TRANSFORM = "template_transform"
     # 新增意图识别分类节点
     QUESTION_CLASSIFIER = "question_classifier"
+    PARAMETER_EXTRACTOR = "parameter_extractor"
+    VARIABLE_ASSIGNER = "variable_assigner"
     # 新增条件分支节点
     IFELSE = "ifelse"
     # 新增迭代节点

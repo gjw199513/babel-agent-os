@@ -24,6 +24,8 @@ import HttpRequestNode from './components/nodes/HttpRequestNode.vue'
 import ToolNode from './components/nodes/ToolNode.vue'
 import TemplateTransformNode from './components/nodes/TemplateTransformNode.vue'
 import QuestionClassifierNode from './components/nodes/QuestionClassifierNode.vue'
+import ParameterExtractorNode from './components/nodes/ParameterExtractorNode.vue'
+import VariableAssignerNode from './components/nodes/VariableAssignerNode.vue'
 import IterationNode from './components/nodes/IterationNode.vue'
 import EndNode from './components/nodes/EndNode.vue'
 import IfElseNode from './components/nodes/IfElseNode.vue'
@@ -50,6 +52,8 @@ import HttpRequestNodeInfo from './components/infos/HttpRequestNodeInfo.vue'
 import ToolNodeInfo from './components/infos/ToolNodeInfo.vue'
 import TemplateTransformNodeInfo from './components/infos/TemplateTransformNodeInfo.vue'
 import QuestionClassifierNodeInfo from './components/infos/QuestionClassifierNodeInfo.vue'
+import ParameterExtractorNodeInfo from './components/infos/ParameterExtractorNodeInfo.vue'
+import VariableAssignerNodeInfo from './components/infos/VariableAssignerNodeInfo.vue'
 import IterationNodeInfo from './components/infos/IterationNodeInfo.vue'
 import EndNodeInfo from './components/infos/EndNodeInfo.vue'
 import IfElseNodeInfo from './components/infos/IfElseNodeInfo.vue'
@@ -116,6 +120,8 @@ const NOTE_TYPES = {
   http_request: markRaw(HttpRequestNode),
   code: markRaw(CodeNode),
   question_classifier: markRaw(QuestionClassifierNode),
+  parameter_extractor: markRaw(ParameterExtractorNode),
+  variable_assigner: markRaw(VariableAssignerNode),
   iteration: markRaw(IterationNode),
   ifelse: markRaw(IfElseNode),
   end: markRaw(EndNode),
@@ -227,6 +233,22 @@ const NODE_DATA_MAP: Record<string, any> = {
         value: { type: 'ref', content: { ref_node_id: '', ref_var_name: '' } },
       },
     ],
+    outputs: [],
+    language_model_config: { runtime_config_id: '', parameters: { temperature: 0, max_tokens: 512 } },
+  },
+  parameter_extractor: {
+    title: '参数提取器',
+    description: '从自然语言中提取结构化字段，供条件、循环和代码节点引用。',
+    instruction: '',
+    language_model_config: { runtime_config_id: '', parameters: { temperature: 0, max_tokens: 512 } },
+    inputs: [{ name: 'query', type: 'string', required: true, value: { type: 'ref', content: { ref_node_id: '', ref_var_name: '' } } }],
+    parameters: [],
+    outputs: [],
+  },
+  variable_assigner: {
+    title: '变量赋值',
+    description: '将字面值或上游变量写入新的工作流变量。',
+    assignments: [],
     outputs: [],
   },
   iteration: {
@@ -1428,6 +1450,8 @@ const getNodeInfoComponent = (nodeType: string) => {
     tool: markRaw(ToolNodeInfo),
     template_transform: markRaw(TemplateTransformNodeInfo),
     question_classifier: markRaw(QuestionClassifierNodeInfo),
+    parameter_extractor: markRaw(ParameterExtractorNodeInfo),
+    variable_assigner: markRaw(VariableAssignerNodeInfo),
     iteration: markRaw(IterationNodeInfo),
     end: markRaw(EndNodeInfo),
     ifelse: markRaw(IfElseNodeInfo),

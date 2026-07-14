@@ -52,7 +52,7 @@ def test_search_record_empty():
 
         # 1. 测试API层处理
         print("测试1: API层处理RecordIdNotFound错误...")
-        app_token = "W1gFbxsSoaZhxJsnMincHLPBnoc"
+        app_token = "bascnTestAppToken"
         table_id = "tblvDANYEkSkNdUI"
 
         # 执行查询

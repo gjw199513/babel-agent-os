@@ -5,6 +5,7 @@ import { v4 } from 'uuid'
 import { cloneDeep } from 'lodash'
 import { getReferencedVariables } from '@/utils/helper'
 import { Message, type ValidatedError } from '@arco-design/web-vue'
+import ModelConfig from './components/ModelConfig.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -58,6 +59,7 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
     title: form.value.title,
     description: form.value.description,
     classes: cloneClasses,
+    language_model_config: cloneDeep(form.value.language_model_config),
     inputs: cloneInputs.map((input: any) => {
       return {
         name: input.name,
@@ -120,6 +122,7 @@ watch(
         }
       }),
       outputs: [],
+      language_model_config: cloneDeep(newNode.data.language_model_config || newNode.data.model_config || {}),
     }
   },
   { immediate: true },
@@ -166,6 +169,13 @@ watch(
     />
     <!-- 分隔符 -->
     <a-divider class="my-2" />
+    <div class="mb-3 flex items-center justify-between font-semibold text-gray-700">
+      <span>模型配置</span>
+      <model-config
+        :model_config="form.language_model_config"
+        @update:model_config="(value) => form.language_model_config = value"
+      />
+    </div>
     <!-- 表单信息 -->
     <a-form size="mini" :model="form" layout="vertical" @submit="onSubmit">
       <!-- 输入参数 -->

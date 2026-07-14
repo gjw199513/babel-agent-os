@@ -6,13 +6,11 @@
 @File    : question_classifier_node.py
 """
 import json
-import os
 from typing import Optional
 
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableConfig
-from langchain_openai import ChatOpenAI
 from langgraph.constants import END
 
 from internal.core.workflow.entities.workflow_entity import WorkflowState
@@ -36,13 +34,12 @@ class QuestionClassifierNode(BaseNode):
             ("human", "{query}"),
         ])
 
-        # 3.创建LLM实例客户端，使用gpt-4o-mini作为基座模型，并配置温度与最大输出tokens
-        llm = ChatOpenAI(
-            model="deepseek-chat",
-            base_url=os.getenv("DEEPSEEK_API_BASE"),
-            api_key=os.getenv("DEEPSEEK_API_KEY"),
-            temperature=0,
-            max_tokens=512,
+        # 3.通过统一模型服务加载节点配置，允许工作流使用用户选择的 Gemma 4
+        from app.http.module import injector
+        from internal.service import LanguageModelService
+
+        llm = injector.get(LanguageModelService).load_language_model(
+            self.node_data.language_model_config,
         )
 
         # 4.构建分类链

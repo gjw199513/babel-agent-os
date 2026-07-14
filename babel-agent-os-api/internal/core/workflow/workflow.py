@@ -18,6 +18,7 @@ from langgraph.graph import StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from internal.exception import FailException, ValidateErrorException
+from .entities.edge_entity import BaseEdgeData
 from .entities.node_entity import BaseNodeData, NodeResult, NodeStatus, NodeType
 from .entities.variable_entity import VARIABLE_TYPE_MAP
 from .entities.workflow_entity import WorkflowConfig, WorkflowState
@@ -31,6 +32,8 @@ from .nodes import (
     HttpRequestNode,
     QuestionClassifierNode,
     QuestionClassifierNodeData,
+    ParameterExtractorNode,
+    VariableAssignerNode,
     IfElseNode,
     IfElseNodeData,
     IterationNode,
@@ -60,6 +63,8 @@ NodeClasses = {
     NodeType.TOOL: ToolNode,
     NodeType.HTTP_REQUEST: HttpRequestNode,
     NodeType.QUESTION_CLASSIFIER: QuestionClassifierNode,
+    NodeType.PARAMETER_EXTRACTOR: ParameterExtractorNode,
+    NodeType.VARIABLE_ASSIGNER: VariableAssignerNode,
     NodeType.IFELSE: IfElseNode,
     NodeType.ITERATION: IterationNode,
     NodeType.ITERATION_CONTAINER: IterationContainerNode,
@@ -259,6 +264,22 @@ class Workflow(BaseTool):
                     node_flag,
                     NodeClasses[NodeType.QUESTION_CLASSIFIER](node_data=node)
                 )
+            elif node.node_type == NodeType.PARAMETER_EXTRACTOR:
+                graph.add_node(
+                    node_flag,
+                    self._wrap_runtime_node(
+                        node,
+                        NodeClasses[NodeType.PARAMETER_EXTRACTOR](node_data=node),
+                    ),
+                )
+            elif node.node_type == NodeType.VARIABLE_ASSIGNER:
+                graph.add_node(
+                    node_flag,
+                    self._wrap_runtime_node(
+                        node,
+                        NodeClasses[NodeType.VARIABLE_ASSIGNER](node_data=node),
+                    ),
+                )
             # 5.条件分支节点为条件边对应的节点，可以添加一个虚拟起始节点并返回空字典什么都不处理，让条件边可以快速找到起点
             elif node.node_type == NodeType.IFELSE:
                 graph.add_node(
@@ -375,6 +396,26 @@ class Workflow(BaseTool):
         end_node = ""
         non_parallel_nodes = []  # 用于存储不能并行执行的节点列表信息(主要用来处理意图节点的虚拟起点和终点)
         human_targets: dict[str, str] = {}
+        conditional_branch_targets = {
+            edge.target
+            for edge in edges
+            if edge.source_type in {NodeType.QUESTION_CLASSIFIER, NodeType.IFELSE}
+        }
+        # A conditional branch can contain more than one node before it
+        # reaches a merge node.  Mark the whole reachable path, not only the
+        # first branch node, so a merge does not wait for branches that the
+        # classifier did not select.
+        conditional_path_nodes = set(conditional_branch_targets)
+        pending_conditional_nodes = list(conditional_branch_targets)
+        edges_by_source: dict[str, list[BaseEdgeData]] = {}
+        for candidate_edge in edges:
+            edges_by_source.setdefault(candidate_edge.source, []).append(candidate_edge)
+        while pending_conditional_nodes:
+            conditional_source = pending_conditional_nodes.pop()
+            for candidate_edge in edges_by_source.get(conditional_source, []):
+                if candidate_edge.target not in conditional_path_nodes:
+                    conditional_path_nodes.add(candidate_edge.target)
+                    pending_conditional_nodes.append(candidate_edge.target)
         for edge in edges:
             # 7.计算并获取并行边
             source_node = f"{edge.source_type.value}_{edge.source}"
@@ -391,6 +432,15 @@ class Workflow(BaseTool):
                 # 11.更新条件分支的起点，使用虚拟节点进行拼接 (使用 handle_id)
                 source_node = f"branch_{str(edge.source_handle_id)}"
                 non_parallel_nodes.extend([source_node, target_node])
+
+            # A conditional branch emits exactly one of its branch nodes.
+            # When those branch nodes converge on an aggregator, LangGraph
+            # must not treat the convergence as a barrier waiting for every
+            # branch that was not selected.  Keep ordinary fan-in barriers for
+            # genuinely parallel paths, but connect conditional branch exits
+            # individually.
+            if edge.source in conditional_path_nodes:
+                non_parallel_nodes.append(source_node)
 
             # 13.检测特殊节点（开始节点、结束节点），需要写成两个if的格式，避免只有一条边的情况识别失败
             if edge.source_type in {NodeType.START, NodeType.LOOP_START, NodeType.ITERATION_START}:
