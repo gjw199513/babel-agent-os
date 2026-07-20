@@ -1,0 +1,4 @@
+name: data_asset_query
+label: 查询数据记录
+description: 查询当前用户数据表中的结构化记录
+params: []

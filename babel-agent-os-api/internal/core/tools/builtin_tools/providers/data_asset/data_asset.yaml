@@ -1,0 +1,7 @@
+id: data_asset
+name: data_asset
+author: Babel Agent OS
+version: 1.0.0
+label: 本地数据资产
+description: 当前用户隔离的数据表查询与追加工具
+params: []

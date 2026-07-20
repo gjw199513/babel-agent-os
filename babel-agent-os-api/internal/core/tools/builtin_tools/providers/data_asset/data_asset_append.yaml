@@ -1,0 +1,4 @@
+name: data_asset_append
+label: 追加数据记录
+description: 表不存在时按 schema 创建，随后追加结构化记录
+params: []
