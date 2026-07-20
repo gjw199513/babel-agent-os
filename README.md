@@ -12,17 +12,19 @@ The project is independently designed, developed, and continuously maintained by
 
 | Item | Status |
 | --- | --- |
-| Current public version | `v0.0.1` |
-| Product stage | Early open-source release |
-| Active feature line | `v0.1 Beta` |
-| v0.1 Beta highlights | Spec-to-Graph and multi-workflow orchestration |
+| Current public version | `v0.1.0` |
+| Product stage | Early public beta release |
+| Release scope | A local AgentOS workbench with versioned assets, controlled tools, and debuggable workflows |
+| v0.1.0 highlights | Asset workbench, local Skills, data assets, controlled CLI tools, and hardened workflow debugging |
 | Maintainer | 流月与六分钱 |
 
-The public APIs and feature behavior are still evolving. Beta capabilities are available for early use and validation, but their interaction details, data structures, and compatibility may change between versions.
+`v0.1.0` is the first feature milestone after the initial `v0.0.1` public release. It is intentionally still a beta product: public APIs, stored graph data, and execution behavior may evolve before `v1.0.0`, but the core local build → debug → publish workflow is now substantially broader and more coherent.
+
+See the [v0.1.0 milestone](docs/releases/v0.1.0.md) for scope, compatibility notes, validation boundaries, and the release checklist. The concise release history lives in [CHANGELOG.md](CHANGELOG.md).
 
 ## Project origin and public edition
 
-Babel AgentOS grew out of an enterprise AI application platform that began development in 2023. Its early form served internal enterprise scenarios and was positioned in the same product category as Coze and Dify. A recent major upgrade reorganized that foundation around the problems repeatedly encountered during FDE delivery.
+Babel AgentOS grew out of an enterprise AI application platform that began development in 2023. Its early form served internal enterprise scenarios. A recent major upgrade reorganized that foundation around the problems repeatedly encountered during FDE delivery.
 
 The complete enterprise implementation cannot be published because of contractual and confidentiality obligations. The public edition removes private business functionality, data, integrations, and deployment details. Some modules are being independently rewritten, so the open-source version may temporarily lag behind capabilities that existed in earlier enterprise environments.
 
@@ -37,7 +39,7 @@ This repository is maintained as a long-term product rather than a one-time sour
 - **Multiple delivery channels** — publish capabilities as internal applications, WebApps, structured assistant forms, or Open APIs.
 - **Extensible integrations** — connect model providers, MCP tools, API tools, OAuth services, storage backends, and enterprise infrastructure.
 
-## v0.1 Beta focus
+## v0.1.0 release focus
 
 ### Spec-to-Graph · Beta
 
@@ -47,20 +49,29 @@ Convert requirements, SOPs, and specifications into structured graph drafts and 
 
 Organize multiple workflows around a larger delivery goal, with explicit inputs, outputs, dependencies, execution order, intermediate results, and handoff context. The current Beta is aimed at tasks that cannot be completed reliably by a single prompt, Agent, or isolated workflow.
 
-These are active `v0.1` capability lines, not finished stable modules. Feedback from real use will directly influence their interfaces and execution model.
+### What is included in v0.1.0
+
+- **Unified asset workbench** — organize projects, categories, favorites, and reusable assets in a shared card-based workspace; primary asset details open in independent routes/tabs.
+- **Local Skill and Agent resources** — create or import file-backed Skills, inspect and scan their contents, commit versions, compare or roll back revisions, and attach Skills, files, and memory to chat services.
+- **Data and tool operations** — manage local data assets; use built-in, API, and MCP tools through a unified registry; import normalized OpenAPI descriptions; and grant compatible external CLIs only the required operation and file scope.
+- **A more reliable workflow studio** — compose richer typed values and references, render parameter-extraction templates, inspect debug outputs and traces, and preserve loop/iteration containers across save and refresh.
+- **Safer local delivery** — preview externally stored file artifacts through guarded URLs, and keep runtime behavior, permissions, and workflow boundaries observable instead of treating them as opaque side effects.
+
+Spec-to-Graph and multi-workflow orchestration remain active beta capability lines rather than finished stable modules. Feedback from real use will directly influence their interfaces and execution model.
 
 ## Product capabilities
 
 | Area | Capabilities |
 | --- | --- |
-| AI applications | Model and prompt configuration, opening messages, follow-up suggestions, knowledge, tools, workflows, memory, voice, moderation, versioning, and publishing |
+| AI applications | Model and prompt configuration, opening messages, follow-up suggestions, knowledge, tools, workflows, file-backed memory, local Skills, versioning, and publishing |
 | Knowledge bases | Document import, text extraction, chunk management, semantic retrieval, full-text retrieval, and hybrid retrieval |
-| Workflows | Visual graph editing, branching, iteration, tool calls, custom code, debugging, run traces, and reusable workflow versions |
+| Workflows | Visual graph editing, typed variables and references, branching, iteration, tool calls, custom code, debugging, run traces, and reusable workflow versions |
+| Workbench assets | Projects, categories, favorites, Skills, data assets, tools, workflows, applications, and dedicated asset details |
 | Structured services | Form-based inputs, workflow execution, and rich outputs for text, Markdown, HTML, code, Mermaid, files, images, and video |
 | Conversations | Multi-turn context, summaries, long-term memory, message management, file and image input, and optional speech extensions |
 | Open API | API keys, user isolation, session continuation, streaming and blocking responses, and process events |
 | Runtime analysis | Calls, sessions, messages, tokens, latency, tool usage, knowledge hits, trends, and failure records |
-| AgentOS tools | Spec-to-Graph, multi-agent and multi-workflow orchestration, model comparison, code-first projects, built-in tools, API tools, and MCP tools |
+| AgentOS tools | Spec-to-Graph, multi-agent and multi-workflow orchestration, model comparison, code-first projects, built-in/API/MCP tools, normalized OpenAPI imports, and permission-scoped CLI compatibility |
 
 ## Architecture
 
@@ -90,6 +101,16 @@ If startup fails, the latest attempt is recorded in `.runtime/logs/startup.log`.
 | API | <http://127.0.0.1:52301> |
 
 On first launch, the local database tables are created automatically. If the installation has no account, the UI opens administrator registration. A local installation accepts one account.
+
+## Updating
+
+Use the version update helper rather than copying a newer source tree over an existing installation. It checks for local changes and history divergence, fetches the selected repository, and applies only a safe fast-forward update; it never overwrites, stashes, or resets user work automatically.
+
+- **macOS:** double-click `update.command`
+- **Windows:** double-click `update.cmd`
+- **Check only:** `./scripts/update.sh --check` or `powershell -ExecutionPolicy Bypass -File scripts/update.ps1`
+
+Git is required only for updates. Local `.env`, runtime data, uploads, and caches remain ignored and are not part of a source update. See [UPDATING.md](docs/UPDATING.md) for conflict recovery and release-tag usage.
 
 ## Network and model downloads
 
@@ -199,4 +220,4 @@ Project updates, AI application development notes, and the AI Management series 
 
 ## Feedback
 
-Babel AgentOS is still at an early stage. Suggestions, issue reports, real use cases, and critical feedback are welcome. They will help test the product assumptions and shape later versions without changing its independently maintained direction.
+Babel AgentOS is still at an early stage. Suggestions, issue reports, real use cases, and critical feedback are welcome. They will help test the product assumptions and shape later versions without changing its independently maintained direction. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request, and use [SECURITY.md](SECURITY.md) for vulnerability reports.

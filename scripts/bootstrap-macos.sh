@@ -305,9 +305,17 @@ prepare_environment() {
   local python_index="${UV_DEFAULT_INDEX:-https://pypi.org/simple}"
   run_with_retry "Installing Python dependencies from the selected index" 3 \
     uv pip sync --python "$venv_python" --default-index "$python_index" "$requirements_file"
-  if [[ ! -x "$UI_DIR/node_modules/.bin/vite" ]]; then
+  local frontend_lock="$UI_DIR/package-lock.json"
+  local frontend_lock_marker="$RUNTIME_DIR/ui-package-lock.sha256"
+  local frontend_lock_hash=""
+  if [[ -f "$frontend_lock" ]]; then
+    frontend_lock_hash="$(shasum -a 256 "$frontend_lock" | awk '{print $1}')"
+  fi
+  if [[ ! -x "$UI_DIR/node_modules/.bin/vite" || -z "$frontend_lock_hash" || ! -f "$frontend_lock_marker" || "$(cat "$frontend_lock_marker")" != "$frontend_lock_hash" ]]; then
+    echo "Frontend lockfile changed or dependencies are missing; reconciling frontend dependencies."
     run_with_retry "Installing frontend dependencies" 3 \
       install_frontend_dependencies
+    printf '%s\n' "$frontend_lock_hash" > "$frontend_lock_marker"
   else
     echo "Frontend dependencies already installed; skipping npm ci."
   fi
