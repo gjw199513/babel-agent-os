@@ -4,8 +4,6 @@ name: 考试 — 知识点梳理
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/1a9db1d1-72ad-4a35-9074-3c3a83cace82.png
 description: 帮你提取学习材料中的关键知识点，生成摘要，并创建填空题来帮助巩固记忆。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

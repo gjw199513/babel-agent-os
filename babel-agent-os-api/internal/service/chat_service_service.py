@@ -22,16 +22,14 @@ from langchain_community.utilities.dalle_image_generator import DallEAPIWrapper
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableParallel
-from langchain_openai import ChatOpenAI
 from sqlalchemy import func, desc
 from sqlalchemy.orm import joinedload
 from werkzeug.datastructures import FileStorage
 
-from internal.core.agent.agents import FunctionCallAgent, AgentQueueManager, ReACTAgent
+from internal.core.agent.agents import AgentRuntime, AgentQueueManager
 from internal.core.agent.entities.agent_entity import AgentConfig, AgentState
 from internal.core.agent.entities.queue_entity import AgentThought, QueueEvent, queue_event_name
 from internal.core.language_model import LanguageModelManager
-from internal.core.memory import TokenBufferMemory
 from internal.core.tools.api_tools.providers import ApiProviderManager
 from internal.core.tools.builtin_tools.providers import BuiltinProviderManager
 from internal.entity.ai_entity import OPTIMIZE_PROMPT_TEMPLATE
@@ -51,8 +49,9 @@ from internal.model import (
     Dataset,
     ChatServiceConfig,
     ChatServiceDatasetJoin,
+    ChatServiceSkill,
     Conversation,
-    Message, Workflow, McpTool, McpToolProvider,
+    Message, Workflow, McpTool, McpToolProvider, Tool, ToolProvider,
     UserRuntimeConfig,
     MultiAgentChatServiceReference,
     MultiAgentOrchestration,
@@ -73,7 +72,9 @@ from .storage import StorageServiceFactory
 from .language_model_service import LanguageModelService
 from .retrieval_service import RetrievalService
 from .prompt_service import PromptService
-from ..core.language_model.entities.model_entity import ModelParameterType, ModelFeature
+from .chat_service_skill_service import ChatServiceSkillService
+from .chat_service_memory_service import ChatServiceMemoryService
+from ..core.language_model.entities.model_entity import ModelParameterType
 from ..entity.workflow_entity import WorkflowStatus
 
 
@@ -103,11 +104,17 @@ class ChatServiceService(BaseService):
     builtin_provider_manager: BuiltinProviderManager
     language_model_manager: LanguageModelManager
     prompt_service: PromptService
+    chat_service_skill_service: ChatServiceSkillService
+    chat_service_memory_service: ChatServiceMemoryService
 
     def auto_create_chat_service(self, name: str, description: str, account_id: UUID) -> None:
         """根据传递的对话式服务名称、描述、账号id利用AI创建一个Agent智能体"""
-        # 1.创建LLM，用于生成icon提示与预设提示词
-        llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.8)
+        # 1.读取目标账号当前聊天模型，用于生成icon提示与预设提示词。
+        # 不携带固定 provider/model，确保导入或自动创建时跟随用户配置。
+        llm = self.language_model_service.load_language_model({
+            "account_id": str(account_id),
+            "parameters": {"temperature": 0.8},
+        })
 
         # 2.创建DallEApiWrapper包装器
         dalle_api_wrapper = DallEAPIWrapper(model="dall-e-3", size="1024x1024")
@@ -173,6 +180,8 @@ class ChatServiceService(BaseService):
             # 10.更新对话式服务配置id
             app.draft_chat_service_config_id = chat_service_config_version.id
 
+        self.chat_service_memory_service.ensure_workspace(app)
+
     def create_chat_service(self, req: CreateChatServiceReq, account: Account) -> ChatService:
         """创建对话式服务服务"""
         # 1.开启数据库自动提交上下文
@@ -202,6 +211,7 @@ class ChatServiceService(BaseService):
             app.draft_chat_service_config_id = chat_service_config_version.id
 
         # 5.返回创建的应用记录
+        self.chat_service_memory_service.ensure_workspace(app)
         return app
 
     def get_chat_service(self, chat_service_id: UUID, account: Account) -> ChatService:
@@ -223,6 +233,10 @@ class ChatServiceService(BaseService):
         """根据传递的对话式服务 ID+账号，删除指定的对话式服务信息，目前仅删除对话式服务基础信息即可"""
         app = self.get_chat_service(chat_service_id, account)
         self.ensure_chat_service_not_referenced(app.id, "删除")
+        self.chat_service_skill_service.delete_chat_service_workspace(app.id)
+        self.chat_service_memory_service.delete_workspace(app.id)
+        with self.db.auto_commit():
+            self.db.session.query(ChatServiceSkill).filter(ChatServiceSkill.chat_service_id == app.id).delete()
         self.delete(app)
         return app
 
@@ -283,6 +297,8 @@ class ChatServiceService(BaseService):
 
             # 7.更新对话式服务的草稿配置id
             new_app.draft_chat_service_config_id = new_draft_chat_service_config.id
+            self.chat_service_skill_service.clone_workspace(app.id, new_app.id)
+            self.chat_service_memory_service.clone_workspace(app.id, new_app.id)
 
         # 8.返回创建好的新应用
         return new_app
@@ -351,7 +367,7 @@ class ChatServiceService(BaseService):
             for field in (
                 "model_config",
                 "dialog_round",
-                "preset_prompt",
+                "agents_hash",
                 "prompt_reference",
                 "tools",
                 "workflows",
@@ -363,6 +379,8 @@ class ChatServiceService(BaseService):
                 "text_to_speech",
                 "suggested_after_answer",
                 "review_config",
+                "skill_reference_mode",
+                "skill_references",
             )
         }
         fingerprint_payload["datasets"] = sorted([
@@ -404,7 +422,11 @@ class ChatServiceService(BaseService):
     def get_draft_chat_service_config(self, chat_service_id: UUID, account: Account) -> dict[str, Any]:
         """根据传递的对话式服务 ID，获取指定的对话式服务草稿配置信息"""
         app = self.get_chat_service(chat_service_id, account)
-        return self.chat_service_config_service.get_draft_chat_service_config(app)
+        config = self.chat_service_config_service.get_draft_chat_service_config(app)
+        # AGENTS.md is the user-facing source of truth; preset_prompt remains
+        # only in this response during the one-time migration window.
+        config["agents_markdown"] = self.chat_service_memory_service.read_agents(app.id, account)
+        return config
 
     def update_draft_chat_service_config(
             self,
@@ -422,6 +444,12 @@ class ChatServiceService(BaseService):
 
         # 3.获取当前对话式服务的最新草稿信息
         draft_chat_service_config_record = app.draft_chat_service_config
+        if app.status == ChatServiceStatus.PUBLISHED and any(
+            key in draft_chat_service_config
+            and getattr(draft_chat_service_config_record, key, None) != draft_chat_service_config[key]
+            for key in ("skill_reference_mode", "skill_references", "long_term_memory")
+        ):
+            self.update(app, status=ChatServiceStatus.DRAFT, chat_service_config_id=None)
         self.update(
             draft_chat_service_config_record,
             # todo:由于目前使用server_onupdate，所以该字段暂时需要手动传递
@@ -437,6 +465,8 @@ class ChatServiceService(BaseService):
         app = self.get_chat_service(chat_service_id, account)
         self.ensure_chat_service_not_referenced(app.id, "发布或更新")
         draft_chat_service_config = self.get_draft_chat_service_config(chat_service_id, account)
+        agents_markdown = draft_chat_service_config.get("agents_markdown", "")
+        agents_hash = hashlib.sha256(agents_markdown.encode("utf-8")).hexdigest()
 
         # 2.创建对话式服务运行配置（在这里暂时不删除历史的运行配置）
         chat_service_config = self.create(
@@ -445,6 +475,7 @@ class ChatServiceService(BaseService):
             model_config=draft_chat_service_config["model_config"],
             dialog_round=draft_chat_service_config["dialog_round"],
             preset_prompt=draft_chat_service_config["preset_prompt"],
+            agents_hash=agents_hash,
             prompt_reference=draft_chat_service_config["prompt_reference"],
             tools=[
                 {
@@ -464,6 +495,8 @@ class ChatServiceService(BaseService):
             text_to_speech=draft_chat_service_config["text_to_speech"],
             suggested_after_answer=draft_chat_service_config["suggested_after_answer"],
             review_config=draft_chat_service_config["review_config"],
+            skill_reference_mode=draft_chat_service_config.get("skill_reference_mode", "auto"),
+            skill_references=draft_chat_service_config.get("skill_references", []),
         )
 
         # 3.更新对话式服务关联的运行时配置以及状态
@@ -674,7 +707,11 @@ class ChatServiceService(BaseService):
 
         tool_type = tool_item.get("type", "")
         provider_id = tool_item.get("provider_id") or tool_item.get("provider", {}).get("id", "")
-        tool_id = tool_item.get("tool_id") or tool_item.get("tool", {}).get("name", "")
+        tool_id = (
+            tool_item.get("tool_id")
+            or tool_item.get("tool", {}).get("id")
+            or tool_item.get("tool", {}).get("name", "")
+        )
         params = tool_item.get("params") or tool_item.get("tool", {}).get("params") or {}
 
         if tool_type == "builtin_tool":
@@ -692,6 +729,30 @@ class ChatServiceService(BaseService):
                     "params": params,
                     "status": "available",
                     "route_name": "store-tools-list",
+                }
+        elif tool_type == "provider_tool":
+            provider = self.db.session.query(ToolProvider).filter(
+                ToolProvider.id == provider_id,
+                ToolProvider.account_id == account.id,
+            ).one_or_none()
+            provider_tool = self.db.session.query(Tool).filter(
+                Tool.id == tool_id,
+                Tool.provider_id == provider_id,
+                Tool.account_id == account.id,
+            ).one_or_none()
+            if provider_tool:
+                return {
+                    "id": str(provider_tool.id),
+                    "name": provider_tool.name,
+                    "description": provider_tool.description,
+                    "type": tool_type,
+                    "provider_id": str(provider_id),
+                    "provider_name": provider.name if provider else "",
+                    "tool_id": str(provider_tool.id),
+                    "params": params,
+                    "status": "available" if provider_tool.enabled and provider_tool.status == "active" else provider_tool.status,
+                    "route_name": "space-tools-list",
+                    "route_query": {"create_type": "mcp_tool" if provider_tool.source_type == "mcp" else "tool"},
                 }
         elif tool_type == "api_tool":
             api_tool = self.db.session.query(ApiTool).filter(
@@ -798,29 +859,14 @@ class ChatServiceService(BaseService):
         # 1.获取对话式服务信息并校验权限
         app = self.get_chat_service(chat_service_id, account)
 
-        # 2.获取对话式服务的草稿配置，并校验长期记忆是否启用
-        draft_chat_service_config = self.get_draft_chat_service_config(chat_service_id, account)
-        if draft_chat_service_config["long_term_memory"]["enable"] is False:
-            raise FailException("该对话式服务并未开启长期记忆，无法获取")
-
-        return app.debug_conversation.summary
+        return self.chat_service_memory_service.read_memory(app.id, account)["content"]
 
     def update_debug_conversation_summary(self, chat_service_id: UUID, summary: str, account: Account) -> Conversation:
         """根据传递的对话式服务 ID+总结更新指定对话式服务的调试长期记忆"""
         # 1.获取对话式服务信息并校验权限
         app = self.get_chat_service(chat_service_id, account)
-        self.ensure_chat_service_not_referenced(app.id, "修改调试记忆")
-
-        # 2.获取对话式服务的草稿配置，并校验长期记忆是否启用
-        draft_chat_service_config = self.get_draft_chat_service_config(chat_service_id, account)
-        if draft_chat_service_config["long_term_memory"]["enable"] is False:
-            raise FailException("该对话式服务并未开启长期记忆，无法获取")
-
-        # 3.更新对话式服务长期记忆
-        debug_conversation = app.debug_conversation
-        self.update(debug_conversation, summary=summary)
-
-        return debug_conversation
+        self.chat_service_memory_service.update_memory(app.id, summary, account, source="legacy_api")
+        return app.debug_conversation
 
     def delete_debug_conversation(self, chat_service_id: UUID, account: Account) -> ChatService:
         """根据传递的对话式服务 ID，删除指定的对话式服务调试会话"""
@@ -879,8 +925,10 @@ class ChatServiceService(BaseService):
         """在进入并行执行前准备好 Agent，避免工作线程共享数据库会话。"""
         app: ChatService | None = None
         debug_conversation = None
-        history = []
         long_term_memory = ""
+        agents_markdown = ""
+        memory_protocol = ""
+        memory_backend = None
 
         if chat_service_id:
             app = self.get_chat_service(UUID(str(chat_service_id)), account)
@@ -905,6 +953,10 @@ class ChatServiceService(BaseService):
                 })
         else:
             agent_config_dict = json.loads(json.dumps(DEFAULT_CHAT_SERVICE_CONFIG, default=str))
+            agent_config_dict["model_config"] = self.language_model_service.resolve_model_config_for_account(
+                agent_config_dict.get("model_config"),
+                cast(UUID, account.id),
+            )
             agent_config_dict["preset_prompt"] = runtime_prompt
             agent_config_dict["dialog_round"] = 0
             source_app = {
@@ -914,20 +966,14 @@ class ChatServiceService(BaseService):
                 "status": "runtime",
             }
 
-        llm = self.language_model_service.load_language_model(agent_config_dict.get("model_config", {}))
         account_id = cast(UUID, account.id)
+        model_config = self.language_model_service.resolve_model_config_for_account(
+            agent_config_dict.get("model_config", {}), account_id,
+        )
+        llm = self.language_model_service.load_language_model(model_config)
 
         if app and use_debug_memory:
             debug_conversation = app.debug_conversation
-            token_buffer_memory = TokenBufferMemory(
-                db=self.db,
-                conversation=debug_conversation,
-                model_instance=llm,
-            )
-            history = token_buffer_memory.get_history_prompt_messages(
-                message_limit=agent_config_dict.get("dialog_round", 3),
-            )
-            long_term_memory = debug_conversation.summary
 
         tools = self.chat_service_config_service.get_langchain_tools_by_tools_config(
             agent_config_dict.get("tools") or [],
@@ -948,14 +994,41 @@ class ChatServiceService(BaseService):
             )
             tools.extend(workflow_tools)
 
-        agent_class = FunctionCallAgent if ModelFeature.TOOL_CALL in llm.features else ReACTAgent
-        agent = agent_class(
+        skill_index, skill_tools = ("", [])
+        if app:
+            skill_index, skill_tools = self.chat_service_skill_service.runtime_context(
+                app.id,
+                agent_config_dict.get("skill_reference_mode", "auto"),
+                agent_config_dict.get("skill_references") or [],
+                require_published=require_published,
+            )
+            tools.extend(skill_tools)
+            agents_markdown, long_term_memory, memory_tools, memory_backend = self.chat_service_memory_service.runtime_context(
+                app.id,
+                account,
+                enabled=(agent_config_dict.get("long_term_memory") or {}).get("enable", False),
+                require_published=require_published,
+                resource_tools=agent_config_dict.get("tools") or [],
+                resource_workflows=agent_config_dict.get("workflows") or [],
+                resource_skill_index=skill_index,
+            )
+            memory_protocol = self.chat_service_memory_service.memory_protocol(
+                bool((agent_config_dict.get("long_term_memory") or {}).get("enable", False))
+            )
+            tools.extend(memory_tools)
+
+        agent = AgentRuntime(
             llm=llm,
             agent_config=AgentConfig(
                 user_id=account_id,
                 invoke_from=InvokeFrom.DEBUGGER,
-                preset_prompt=agent_config_dict.get("preset_prompt", ""),
+                thread_id=str(debug_conversation.id) if app and use_debug_memory else "",
+                preset_prompt="",
+                agents_markdown=agents_markdown,
+                memory_protocol=memory_protocol,
+                memory_backend=memory_backend,
                 enable_long_term_memory=(agent_config_dict.get("long_term_memory") or {}).get("enable", False),
+                skill_index=skill_index,
                 tools=tools,
                 review_config=agent_config_dict.get("review_config") or DEFAULT_CHAT_SERVICE_CONFIG["review_config"],
             ),
@@ -963,7 +1036,6 @@ class ChatServiceService(BaseService):
         return {
             "agent": agent,
             "llm": llm,
-            "history": history,
             "long_term_memory": long_term_memory,
             "source_app": source_app,
         }
@@ -992,7 +1064,6 @@ class ChatServiceService(BaseService):
         llm = runtime["llm"]
         agent_input = cast(AgentState, {
             "messages": [llm.convert_to_human_message(query, image_urls, file_urls)],
-            "history": runtime.get("history") or [],
             "long_term_memory": runtime.get("long_term_memory") or "",
         })
         if event_listener is None:
@@ -1015,6 +1086,11 @@ class ChatServiceService(BaseService):
             )
 
         agent_thoughts = [thought.model_dump(mode="json") for thought in agent_result["agent_thoughts"]]
+        skill_usage = [
+            thought.get("skill_usage")
+            for thought in agent_thoughts
+            if thought.get("skill_usage")
+        ]
         tool_calls = len([
             thought
             for thought in agent_thoughts
@@ -1032,6 +1108,8 @@ class ChatServiceService(BaseService):
             "message": agent_result["message"],
             "metrics": {
                 "tool_calls": tool_calls,
+                "skill_calls": len(skill_usage),
+                "skills_used": [item for item in skill_usage if item.get("status") == "used"],
                 "total_token_count": agent_result["total_token_count"],
                 "total_price": agent_result["total_price"],
             },
@@ -1062,6 +1140,15 @@ class ChatServiceService(BaseService):
                     agent_thoughts[event_id] = previous.model_copy(update={
                         "thought": previous.thought + agent_thought.thought,
                         "answer": previous.answer + agent_thought.answer,
+                        "message": agent_thought.message or previous.message,
+                        "message_token_count": agent_thought.message_token_count,
+                        "message_unit_price": agent_thought.message_unit_price,
+                        "message_price_unit": agent_thought.message_price_unit,
+                        "answer_token_count": agent_thought.answer_token_count,
+                        "answer_unit_price": agent_thought.answer_unit_price,
+                        "answer_price_unit": agent_thought.answer_price_unit,
+                        "total_token_count": agent_thought.total_token_count,
+                        "total_price": agent_thought.total_price,
                         "latency": agent_thought.latency,
                     })
                 answer += agent_thought.answer
@@ -1081,11 +1168,8 @@ class ChatServiceService(BaseService):
                 [],
             ),
             "latency": sum(thought.latency for thought in collected),
-            "total_token_count": max(
-                (thought.total_token_count for thought in collected),
-                default=0,
-            ),
-            "total_price": max((thought.total_price for thought in collected), default=0),
+            "total_token_count": sum(thought.total_token_count for thought in collected),
+            "total_price": sum(thought.total_price for thought in collected),
             "agent_thoughts": collected,
         }
 
@@ -1118,17 +1202,10 @@ class ChatServiceService(BaseService):
         )
 
         # 5.从语言模型管理器中加载大语言模型
-        llm = self.language_model_service.load_language_model(draft_chat_service_config.get("model_config", {}))
-
-        # 6.实例化TokenBufferMemory用于提取短期记忆
-        token_buffer_memory = TokenBufferMemory(
-            db=self.db,
-            conversation=debug_conversation,
-            model_instance=llm,
+        model_config = self.language_model_service.resolve_model_config_for_account(
+            draft_chat_service_config.get("model_config", {}), cast(UUID, account.id),
         )
-        history = token_buffer_memory.get_history_prompt_messages(
-            message_limit=draft_chat_service_config["dialog_round"],
-        )
+        llm = self.language_model_service.load_language_model(model_config)
 
         # 7.将草稿配置中的tools转换成LangChain工具
         tools = self.chat_service_config_service.get_langchain_tools_by_tools_config(draft_chat_service_config["tools"])
@@ -1152,15 +1229,39 @@ class ChatServiceService(BaseService):
             )
             tools.extend(workflow_tools)
 
-        # 10.根据LLM是否支持tool_call决定使用不同的Agent
-        agent_class = FunctionCallAgent if ModelFeature.TOOL_CALL in llm.features else ReACTAgent
-        agent = agent_class(
+        skill_index, skill_tools = self.chat_service_skill_service.runtime_context(
+            app.id,
+            draft_chat_service_config.get("skill_reference_mode", "auto"),
+            draft_chat_service_config.get("skill_references") or [],
+            require_published=False,
+        )
+        tools.extend(skill_tools)
+        agents_markdown, memory_markdown, memory_tools, memory_backend = self.chat_service_memory_service.runtime_context(
+            app.id,
+            account,
+            enabled=draft_chat_service_config["long_term_memory"]["enable"],
+            require_published=False,
+            resource_tools=draft_chat_service_config.get("tools") or [],
+            resource_workflows=draft_chat_service_config.get("workflows") or [],
+            resource_skill_index=skill_index,
+        )
+        tools.extend(memory_tools)
+
+        # 10.统一使用 LangChain create_agent 的原生 Function Calling 路径。
+        agent = AgentRuntime(
             llm=llm,
             agent_config=AgentConfig(
                 user_id=account.id,
                 invoke_from=InvokeFrom.DEBUGGER,
-                preset_prompt=draft_chat_service_config["preset_prompt"],
+                thread_id=str(debug_conversation.id),
+                preset_prompt="",
+                agents_markdown=agents_markdown,
+                memory_protocol=self.chat_service_memory_service.memory_protocol(
+                    bool(draft_chat_service_config["long_term_memory"]["enable"])
+                ),
+                memory_backend=memory_backend,
                 enable_long_term_memory=draft_chat_service_config["long_term_memory"]["enable"],
+                skill_index=skill_index,
                 tools=tools,
                 review_config=draft_chat_service_config["review_config"],
             ),
@@ -1169,8 +1270,7 @@ class ChatServiceService(BaseService):
         agent_thoughts = {}
         for agent_thought in agent.stream({
             "messages": [llm.convert_to_human_message(query, image_urls, file_urls)],
-            "history": history,
-            "long_term_memory": debug_conversation.summary,
+            "long_term_memory": memory_markdown,
         }):
             # 11.提取thought以及answer
             event_id = str(agent_thought.id)
@@ -1207,7 +1307,7 @@ class ChatServiceService(BaseService):
             data = {
                 **agent_thought.model_dump(include={
                     "event", "thought", "observation", "tool", "tool_input", "answer",
-                    "total_token_count", "total_price", "latency",
+                    "skill_usage", "total_token_count", "total_price", "latency",
                 }),
                 "id": event_id,
                 "conversation_id": str(debug_conversation.id),
@@ -1305,6 +1405,7 @@ class ChatServiceService(BaseService):
             "tools", "workflows", "datasets", "retrieval_config",
             "long_term_memory", "opening_statement", "opening_questions",
             "speech_to_text", "text_to_speech", "suggested_after_answer", "review_config",
+            "skill_reference_mode", "skill_references",
         ]
 
         # 2.判断传递的草稿配置是否在可接受字段内
@@ -1433,6 +1534,23 @@ class ChatServiceService(BaseService):
             if prompt_reference.get("enabled"):
                 draft_chat_service_config["preset_prompt"] = referenced_prompt
 
+        if "skill_reference_mode" in draft_chat_service_config:
+            mode = draft_chat_service_config["skill_reference_mode"]
+            if mode not in {"auto", "explicit"}:
+                raise ValidateErrorException("Skill 引用模式只支持 auto 或 explicit")
+            refs = draft_chat_service_config.get("skill_references", [])
+            if not isinstance(refs, list) or len(refs) > 100:
+                raise ValidateErrorException("Skill 显式引用列表格式错误")
+            for binding_id in refs:
+                try:
+                    UUID(str(binding_id))
+                except Exception as exc:
+                    raise ValidateErrorException("Skill 显式引用必须是UUID") from exc
+            if len(set(map(str, refs))) != len(refs):
+                raise ValidateErrorException("Skill 显式引用不能重复")
+            draft_chat_service_config["skill_reference_mode"] = mode
+            draft_chat_service_config["skill_references"] = [str(item) for item in refs]
+
         # 6.校验tools工具
         if "tools" in draft_chat_service_config:
             tools = draft_chat_service_config["tools"]
@@ -1452,8 +1570,8 @@ class ChatServiceService(BaseService):
                 # 6.5 校验工具的参数是不是type、provider_id、tool_id、params
                 if set(tool.keys()) != {"type", "provider_id", "tool_id", "params"}:
                     raise ValidateErrorException("绑定插件工具参数出错")
-                # 6.6 校验type类型是否为builtin_tool、api_tool以及mcp_tool
-                if tool["type"] not in ["builtin_tool", "api_tool", "mcp_tool"]:
+                # 6.6 外部协议工具统一使用 provider_tool
+                if tool["type"] not in ["builtin_tool", "provider_tool"]:
                     raise ValidateErrorException("绑定插件工具参数出错")
                 # 6.7 校验provider_id和tool_id
                 if (
@@ -1466,26 +1584,20 @@ class ChatServiceService(BaseService):
                 # 6.8 校验params参数，类型为字典
                 if not isinstance(tool["params"], dict):
                     raise ValidateErrorException("插件自定义参数格式错误")
-                # 6.9 校验对应的工具是否存在，而且需要划分成builtin_tool、api_tool和mcp_tool
+                # 6.9 校验对应的工具是否存在
                 if tool["type"] == "builtin_tool":
                     builtin_tool = self.builtin_provider_manager.get_tool(tool["provider_id"], tool["tool_id"])
                     if not builtin_tool:
                         continue
-                elif tool["type"] == "api_tool":
-                    api_tool = self.db.session.query(ApiTool).filter(
-                        ApiTool.provider_id == tool["provider_id"],
-                        ApiTool.name == tool["tool_id"],
-                        ApiTool.account_id == account.id,
+                elif tool["type"] == "provider_tool":
+                    protocol_tool = self.db.session.query(Tool).filter(
+                        Tool.id == tool["tool_id"],
+                        Tool.provider_id == tool["provider_id"],
+                        Tool.account_id == account.id,
+                        Tool.enabled.is_(True),
+                        Tool.status == "active",
                     ).one_or_none()
-                    if not api_tool:
-                        continue
-                else:
-                    mcp_tool = self.db.session.query(McpTool).filter(
-                        McpTool.provider_id == tool["provider_id"],
-                        McpTool.name == tool["tool_id"],
-                        McpTool.account_id == account.id,
-                    ).one_or_none()
-                    if not mcp_tool:
+                    if not protocol_tool or not protocol_tool.provider or protocol_tool.provider.status != "active":
                         continue
 
                 validate_tools.append(tool)
@@ -1729,15 +1841,23 @@ class ChatServiceService(BaseService):
             chat_service_config = self.get_draft_chat_service_config(chat_service_id, account)  # 获取草稿也能反映发布配置
 
         # 3.构建要导出的对话式服务配置
+        model_config = chat_service_config.get("model_config", {})
+        portable_model_config = {
+            "parameters": model_config.get("parameters", {})
+            if isinstance(model_config, dict)
+            else {},
+        }
         yaml_config = {
             "id": str(app.id),
             "category": "chat_service",  # 默认模板分类
             "name": app.name,
             "icon": app.icon,
             "description": app.description,
-            "model_config": chat_service_config.get("model_config", {}),
+            # 模型身份属于当前账号运行时配置，不随 YAML 导出，避免跨账号导入
+            # 时绑定到创建者本地不存在的 provider/model。
+            "model_config": portable_model_config,
             "dialog_round": chat_service_config.get("dialog_round", 0),
-            "preset_prompt": chat_service_config.get("preset_prompt", ""),
+            "agents_markdown": self.chat_service_memory_service.read_agents(app.id, account),
             "tools": chat_service_config.get("tools", []),
             "retrieval_config": chat_service_config.get("retrieval_config", {}),
             "long_term_memory": chat_service_config.get("long_term_memory", {"enable": False}),
@@ -1778,6 +1898,16 @@ class ChatServiceService(BaseService):
             name = chat_service_config.get("name", "")
             icon = chat_service_config.get("icon", "")
             description = chat_service_config.get("description", "")
+            imported_model_config = chat_service_config.get("model_config")
+            portable_model_config = {
+                "parameters": imported_model_config.get("parameters", {})
+                if isinstance(imported_model_config, dict)
+                else {},
+            }
+            model_config = self.language_model_service.resolve_model_config_for_account(
+                portable_model_config,
+                cast(UUID, account.id),
+            )
 
             # 3.防止名称冲突，查询是否存在同名应用
             try:
@@ -1813,9 +1943,9 @@ class ChatServiceService(BaseService):
                     chat_service_id=app.id,
                     version=0,
                     config_type=ChatServiceConfigType.DRAFT,
-                    model_config=chat_service_config.get("model_config", {}),
+                    model_config=model_config,
                     dialog_round=chat_service_config.get("dialog_round", 0),
-                    preset_prompt=chat_service_config.get("preset_prompt", ""),
+                preset_prompt=chat_service_config.get("preset_prompt", ""),
                     tools=chat_service_config.get("tools", []),
                     retrieval_config=chat_service_config.get("retrieval_config", {}),
                     long_term_memory=chat_service_config.get("long_term_memory", {"enable": False}),
@@ -1837,6 +1967,13 @@ class ChatServiceService(BaseService):
                 # 更新对话式服务草稿配置ID
                 app.draft_chat_service_config_id = draft_chat_service_config.id
 
+            self.chat_service_memory_service.ensure_workspace(app)
+            if isinstance(chat_service_config.get("agents_markdown"), str):
+                self.chat_service_memory_service.update_agents(
+                    app.id,
+                    chat_service_config["agents_markdown"],
+                    account,
+                )
             return app
         except Exception as e:
             import logging

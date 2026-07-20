@@ -4,8 +4,6 @@ name: 文献调研整理
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/dae5f7aa-cb81-4b92-a369-d242b569245a.png
 description: 提供论文题目和目标期刊，量身定制一套文献整理和使用的方法。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

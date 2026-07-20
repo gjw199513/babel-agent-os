@@ -23,6 +23,7 @@ import UpdateNameModal from './components/UpdateNameModal.vue'
 import HumanMessage from '@/components/HumanMessage.vue'
 import AiMessage from '@/components/AiMessage.vue'
 import { useGenerateSuggestedQuestions } from '@/hooks/use-ai'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
 import { QueueEvent } from '@/config'
 import { uploadImage } from '@/services/upload-file'
 
@@ -41,8 +42,13 @@ const message_id = ref('')
 const task_id = ref('')
 const scroller = ref<any>(null)
 const scrollHeight = ref(0)
+const serviceReady = ref(false)
 const accountStore = useAccountStore()
-const { loading: getWebChatServiceLoading, web_chat_service, loadWebChatService } = useGetWebChatService()
+const {
+  loading: getWebChatServiceLoading,
+  web_chat_service,
+  loadWebChatService,
+} = useGetWebChatService()
 const {
   loading: getWebChatServiceConversationsLoading,
   pinned_conversations,
@@ -53,7 +59,8 @@ const { handleDeleteConversation } = useDeleteConversation()
 const { messages, loadConversationMessagesWithPage } = useGetConversationMessagesWithPage()
 const { handleUpdateConversationIsPinned } = useUpdateConversationIsPinned()
 const { loading: webChatServiceChatLoading, handleWebChatServiceChat } = useWebChatServiceChat()
-const { loading: stopWebChatServiceChatLoading, handleStopWebChatServiceChat } = useStopWebChatServiceChat()
+const { loading: stopWebChatServiceChatLoading, handleStopWebChatServiceChat } =
+  useStopWebChatServiceChat()
 const { suggested_questions, handleGenerateSuggestedQuestions } = useGenerateSuggestedQuestions()
 const can_image_input = computed(() => {
   if (web_chat_service.value) {
@@ -208,6 +215,11 @@ const handleSubmit = async () => {
     return
   }
 
+  if (!serviceReady.value || !web_chat_service.value?.id) {
+    Message.error('对话服务尚未加载完成，请稍后重试')
+    return
+  }
+
   // 11.3 满足条件，处理正式提问的前置工作，涵盖：清空建议问题、删除消息id、任务id
   suggested_questions.value = []
   message_id.value = ''
@@ -241,85 +253,98 @@ const handleSubmit = async () => {
     query: humanQuery,
     image_urls: humanImageUrls,
   }
-  await handleWebChatServiceChat(String(route.params?.token), req, (event_response) => {
-    // 11.7 提取流式事件响应数据以及事件名称
-    const data = event_response?.data
-    const event = data?.event || event_response?.event
-    const event_id = data?.id
-    let agent_thoughts = messages.value[0].agent_thoughts
-    updateCurrentMessageStats(data)
+  try {
+    const streamResult = await handleWebChatServiceChat(
+      String(route.params?.token),
+      req,
+      (event_response) => {
+        // 11.7 提取流式事件响应数据以及事件名称
+        const data = event_response?.data
+        const event = data?.event || event_response?.event
+        const event_id = data?.id
+        let agent_thoughts = messages.value[0].agent_thoughts
+        updateCurrentMessageStats(data)
 
-    // 11.8 初始化数据检测与赋值
-    if (message_id.value === '' && data?.message_id) {
-      task_id.value = data?.task_id
-      message_id.value = data?.message_id
-      messages.value[0].id = data?.message_id
-      messages.value[0].conversation_id = data?.conversation_id
-    }
-
-    // 11.9 循环处理得到的事件，记录除ping之外的事件
-    if (event !== QueueEvent.ping) {
-      // 11.10 除了agent_message数据为叠加，其他均为覆盖
-      if (event === QueueEvent.agentMessage) {
-        // 5.11 获取数据索引并检测是否存在
-        const agent_thought_idx = agent_thoughts.findIndex((item) => item?.id === event_id)
-
-        // 5.12 数据不存在则添加
-        if (agent_thought_idx === -1) {
-          position += 1
-          agent_thoughts.push({
-            id: event_id,
-            position: position,
-            event: data?.event,
-            thought: data?.thought,
-            observation: data?.observation,
-            tool: data?.tool,
-            tool_input: data?.tool_input,
-            latency: data?.latency,
-            created_at: 0,
-          })
-        } else {
-          // 5.13 存在数据则叠加
-          agent_thoughts[agent_thought_idx] = {
-            ...agent_thoughts[agent_thought_idx],
-            thought: agent_thoughts[agent_thought_idx]?.thought + data?.thought,
-            latency: data?.latency,
-          }
+        // 11.8 初始化数据检测与赋值
+        if (message_id.value === '' && data?.message_id) {
+          task_id.value = data?.task_id
+          message_id.value = data?.message_id
+          messages.value[0].id = data?.message_id
+          messages.value[0].conversation_id = data?.conversation_id
         }
 
-        // 5.14 更新/添加answer答案
-        messages.value[0].answer += data?.thought
-      } else if (event === QueueEvent.error) {
-        // 5.15 事件为error，将错误信息(observation)填充到消息答案中进行展示
-        messages.value[0].answer = data?.observation
-      } else if (event === QueueEvent.timeout) {
-        // 5.16 事件为timeout，则人工提示超时信息
-        messages.value[0].answer = '当前Agent执行已超时，无法得到答案，请重试'
-      } else {
-        // 11.11 处理其他类型的事件，直接填充覆盖数据
-        position += 1
-        agent_thoughts.push({
-          id: event_id,
-          position: position,
-          event: data?.event,
-          thought: data?.thought,
-          observation: data?.observation,
-          tool: data?.tool,
-          tool_input: data?.tool_input,
-          latency: data?.latency,
-          created_at: 0,
-        })
-      }
+        // 11.9 循环处理得到的事件，记录除ping之外的事件
+        if (event !== QueueEvent.ping) {
+          // 11.10 除了agent_message数据为叠加，其他均为覆盖
+          if (event === QueueEvent.agentMessage) {
+            // 5.11 获取数据索引并检测是否存在
+            const agent_thought_idx = agent_thoughts.findIndex((item) => item?.id === event_id)
 
-      // 11.12 更新agent_thoughts
-      messages.value[0].agent_thoughts = agent_thoughts
+            // 5.12 数据不存在则添加
+            if (agent_thought_idx === -1) {
+              position += 1
+              agent_thoughts.push({
+                id: event_id,
+                position: position,
+                event: data?.event,
+                thought: data?.thought,
+                observation: data?.observation,
+                tool: data?.tool,
+                tool_input: data?.tool_input,
+                skill_usage: data?.skill_usage,
+                latency: data?.latency,
+                created_at: 0,
+              })
+            } else {
+              // 5.13 存在数据则叠加
+              agent_thoughts[agent_thought_idx] = {
+                ...agent_thoughts[agent_thought_idx],
+                thought: agent_thoughts[agent_thought_idx]?.thought + data?.thought,
+                latency: data?.latency,
+              }
+            }
 
-      scroller.value.scrollToBottom()
+            // 5.14 更新/添加answer答案
+            messages.value[0].answer += data?.thought
+          } else if (event === QueueEvent.error) {
+            // 5.15 事件为error，将错误信息(observation)填充到消息答案中进行展示
+            messages.value[0].answer = data?.observation
+          } else if (event === QueueEvent.timeout) {
+            // 5.16 事件为timeout，则人工提示超时信息
+            messages.value[0].answer = '当前Agent执行已超时，无法得到答案，请重试'
+          } else {
+            // 11.11 处理其他类型的事件，直接填充覆盖数据
+            position += 1
+            agent_thoughts.push({
+              id: event_id,
+              position: position,
+              event: data?.event,
+              thought: data?.thought,
+              observation: data?.observation,
+              tool: data?.tool,
+              tool_input: data?.tool_input,
+              skill_usage: data?.skill_usage,
+              latency: data?.latency,
+              created_at: 0,
+            })
+          }
+
+          // 11.12 更新agent_thoughts
+          messages.value[0].agent_thoughts = agent_thoughts
+
+          scroller.value.scrollToBottom()
+        }
+      },
+    )
+    if (streamResult && !message_id.value) {
+      throw new Error('对话服务没有返回可用的流式结果')
     }
-  })
+  } catch {
+    messages.value[0].answer = '消息发送失败，请检查服务配置后重试。'
+  }
 
   // 11.13 消息正常判断结束的情况下，判断是否是新会话
-  if (messages.value.length > 0) {
+  if (messages.value[0]?.conversation_id) {
     if (selectedConversationTmp === 'new_conversation') {
       // 11.14 将newConversation填充到会话列表中
       unpinned_conversations.value.unshift({
@@ -335,11 +360,13 @@ const handleSubmit = async () => {
       }
     }
     // 11.16 判断是否开启建议问题生成，如果开启了则发起api请求获取数据
-    if (web_chat_service.value?.chat_service_config?.suggested_after_answer.enable && message_id.value) {
+    if (
+      web_chat_service.value?.chat_service_config?.suggested_after_answer.enable &&
+      message_id.value
+    ) {
       handleGenerateSuggestedQuestions(message_id.value)
       setTimeout(() => scroller.value && scroller.value.scrollToBottom(), 100)
     }
-
   }
 }
 
@@ -431,12 +458,16 @@ onMounted(async () => {
   const token = String(route.params?.token)
 
   // 16.2 异步加载数据
-  await Promise.all([loadWebChatService(token), loadWebChatServiceConversations(token)])
+  try {
+    await Promise.all([loadWebChatService(token), loadWebChatServiceConversations(token)])
+    serviceReady.value = true
 
-  // 16.3 默认新增空白会话
-  addConversation()
+    // 16.3 默认新增空白会话
+    addConversation()
+  } catch {
+    serviceReady.value = false
+  }
 })
-
 </script>
 
 <template>
@@ -445,7 +476,11 @@ onMounted(async () => {
     <div class="w-[240px] flex-shrink-0 border-r border-gray-200 p-4 flex flex-col bg-white">
       <!-- 顶部对话式服务信息 -->
       <div class="flex items-center gap-3 mb-8 flex-shrink-0">
-        <a-avatar :size="32" shape="square" :image-url="web_chat_service?.icon" class="flex-shrink-0" />
+        <WorkbenchAssetVisual
+          :name="web_chat_service?.name || '对话式服务'"
+          :image="web_chat_service?.icon"
+          :size="32"
+        />
         <div class="flex-1 text-base font-semibold line-clamp-1 break-all text-gray-700">
           <a-skeleton :loading="getWebChatServiceLoading" animation>
             <a-skeleton-line :rows="1" :line-height="32" :line-spacing="4" />
@@ -500,7 +535,9 @@ onMounted(async () => {
             </div>
           </div>
           <!-- 空会话列表 -->
-          <a-empty v-if="!getWebChatServiceConversationsLoading && pinned_conversations.length === 0">
+          <a-empty
+            v-if="!getWebChatServiceConversationsLoading && pinned_conversations.length === 0"
+          >
             <template #image>
               <icon-empty :size="36" />
             </template>
@@ -605,15 +642,22 @@ onMounted(async () => {
                   :latency="item.latency"
                   :total_token_count="item.total_token_count"
                   @select-suggested-question="handleSubmitQuestion"
-                  message_class="max-w-[513px]"
+                  message_class="max-w-[513px] !bg-gray-100"
                 />
               </div>
             </dynamic-scroller-item>
           </template>
         </dynamic-scroller>
         <!-- 停止调试会话 -->
-        <div v-if="task_id && webChatServiceChatLoading" class="h-[50px] flex items-center justify-center">
-          <a-button :loading="stopWebChatServiceChatLoading" class="rounded-lg px-2" @click="handleStop">
+        <div
+          v-if="task_id && webChatServiceChatLoading"
+          class="h-[50px] flex items-center justify-center"
+        >
+          <a-button
+            :loading="stopWebChatServiceChatLoading"
+            class="rounded-lg px-2"
+            @click="handleStop"
+          >
             <template #icon>
               <icon-poweroff />
             </template>
@@ -628,7 +672,11 @@ onMounted(async () => {
       >
         <!-- 对话式服务图标与名称 -->
         <div class="flex flex-col items-center gap-2">
-          <a-avatar :size="48" shape="square" class="rounded-lg" :image-url="web_chat_service?.icon" />
+          <WorkbenchAssetVisual
+            :name="web_chat_service?.name || '对话式服务'"
+            :image="web_chat_service?.icon"
+            :size="48"
+          />
           <div class="text-lg text-gray-700">{{ web_chat_service?.name }}</div>
         </div>
         <!-- 对话开场白 -->
@@ -641,7 +689,9 @@ onMounted(async () => {
         <!-- 开场白建议问题 -->
         <div class="flex items-center flex-wrap gap-2 w-full">
           <div
-            v-for="(opening_question, idx) in web_chat_service?.chat_service_config?.opening_questions.filter(
+            v-for="(
+              opening_question, idx
+            ) in web_chat_service?.chat_service_config?.opening_questions.filter(
               (item: any) => item.trim() !== '',
             )"
             :key="idx"
@@ -680,7 +730,9 @@ onMounted(async () => {
                 v-model="query"
                 class="flex-1 app-chat-composer-input"
                 @press-enter="handleSubmit"
-                :placeholder="t('chat.sendToBot', { name: web_chat_service?.name ?? t('chat.defaultBotName') })"
+                :placeholder="
+                  t('chat.sendToBot', { name: web_chat_service?.name ?? t('chat.defaultBotName') })
+                "
               />
               <!-- 上传图片输入框 -->
               <input

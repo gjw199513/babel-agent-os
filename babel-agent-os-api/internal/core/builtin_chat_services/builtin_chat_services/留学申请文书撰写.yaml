@@ -4,8 +4,6 @@ name: 留学申请文书撰写
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/10/9b454a8c-52f2-4703-a744-ef26f4464439.png
 description: 为准备申请常春藤联盟学校的学生提供针对性的申请文书撰写指导。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

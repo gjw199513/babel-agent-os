@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useFallbackHistoryToDraft, useGetPublishHistoriesWithPage } from '@/hooks/use-chat-service'
 import type { GetPublishHistoriesWithPageResponse } from '@/models/chat-service'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
 
 type PublishHistory = GetPublishHistoriesWithPageResponse['data']['list'][number]
 type ResourceDetail = {
@@ -189,7 +190,7 @@ watch(
         <!-- 对话式服务基础信息 -->
         <div class="flex items-center gap-3 mb-3">
           <!-- 左侧图标 -->
-          <a-avatar :size="40" shape="square" class="rounded-lg" :image-url="app?.icon" />
+          <WorkbenchAssetVisual :name="app?.name || '对话式服务'" :image="app?.icon" :size="40" />
           <!-- 右侧信息 -->
           <div class="flex flex-col">
             <div class="text-gray-700 font-bold">{{ app?.name }}</div>
@@ -255,9 +256,9 @@ watch(
         </div>
       </a-card>
       <!-- 数据加载状态 -->
-      <div v-if="paginator.total_page >= 2" class="flex items-center justify-center">
+      <div v-if="paginator.total_page >= 2 && (loading || paginator.current_page > paginator.total_page)" class="flex items-center justify-center">
         <!-- 数据加载中 -->
-        <a-space v-if="paginator.current_page <= paginator.total_page" class="my-4">
+        <a-space v-if="loading" class="my-4">
           <a-spin />
           <div class="text-gray-400">加载中</div>
         </a-space>

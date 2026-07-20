@@ -18,22 +18,22 @@ from wechatpy.exceptions import InvalidSignatureException
 from wechatpy.replies import TextReply
 from wechatpy.utils import check_signature
 
-from internal.core.agent.agents import FunctionCallAgent, ReACTAgent
+from internal.core.agent.agents import AgentRuntime
 from internal.core.agent.entities.agent_entity import AgentConfig
-from internal.core.language_model.entities.model_entity import ModelFeature
-from internal.core.memory import TokenBufferMemory
 from internal.entity.chat_service_entity import ChatServiceStatus
 from internal.entity.conversation_entity import MessageStatus, InvokeFrom
 from internal.entity.dataset_entity import RetrievalSource
 from internal.entity.platform_entity import WechatConfigStatus
 from internal.exception import FailException
-from internal.model import ChatService, ChatServiceChannelConfig, WechatEndUser, EndUser, Message, WechatMessage, Conversation
+from internal.model import Account, ChatService, ChatServiceChannelConfig, WechatEndUser, EndUser, Message, WechatMessage, Conversation
 from pkg.sqlalchemy import SQLAlchemy
 from .chat_service_config_service import ChatServiceConfigService
 from .base_service import BaseService
 from .conversation_service import ConversationService
 from .language_model_service import LanguageModelService
 from .retrieval_service import RetrievalService
+from .chat_service_skill_service import ChatServiceSkillService
+from .chat_service_memory_service import ChatServiceMemoryService
 
 
 @inject
@@ -45,6 +45,8 @@ class WechatService(BaseService):
     chat_service_config_service: ChatServiceConfigService
     conversation_service: ConversationService
     language_model_service: LanguageModelService
+    chat_service_skill_service: ChatServiceSkillService
+    chat_service_memory_service: ChatServiceMemoryService
 
     def wechat(self, chat_service_id: UUID):
         """微信公众号(订阅号/服务号)校验与消息推送, 运行逻辑参考`Agent对接微信公众号思路.drawio`"""
@@ -200,18 +202,12 @@ class WechatService(BaseService):
         with flask_app.app_context():
             # 1.从语言模型中根据模型配置获取模型实例
             app = self.get(ChatService, chat_service_id)
-            llm = self.language_model_service.load_language_model(chat_service_config.get("model_config", {}))
+            model_config = self.language_model_service.resolve_model_config_for_account(
+                chat_service_config.get("model_config", {}), app.account_id,
+            )
+            llm = self.language_model_service.load_language_model(model_config)
 
-            # 2.实例化TokenBufferMemory用于提取短期记忆
             conversation = self.get(Conversation, conversation_id)
-            token_buffer_memory = TokenBufferMemory(
-                db=self.db,
-                conversation=conversation,
-                model_instance=llm,
-            )
-            history = token_buffer_memory.get_history_prompt_messages(
-                message_limit=chat_service_config["dialog_round"],
-            )
 
             # 3.将草稿配置中的tools转换成LangChain工具
             tools = self.chat_service_config_service.get_langchain_tools_by_tools_config(chat_service_config["tools"])
@@ -235,15 +231,39 @@ class WechatService(BaseService):
                 )
                 tools.extend(workflow_tools)
 
-            # 7.根据LLM是否支持tool_call决定使用不同的Agent
-            agent_class = FunctionCallAgent if ModelFeature.TOOL_CALL in llm.features else ReACTAgent
-            agent = agent_class(
+            skill_index, skill_tools = self.chat_service_skill_service.runtime_context(
+                app.id,
+                chat_service_config.get("skill_reference_mode", "auto"),
+                chat_service_config.get("skill_references") or [],
+                require_published=True,
+            )
+            tools.extend(skill_tools)
+            agents_markdown, memory_markdown, memory_tools, memory_backend = self.chat_service_memory_service.runtime_context(
+                app.id,
+                self.db.session.query(Account).filter_by(id=app.account_id).one(),
+                enabled=chat_service_config["long_term_memory"]["enable"],
+                require_published=True,
+            resource_tools=chat_service_config.get("tools") or [],
+            resource_workflows=chat_service_config.get("workflows") or [],
+            resource_skill_index=skill_index,
+            )
+            tools.extend(memory_tools)
+
+            # 7.统一使用 LangChain create_agent 的原生 Function Calling 路径。
+            agent = AgentRuntime(
                 llm=llm,
                 agent_config=AgentConfig(
                     user_id=app.account_id,
                     invoke_from=InvokeFrom.DEBUGGER,
-                    preset_prompt=chat_service_config["preset_prompt"],
+                    thread_id=str(conversation.id),
+                    preset_prompt="",
+                    agents_markdown=agents_markdown,
+                    memory_protocol=self.chat_service_memory_service.memory_protocol(
+                        bool(chat_service_config["long_term_memory"]["enable"])
+                    ),
+                    memory_backend=memory_backend,
                     enable_long_term_memory=chat_service_config["long_term_memory"]["enable"],
+                    skill_index=skill_index,
                     tools=tools,
                     review_config=chat_service_config["review_config"],
                 ),
@@ -252,8 +272,7 @@ class WechatService(BaseService):
             # 8.定义智能体状态基础数据
             agent_state = {
                 "messages": [llm.convert_to_human_message(query, [])],
-                "history": history,
-                "long_term_memory": conversation.summary,
+                "long_term_memory": memory_markdown,
             }
 
             # 9.调用智能体获取执行结果

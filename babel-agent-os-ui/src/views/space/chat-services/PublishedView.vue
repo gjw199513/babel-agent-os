@@ -5,6 +5,7 @@ import { Message } from '@arco-design/web-vue'
 import { useGetPublishedConfig, useRegenerateWebChatServiceToken } from '@/hooks/use-chat-service'
 import { usePublishChannelConfig, usePublishChannels } from '@/hooks/use-platform'
 import type { PublishChannel } from '@/models/platform'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -57,18 +58,6 @@ const getStatusMeta = (status: string, enabled?: boolean) => {
   if (status === 'disabled') return { color: 'gray', text: '已停用', icon: 'minus' }
   if (status === 'error') return { color: 'red', text: '异常', icon: 'error' }
   return { color: 'gray', text: '未配置', icon: 'minus' }
-}
-
-const getChannelAvatarClass = (color: string) => {
-  const classes: Record<string, string> = {
-    blue: 'bg-blue-100',
-    green: 'bg-green-100',
-    cyan: 'bg-cyan-100',
-    orange: 'bg-orange-100',
-    purple: 'bg-purple-100',
-    magenta: 'bg-pink-100',
-  }
-  return classes[color] || 'bg-gray-100'
 }
 
 const updateChannelInList = (nextChannel: PublishChannel) => {
@@ -125,14 +114,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="bg-white flex-1 w-full min-h-0 px-6 py-5">
+  <div class="h-full min-h-0 w-full overflow-auto bg-white px-6 py-5">
     <a-alert class="mb-5">
       如对话式服务访问链接、回调地址或渠道密钥意外泄露，请及时重新生成或停用对应发布渠道，避免资源异常消耗。
     </a-alert>
 
-    <a-spin :loading="getPublishedConfigLoading || publishChannelsLoading" class="w-full">
-      <table class="w-full">
-        <thead>
+    <a-spin :loading="getPublishedConfigLoading || publishChannelsLoading" class="block w-full">
+      <table class="w-full min-w-[1080px]">
+        <thead class="sticky top-0 z-10">
           <tr class="h-10 bg-gray-100">
             <th class="font-normal text-left px-4 text-gray-700 border-r border-white">发布渠道</th>
             <th class="font-normal text-left px-4 text-gray-700 border-r border-white">状态</th>
@@ -143,9 +132,7 @@ onMounted(() => {
           <tr class="border-b">
             <td class="py-3 px-4 w-2/3">
               <div class="flex items-center gap-2">
-                <a-avatar :size="36" shape="square" class="bg-blue-100">
-                  <icon-compass :size="18" class="text-blue-700" />
-                </a-avatar>
+                <WorkbenchAssetVisual name="网页版" color-key="web_chat_service" :size="36" />
                 <div class="flex flex-col">
                   <div class="text-gray-700 font-semibold">网页版</div>
                   <div class="text-gray-500">可通过访问 PC 网页立即开始对话。</div>
@@ -153,7 +140,11 @@ onMounted(() => {
               </div>
             </td>
             <td class="py-3 px-4 w-1/12">
-              <a-tag v-if="published_config?.web_chat_service?.status !== 'published'" color="gray" bordered>
+              <a-tag
+                v-if="published_config?.web_chat_service?.status !== 'published'"
+                color="gray"
+                bordered
+              >
                 <template #icon>
                   <icon-minus-circle />
                 </template>
@@ -211,14 +202,10 @@ onMounted(() => {
           <tr v-for="item in visibleChannels" :key="item.channel_key" class="border-b">
             <td class="py-3 px-4 w-2/3">
               <div class="flex items-center gap-2">
-                <a-avatar :size="36" shape="square" :class="getChannelAvatarClass(item.color)">
-                  <span class="text-sm font-bold text-gray-700">{{ item.name.slice(0, 1) }}</span>
-                </a-avatar>
+                <WorkbenchAssetVisual :name="item.name" :color-key="item.channel_key" :size="36" />
                 <div class="flex flex-col">
                   <div class="text-gray-700 font-semibold">{{ item.name }}</div>
-                  <div class="text-gray-500">
-                    {{ item.description }} · {{ item.setup_mode }}
-                  </div>
+                  <div class="text-gray-500">{{ item.description }} · {{ item.setup_mode }}</div>
                 </div>
               </div>
             </td>
@@ -239,7 +226,9 @@ onMounted(() => {
             <td class="py-3 px-4">
               <div class="flex items-center gap-3">
                 <a-button
-                  :loading="getChannelConfigLoading && selectedChannel?.channel_key === item.channel_key"
+                  :loading="
+                    getChannelConfigLoading && selectedChannel?.channel_key === item.channel_key
+                  "
                   type="primary"
                   class="rounded-lg px-2"
                   @click="handleShowChannelConfigModal(item)"
@@ -348,7 +337,9 @@ onMounted(() => {
 
           <div class="flex flex-col gap-2">
             <div class="flex items-center gap-1 text-gray-700">官方配置文档</div>
-            <a-link :href="selectedChannel?.docs_url" target="_blank">{{ selectedChannel?.docs_url }}</a-link>
+            <a-link :href="selectedChannel?.docs_url" target="_blank">{{
+              selectedChannel?.docs_url
+            }}</a-link>
           </div>
         </div>
       </div>

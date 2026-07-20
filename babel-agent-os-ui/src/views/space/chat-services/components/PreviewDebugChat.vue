@@ -19,6 +19,7 @@ import PreviewAttachment from '@/components/preview/PreviewAttachment.vue'
 import { Message } from '@arco-design/web-vue'
 import { QueueEvent } from '@/config'
 import { getUserRuntimeConfigs } from '@/services/runtime'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
 import {
   checkImageText,
   extractDocumentText,
@@ -77,6 +78,12 @@ interface ChatMessage {
     observation: string
     tool: string
     tool_input: Record<string, any>
+    skill_usage?: {
+      status: 'used' | 'error' | 'empty'
+      skill_id?: string
+      skill_name?: string
+      path?: string
+    }
     latency: number
     created_at: number
   }[]
@@ -801,6 +808,7 @@ const handleSubmit = async () => {
               observation: data?.observation,
               tool: data?.tool,
               tool_input: data?.tool_input,
+              skill_usage: data?.skill_usage,
               latency: data?.latency,
               created_at: 0,
             })
@@ -832,6 +840,7 @@ const handleSubmit = async () => {
             observation: data?.observation,
             tool: data?.tool,
             tool_input: data?.tool_input,
+            skill_usage: data?.skill_usage,
             latency: data?.latency,
             created_at: 0,
           })
@@ -850,7 +859,6 @@ const handleSubmit = async () => {
     handleGenerateSuggestedQuestions(message_id.value)
     setTimeout(() => scroller.value && scroller.value.scrollToBottom(), 100)
   }
-
 }
 
 // 6.定义停止调试会话函数
@@ -1594,7 +1602,7 @@ onUnmounted(() => {
         :items="messages.slice().reverse()"
         :min-item-size="1"
         @scroll="handleScroll"
-        class="h-full scrollbar-w-none"
+        class="h-full preview-debug-chat__scroller"
       >
         <template v-slot="{ item, active }">
           <dynamic-scroller-item :item="item" :active="active" :data-index="item.id">
@@ -1616,7 +1624,7 @@ onUnmounted(() => {
                 :loading="item.id === message_id && debugChatLoading"
                 :latency="item.latency"
                 :total_token_count="item.total_token_count"
-                message_class="!bg-black-100"
+                message_class="!bg-gray-100"
                 @select-suggested-question="handleSubmitQuestion"
               />
             </div>
@@ -1640,7 +1648,11 @@ onUnmounted(() => {
     >
       <!-- 对话式服务图标与名称 -->
       <div class="flex flex-col items-center gap-2">
-        <a-avatar :size="48" shape="square" class="rounded-lg" :image-url="props.app?.icon" />
+        <WorkbenchAssetVisual
+          :name="props.app?.name || '对话式服务'"
+          :image="props.app?.icon"
+          :size="48"
+        />
         <div class="text-lg text-gray-700">{{ props.app?.name }}</div>
       </div>
       <!-- 对话开场白 -->
@@ -1803,6 +1815,29 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.preview-debug-chat__scroller {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgb(var(--gray-4)) transparent;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.preview-debug-chat__scroller::-webkit-scrollbar {
+  width: 8px;
+}
+
+.preview-debug-chat__scroller::-webkit-scrollbar-thumb {
+  background: rgb(var(--gray-4));
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+.preview-debug-chat__scroller::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(var(--gray-5));
+}
+
 .chat-attachment-dropzone {
   position: relative;
   transition:

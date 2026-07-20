@@ -183,6 +183,10 @@
                         <a-option v-if="input.type.toLowerCase() === 'datetime'" value="datetime">日期时间选择器
                         </a-option>
 
+                        <a-option v-if="['object', 'list[object]'].includes(input.type.toLowerCase())" value="structured">
+                          结构化对象编辑器
+                        </a-option>
+
                         <a-option v-if="
                           input.type.toLowerCase() === 'file' ||
                           input.type.toLowerCase().includes('list[file]')
@@ -935,40 +939,13 @@ const isPublished = computed(() => {
   return props.assistantConfig.status === 'published'
 })
 
-const isObjectType = (type?: string) => {
-  const normalized = (type || '').toLowerCase()
-  return normalized === 'object' || normalized === 'map' || normalized === 'json'
-}
-
 const flattenWorkflowInputs = (inputs: InputField[], parentPath = ''): InputField[] => {
-  const flattened: InputField[] = []
-
-  inputs.forEach((input) => {
-    const fieldPath = parentPath ? `${parentPath}.${input.name}` : input.name
-    const properties = input.properties || {}
-
-    if (isObjectType(input.type) && Object.keys(properties).length > 0) {
-      flattened.push(
-        ...flattenWorkflowInputs(
-          Object.entries(properties).map(([name, property]) => ({
-            ...property,
-            name,
-            required: Boolean(property.required),
-          })),
-          fieldPath,
-        ),
-      )
-      return
-    }
-
-    flattened.push({
-      ...input,
-      name: fieldPath,
-      required: Boolean(input.required),
-    })
-  })
-
-  return flattened
+  // Object 是一个整体字段，属性结构交给对象编辑器渲染；不能像 JSON 一样展平或丢失绑定关系。
+  return inputs.map((input) => ({
+    ...input,
+    name: parentPath ? `${parentPath}.${input.name}` : input.name,
+    required: Boolean(input.required),
+  }))
 }
 
 const displayInputs = computed(() => flattenWorkflowInputs(props.startNode?.inputs || []))
@@ -1327,6 +1304,7 @@ const getDefaultComponentType = (inputType: string): string => {
   if (type === 'boolean') return 'select' // 布尔类型常用下拉选择"是/否"
   if (type === 'date') return 'date'
   if (type === 'datetime') return 'datetime'
+  if (type === 'object' || type === 'list[object]') return 'structured'
   if (type === 'file' || type.includes('list[file]')) return 'upload'
   if (type === 'list[boolean]') return 'multiselect'
   if (type.includes('list[')) return 'input-tag' // 其他列表类型默认为输入标签

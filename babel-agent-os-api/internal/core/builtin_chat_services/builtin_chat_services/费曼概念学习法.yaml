@@ -4,8 +4,6 @@ name: 费曼概念学习法
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/60de0701-dddb-417b-b88d-b9483dd93a54.png
 description: 不懂复杂概念？费曼学习法帮你逐步建立起对复杂主题的深入理解，小白也能轻松掌握专业知识。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

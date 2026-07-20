@@ -254,6 +254,7 @@ import BackgroundRenderer from './BackgroundRenderer.vue'
 import InputField from './InputField.vue'
 import StructuredOutputRenderer from '../StructuredOutputRenderer.vue'
 import { Ripple } from '@/components/ui/backgrounds'
+import { CORS_ENABLED_SAMPLE_PDF_URL } from '@/utils/file-preview-url'
 import {
   CodeOutput,
   HtmlOutput,
@@ -264,6 +265,7 @@ import {
 // 暂时注释掉MermaidOutput导入
 // import { MermaidOutput } from '@/components/preview'
 import { Message } from '@arco-design/web-vue'
+import { validateStructuredValue } from '@/utils/structured-value'
 import { useDebugWorkflow } from '@/hooks/use-workflow'
 import hljs from 'highlight.js/lib/core'
 import json from 'highlight.js/lib/languages/json'
@@ -318,43 +320,16 @@ const executionStartTime = ref(0)
 const currentHtmlContent = ref('')
 const { handleDebugWorkflow } = useDebugWorkflow()
 
-const isObjectType = (type?: string) => {
-  const normalized = (type || '').toLowerCase()
-  return normalized === 'object' || normalized === 'map' || normalized === 'json'
-}
-
 const flattenWorkflowInputs = (
   inputs: InputFieldType[],
   parentPath = '',
 ): InputFieldType[] => {
-  const flattened: InputFieldType[] = []
-
-  inputs.forEach((input) => {
-    const fieldPath = parentPath ? `${parentPath}.${input.name}` : input.name
-    const properties = input.properties || {}
-
-    if (isObjectType(input.type) && Object.keys(properties).length > 0) {
-      flattened.push(
-        ...flattenWorkflowInputs(
-          Object.entries(properties).map(([name, property]) => ({
-            ...property,
-            name,
-            required: Boolean(property.required),
-          })),
-          fieldPath,
-        ),
-      )
-      return
-    }
-
-    flattened.push({
-      ...input,
-      name: fieldPath,
-      required: Boolean(input.required),
-    })
-  })
-
-  return flattened
+  // Object/List[Object] 作为完整字段交给 InputField，内部属性不能被展平。
+  return inputs.map((input) => ({
+    ...input,
+    name: parentPath ? `${parentPath}.${input.name}` : input.name,
+    required: Boolean(input.required),
+  }))
 }
 
 const displayInputs = computed(() => flattenWorkflowInputs(props.startNode?.inputs || []))
@@ -404,7 +379,7 @@ const sampleOutputValue = (output: OutputField) => {
     }
   }
   if (displayFormat === 'document' || displayFormat === 'file' || type.includes('file')) {
-    return 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
+    return CORS_ENABLED_SAMPLE_PDF_URL
   }
   if (type === 'date') return '2026-07-09'
   if (type === 'datetime') return '2026-07-09 15:34:00'
@@ -858,7 +833,7 @@ const getWorkflowDefaultValue = (input: InputFieldType) => {
 }
 
 const toFormDefaultValue = (input: InputFieldType, value: any) => {
-  if (['json', 'object', 'map'].includes(input.type.toLowerCase()) && value !== undefined && value !== null) {
+  if (['json', 'map'].includes(input.type.toLowerCase()) && value !== undefined && value !== null) {
     return typeof value === 'string' ? value : JSON.stringify(value, null, 2)
   }
   return value
@@ -899,6 +874,8 @@ const parseStructuredFormValue = (input: InputFieldType, value: any) => {
   if (value === undefined || value === null || value === '') return {}
   return typeof value === 'string' ? JSON.parse(value) : value
 }
+
+const isEmptyValue = (value: any) => value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)
 
 const parseBooleanValue = (value: any) => {
   if (typeof value === 'string') return value.toLowerCase() === 'true'
@@ -1142,6 +1119,14 @@ async function handleSubmit() {
             formErrors.value[input.name] = `${fieldLabel}为必填项，请填写`
             console.error(`字段 ${input.name} (${fieldLabel}) 验证失败:`, { value, isEmpty })
             isValid = false
+          }
+
+          if (!isEmpty && (input.type === 'object' || input.type === 'list[object]')) {
+            const structuredError = validateStructuredValue(input, value, inputConfig?.label || input.name)
+            if (structuredError) {
+              formErrors.value[input.name] = structuredError
+              isValid = false
+            }
           }
         }
 
@@ -2690,6 +2675,14 @@ function validateField(fieldName: string): boolean {
     if (isEmpty) {
       const fieldLabel = inputConfig?.label || input.name
       formErrors.value[fieldName] = `${fieldLabel}为必填项，请填写`
+      isValid = false
+    }
+  }
+
+  if (!isEmptyValue(value) && (input.type === 'object' || input.type === 'list[object]')) {
+    const structuredError = validateStructuredValue(input, value, inputConfig?.label || input.name)
+    if (structuredError) {
+      formErrors.value[fieldName] = structuredError
       isValid = false
     }
   }

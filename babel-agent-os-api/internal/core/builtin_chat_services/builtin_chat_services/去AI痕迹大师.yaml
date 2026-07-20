@@ -4,8 +4,6 @@ name: 去AI痕迹大师
 icon: http://127.0.0.1:9000/babel-agent-os/2025/04/29/9242c060-797c-4958-81b8-e1e6e49d00c0.png
 description: 去AI痕迹大师，优化AI生成内容，简洁自然无痕。精简冗长，个性化处理，精炼实例化。让你的文本更吸引人，无公式感，增强说服力。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

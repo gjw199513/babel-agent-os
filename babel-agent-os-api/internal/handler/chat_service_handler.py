@@ -20,7 +20,7 @@ from internal.schema.chat_service_schema import CreateChatServiceReq, GetChatSer
     GetPublishHistoriesWithPageResp, FallbackHistoryToDraftReq, UpdateDebugConversationSummaryReq, DebugChatReq, \
     GetDebugConversationMessagesWithPageReq, GetDebugConversationMessagesWithPageResp, UpdateChatServiceReq, GetChatServicesWithPageReq, \
     GetChatServicesWithPageResp
-from internal.service import ChatServiceService, RetrievalService
+from internal.service import ChatServiceService, RetrievalService, ChatServiceMemoryService
 from pkg.paginator import PageModel
 from pkg.response import validate_error_json, success_json, success_message, compact_generate_response
 from internal.exception import ValidateErrorException
@@ -33,6 +33,7 @@ class ChatServiceHandler:
     chat_service_service: ChatServiceService
     retrieval_service: RetrievalService
     language_model_manager: LanguageModelManager
+    chat_service_memory_service: ChatServiceMemoryService
 
     @login_required
     def create_chat_service(self):
@@ -162,6 +163,43 @@ class ChatServiceHandler:
         """根据传递的对话式服务 ID获取调试会话长期记忆"""
         summary = self.chat_service_service.get_debug_conversation_summary(chat_service_id, current_user)
         return success_json({"summary": summary})
+
+    @login_required
+    def get_agents_markdown(self, chat_service_id: UUID):
+        """获取当前对话服务的 AGENTS.md。"""
+        return success_json({
+            "filename": "AGENTS.md",
+            "content": self.chat_service_memory_service.read_agents(chat_service_id, current_user),
+        })
+
+    @login_required
+    def update_agents_markdown(self, chat_service_id: UUID):
+        payload = request.get_json(force=True, silent=True) or {}
+        result = self.chat_service_memory_service.update_agents(
+            chat_service_id,
+            payload.get("content", ""),
+            current_user,
+        )
+        return success_json(result)
+
+    @login_required
+    def get_memory_markdown(self, chat_service_id: UUID):
+        result = self.chat_service_memory_service.read_memory(chat_service_id, current_user)
+        return success_json({"filename": "MEMORY.md", **result})
+
+    @login_required
+    def update_memory_markdown(self, chat_service_id: UUID):
+        payload = request.get_json(force=True, silent=True) or {}
+        result = self.chat_service_memory_service.update_memory(
+            chat_service_id,
+            payload.get("content", ""),
+            current_user,
+        )
+        return success_json(result)
+
+    @login_required
+    def clear_memory_markdown(self, chat_service_id: UUID):
+        return success_json(self.chat_service_memory_service.clear_memory(chat_service_id, current_user))
 
     @login_required
     def update_debug_conversation_summary(self, chat_service_id: UUID):

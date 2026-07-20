@@ -113,7 +113,7 @@ watch(
 
         // 4.5 更新表单数据
         form.value = {
-          fileList: [{ uid: '1', name: '对话式服务图标', url: app.value.icon }],
+          fileList: app.value.icon ? [{ uid: '1', name: '对话式服务图标', url: app.value.icon }] : [],
           icon: app.value.icon,
           name: app.value.name,
           description: app.value.description,
@@ -208,7 +208,6 @@ watch(
         <a-form-item
           field="fileList"
           hide-label
-          :rules="[{ required: true, message: '对话式服务图标不能为空' }]"
         >
           <a-upload
             :limit="1"

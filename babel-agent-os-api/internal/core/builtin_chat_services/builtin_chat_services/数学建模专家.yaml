@@ -4,8 +4,6 @@ name: 数学建模专家
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/868bea1c-8182-4b58-b5f6-55716df5f7ba.png
 description: 帮助解决复杂的数学建模问题，提供相应的MATLAB代码解决方案，包括数据处理、模型构建和结果可视化。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

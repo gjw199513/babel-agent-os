@@ -4,8 +4,6 @@ name: 论文大纲
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/a79db877-8012-4fe5-a5c3-25e0ec0c8e9a.png
 description: 分析学生的研究方向，提供论文结构建议，编写详细的大纲。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

@@ -4,8 +4,6 @@ name: 论文摘要改进
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/9737b7fb-6f97-4bbe-9b32-a8b6f62ff254.png
 description: 针对学术论文的摘要部分，能够根据学生提供的论文基本信息和初步摘要，给出专业的修改建议。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

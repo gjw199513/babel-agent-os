@@ -4,8 +4,6 @@ name: 论文选题建议
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/9145bddb-308e-4261-8dab-bcf85357edc2.png
 description: 帮助大学生确定课程论文选题，让学生能够更好地理解和选择适合自己的研究方向。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

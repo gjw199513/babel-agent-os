@@ -93,6 +93,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
+import type { FileItem } from '@arco-design/web-vue';
 
 // 配置项字段类型
 interface ConfigField {
@@ -151,9 +152,9 @@ const handleUploadSuccess = (res: any, fieldName: string) => {
 };
 
 // 处理上传进度
-const handleUploadProgress = (percent: number, fieldName: string) => {
+const handleUploadProgress = (file: FileItem, fieldName: string) => {
   uploadingStatus.value[fieldName] = true;
-  uploadProgress.value[fieldName] = Math.round(percent);
+  uploadProgress.value[fieldName] = Math.round(file.percent || 0);
 };
 
 // 背景类型配置项

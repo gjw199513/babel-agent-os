@@ -1,5 +1,10 @@
 import { ref } from 'vue'
-import { getWebChatService, getWebChatServiceConversations, stopWebChatServiceChat, webChatServiceChat } from '@/services/web-chat-service'
+import {
+  getWebChatService,
+  getWebChatServiceConversations,
+  stopWebChatServiceChat,
+  webChatServiceChat,
+} from '@/services/web-chat-service'
 import type { WebChatServiceChatRequest } from '@/models/web-chat-service'
 
 export const useGetWebChatService = () => {
@@ -33,7 +38,7 @@ export const useWebChatServiceChat = () => {
   ) => {
     try {
       loading.value = true
-      await webChatServiceChat(token, req, onData)
+      return await webChatServiceChat(token, req, onData)
     } finally {
       loading.value = false
     }

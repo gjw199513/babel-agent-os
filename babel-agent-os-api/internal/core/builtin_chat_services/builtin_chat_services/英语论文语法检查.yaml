@@ -4,8 +4,6 @@ name: 英语论文语法检查
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/9ed5ecc2-ae60-4b02-bace-a10ab2f571fb.png
 description: 帮助你改进学术论文，指出需要修改的地方并给出具体的改进建议,帮助提高论文的整体质量和可读性。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

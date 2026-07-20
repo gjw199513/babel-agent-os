@@ -3,9 +3,6 @@
     <div class="structured-service-shell">
       <div class="structured-service-main">
         <div class="page-header">
-          <a-button icon-only @click="router.back()">
-            <icon-left />
-          </a-button>
           <div class="min-w-0">
             <h1>{{ assistant?.name || '结构化服务' }}</h1>
             <p v-if="assistant?.description">{{ assistant.description }}</p>
@@ -24,7 +21,7 @@
                 <a-empty description="关联工作流未定义输入字段" />
               </div>
 
-              <a-form v-else layout="vertical" @submit.prevent>
+              <a-form v-else :model="formValues" layout="vertical" @submit.prevent>
                 <div class="form-grid">
                   <InputField
                     v-for="input in startInputs"
@@ -111,7 +108,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { Message } from '@arco-design/web-vue'
 import {
   useExecuteStructuredService,
@@ -123,6 +120,7 @@ import { getPublishedGraph } from '@/services/workflow'
 import { uploadFile } from '@/services/upload-file'
 import { useAccountStore } from '@/stores/account'
 import { formatDate } from '@/utils/format'
+import { validateStructuredValue } from '@/utils/structured-value'
 import CreateOrUpdateStructuredServiceModal from './components/CreateOrUpdateStructuredServiceModal.vue'
 import InputField from './components/abilities/InputField.vue'
 import StructuredOutputRenderer from './components/StructuredOutputRenderer.vue'
@@ -135,7 +133,6 @@ import type {
 } from './types/FormPreviewTypes'
 
 const route = useRoute()
-const router = useRouter()
 const accountStore = useAccountStore()
 const { assistant, loading, fetchStructuredService } = useGetStructuredService()
 const { execution, executing, handleExecuteStructuredService } = useExecuteStructuredService()
@@ -159,41 +156,16 @@ const outputConfigs = computed<Record<string, OutputConfig>>(() => publishedConf
 const startInputs = computed<WorkflowInputField[]>(() => flattenWorkflowInputs(startNode.value?.inputs || []))
 const endOutputs = computed<OutputField[]>(() => endNode.value?.outputs || [])
 
-const isObjectType = (type?: string) => {
-  const normalized = (type || '').toLowerCase()
-  return normalized === 'object' || normalized === 'map' || normalized === 'json'
-}
-
 const flattenWorkflowInputs = (
   inputs: WorkflowInputField[],
   parentPath = '',
 ): WorkflowInputField[] => {
-  const flattened: WorkflowInputField[] = []
-
-  inputs.forEach((input) => {
-    const fieldPath = parentPath ? `${parentPath}.${input.name}` : input.name
-    const properties = input.properties || {}
-
-    if (isObjectType(input.type) && Object.keys(properties).length > 0) {
-      flattened.push(...flattenWorkflowInputs(
-        Object.entries(properties).map(([name, property]) => ({
-          ...property,
-          name,
-          required: Boolean(property.required),
-        })),
-        fieldPath,
-      ))
-      return
-    }
-
-    flattened.push({
-      ...input,
-      name: fieldPath,
-      required: Boolean(input.required),
-    })
-  })
-
-  return flattened
+  // Object/List[Object] 必须作为整体字段保留，内部属性由结构化控件负责绑定。
+  return inputs.map((input) => ({
+    ...input,
+    name: parentPath ? `${parentPath}.${input.name}` : input.name,
+    required: Boolean(input.required),
+  }))
 }
 
 const setValueByPath = (target: Record<string, any>, path: string, value: any) => {
@@ -243,6 +215,7 @@ const defaultInputConfig = (input: WorkflowInputField): InputConfig => {
     config.options = [true, false] as any
   } else if (type.includes('date')) config.componentType = type.includes('datetime') ? 'datetime' : 'date'
   else if (type.includes('file')) config.componentType = 'upload'
+  else if (type === 'object' || type === 'list[object]') config.componentType = 'structured'
   else if (type === 'list[boolean]') config.componentType = 'multiselect'
   else if (type.startsWith('list[')) config.componentType = 'input-tag'
   else if (type.includes('markdown') || type.includes('text')) config.componentType = 'textarea'
@@ -282,7 +255,7 @@ const getWorkflowDefaultValue = (input: WorkflowInputField) => {
 }
 
 const toFormDefaultValue = (input: WorkflowInputField, value: any) => {
-  if (['json', 'object', 'map'].includes(input.type.toLowerCase()) && value !== undefined && value !== null) {
+  if (['json', 'map'].includes(input.type.toLowerCase()) && value !== undefined && value !== null) {
     return typeof value === 'string' ? value : JSON.stringify(value, null, 2)
   }
   return value
@@ -410,6 +383,14 @@ const validateField = (fieldName: string) => {
     return false
   }
 
+  if (!empty && (input.type === 'object' || input.type === 'list[object]')) {
+    const structuredError = validateStructuredValue(input, value, config.label || input.name)
+    if (structuredError) {
+      formErrors[fieldName] = structuredError
+      return false
+    }
+  }
+
   if (!empty && typeof value === 'string') {
     try {
       const rule = textValidationRule(config)
@@ -500,7 +481,7 @@ const handleSubmit = async () => {
   } catch (error) {
     console.error('结构化服务执行失败:', error)
     if (error instanceof SyntaxError) {
-      Message.error('JSON/Object/Map 输入不是合法 JSON，请检查后重试')
+      Message.error('JSON/Map 输入不是合法 JSON，请检查后重试')
       return
     }
     Message.error('执行失败')

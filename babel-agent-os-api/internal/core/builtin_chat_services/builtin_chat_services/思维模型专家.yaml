@@ -4,8 +4,6 @@ name: 思维模型专家
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/cbbad88c-4a3c-49cc-bfda-f7ead9aa250f.png
 description: 辅助学习思维模型
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

@@ -4,8 +4,6 @@ name: 恋爱送礼指南
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/39a721fa-a0a3-4807-8bfa-acdfcb69e161.png
 description: '不知道怎么选礼物？AI来帮你 '
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3
