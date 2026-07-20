@@ -1,6 +1,6 @@
-import { localCache, LocalCacheNamespace } from '@/utils/local-cache'
+import { getWorkbenchFavorites, setWorkbenchFavorite } from '@/services/workbench'
 
-export type WorkbenchPinType = 'chat_service' | 'structured_service' | 'workflow'
+export type WorkbenchPinType = string
 
 export interface WorkbenchPin {
   type: WorkbenchPinType
@@ -15,36 +15,40 @@ export interface WorkbenchPin {
   updatedAt?: number
 }
 
-const pinKey = (type: WorkbenchPinType, id: string) => `${type}:${id}`
+const toPin = (asset: any): WorkbenchPin => ({
+  type: asset.asset_type,
+  id: asset.asset_id,
+  name: asset.name,
+  description: asset.description,
+  icon: asset.icon,
+  status: asset.status,
+  href: asset.href,
+  meta: asset.type_label,
+  pinnedAt: (asset.created_at || asset.updated_at || 0) * 1000,
+  updatedAt: asset.updated_at ? asset.updated_at * 1000 : undefined,
+})
 
-export const getWorkbenchPins = async () => {
-  const records = await localCache.list<WorkbenchPin>(LocalCacheNamespace.workbenchPins)
-  return records.map((record) => record.value).sort((a, b) => b.pinnedAt - a.pinnedAt)
+/** 收藏唯一以服务端 workbench_favorite 表为准，不再使用浏览器本地缓存。 */
+export const getWorkbenchPins = async (): Promise<WorkbenchPin[]> => {
+  const response = await getWorkbenchFavorites()
+  return (response.data || []).map(toPin).sort((a, b) => b.pinnedAt - a.pinnedAt)
 }
 
 export const isWorkbenchPinned = async (type: WorkbenchPinType, id: string) => {
-  return Boolean(await localCache.get<WorkbenchPin>(LocalCacheNamespace.workbenchPins, pinKey(type, id)))
+  const pins = await getWorkbenchPins()
+  return pins.some((pin) => pin.type === type && pin.id === id)
 }
 
 export const pinWorkbenchItem = async (pin: Omit<WorkbenchPin, 'pinnedAt'>) => {
-  const timestamp = Date.now()
-  await localCache.set<WorkbenchPin>(
-    LocalCacheNamespace.workbenchPins,
-    pinKey(pin.type, pin.id),
-    { ...pin, pinnedAt: timestamp },
-    { scope: pin.type, schemaVersion: 1 },
-  )
+  await setWorkbenchFavorite(pin.type, pin.id, true)
 }
 
 export const unpinWorkbenchItem = async (type: WorkbenchPinType, id: string) => {
-  await localCache.remove(LocalCacheNamespace.workbenchPins, pinKey(type, id))
+  await setWorkbenchFavorite(type, id, false)
 }
 
 export const toggleWorkbenchPin = async (pin: Omit<WorkbenchPin, 'pinnedAt'>) => {
-  if (await isWorkbenchPinned(pin.type, pin.id)) {
-    await unpinWorkbenchItem(pin.type, pin.id)
-    return false
-  }
-  await pinWorkbenchItem(pin)
-  return true
+  const pinned = await isWorkbenchPinned(pin.type, pin.id)
+  await setWorkbenchFavorite(pin.type, pin.id, !pinned)
+  return !pinned
 }
