@@ -39,3 +39,16 @@ class ToolEntity(BaseModel):
     notice: Optional[str] = None  # 工具使用注意事项
     params: list[ToolParam] = Field(default_factory=list)  # 工具的参数信息
     url: Optional[str] = None  # 获取参数的URL地址
+    source_kind: str = "builtin"  # builtin / github / mcp / api
+    source_repo: str = ""
+    source_commit: str = ""
+    source_note_id: str = ""
+    source_code_paths: list[str] = Field(default_factory=list)
+    workflow_role: str = "node"
+    # GitHub tools are grouped by upstream project. These fields are optional
+    # so existing builtin, MCP, and API tools keep the old contract.
+    package_id: str = ""
+    package_label: str = ""
+    package_description: str = ""
+    package_purpose: str = ""
+    package_service_surface: str = ""

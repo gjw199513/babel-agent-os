@@ -1,0 +1,4 @@
+name: build_quant_report
+label: 量化投研报告
+description: 将已校验的财务数据、图表清单和证据型研判汇编成可下载 HTML 产物。
+params: []

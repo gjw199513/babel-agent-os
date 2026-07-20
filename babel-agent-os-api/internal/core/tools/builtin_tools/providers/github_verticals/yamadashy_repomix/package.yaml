@@ -1,0 +1,7 @@
+id: yamadashy_repomix
+label: Yamadashy Repomix 工具包
+project: yamadashy/repomix
+description: 代码库上下文打包的单一能力包。
+purpose: 过滤本地代码文件并生成带脱敏处理的 Markdown 上下文。
+service_surface: workflow_tool
+tool_name: codebase_pack

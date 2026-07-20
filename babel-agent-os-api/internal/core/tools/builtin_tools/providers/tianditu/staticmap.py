@@ -6,8 +6,6 @@
 @File    : staticmap.py
 """
 import json
-from typing import Any
-
 import requests
 from pydantic import BaseModel, Field
 from langchain_core.tools import BaseTool
@@ -25,7 +23,7 @@ class StaticMapArgsSchema(BaseModel):
 @add_attribute("args_schema", StaticMapArgsSchema)
 def staticmap(**kwargs) -> BaseTool:
     """返回天地图静态地图生成工具"""
-    from langchain.tools.base import Tool
+    from langchain_core.tools import Tool
 
     def _run(address: str, width: int = 500, height: int = 500, zoom: int = 12) -> str:
         """执行天地图静态地图生成"""

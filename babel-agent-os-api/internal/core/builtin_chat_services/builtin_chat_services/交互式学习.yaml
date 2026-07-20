@@ -4,8 +4,6 @@ name: 交互式学习
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/189c5a46-b25a-40d5-b0a9-b15c841b8d23.png
 description: 运用关联教学和启发式教学等方法，引导你一步步理解知识点。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

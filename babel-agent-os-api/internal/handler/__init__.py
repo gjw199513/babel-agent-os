@@ -26,6 +26,7 @@ from .oauth_handler import OAuthHandler
 from .openapi_handler import OpenAPIHandler
 from .platform_handler import PlatformHandler
 from .prompt_handler import PromptHandler
+from .skill_handler import SkillHandler
 from .runtime_handler import RuntimeHandler
 from .user_configuration_handler import UserConfigurationHandler
 from .file_artifact_handler import FileArtifactHandler
@@ -37,6 +38,11 @@ from .web_chat_service_handler import WebChatServiceHandler
 from .wechat_handler import WechatHandler
 from .workflow_handler import WorkflowHandler
 from .structured_service_handler import StructuredServiceHandler
+from .data_asset_handler import DataAssetHandler
+from .chat_service_skill_handler import ChatServiceSkillHandler
+from .workbench_handler import WorkbenchHandler
+from .tool_handler import ToolHandler
+from .cli_handler import CLIHandler
 
 __all__ = [
     "ChatServiceHandler",
@@ -70,4 +76,10 @@ __all__ = [
     "BuiltinWorkflowHandler",
     "StructuredServiceHandler",
     "PromptHandler",
+    "SkillHandler",
+    "DataAssetHandler",
+    "ChatServiceSkillHandler",
+    "WorkbenchHandler",
+    "ToolHandler",
+    "CLIHandler",
 ]

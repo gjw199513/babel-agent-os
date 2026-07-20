@@ -4,8 +4,6 @@ name: 考试 — 大纲梳理
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/fd334a81-f80c-4bb0-979c-fe59d63a514b.png
 description: 将学习材料整理为结构清晰、易于理解的知识框架，帮助记忆。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

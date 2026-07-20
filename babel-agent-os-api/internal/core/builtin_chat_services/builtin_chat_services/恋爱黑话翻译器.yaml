@@ -4,8 +4,6 @@ name: 恋爱黑话翻译器
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/947acd8c-2ef0-45c7-bb18-27daa28cff32.png
 description: 翻译恋爱黑话
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

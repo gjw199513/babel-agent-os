@@ -1,28 +1,25 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-@Time    : 2024/09/18 14:54
-@Author  : opensource@example.invalid
-@File    : retrieval_service.py
-"""
+"""Knowledge-base retrieval service with a LlamaIndex semantic backend."""
+
 from dataclasses import dataclass
 from uuid import UUID
 
 from flask import Flask
 from injector import inject
-from langchain_classic.retrievers import EnsembleRetriever
-from langchain_core.documents import Document as LCDocument
 from pydantic import BaseModel, Field
 from langchain_core.tools import BaseTool, tool
 from sqlalchemy import update
 
 from internal.core.agent.entities.agent_entity import DATASET_RETRIEVAL_TOOL_NAME
-from internal.entity.dataset_entity import RetrievalStrategy, RetrievalSource
-from internal.exception import NotFoundException
+from internal.core.rag.entities import RetrievalHit, RetrievalRequest
+from internal.entity.dataset_entity import RetrievalSource, RetrievalStrategy, SegmentStatus
+from internal.exception import NotFoundException, ValidateErrorException
 from internal.lib.helper import combine_documents
 from internal.model import Dataset, DatasetQuery, Segment
 from pkg.sqlalchemy import SQLAlchemy
 from .base_service import BaseService
+from .embeddings_service import EmbeddingsService
 from .jieba_service import JiebaService
 from .vector_database_service import VectorDatabaseService
 
@@ -31,105 +28,146 @@ from .vector_database_service import VectorDatabaseService
 @dataclass
 class RetrievalService(BaseService):
     """检索服务"""
+
     db: SQLAlchemy
     jieba_service: JiebaService
     vector_database_service: VectorDatabaseService
+    embeddings_service: EmbeddingsService
 
     def search_in_datasets(
-            self,
-            dataset_ids: list[UUID],
-            query: str,
-            account_id: UUID,
-            retrieval_strategy: str = RetrievalStrategy.SEMANTIC,
-            k: int = 4,
-            score: float = 0,
-            retrival_source: str = RetrievalSource.HIT_TESTING,
-    ) -> list[LCDocument]:
-        """根据传递的query+知识库列表执行检索，并返回检索的文档+得分数据（如果检索策略为全文检索，则得分为0）"""
-        # 1.提取知识库列表并校验权限同时更新知识库id
+        self,
+        dataset_ids: list[UUID],
+        query: str,
+        account_id: UUID,
+        retrieval_strategy: str = RetrievalStrategy.SEMANTIC,
+        k: int = 4,
+        score: float = 0,
+        retrival_source: str = RetrievalSource.HIT_TESTING,
+    ) -> list[RetrievalHit]:
+        request = RetrievalRequest(
+            query=query,
+            dataset_ids=[str(dataset_id) for dataset_id in dataset_ids],
+            account_id=str(account_id),
+            k=k,
+            score_threshold=score,
+        )
         datasets = self.db.session.query(Dataset).filter(
             Dataset.id.in_(dataset_ids),
-            Dataset.account_id == account_id
+            Dataset.account_id == account_id,
         ).all()
-        if datasets is None or len(datasets) == 0:
+        if not datasets:
             raise NotFoundException("当前无知识库可执行检索")
-        dataset_ids = [dataset.id for dataset in datasets]
+        stale_datasets = [
+            dataset
+            for dataset in datasets
+            if getattr(dataset, "embedding_fingerprint", "")
+            and getattr(dataset, "embedding_fingerprint", "") != self.embeddings_service.fingerprint
+        ]
+        if stale_datasets:
+            with self.db.auto_commit():
+                for dataset in stale_datasets:
+                    setattr(dataset, "embedding_reindex_required", True)
+            raise ValidateErrorException(
+                "当前 Embedding 模型已变更，会影响 RAG 检索结果，请重新建立索引后再检索"
+            )
+        dataset_ids = [UUID(str(dataset.id)) for dataset in datasets]
 
-        # 2.构建不同种类的检索器
-        from internal.core.retrievers import SemanticRetriever, FullTextRetriever
-        semantic_retriever = SemanticRetriever(
+        from internal.core.retrievers import FullTextRetriever, SemanticRetriever
+
+        semantic_results = SemanticRetriever(
             dataset_ids=dataset_ids,
             vector_database_service=self.vector_database_service,
-            search_kwargs={
-                "k": k,
-                "score_threshold": score,
-            },
+            account_id=account_id,
         )
-        full_text_retriever = FullTextRetriever(
+        full_text_results = FullTextRetriever(
             db=self.db,
             dataset_ids=dataset_ids,
             jieba_service=self.jieba_service,
-            search_kwargs={
-                "k": k
-            },
-        )
-        hybrid_retriever = EnsembleRetriever(
-            retrievers=[semantic_retriever, full_text_retriever],
-            weights=[0.5, 0.5],
+            account_id=account_id,
         )
 
-        # 3.根据不同的检索策略执行检索
         if retrieval_strategy == RetrievalStrategy.SEMANTIC:
-            lc_documents = semantic_retriever.invoke(query)[:k]
+            hits = semantic_results.search(request.query, k=request.k, score_threshold=request.score_threshold)
         elif retrieval_strategy == RetrievalStrategy.FULL_TEXT:
-            lc_documents = full_text_retriever.invoke(query)[:k]
+            hits = full_text_results.search(request.query, k=request.k)
         else:
-            lc_documents = hybrid_retriever.invoke(query)[:k]
+            hits = self._weighted_reciprocal_rank(
+                semantic_results.search(request.query, k=request.k, score_threshold=request.score_threshold),
+                full_text_results.search(request.query, k=request.k),
+                k=request.k,
+            )
 
-        # 4.添加知识库查询记录（只存储唯一记录，也就是一个知识库如果检索了多篇文档，也只存储一条）
-        unique_dataset_ids = list(set(str(lc_document.metadata["dataset_id"]) for lc_document in lc_documents))
+        unique_dataset_ids = {str(hit.metadata["dataset_id"]) for hit in hits}
         for dataset_id in unique_dataset_ids:
             self.create(
                 DatasetQuery,
                 dataset_id=dataset_id,
                 query=query,
                 source=retrival_source,
-                # todo:等待APP配置模块完成后进行调整
                 source_chat_service_id=None,
                 created_by=account_id,
             )
 
-        # 5.批量更新片段的命中次数，召回次数，涵盖了构建+执行语句
-        with self.db.auto_commit():
-            stmt = (
-                update(Segment)
-                .where(Segment.id.in_([lc_document.metadata["segment_id"] for lc_document in lc_documents]))
-                .values(hit_count=Segment.hit_count + 1)
-            )
-            self.db.session.execute(stmt)
+        segment_ids = [hit.metadata["segment_id"] for hit in hits]
+        if segment_ids:
+            with self.db.auto_commit():
+                self.db.session.execute(
+                    update(Segment)
+                    .where(Segment.id.in_(segment_ids))
+                    .values(hit_count=Segment.hit_count + 1)
+                )
+        return hits
 
-        return lc_documents
+    @staticmethod
+    def _weighted_reciprocal_rank(
+        semantic_hits: list[RetrievalHit],
+        full_text_hits: list[RetrievalHit],
+        k: int,
+        weights: tuple[float, float] = (0.5, 0.5),
+        c: int = 60,
+    ) -> list[RetrievalHit]:
+        score_by_id: dict[str, float] = {}
+        hit_by_id: dict[str, RetrievalHit] = {}
+        source_scores: dict[str, dict[str, float]] = {}
+        for source_name, results, weight in zip(("semantic", "full_text"), (semantic_hits, full_text_hits), weights, strict=False):
+            for rank, hit in enumerate(results, start=1):
+                key = str(hit.metadata.get("segment_id") or hit.page_content)
+                score_by_id[key] = score_by_id.get(key, 0.0) + weight / (rank + c)
+                hit_by_id.setdefault(key, hit)
+                source_scores.setdefault(key, {})[f"{source_name}_score"] = hit.score
+        ranked = sorted(score_by_id, key=lambda item: score_by_id[item], reverse=True)[:k]
+        return [
+            RetrievalHit(
+                page_content=hit_by_id[key].page_content,
+                metadata={
+                    **hit_by_id[key].metadata,
+                    **source_scores.get(key, {}),
+                    "fusion_score": score_by_id[key],
+                    "score": score_by_id[key],
+                },
+                score=score_by_id[key],
+            )
+            for key in ranked
+        ]
 
     def create_langchain_tool_from_search(
-            self,
-            flask_app: Flask,
-            dataset_ids: list[UUID],
-            account_id: UUID,
-            retrieval_strategy: str = RetrievalStrategy.SEMANTIC,
-            k: int = 4,
-            score: float = 0,
-            retrival_source: str = RetrievalSource.HIT_TESTING,
+        self,
+        flask_app: Flask,
+        dataset_ids: list[UUID],
+        account_id: UUID,
+        retrieval_strategy: str = RetrievalStrategy.SEMANTIC,
+        k: int = 4,
+        score: float = 0,
+        retrival_source: str = RetrievalSource.HIT_TESTING,
     ) -> BaseTool:
-        """根据传递的参数构建一个LangChain知识库搜索工具"""
+        """Keep the LangChain Tool protocol while the RAG backend is LlamaIndex."""
 
         class DatasetRetrievalInput(BaseModel):
-            """知识库检索工具输入结构"""
             query: str = Field(description="知识库搜索query语句，类型为字符串")
 
         @tool(DATASET_RETRIEVAL_TOOL_NAME, args_schema=DatasetRetrievalInput)
         def dataset_retrieval(query: str) -> str:
-            """如果需要搜索扩展的知识库内容，当你觉得用户的提问超过你的知识范围时，可以尝试调用该工具，输入为搜索query语句，返回数据为检索内容字符串"""
-            # 1.调用search_in_datasets检索得到LangChain文档列表
+            """Search the configured datasets and combine the matched documents."""
             with flask_app.app_context():
                 documents = self.search_in_datasets(
                     dataset_ids=dataset_ids,
@@ -140,11 +178,8 @@ class RetrievalService(BaseService):
                     score=score,
                     retrival_source=retrival_source,
                 )
-
-            # 2.将LangChain文档列表转换成字符串后返回
-            if len(documents) == 0:
+            if not documents:
                 return "知识库内没有检索到对应内容"
-
             return combine_documents(documents)
 
         return dataset_retrieval

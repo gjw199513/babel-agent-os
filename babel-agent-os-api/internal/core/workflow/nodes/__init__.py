@@ -23,7 +23,6 @@ from .loop import LoopNode, LoopNodeData
 from .loop_container import LoopContainerNode, LoopContainerNodeData
 from .loop_start import LoopStartNode, LoopStartNodeData
 from .loop_end import LoopEndNode, LoopEndNodeData
-from .human_in_loop import HumanInLoopNode, HumanInLoopNodeData
 from .question_classifier import QuestionClassifierNode, QuestionClassifierNodeData
 from .parameter_extractor import ParameterConfig, ParameterExtractorNode, ParameterExtractorNodeData
 from .variable_assigner import VariableAssignerNode, VariableAssignerNodeData
@@ -57,7 +56,6 @@ __all__ = [
     "LoopContainerNode", "LoopContainerNodeData",
     "LoopStartNode", "LoopStartNodeData",
     "LoopEndNode", "LoopEndNodeData",
-    "HumanInLoopNode", "HumanInLoopNodeData",
     # 新增变量聚合器节点
     "VariableAggregatorNode", "VariableAggregatorNodeData",
     # 新增文档提取器节点

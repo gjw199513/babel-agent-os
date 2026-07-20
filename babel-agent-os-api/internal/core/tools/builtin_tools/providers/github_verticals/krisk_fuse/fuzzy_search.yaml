@@ -1,0 +1,9 @@
+name: fuzzy_search
+label: GitHub·模糊搜索
+description: 对小规模字符串数组执行模糊搜索并返回相关度排序。
+source_kind: github
+source_repo: https://github.com/krisk/Fuse
+source_commit: 457fe762c6418357896d78311f7def8c937a64f8
+source_note_id: "1907988825176871656"
+source_code_paths: [src/entry.ts, src/tools/FuseIndex.ts, src/tools/KeyStore.ts]
+workflow_role: node

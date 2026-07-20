@@ -15,6 +15,10 @@ from wtforms.validators import Optional, NumberRange
 
 from pkg.sqlalchemy import SQLAlchemy
 
+PAGINATION_MIN_PAGE_SIZE = 1
+PAGINATION_MAX_PAGE_SIZE = 50
+PAGINATION_DEFAULT_PAGE_SIZE = 20
+
 
 class PaginatorReq(FlaskForm):
     """分页请求基础类，涵盖当前页数、每页条数，如果接口请求需要携带分页信息，可直接继承该类"""
@@ -22,9 +26,9 @@ class PaginatorReq(FlaskForm):
         Optional(),
         NumberRange(min=1, max=9999, message="当前页数的范围在1-9999")
     ])
-    page_size = IntegerField("page_size", default=20, validators=[
+    page_size = IntegerField("page_size", default=PAGINATION_DEFAULT_PAGE_SIZE, validators=[
         Optional(),
-        NumberRange(min=1, max=50, message="每页数据的条数范围在1-50")
+        NumberRange(min=PAGINATION_MIN_PAGE_SIZE, max=PAGINATION_MAX_PAGE_SIZE, message="每页数据的条数范围在1-50")
     ])
 
 
@@ -34,7 +38,7 @@ class Paginator:
     total_page: int = 0  # 总页数
     total_record: int = 0  # 总条数
     current_page: int = 1  # 当前页数
-    page_size: int = 20  # 每页条数
+    page_size: int = PAGINATION_DEFAULT_PAGE_SIZE  # 每页条数
 
     def __init__(self, db: SQLAlchemy, req: PaginatorReq = None):
         if req is not None:

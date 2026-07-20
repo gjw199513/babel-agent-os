@@ -1,29 +1,35 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-@Time    : 2024/10/15 11:57
-@Author  : Open Source Contributors
-@File    : indexing_service.py
-"""
+"""Knowledge-base ingestion orchestration for the LlamaIndex RAG backend."""
+
 import logging
 import re
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any, cast
 from uuid import UUID
 
+from flask import current_app, has_app_context
 from injector import inject
-from langchain_core.documents import Document as LCDocument
 from sqlalchemy import func
 
-from internal.core.file_extractor import FileExtractor
-from internal.entity.cache_entity import (
-    LOCK_DOCUMENT_UPDATE_ENABLED
-)
+from internal.core.rag.document_parser import KnowledgeBaseDocumentParser
+from internal.core.rag.entities import IndexManifest, KnowledgeNode, SourceDocument
+from internal.entity.cache_entity import LOCK_DOCUMENT_UPDATE_ENABLED
 from internal.entity.dataset_entity import DocumentStatus, SegmentStatus
 from internal.exception import NotFoundException
 from internal.lib.helper import generate_text_hash
-from internal.model import Document, Segment, KeywordTable, DatasetQuery
+from internal.model import (
+    ChatServiceDatasetJoin,
+    Dataset,
+    DatasetQuery,
+    Document,
+    KeywordTable,
+    ProcessRule,
+    Segment,
+    UploadFile,
+)
 from internal.runtime.state_store import RuntimeStateStore
 from pkg.sqlalchemy import SQLAlchemy
 from .base_service import BaseService
@@ -31,344 +37,321 @@ from .embeddings_service import EmbeddingsService
 from .jieba_service import JiebaService
 from .keyword_table_service import KeywordTableService
 from .process_rule_service import ProcessRuleService
+from .storage import StorageServiceFactory
 from .vector_database_service import VectorDatabaseService
 
 
 @inject
 @dataclass
 class IndexingService(BaseService):
-    """勾引构建服务"""
+    """Parse, split, keyword-index and vector-index knowledge documents."""
+
     db: SQLAlchemy
     runtime_state: RuntimeStateStore
-    file_extractor: FileExtractor
+    document_parser: KnowledgeBaseDocumentParser
     process_rule_service: ProcessRuleService
     embeddings_service: EmbeddingsService
     jieba_service: JiebaService
     keyword_table_service: KeywordTableService
     vector_database_service: VectorDatabaseService
+    storage_service_factory: StorageServiceFactory
 
     def build_documents(self, document_ids: list[UUID]) -> None:
-        """根据传递的文档id列表构建知识库文档，涵盖了加载、分割、索引构建、数据存储等内容"""
-        # 1.根据传递的文档id获取所有文档
-        documents = self.db.session.query(Document).filter(
-            Document.id.in_(document_ids)
-        ).all()
-
-        # 2.执行循环遍历所有文档完成对每个文档的构建
+        documents = self.db.session.query(Document).filter(Document.id.in_(document_ids)).all()
         for document in documents:
             try:
-                # 3.更新当前状态为解析中，并记录开始处理的时间
                 self.update(document, status=DocumentStatus.PARSING, processing_started_at=datetime.now())
-
-                # 4.执行文档加载步骤，并更新文档的状态与时间
-                lc_documents = self._parsing(document)
-
-                # 5.执行文档分割步骤，并更新文档状态与时间，涵盖了片段的信息
-                lc_segments = self._splitting(document, lc_documents)
-
-                # 6.执行文档索引构建，涵盖关键词提取、向量，并更新数据状态
-                self._indexing(document, lc_segments)
-
-                # 7.存储操作，涵盖文档状态更新，以及向量数据库的存储
-                self._completed(document, lc_segments)
-
-            except Exception as e:
-                logging.exception("构建文档发生错误, 错误信息: %(error)s", {"error": e})
+                source_documents = self._parsing(document)
+                knowledge_nodes = self._splitting(document, source_documents)
+                self._indexing(document, knowledge_nodes)
+                self._completed(document, knowledge_nodes)
+            except Exception as exc:
+                logging.exception("构建文档发生错误, error=%s", exc)
                 self.update(
                     document,
                     status=DocumentStatus.ERROR,
-                    error=str(e),
+                    error=str(exc),
                     stopped_at=datetime.now(),
                 )
 
     def update_document_enabled(self, document_id: UUID) -> None:
-        """根据传递的文档id更新文档状态，同时修改weaviate向量数据库中的记录"""
-        # 1.构建缓存键
         cache_key = LOCK_DOCUMENT_UPDATE_ENABLED.format(document_id=document_id)
-
-        # 2.根据传递的document_id获取文档记录
         document = self.get(Document, document_id)
         if document is None:
-            logging.exception("当前文档不存在, 文档id: %(document_id)s", {"document_id": document_id})
             raise NotFoundException("当前文档不存在")
 
-        # 3.查询归属于当前文档的所有片段的节点id
-        segments = self.db.session.query(Segment).with_entities(Segment.id, Segment.node_id, Segment.enabled).filter(
+        segments = self.db.session.query(Segment).with_entities(
+            Segment.id, Segment.node_id, Segment.enabled
+        ).filter(
             Segment.document_id == document_id,
             Segment.status == SegmentStatus.COMPLETED,
         ).all()
-        segment_ids = [id for id, _, _ in segments]
-        node_ids = [node_id for _, node_id, _ in segments]
+        segment_ids = [segment_id for segment_id, _, _ in segments]
         try:
-            # 4.执行循环遍历所有node_ids并更新向量数据
-            for node_id in node_ids:
+            for _, node_id, _ in segments:
                 try:
                     self.vector_database_service.update_document_enabled(node_id, document.enabled)
-                except Exception as e:
+                except Exception as exc:
                     with self.db.auto_commit():
-                        self.db.session.query(Segment).filter(
-                            Segment.node_id == node_id,
-                        ).update({
-                            "error": str(e),
+                        self.db.session.query(Segment).filter(Segment.node_id == node_id).update({
+                            "error": str(exc),
                             "status": SegmentStatus.ERROR,
                             "enabled": False,
                             "disabled_at": datetime.now(),
                             "stopped_at": datetime.now(),
                         })
 
-            # 5.更新关键词表对应的数据（enabled为false表示从关键词表中删除数据，enabled为true表示在关键词表中新增数据）
             if document.enabled is True:
-                # 6.从禁用改为启用，需要新增关键词
-                enabled_segment_ids = [id for id, _, enabled in segments if enabled is True]
+                enabled_segment_ids = [segment_id for segment_id, _, enabled in segments if enabled is True]
                 self.keyword_table_service.add_keyword_table_from_ids(document.dataset_id, enabled_segment_ids)
             else:
-                # 7.从启用改为禁用，需要剔除关键词
                 self.keyword_table_service.delete_keyword_table_from_ids(document.dataset_id, segment_ids)
-        except Exception as e:
-            # 5.记录日志并将状态修改回原来的状态
-            logging.exception(
-                "修改向量数据库文档启用状态失败, document_id: %(document_id)s, 错误信息: %(error)s",
-                {"document_id": document_id, "error": e},
-            )
+        except Exception:
+            logging.exception("修改向量数据库文档启用状态失败, document_id=%s", document_id)
             origin_enabled = not document.enabled
-            self.update(
-                document,
-                enabled=origin_enabled,
-                disabled_at=None if origin_enabled else datetime.now(),
-            )
+            self.update(document, enabled=origin_enabled, disabled_at=None if origin_enabled else datetime.now())
         finally:
-            # 6.清空缓存键表示异步操作已经执行完成，无论失败还是成功都全部清除
             self.runtime_state.delete(cache_key)
 
     def delete_document(self, dataset_id: UUID, document_id: UUID) -> None:
-        """根据传递的知识库id+文档id删除文档信息"""
-        # 1.查找该文档下的所有片段id列表
         segment_ids = [
-            str(id) for id, in self.db.session.query(Segment).with_entities(Segment.id).filter(
-                Segment.document_id == document_id,
-            ).all()
+            segment_id
+            for segment_id, in self.db.session.query(Segment.id).filter(Segment.document_id == document_id).all()
         ]
-
-        # 2.调用向量数据库删除其关联记录
         self.vector_database_service.delete_by_document_id(document_id)
-
-        # 3.删除postgres关联的segment记录
         with self.db.auto_commit():
-            self.db.session.query(Segment).filter(
-                Segment.document_id == document_id,
-            ).delete()
-
-        # 4.删除片段id对应的关键词记录
+            self.db.session.query(Segment).filter(Segment.document_id == document_id).delete()
         self.keyword_table_service.delete_keyword_table_from_ids(dataset_id, segment_ids)
 
     def delete_dataset(self, dataset_id: UUID) -> None:
-        """根据传递的知识库id执行相应的删除操作"""
         try:
             with self.db.auto_commit():
-                # 1.删除关联的文档记录
-                self.db.session.query(Document).filter(
-                    Document.dataset_id == dataset_id,
+                self.db.session.query(Document).filter(Document.dataset_id == dataset_id).delete()
+                self.db.session.query(Segment).filter(Segment.dataset_id == dataset_id).delete()
+                self.db.session.query(KeywordTable).filter(KeywordTable.dataset_id == dataset_id).delete()
+                self.db.session.query(DatasetQuery).filter(DatasetQuery.dataset_id == dataset_id).delete()
+                self.db.session.query(ProcessRule).filter(ProcessRule.dataset_id == dataset_id).delete()
+                self.db.session.query(ChatServiceDatasetJoin).filter(
+                    ChatServiceDatasetJoin.dataset_id == dataset_id
                 ).delete()
-
-                # 2.删除关联的片段记录
-                self.db.session.query(Segment).filter(
-                    Segment.dataset_id == dataset_id,
-                ).delete()
-
-                # 3.删除关联的关键词表记录
-                self.db.session.query(KeywordTable).filter(
-                    KeywordTable.dataset_id == dataset_id,
-                ).delete()
-
-                # 4.删除知识库查询记录
-                self.db.session.query(DatasetQuery).filter(
-                    DatasetQuery.dataset_id == dataset_id,
-                ).delete()
-
-            # 5.调用向量数据库删除知识库的关联记录
             self.vector_database_service.delete_by_dataset_id(dataset_id)
-        except Exception as e:
-            logging.exception(
-                "异步删除知识库关联内容出错, dataset_id: %(dataset_id)s, 错误信息: %(error)s",
-                {"dataset_id": dataset_id, "error": e},
-            )
+        except Exception:
+            logging.exception("异步删除知识库关联内容出错, dataset_id=%s", dataset_id)
 
-    def _parsing(self, document: Document) -> list[LCDocument]:
-        """解析传递的文档为LangChain文档列表"""
-        # 1.获取upload_file并加载LangChain文档
-        upload_file = document.upload_file
-        lc_documents = self.file_extractor.load(upload_file, False, True)
+    def reset_knowledge_bases(self) -> dict[str, int]:
+        """Destructively reset KB rows and the LlamaIndex vector collection only."""
+        summary = self.knowledge_base_summary()
+        dataset_ids = [dataset_id for (dataset_id,) in self.db.session.query(Dataset.id).all()]
+        upload_file_ids = [
+            upload_file_id
+            for (upload_file_id,) in self.db.session.query(Document.upload_file_id).all()
+        ]
+        upload_files = self.db.session.query(UploadFile).filter(
+            UploadFile.id.in_(upload_file_ids)
+        ).all() if upload_file_ids else []
+        storage_service = self.storage_service_factory.get_storage_service()
+        for upload_file in upload_files:
+            try:
+                storage_service.delete_file(str(upload_file.key))
+            except NotImplementedError:
+                logging.warning("当前存储服务不支持删除知识库源文件, key=%s", upload_file.key)
+            except Exception:
+                logging.exception("删除知识库源文件失败, key=%s", upload_file.key)
+        cache_entries = self.embeddings_service.clear_cache()
+        self.vector_database_service.clear()
+        self.vector_database_service.close()
+        with self.db.auto_commit():
+            self.db.session.query(ChatServiceDatasetJoin).delete()
+            self.db.session.query(DatasetQuery).delete()
+            self.db.session.query(KeywordTable).delete()
+            self.db.session.query(Segment).delete()
+            self.db.session.query(Document).delete()
+            self.db.session.query(ProcessRule).delete()
+            self.db.session.query(Dataset).delete()
+            for upload_file in upload_files:
+                self.db.session.delete(upload_file)
+        return {
+            "datasets": summary["datasets"],
+            "documents": summary["documents"],
+            "segments": summary["segments"],
+            "upload_files": len(upload_file_ids),
+            "cache_entries": cache_entries,
+        }
 
-        # 2.循环处理LangChain文档，并删除多余的空白字符串
-        for lc_document in lc_documents:
-            lc_document.page_content = self._clean_extra_text(lc_document.page_content)
+    def knowledge_base_summary(self) -> dict[str, int]:
+        return {
+            "datasets": int(self.db.session.query(func.count(Dataset.id)).scalar() or 0),
+            "documents": int(self.db.session.query(func.count(Document.id)).scalar() or 0),
+            "segments": int(self.db.session.query(func.count(Segment.id)).scalar() or 0),
+            "keyword_tables": int(self.db.session.query(func.count(KeywordTable.id)).scalar() or 0),
+            "dataset_queries": int(self.db.session.query(func.count(DatasetQuery.id)).scalar() or 0),
+            "process_rules": int(self.db.session.query(func.count(ProcessRule.id)).scalar() or 0),
+            "joins": int(self.db.session.query(func.count(ChatServiceDatasetJoin.id)).scalar() or 0),
+        }
 
-        # 3.更新文档状态并记录时间
+    def _parsing(self, document: Document) -> list[SourceDocument]:
+        source_documents = self.document_parser.parse(document.upload_file)
+        source_documents = [
+            SourceDocument(text=self._clean_extra_text(document.text), metadata=document.metadata)
+            for document in source_documents
+        ]
         self.update(
             document,
-            character_count=sum([len(lc_document.page_content) for lc_document in lc_documents]),
+            character_count=sum(len(source_document.text) for source_document in source_documents),
             status=DocumentStatus.SPLITTING,
             parsing_completed_at=datetime.now(),
         )
+        return source_documents
 
-        return lc_documents
-
-    def _splitting(self, document: Document, lc_documents: list[LCDocument]) -> list[LCDocument]:
-        """根据传递的信息进行文档分割，拆分成小块片段"""
-        try:
-            # 1.根据process_rule获取文本分割器
-            process_rule = document.process_rule
-            text_splitter = self.process_rule_service.get_text_splitter_by_process_rule(
+    def _splitting(
+        self,
+        document: Document,
+        source_documents: list[SourceDocument],
+    ) -> list[KnowledgeNode]:
+        process_rule = document.process_rule
+        splitter = self.process_rule_service.get_text_splitter_by_process_rule(
+            process_rule,
+            self.embeddings_service.calculate_token_count,
+        )
+        chunks = []
+        for source_document in source_documents:
+            cleaned_text = self.process_rule_service.clean_text_by_process_rule(
+                source_document.text,
                 process_rule,
-                self.embeddings_service.calculate_token_count,
             )
+            chunks.extend((chunk, source_document.metadata) for chunk in splitter.split_text(cleaned_text))
 
-            # 2.按照process_rule规则清除多余的字符串
-            for lc_document in lc_documents:
-                lc_document.page_content = self.process_rule_service.clean_text_by_process_rule(
-                    lc_document.page_content,
-                    process_rule,
-                )
-
-            # 3.分割文档列表为片段列表
-            lc_segments = text_splitter.split_documents(lc_documents)
-
-            # 4.获取对应文档下得到最大片段位置
-            position = self.db.session.query(func.coalesce(func.max(Segment.position), 0)).filter(
-                Segment.document_id == document.id,
-            ).scalar()
-
-            # 5.循环处理片段数据并添加元数据，同时存储到postgres数据库中
-            segments = []
-            for lc_segment in lc_segments:
-                position += 1
-                content = lc_segment.page_content
-                segment = self.create(
-                    Segment,
-                    account_id=document.account_id,
-                    dataset_id=document.dataset_id,
-                    document_id=document.id,
-                    node_id=uuid.uuid4(),
-                    position=position,
-                    content=content,
-                    character_count=len(content),
-                    token_count=self.embeddings_service.calculate_token_count(content),
-                    hash=generate_text_hash(content),
-                    status=SegmentStatus.WAITING,
-                )
-                lc_segment.metadata = {
-                    "account_id": str(document.account_id),
-                    "dataset_id": str(document.dataset_id),
-                    "document_id": str(document.id),
-                    "segment_id": str(segment.id),
-                    "node_id": str(segment.node_id),
-                    "document_enabled": False,
-                    "segment_enabled": False,
-                }
-                segments.append(segment)
-
-            # 6.更新文档的数据，涵盖状态、token数等内容
-            self.update(
-                document,
-                token_count=sum([segment.token_count for segment in segments]),
-                status=DocumentStatus.INDEXING,
-                splitting_completed_at=datetime.now(),
+        position = self.db.session.query(func.coalesce(func.max(Segment.position), 0)).filter(
+            Segment.document_id == document.id
+        ).scalar()
+        nodes: list[KnowledgeNode] = []
+        segments: list[Segment] = []
+        for content, source_metadata in chunks:
+            position += 1
+            segment = self.create(
+                Segment,
+                account_id=document.account_id,
+                dataset_id=document.dataset_id,
+                document_id=document.id,
+                node_id=uuid.uuid4(),
+                position=position,
+                content=content,
+                character_count=len(content),
+                token_count=self.embeddings_service.calculate_token_count(content),
+                hash=generate_text_hash(content),
+                status=SegmentStatus.WAITING,
             )
+            metadata = {
+                "account_id": str(document.account_id),
+                "dataset_id": str(document.dataset_id),
+                "document_id": str(document.id),
+                "segment_id": str(segment.id),
+                "node_id": str(segment.node_id),
+                "document_enabled": False,
+                "segment_enabled": False,
+            }
+            metadata.update({key: value for key, value in source_metadata.items() if key not in metadata})
+            nodes.append(KnowledgeNode(node_id=str(segment.node_id), text=content, metadata=metadata))
+            segments.append(segment)
 
-            return lc_segments
-        except Exception as e:
-            print("_splitting出现异常:", e)
+        self.update(
+            document,
+            token_count=sum(segment.token_count for segment in segments),
+            status=DocumentStatus.INDEXING,
+            splitting_completed_at=datetime.now(),
+        )
+        return nodes
 
-    def _indexing(self, document: Document, lc_segments: list[LCDocument]) -> None:
-        """根据传递的信息构建索引，涵盖关键词提取、词表构建"""
-        for lc_segment in lc_segments:
-            # 1.提取每一个片段对应的关键词，关键词的数量最多不超过10个
-            keywords = self.jieba_service.extract_keywords(lc_segment.page_content, 10)
-
-            # 2.逐条更新文档片段的关键词
+    def _indexing(self, document: Document, knowledge_nodes: list[KnowledgeNode]) -> None:
+        for knowledge_node in knowledge_nodes:
+            keywords = self.jieba_service.extract_keywords(knowledge_node.text, 10)
             self.db.session.query(Segment).filter(
-                Segment.id == lc_segment.metadata["segment_id"]
+                Segment.id == knowledge_node.metadata["segment_id"]
             ).update({
                 "keywords": keywords,
                 "status": SegmentStatus.INDEXING,
                 "indexing_completed_at": datetime.now(),
             })
 
-            # 3.获取当前知识库的关键词表
-            keyword_table_record = self.keyword_table_service.get_keyword_table_from_dataset_id(document.dataset_id)
-
+            keyword_table_record = self.keyword_table_service.get_keyword_table_from_dataset_id(
+                cast(UUID, document.dataset_id)
+            )
             keyword_table = {
                 field: set(value) for field, value in keyword_table_record.keyword_table.items()
             }
-
-            # 4.循环将新关键词添加到关键词表中
             for keyword in keywords:
-                if keyword not in keyword_table:
-                    keyword_table[keyword] = set()
-                keyword_table[keyword].add(lc_segment.metadata["segment_id"])
-
-            # 5.更新关键词表
+                keyword_table.setdefault(keyword, set()).add(knowledge_node.metadata["segment_id"])
             self.update(
                 keyword_table_record,
-                keyword_table={field: list(value) for field, value in keyword_table.items()}
+                keyword_table={field: list(value) for field, value in keyword_table.items()},
             )
+        self.update(document, indexing_completed_at=datetime.now())
 
-        # 6.更新文档状态
-        self.update(
-            document,
-            indexing_completed_at=datetime.now(),
-        )
-
-    def _completed(self, document: Document, lc_segments: list[LCDocument]) -> None:
-        """存储文档片段到向量数据库，并完成状态更新"""
-        # 1.循环遍历片段列表数据，将文档状态及片段状态设置成True
-        for lc_segment in lc_segments:
-            lc_segment.metadata["document_enabled"] = True
-            lc_segment.metadata["segment_enabled"] = True
-
-        # 2.调用向量数据库，每次存储10条数据，避免一次传递过多的数据
+    def _completed(self, document: Document, knowledge_nodes: list[KnowledgeNode]) -> None:
+        enabled_nodes = [
+            KnowledgeNode(
+                node_id=node.node_id,
+                text=node.text,
+                metadata={**node.metadata, "document_enabled": True, "segment_enabled": True},
+            )
+            for node in knowledge_nodes
+        ]
         try:
-            for i in range(0, len(lc_segments), 10):
-                chunks = lc_segments[i:i + 10]
-                ids = [chunk.metadata["node_id"] for chunk in chunks]
-                self.vector_database_service.vector_store.add_documents(chunks, ids=ids)
+            for index in range(0, len(enabled_nodes), 10):
+                chunks = enabled_nodes[index:index + 10]
+                ids = [chunk.node_id for chunk in chunks]
+                self.vector_database_service.add_nodes(chunks)
                 with self.db.auto_commit():
-                    self.db.session.query(Segment).filter(
-                        Segment.node_id.in_(ids)
-                    ).update({
+                    self.db.session.query(Segment).filter(Segment.node_id.in_(ids)).update({
                         "status": SegmentStatus.COMPLETED,
                         "completed_at": datetime.now(),
                         "enabled": True,
                     })
-        except Exception as e:
-            logging.exception(
-                "构建文档片段索引发生异常, 错误信息: %(error)s",
-                {"error": e},
-            )
+        except Exception as exc:
+            logging.exception("构建文档片段索引发生异常, error=%s", exc)
+            ids = [node.node_id for node in enabled_nodes]
             with self.db.auto_commit():
-                self.db.session.query(Segment).filter(
-                    Segment.node_id.in_(ids)
-                ).update({
+                self.db.session.query(Segment).filter(Segment.node_id.in_(ids)).update({
                     "status": SegmentStatus.ERROR,
                     "completed_at": None,
                     "stopped_at": datetime.now(),
                     "enabled": False,
-                    "error": str(e),
+                    "error": str(exc),
                 })
+            raise
 
-        # 6.更新文档的状态数据
         self.update(
             document,
             status=DocumentStatus.COMPLETED,
             completed_at=datetime.now(),
             enabled=True,
         )
+        dataset = self.get(Dataset, document.dataset_id)
+        if dataset is not None:
+            vector_provider = (
+                current_app.config.get("BABEL_AGENT_OS_VECTOR_PROVIDER", "weaviate")
+                if has_app_context()
+                else "weaviate"
+            )
+            manifest = IndexManifest(
+                pipeline_version="llamaindex-rag-v1",
+                parser_profile="file-extractor-v1",
+                chunker_profile="recursive-text-v1",
+                embedding_profile=self.embeddings_service.profile,
+                embedding_dimension=self.embeddings_service.embedding_dimension,
+                vector_provider=vector_provider,
+                vector_index=self.vector_database_service.collection_name,
+            )
+            self.update(
+                dataset,
+                embedding_fingerprint=self.embeddings_service.fingerprint,
+                embedding_reindex_required=False,
+                index_manifest=manifest.as_dict(),
+            )
 
     @classmethod
     def _clean_extra_text(cls, text: str) -> str:
-        """清除过滤传递的多余空白字符串"""
-        text = re.sub(r'<\|', '<', text)
-        text = re.sub(r'\|>', '>', text)
-        text = re.sub(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\xEF\xBF\xBE]', '', text)
-        text = re.sub('\uFFFE', '', text)  # 删除零宽非标记字符
-        return text
+        text = re.sub(r"<\|", "<", text)
+        text = re.sub(r"\|>", ">", text)
+        text = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\xEF\xBF\xBE]", "", text)
+        return re.sub("\uFFFE", "", text)

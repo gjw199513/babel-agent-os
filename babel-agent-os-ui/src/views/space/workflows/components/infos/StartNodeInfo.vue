@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { Message, type ValidatedError } from '@arco-design/web-vue'
 import { cloneDeep } from 'lodash'
-import { useI18n } from 'vue-i18n'
+import CompactObjectSchemaEditor from '@/components/CompactObjectSchemaEditor.vue'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
+import VariableBatchEditor from '@/components/VariableBatchEditor.vue'
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -17,30 +20,32 @@ const props = defineProps({
   loading: { type: Boolean, required: true, default: false },
 })
 const emits = defineEmits(['updateNode'])
-const { t } = useI18n()
 const form = ref<Record<string, any>>({})
 const variableTypes = [
-  { label: 'STRING', value: 'string' },
-  { label: 'TEXT', value: 'text' },
-  { label: 'INT', value: 'int' },
-  { label: 'FLOAT', value: 'float' },
-  { label: 'BOOLEAN', value: 'boolean' },
-  { label: 'DATE（日期）', value: 'date' },
-  { label: 'DATETIME（日期时间）', value: 'datetime' },
+  { label: 'String', value: 'string' },
+  { label: 'Text', value: 'text' },
+  { label: 'Int', value: 'int' },
+  { label: 'Float', value: 'float' },
+  { label: 'Boolean', value: 'boolean' },
+  { label: 'Date', value: 'date' },
+  { label: 'DateTime', value: 'datetime' },
   { label: 'JSON', value: 'json' },
-  { label: 'OBJECT', value: 'object' },
-  { label: 'MAP', value: 'map' },
-  { label: 'LIST[STRING]', value: 'list[string]' },
-  { label: 'LIST[INT]', value: 'list[int]' },
-  { label: 'LIST[FLOAT]', value: 'list[float]' },
-  { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
-  { label: 'FILE（支持图片、文档等）', value: 'file' },
-  { label: 'LIST[FILE]（支持图片、文档等）', value: 'list[file]' },
+  { label: 'Object', value: 'object' },
+  { label: 'Map', value: 'map' },
+  { label: 'List String', value: 'list[string]' },
+  { label: 'List Int', value: 'list[int]' },
+  { label: 'List Float', value: 'list[float]' },
+  { label: 'List Boolean', value: 'list[boolean]' },
+  { label: 'List Object', value: 'list[object]' },
+  { label: 'File', value: 'file' },
+  { label: 'List File', value: 'list[file]' },
 ]
 
 const serializeProperties = (properties: Record<string, any> | undefined) => {
   return JSON.stringify(properties || {}, null, 2)
 }
+
+const isSchemaObjectType = (type = '') => type === 'object' || type === 'list[object]'
 
 const defaultContentByType = (type = 'string') => {
   if (type === 'boolean') return false
@@ -59,6 +64,20 @@ const serializeDefaultContent = (input: Record<string, any>) => {
   return content
 }
 
+const parseSchemaDefault = (input: Record<string, any>) => {
+  const raw = String(input.default_content || '').trim()
+  const emptyValue = input.type === 'list[object]' ? [] : {}
+  if (!raw) return emptyValue
+
+  const parsed = JSON.parse(raw)
+  const validObject =
+    input.type === 'object'
+      ? parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      : Array.isArray(parsed)
+  if (!validObject) throw new Error('结构不匹配')
+  return parsed
+}
+
 const parseDefaultContent = (input: Record<string, any>) => {
   if (input.type === 'boolean') {
     if (typeof input.default_content === 'string') {
@@ -67,19 +86,28 @@ const parseDefaultContent = (input: Record<string, any>) => {
     return Boolean(input.default_content)
   }
   if (input.type === 'int') {
-    return input.default_content === '' || input.default_content === null || input.default_content === undefined
+    return input.default_content === '' ||
+      input.default_content === null ||
+      input.default_content === undefined
       ? 0
       : parseInt(input.default_content, 10)
   }
   if (input.type === 'float') {
-    return input.default_content === '' || input.default_content === null || input.default_content === undefined
+    return input.default_content === '' ||
+      input.default_content === null ||
+      input.default_content === undefined
       ? 0
       : parseFloat(input.default_content)
   }
+  if (isSchemaObjectType(input.type)) return parseSchemaDefault(input)
   if (!['json', 'object', 'map', 'file'].includes(input.type) && !input.type?.startsWith('list[')) {
     return input.default_content ?? ''
   }
-  if (input.default_content === '' || input.default_content === undefined || input.default_content === null) {
+  if (
+    input.default_content === '' ||
+    input.default_content === undefined ||
+    input.default_content === null
+  ) {
     return input.type?.startsWith('list[') ? [] : {}
   }
   return JSON.parse(input.default_content)
@@ -96,24 +124,9 @@ const handleTypeChange = (input: Record<string, any>) => {
     type: 'literal',
     content: nextDefault,
   }
+  input.default_value = isSchemaObjectType(input.type) ? cloneDeep(nextDefault) : undefined
   input.meta = input.meta || {}
   if (input.type !== 'list[file]') delete input.meta.directory_upload
-}
-
-// 2.定义添加字段函数
-const addFormInputField = () => {
-  form.value?.inputs.push({
-    name: '',
-    type: 'string',
-    description: '',
-    required: true,
-    value: { type: 'literal', content: '' },
-    meta: {},
-    properties: {},
-    properties_text: '{}',
-    default_content: '',
-  })
-  Message.success('新增输入字段成功')
 }
 
 // 3.定义删除字段函数
@@ -131,11 +144,11 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
     const cloneNode = cloneDeep(props.node)
     const cloneInputs = cloneDeep(form.value.inputs).map((input: Record<string, any>) => {
       const normalizedInput = { ...input }
-      if (normalizedInput.type === 'object') {
-        normalizedInput.properties = JSON.parse(normalizedInput.properties_text || '{}')
-      } else {
-        normalizedInput.properties = normalizedInput.properties || {}
-      }
+      delete normalizedInput._expanded
+      delete normalizedInput._schemaExpanded
+      normalizedInput.properties = isSchemaObjectType(normalizedInput.type)
+        ? normalizedInput.properties || {}
+        : normalizedInput.properties || {}
       delete normalizedInput.properties_text
       normalizedInput.value = normalizedInput.value || { type: 'literal', content: '' }
       normalizedInput.value = {
@@ -176,6 +189,9 @@ watch(
         properties: input.properties || {},
         properties_text: serializeProperties(input.properties),
         default_content: serializeDefaultContent(input),
+        default_value: isSchemaObjectType(input.type)
+          ? cloneDeep(input.value?.content || (input.type === 'list[object]' ? [] : {}))
+          : undefined,
       })),
     }
   },
@@ -186,7 +202,7 @@ watch(
 const dragItem = ref<number | null>(null)
 
 // 开始拖拽时记录被拖拽的项索引
-const onDragStart = (index: number, event: DragEvent) => {
+const onDragStart = (index: number) => {
   dragItem.value = index
 }
 
@@ -212,11 +228,31 @@ const onDrop = (index: number) => {
   // 拖拽完成重置状态
   dragItem.value = null
 }
+
+const startPanel = ref<HTMLElement | null>(null)
+
+const toggleInputSection = async (
+  input: Record<string, any>,
+  key: '_expanded' | '_schemaExpanded',
+) => {
+  const scrollTop = startPanel.value?.scrollTop ?? 0
+  input[key] = !input[key]
+  await nextTick()
+  if (!startPanel.value) return
+  startPanel.value.scrollTop = scrollTop
+  requestAnimationFrame(() => {
+    if (startPanel.value) startPanel.value.scrollTop = scrollTop
+  })
+}
 </script>
 
 <template>
-  <div v-if="props.visible" id="start-node-info"
-    class="absolute top-0 right-0 bottom-0 w-[400px] border-l z-50 bg-white overflow-scroll scrollbar-w-none p-3">
+  <div
+    v-if="props.visible"
+    ref="startPanel"
+    id="start-node-info"
+    class="absolute top-0 right-0 bottom-0 w-[400px] min-w-0 border-l z-50 bg-white overflow-y-auto overflow-x-hidden scrollbar-w-none p-3"
+  >
     <!-- 顶部标题信息 -->
     <div class="flex items-center justify-between gap-3 mb-2">
       <!-- 左侧标题 -->
@@ -224,140 +260,246 @@ const onDrop = (index: number) => {
         <a-avatar :size="30" shape="square" class="bg-blue-700 rounded-lg flex-shrink-0">
           <icon-home />
         </a-avatar>
-        <a-input v-model:model-value="form.title" placeholder="请输入标题"
-          class="!bg-white text-gray-700 font-semibold px-2" />
+        <a-input
+          v-model:model-value="form.title"
+          placeholder="请输入标题"
+          class="!bg-white text-gray-700 font-semibold px-2"
+        />
       </div>
       <!-- 右侧关闭按钮 -->
-      <a-button type="text" size="mini" class="!text-gray700 flex-shrink-0">
+      <a-button type="text" size="mini" html-type="button" class="!text-gray700 flex-shrink-0">
         <template #icon>
           <icon-close />
         </template>
       </a-button>
     </div>
     <!-- 描述信息 -->
-    <a-textarea :auto-size="{ minRows: 3, maxRows: 5 }" v-model="form.description"
-      class="rounded-lg text-gray-700 !text-xs" placeholder="输入描述..." />
+    <a-textarea
+      :auto-size="{ minRows: 3, maxRows: 5 }"
+      v-model="form.description"
+      class="rounded-lg text-gray-700 !text-xs"
+      placeholder="输入描述..."
+    />
     <!-- 分隔符 -->
     <a-divider class="my-2" />
-    <!-- 输入数据容器 -->
-    <div class="">
-      <!-- 容器header -->
-      <div class="flex items-center justify-between mb-2">
-        <!-- 左侧标题 -->
-        <div class="flex items-center gap-2 text-gray-700 font-semibold">
-          <div class="">输入参数</div>
-          <a-tooltip content="定义组件运行时的输入参数，大模型调用该组件时，将根据此信息抽取输入参数。可拖动参数调整顺序。">
-            <icon-question-circle />
-          </a-tooltip>
-        </div>
-      </div>
-      <!-- 输入数据列表容器 -->
-      <div class="flex flex-col gap-2">
-        <!-- 输入数据表单 -->
-        <a-form :model="form" size="mini" auto-label-width @submit="onSubmit">
-          <div class="flex flex-col gap-2">
-            <!-- 有数据UI -->
-            <div v-for="(input, idx) in form.inputs" :key="idx" class="bg-gray-50 rounded-lg p-3" @dragover="onDragOver"
-              @drop="onDrop(idx)">
-              <!-- 变量标题 -->
-              <div class="flex items-center justify-between mb-2">
-                <!-- 标题 -->
-                <div class="flex items-center gap-2 flex-1">
-                  <div draggable="true" @dragstart="onDragStart(idx, $event)" @dragend="onDragEnd" class="cursor-move">
-                    <icon-drag-dot-vertical :size="16" class="text-gray-400" />
-                  </div>
-                  <icon-paste :size="16" />
-                  <div class="text-gray-700 font-semibold line-clamp-1 break-all">
-                    {{ input.name }}
-                  </div>
-                </div>
-                <!-- 删除按钮 -->
-                <a-button size="mini" type="text" class="!text-gray-700 flex-shrink-0"
-                  @click="() => removeFormInputField(idx)">
-                  <template #icon>
-                    <icon-close />
-                  </template>
-                </a-button>
-              </div>
-              <!-- 变量字段 -->
-              <a-form-item :field="`inputs[${idx}].name`" label="参数名称" required asterisk-position="end">
-                <a-input v-model="input.name" size="small" placeholder="请输入变量名称" />
-              </a-form-item>
-              <a-form-item :field="`inputs[${idx}].type`" label="变量类型" required asterisk-position="end">
-                <a-select size="mini" v-model="input.type" :options="variableTypes" @change="() => handleTypeChange(input)" />
-              </a-form-item>
-              <a-form-item :field="`inputs[${idx}].default_content`" label="默认值">
-                <a-switch v-if="input.type === 'boolean'" v-model="input.default_content" size="small" />
-                <a-input-number
-                  v-else-if="['int', 'float'].includes(input.type)"
-                  v-model="input.default_content"
-                  size="small"
-                  :precision="input.type === 'int' ? 0 : undefined"
-                  placeholder="请输入默认数值"
-                  class="w-full"
-                />
-                <a-textarea
-                  v-else-if="['json', 'object', 'map', 'file'].includes(input.type) || input.type.startsWith('list[')"
-                  v-model="input.default_content"
-                  :auto-size="{ minRows: 3, maxRows: 8 }"
-                  size="small"
-                  placeholder="请输入合法 JSON 默认值"
-                />
-                <a-input v-else v-model="input.default_content" size="small" placeholder="请输入默认值" />
-              </a-form-item>
-              <a-form-item
-                v-if="input.type === 'object'"
-                :field="`inputs[${idx}].properties_text`"
-                label="子属性结构"
-              >
-                <a-textarea
-                  v-model="input.properties_text"
-                  :auto-size="{ minRows: 5, maxRows: 10 }"
-                  size="small"
-                  placeholder='例如 {"company_name":{"name":"company_name","type":"string","description":"公司名称","required":true}}'
-                />
-              </a-form-item>
-              <a-form-item :field="`inputs[${idx}].description`" label="参数描述" required asterisk-position="end">
-                <a-textarea :auto-size="{ minRows: 3, maxRows: 3 }" v-model="input.description" size="small"
-                  placeholder="请准确描述该参数锁代表的含义，这将帮助大模型更好理解用户意图。" />
-              </a-form-item>
-              <a-form-item v-if="input.type === 'list[file]'" :label="t('localFiles.folderSelection')">
-                <a-switch v-model="input.meta.directory_upload" size="small" />
-              </a-form-item>
-              <a-form-item :field="`inputs[${idx}].required`" label="是否必填" required asterisk-position="end">
-                <a-switch size="small" v-model="input.required" />
-              </a-form-item>
-            </div>
-            <!-- 没数据UI -->
-            <a-empty v-if="form?.inputs.length <= 0" class="my-4">该节点暂无输入数据</a-empty>
-
-            <!-- 新增字段按钮 -->
-            <a-button type="dashed" size="small" class="rounded-lg mb-2" @click="() => addFormInputField()">
-              <template #icon>
-                <icon-plus />
-              </template>
-              添加输入参数
-            </a-button>
-
-            <!-- 保存按钮 -->
-            <a-button :loading="props.loading" type="primary" size="small" html-type="submit" long class="rounded-lg">
-              保存
-            </a-button>
+    <a-form :model="form" size="mini" @submit="onSubmit">
+      <div class="start-input-section">
+        <div class="start-input-header">
+          <div class="start-input-title">
+            <icon-down class="start-input-caret" />
+            <span>输入</span>
+            <WorkflowHoverHint content="工作流开始时接收的输入变量">
+              <icon-info-circle class="start-input-info" />
+            </WorkflowHoverHint>
           </div>
-        </a-form>
+          <div class="start-input-actions">
+            <VariableBatchEditor
+              v-model:fields="form.inputs"
+              variant="declaration"
+              :type-options="variableTypes"
+              literal-field="default_content"
+              add-label="添加输入"
+              batch-label="批量编辑"
+            >
+              <template #field-extra="{ field }">
+                <div v-if="isSchemaObjectType(field.type)" class="start-input-schema">
+                  <div class="mb-1 text-xs text-gray-500">对象属性</div>
+                  <CompactObjectSchemaEditor v-model="field.properties" />
+                </div>
+              </template>
+            </VariableBatchEditor>
+          </div>
+        </div>
+
+        <div class="start-input-list">
+          <div
+            v-for="(input, idx) in form.inputs"
+            :key="idx"
+            class="start-input-item"
+            @dragover="onDragOver"
+            @drop="onDrop(idx)"
+          >
+            <CompactVariableRow
+              v-model="form.inputs[idx]"
+              variant="declaration"
+              :type-options="variableTypes"
+              :show-mode="false"
+              :show-value="false"
+              :show-required="true"
+              :show-drag="true"
+              :show-detail-toggle="true"
+              :show-schema-toggle="true"
+              :detail-expanded="Boolean(input._expanded)"
+              :schema-expanded="Boolean(input._schemaExpanded)"
+              name-placeholder="输入变量名"
+              @type-change="handleTypeChange(input)"
+              @toggle-detail="toggleInputSection(input, '_expanded')"
+              @toggle-schema="toggleInputSection(input, '_schemaExpanded')"
+              @drag-start="onDragStart(idx)"
+              @drag-end="onDragEnd"
+              @remove="removeFormInputField(idx)"
+            >
+              <template #modal-extra="{ model }">
+                <div v-if="isSchemaObjectType(model.type)" class="start-input-schema">
+                  <div class="mb-1 text-xs text-gray-500">对象属性</div>
+                  <CompactObjectSchemaEditor v-model="model.properties" />
+                </div>
+              </template>
+            </CompactVariableRow>
+          </div>
+        </div>
+
+        <a-empty v-if="form?.inputs.length <= 0" class="my-3" description="暂无输入" />
       </div>
-    </div>
+
+      <a-button
+        :loading="props.loading"
+        type="primary"
+        size="small"
+        html-type="submit"
+        long
+        class="rounded-lg"
+      >
+        保存
+      </a-button>
+    </a-form>
   </div>
 </template>
 
 <style>
 #start-node-info {
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+
   .arco-textarea {
     @apply !text-xs;
   }
 
   .cursor-move {
     cursor: move;
+  }
+
+  .start-input-section {
+    margin-bottom: 14px;
+  }
+
+  .start-input-header,
+  .start-input-title,
+  .start-input-actions,
+  .start-input-row,
+  .start-input-details {
+    display: flex;
+    align-items: center;
+  }
+
+  .start-input-header {
+    justify-content: space-between;
+    min-height: 32px;
+  }
+
+  .start-input-title {
+    gap: 7px;
+    color: var(--color-text-1);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .start-input-caret {
+    color: var(--color-text-3);
+    font-size: 13px;
+  }
+
+  .start-input-info {
+    color: var(--color-text-3);
+    font-size: 14px;
+  }
+
+  .start-input-actions {
+    gap: 2px;
+  }
+
+  .start-input-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .start-input-item {
+    overflow-anchor: none;
+  }
+
+  .start-input-row {
+    gap: 4px;
+    min-height: 38px;
+    padding: 2px 0;
+  }
+
+  .start-input-drag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-3);
+    cursor: move;
+  }
+
+  .start-input-name,
+  .start-input-type,
+  .start-input-default,
+  .start-input-description {
+    min-width: 0;
+  }
+
+  .start-input-name {
+    flex: 1 1 0;
+  }
+
+  .start-input-type {
+    flex: 0 0 104px;
+  }
+
+  .start-input-required {
+    flex: 0 0 30px;
+    margin: 0;
+    text-align: center;
+  }
+
+  .start-input-action {
+    flex: 0 0 24px;
+    padding: 0;
+    color: var(--color-text-3);
+  }
+
+  .start-input-row > .workflow-hover-hint {
+    flex: 0 0 24px;
+    justify-content: center;
+  }
+
+  .start-input-schema,
+  .start-input-details {
+    margin: 2px 0 7px 25px;
+    padding: 5px 0 5px 9px;
+    border-left: 1px solid var(--color-border-2);
+  }
+
+  .start-input-details {
+    gap: 5px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .start-input-description {
+    flex: 1 1 100%;
+  }
+
+  .start-input-default {
+    flex: 1 1 0;
   }
 }
 </style>

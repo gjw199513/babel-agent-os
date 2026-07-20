@@ -4,8 +4,6 @@ name: 考试 — 口诀妙计
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/8a1e157c-43db-4b8d-bb1b-ef218231fc73.png
 description: 提炼出关键知识点并创造易记的口诀，帮助快速回顾重要写作。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
+import json
 from typing import Any
 
 
@@ -125,8 +126,10 @@ class AgentSeekChatMessageUsageAdapter:
     @classmethod
     def _message_text(cls, message: Any) -> str:
         content = getattr(message, "content", message)
+        tool_calls = getattr(message, "tool_calls", None)
+        tool_text = json.dumps(tool_calls, ensure_ascii=False, default=str) if tool_calls else ""
         if isinstance(content, str):
-            return content
+            return content + tool_text
         if isinstance(content, list):
             parts: list[str] = []
             for chunk in content:
@@ -136,8 +139,8 @@ class AgentSeekChatMessageUsageAdapter:
                     value = chunk.get("text") or chunk.get("content") or ""
                     if isinstance(value, str):
                         parts.append(value)
-            return "".join(parts)
-        return str(content or "")
+            return "".join(parts) + tool_text
+        return str(content or "") + tool_text
 
     @staticmethod
     def _is_cjk_char(char: str) -> bool:

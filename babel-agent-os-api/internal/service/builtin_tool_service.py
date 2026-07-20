@@ -5,12 +5,9 @@
 @Author  : opensource@example.invalid
 @File    : builtin_tool_service.py
 """
-import mimetypes
-import os.path
 from dataclasses import dataclass
 from typing import Any
 
-from flask import current_app
 from injector import inject
 from pydantic import BaseModel
 
@@ -36,7 +33,7 @@ class BuiltinToolService:
         for provider in providers:
             provider_entity = provider.provider_entity
             builtin_tool = {
-                **provider_entity.model_dump(exclude={"icon"}),
+                **provider_entity.model_dump(),
                 "tools": [],
             }
 
@@ -73,45 +70,13 @@ class BuiltinToolService:
         tool = provider.get_tool(tool_name)
 
         builtin_tool = {
-            "provider": {**provider_entity.model_dump(exclude={"icon", "created_at"})},
+            "provider": {**provider_entity.model_dump(exclude={"created_at"})},
             **tool_entity.model_dump(),
             "created_at": provider_entity.created_at,
             "inputs": self.get_tool_inputs(tool)
         }
 
         return builtin_tool
-
-    def get_provider_icon(self, provider_name: str) -> tuple[bytes, str]:
-        """根据传递的提供者名字获取icon流信息"""
-        # 1.获取对应的工具提供者
-        provider = self.builtin_provider_manager.get_provider(provider_name)
-        if not provider:
-            raise NotFoundException(f"该工具提供者{provider_name}不存在")
-
-        # 2.获取项目的根路径信息
-        root_path = os.path.dirname(os.path.dirname(current_app.root_path))
-
-        # 3.拼接得到提供者所在的文件夹
-        provider_path = os.path.join(
-            root_path,
-            "internal", "core", "tools", "builtin_tools", "providers", provider_name,
-        )
-
-        # 4.拼接得到icon对应的路径
-        icon_path = os.path.join(provider_path, "_asset", provider.provider_entity.icon)
-
-        # 5.检测icon是否存在
-        if not os.path.exists(icon_path):
-            raise NotFoundException(f"该工具提供者_asset下未提供图标")
-
-        # 6.读取icon的类型
-        mimetype, _ = mimetypes.guess_type(icon_path)
-        mimetype = mimetype or "application/octet-stream"
-
-        # 7.读取icon的字节数据
-        with open(icon_path, "rb") as f:
-            byte_data = f.read()
-            return byte_data, mimetype
 
     def get_categories(self) -> list[dict[str, Any]]:
         """获取所有的内置分类信息，涵盖了category、name、icon"""

@@ -34,6 +34,10 @@ class StorageService(abc.ABC):
         """保存二进制内容到存储服务并返回可访问URL"""
         raise NotImplementedError
 
+    def delete_file(self, key: str) -> None:
+        """Delete an object when the owning workflow explicitly permits it."""
+        raise NotImplementedError
+
     @classmethod
     @abc.abstractmethod
     def get_file_url(cls, key: str) -> str:

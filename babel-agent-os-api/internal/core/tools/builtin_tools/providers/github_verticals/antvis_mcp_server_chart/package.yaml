@@ -1,0 +1,7 @@
+id: antvis_mcp_server_chart
+label: AntV Chart 工具包
+project: antvis/mcp-server-chart
+description: 单图表 SVG 生成能力包。
+purpose: 将 label/value 数据生成可嵌入的柱状图或折线图 SVG。
+service_surface: workflow_tool
+tool_name: antv_chart_generate

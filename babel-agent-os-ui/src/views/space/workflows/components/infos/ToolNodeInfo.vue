@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { getReferencedVariables } from '@/utils/helper'
-import { apiPrefix } from '@/config'
 import { useGetBuiltinTool, useGetBuiltinTools, useGetCategories } from '@/hooks/use-builtin-tool'
 import { useGetApiTool, useGetApiToolProvidersWithPage } from '@/hooks/use-tool'
 import { useGetMcpTool, useGetMcpToolProvidersWithPage } from '@/hooks/use-mcp-tool'
+import { getUserConfigurationProfiles } from '@/services/user-configuration'
 import type { ValidatedError } from '@arco-design/web-vue'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -45,6 +48,10 @@ const toolsModalVisible = ref(false)
 const toolsActivateType = ref('api_tool')
 const toolsActivateCategory = ref('all')
 const searchWord = ref<string>('')
+const toolConfigurationProfiles = ref<
+  Array<{ id: string; display_name: string; enabled: boolean }>
+>([])
+const toolsModalContentRef = ref<HTMLElement | null>(null)
 
 // 过滤后的内置工具列表
 const computedBuiltinTools = computed(() => {
@@ -54,12 +61,38 @@ const computedBuiltinTools = computed(() => {
       ? builtin_tools.value
       : builtin_tools.value.filter((item: any) => item.category === toolsActivateCategory.value)
 
+  // GitHub tools are displayed as one selectable package per upstream project.
+  // The persisted provider id remains github_verticals for compatibility.
+  filteredTools = filteredTools.flatMap((provider: any) => {
+    const packages = new Map<string, any>()
+    provider.tools.forEach((tool: any) => {
+      const packageId = tool.package_id || 'legacy'
+      const key = `${provider.name}:${packageId}`
+      const current = packages.get(key)
+      packages.set(key, {
+        ...provider,
+        ...(!current
+          ? {
+              name: key,
+              provider_name: provider.name,
+              label: tool.package_label || provider.label,
+              description: tool.package_description || tool.package_purpose || provider.description,
+              package_purpose: tool.package_purpose || '',
+            }
+          : {}),
+        tools: [...(current?.tools || []), tool],
+      })
+    })
+    return Array.from(packages.values())
+  })
+
   // 如果有搜索关键词，继续过滤
   if (searchWord.value) {
     const keyword = searchWord.value.toLowerCase().trim()
     return filteredTools.filter((provider: any) => {
       // 提供商名称包含关键词
-      if (provider.label.toLowerCase().includes(keyword)) return true
+      if (`${provider.label} ${provider.package_purpose || ''}`.toLowerCase().includes(keyword))
+        return true
 
       // 或者任一工具名称/描述包含关键词
       return provider.tools.some(
@@ -120,7 +153,7 @@ const pythonTypeMap: Record<string, any> = {
 }
 const toWorkflowInputType = (type?: string) => pythonTypeMap[type || ''] || type || 'string'
 const defaultToolMeta = {
-  type: 'api_tool',
+  type: 'provider_tool',
   provider: { id: '', name: '', label: '', icon: '', description: '' },
   tool: { id: '', name: '', label: '', description: '', params: {} },
 }
@@ -141,6 +174,58 @@ const handleShowToolsModal = async () => {
   await loadBuiltinTools()
 }
 
+// 3.3 打开工具列表并定位当前已绑定的工具
+const handleShowBoundTool = async () => {
+  const boundTool = form.value.tool
+  if (!boundTool?.provider?.id || !boundTool?.tool?.name) return
+
+  toolsActivateType.value =
+    boundTool.type === 'provider_tool'
+      ? boundTool.provider.source_type === 'mcp'
+        ? 'mcp_tool'
+        : 'api_tool'
+      : boundTool.type
+  toolsActivateCategory.value = 'all'
+  searchWord.value = boundTool.type === 'builtin_tool' ? '' : boundTool.tool.name
+  toolsModalVisible.value = true
+
+  if (boundTool.type === 'builtin_tool') {
+    await loadBuiltinTools()
+  } else if (boundTool.type === 'provider_tool' && boundTool.provider.source_type === 'mcp') {
+    await loadMcpToolProviders(true, searchWord.value)
+  } else {
+    await loadApiToolProviders(true, searchWord.value)
+  }
+
+  await nextTick()
+  requestAnimationFrame(() => {
+    const providerId = String(boundTool.provider.id)
+    const toolName = String(boundTool.tool.name)
+    const target = Array.from(
+      toolsModalContentRef.value?.querySelectorAll<HTMLElement>('[data-tool-option]') ?? [],
+    ).find(
+      (element) =>
+        element.dataset.providerId === providerId && element.dataset.toolName === toolName,
+    )
+
+    if (target) {
+      const scrollContainer = target.closest<HTMLElement>('.tool-package-list')
+      if (scrollContainer) {
+        const containerRect = scrollContainer.getBoundingClientRect()
+        const targetRect = target.getBoundingClientRect()
+        const nextScrollTop =
+          scrollContainer.scrollTop +
+          targetRect.top -
+          containerRect.top -
+          (scrollContainer.clientHeight - targetRect.height) / 2
+
+        scrollContainer.scrollTo({ top: Math.max(0, nextScrollTop), behavior: 'smooth' })
+      }
+      target.focus({ preventScroll: true })
+    }
+  })
+}
+
 // 4.定义移除绑定工具的函数
 const removeBindTool = () => {
   form.value.tool = defaultToolMeta
@@ -150,10 +235,8 @@ const removeBindTool = () => {
 
 // 5.定义是否关联工具判断函数
 const isToolSelected = (provider: Record<string, any>, tool: Record<string, any>) => {
-  const providerId = provider.id ?? provider.name
-  return (
-    form.value.tool?.provider?.id === providerId && form.value.tool?.tool.name === tool.name
-  )
+  const providerId = provider.provider_name || provider.id || provider.name
+  return form.value.tool?.provider?.id === providerId && form.value.tool?.tool.name === tool.name
 }
 
 // 6.定义工具选择处理器
@@ -165,16 +248,17 @@ const handleSelectTool = async (provider_idx: number, tool_idx: number) => {
     const apiToolProvider = filteredApiTools.value[provider_idx]
     const apiTool = apiToolProvider['tools'][tool_idx]
     selectTool = {
-      type: 'api_tool',
+      type: 'provider_tool',
       provider: {
         id: apiToolProvider.id,
+        source_type: 'api',
         name: apiToolProvider.name,
         label: apiToolProvider.name,
         icon: apiToolProvider.icon,
         description: apiToolProvider.description,
       },
       tool: {
-        id: apiTool.name,
+        id: apiTool.id,
         name: apiTool.name,
         label: apiTool.name,
         description: apiTool.description,
@@ -185,16 +269,17 @@ const handleSelectTool = async (provider_idx: number, tool_idx: number) => {
     const mcpToolProvider = filteredMcpTools.value[provider_idx]
     const mcpTool = mcpToolProvider['tools'][tool_idx]
     selectTool = {
-      type: 'mcp_tool',
+      type: 'provider_tool',
       provider: {
         id: mcpToolProvider.id,
+        source_type: 'mcp',
         name: mcpToolProvider.name,
         label: mcpToolProvider.name,
         icon: '',
         description: mcpToolProvider.description,
       },
       tool: {
-        id: mcpTool.name,
+        id: mcpTool.id,
         name: mcpTool.name,
         label: mcpTool.name,
         description: mcpTool.description,
@@ -209,11 +294,12 @@ const handleSelectTool = async (provider_idx: number, tool_idx: number) => {
     selectTool = {
       type: 'builtin_tool',
       provider: {
-        id: builtinToolProvider.name,
-        name: builtinToolProvider.name,
+        id: builtinToolProvider.provider_name || builtinToolProvider.name,
+        name: builtinToolProvider.provider_name || builtinToolProvider.name,
         label: builtinToolProvider.label,
-        icon: `${apiPrefix}/builtin-tools/${builtinToolProvider.name}/icon`,
+        icon: '',
         description: builtinToolProvider.description,
+        configuration_namespace: builtinToolProvider.configuration_namespace || '',
       },
       tool: {
         id: builtinTool.name,
@@ -249,6 +335,14 @@ const handleSelectTool = async (provider_idx: number, tool_idx: number) => {
       await loadBuiltinTool(selectTool.provider.name, selectTool.tool.name)
       const inputs = builtin_tool.value.inputs
       const params = builtin_tool.value.params
+      if (builtin_tool.value.configuration_namespace) {
+        const profileResponse = await getUserConfigurationProfiles(
+          builtin_tool.value.configuration_namespace,
+        )
+        toolConfigurationProfiles.value = profileResponse.data.filter((profile) => profile.enabled)
+      } else {
+        toolConfigurationProfiles.value = []
+      }
 
       // 6.9 更新inputs+params
       form.value.inputs = inputs.map((item: any) => {
@@ -263,7 +357,7 @@ const handleSelectTool = async (provider_idx: number, tool_idx: number) => {
       form.value.params = params.map((param: any) => {
         return { key: param.name, value: param.default }
       })
-    } else if (selectTool.type === 'api_tool') {
+    } else if (selectTool.type === 'provider_tool' && selectTool.provider.source_type === 'api') {
       await loadApiTool(selectTool.provider.id, selectTool.tool.name)
       const inputs = api_tool.value.inputs
 
@@ -294,6 +388,12 @@ const handleSelectTool = async (provider_idx: number, tool_idx: number) => {
       form.value.params = []
     }
   }
+}
+
+// 点击工具行只负责选择，已选工具必须通过明确的“删除”按钮解绑，避免误操作。
+const handleChooseTool = async (provider_idx: number, tool_idx: number, selected: boolean) => {
+  if (selected) return
+  await handleSelectTool(provider_idx, tool_idx)
 }
 
 // 7.滚动加载工具列表
@@ -337,7 +437,7 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
     description: form.value.description,
     tool_type: form.value.tool?.type,
     provider_id: form.value.tool?.provider.id,
-    tool_id: form.value.tool?.tool.name,
+    tool_id: form.value.tool?.tool.id,
     meta: cloneDeep(form.value.tool),
     params: params, // 将列表转换成字典
     inputs: cloneInputs.map((input: Record<string, any>) => {
@@ -469,9 +569,11 @@ onMounted(() => {
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">绑定工具</div>
-            <a-tooltip content="为工具节点绑定指定的扩展工具，支持工具广场、自定义 API 工具以及MCP插件。">
+            <WorkflowHoverHint
+              content="为工具节点绑定指定的扩展工具，支持工具广场、自定义 API 工具以及MCP插件。"
+            >
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧绑定工具按钮 -->
           <a-button type="text" size="mini" class="!text-gray-700" @click="handleShowToolsModal">
@@ -483,25 +585,20 @@ onMounted(() => {
         <div v-if="form.tool?.provider?.id && form.tool?.tool?.name" class="flex flex-col gap-1">
           <div
             class="flex items-center justify-between bg-white p-3 rounded-lg cursor-pointer hover:shadow-sm group border"
+            role="button"
+            tabindex="0"
+            @click="handleShowBoundTool"
+            @keydown.enter.self.prevent="handleShowBoundTool"
+            @keydown.space.self.prevent="handleShowBoundTool"
           >
             <!-- 左侧工具信息 -->
             <div class="flex items-center gap-2">
               <!-- 图标 -->
-              <a-avatar
-                v-if="form?.tool?.provider?.icon"
+              <WorkbenchAssetVisual
+                :name="form?.tool?.provider?.name || 'MCP'"
+                :image="form?.tool?.provider?.icon"
                 :size="36"
-                shape="square"
-                class="rounded flex-shrink-0"
-                :image-url="form?.tool?.provider?.icon"
               />
-              <a-avatar
-                v-else
-                :size="36"
-                shape="square"
-                class="rounded flex-shrink-0 bg-gray-900 text-xs"
-              >
-                MCP
-              </a-avatar>
               <!-- 名称与描述信息 -->
               <div class="flex flex-col flex-1 gap-1 h-9">
                 <div class="text-gray-700 font-bold leading-[18px] line-clamp-1 break-all">
@@ -516,11 +613,12 @@ onMounted(() => {
             <a-button
               size="mini"
               type="text"
-              class="hidden group-hover:block flex-shrink-0 ml-2 !text-red-700 rounded"
-              @click="() => removeBindTool()"
+              class="hidden group-hover:flex !h-6 !w-6 !min-w-6 !p-0 items-center justify-center flex-shrink-0 ml-2 !text-red-700 rounded"
+              aria-label="删除绑定工具"
+              @click.stop="removeBindTool"
             >
               <template #icon>
-                <icon-delete />
+                <icon-delete :size="14" />
               </template>
             </a-button>
           </div>
@@ -565,54 +663,25 @@ onMounted(() => {
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输入数据</div>
-            <a-tooltip
+            <WorkflowHoverHint
               content="输入给大模型的参数，可在下方提示词中引用。所有输入参数会被转为string输入。"
             >
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[30%]">参数名</div>
-          <div class="w-[25%]">类型</div>
-          <div class="w-[45%]">值</div>
-        </div>
-        <!-- 循环遍历字段列表 -->
-        <div v-for="(input, idx) in form?.inputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[30%] flex-shrink-0">
-            <div class="flex items-center gap-1 text-xs text-gray-500">
-              <div class="">{{ input.name }}</div>
-              <div class="text-gray-500 bg-gray-200 px-1 py-0.5 rounded">{{ input.type }}</div>
-            </div>
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select
-              size="mini"
-              v-model="input.value_type"
-              class="px-2"
-              :options="[
-                { label: '引用', value: 'ref' },
-                { label: '直接输入', value: 'literal' },
-              ]"
-            />
-          </div>
-          <div class="w-[45%] flex-shrink-0 flex items-center gap-1">
-            <a-input
-              v-if="input.value_type !== 'ref'"
-              size="mini"
-              v-model="input.content"
-              placeholder="请输入参数值"
-            />
-            <a-select
-              v-else
-              placeholder="请选择引用变量"
-              size="mini"
-              tag-nowrap
-              v-model="input.ref"
-              :options="inputRefOptions"
-            />
-          </div>
+        <div v-for="(input, idx) in form?.inputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.inputs[idx]"
+            :reference-options="inputRefOptions"
+            mode-field="value_type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            :editable-name="false"
+            :show-type="false"
+            :show-delete="false"
+          />
         </div>
         <!-- 空数据状态 -->
         <a-empty v-if="form?.inputs.length <= 0" class="my-4">该节点暂无输入数据</a-empty>
@@ -625,9 +694,9 @@ onMounted(() => {
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">PARAMS参数</div>
-            <a-tooltip content="内置工具使用的PARAMS参数，用于初始化内置工具。">
+            <WorkflowHoverHint content="内置工具使用的PARAMS参数，用于初始化内置工具。">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
         <!-- 字段名 -->
@@ -647,7 +716,19 @@ onMounted(() => {
             </div>
           </div>
           <div class="w-[80%] flex-shrink-0">
-            <a-input size="mini" v-model="param.value" placeholder="请输入参数值" />
+            <a-select
+              v-if="param.key === 'configuration_profile_id'"
+              size="mini"
+              v-model="param.value"
+              placeholder="请选择命名配置"
+              :options="
+                toolConfigurationProfiles.map((profile) => ({
+                  label: profile.display_name,
+                  value: profile.id,
+                }))
+              "
+            />
+            <a-input v-else size="mini" v-model="param.value" placeholder="请输入参数值" />
           </div>
         </div>
         <!-- 空数据状态 -->
@@ -688,10 +769,11 @@ onMounted(() => {
       v-model:visible="toolsModalVisible"
       hide-title
       :footer="false"
+      :width="'min(1040px, calc(100vw - 32px))'"
       class="tools-modal"
-      modal-class="right-4 h-[calc(100vh-32px)] overflow-hidden"
+      modal-class="tool-modal-panel right-4 h-[calc(100vh-32px)] overflow-hidden"
     >
-      <div class="flex w-full h-full overflow-hidden">
+      <div ref="toolsModalContentRef" class="flex w-full h-full overflow-hidden">
         <!-- 左侧导航菜单 -->
         <div
           class="flex flex-col flex-shrink-0 bg-gray-50 w-[200px] h-full px-3 py-4 overflow-scroll scrollbar-w-none"
@@ -795,39 +877,70 @@ onMounted(() => {
           <!-- 内置工具列表 -->
           <div
             v-if="toolsActivateType === 'builtin_tool'"
-            class="h-[calc(100vh-130px)] overflow-scroll scrollbar-w-none overflow-x-hidden"
+            class="tool-package-list h-[calc(100vh-130px)] overflow-scroll scrollbar-w-none overflow-x-hidden"
           >
             <div
               v-for="(builtin_tool, builtin_tool_idx) in computedBuiltinTools"
               :key="builtin_tool.name"
-              class="flex flex-col gap-3 mb-3"
+              class="tool-package-card"
             >
-              <!-- 提供者信息 -->
-              <div class="text-gray-900">{{ builtin_tool.label }}</div>
+              <!-- 工具包信息 -->
+              <div class="tool-package-card__header">
+                <WorkbenchAssetVisual
+                  :name="builtin_tool.label || builtin_tool.name"
+                  :size="36"
+                />
+                <div class="min-w-0 flex-1">
+                  <div class="tool-package-card__title">{{ builtin_tool.label }}</div>
+                  <div v-if="builtin_tool.package_purpose" class="tool-package-card__description">
+                    {{ builtin_tool.package_purpose }}
+                  </div>
+                </div>
+              </div>
               <!-- 工具列表 -->
-              <div class="flex flex-col gap-1">
+              <div class="tool-package-card__tools">
                 <div
                   v-for="(tool, tool_idx) in builtin_tool.tools"
                   :key="tool.name"
-                  :class="`flex items-center justify-between px-2 h-8 rounded-lg cursor-pointer hover:bg-gray-50 group ${isToolSelected(builtin_tool, tool) ? 'bg-blue-50 border border-blue-700' : ''}`"
+                  data-tool-option
+                  :data-provider-id="builtin_tool.provider_name || builtin_tool.name"
+                  :data-tool-name="tool.name"
+                  role="button"
+                  tabindex="0"
+                  :aria-pressed="isToolSelected(builtin_tool, tool)"
+                  :class="[
+                    'tool-option group',
+                    { 'tool-option--selected': isToolSelected(builtin_tool, tool) },
+                  ]"
+                  @click="
+                    handleChooseTool(builtin_tool_idx, tool_idx, isToolSelected(builtin_tool, tool))
+                  "
+                  @keydown.enter.prevent="
+                    handleChooseTool(builtin_tool_idx, tool_idx, isToolSelected(builtin_tool, tool))
+                  "
+                  @keydown.space.prevent="
+                    handleChooseTool(builtin_tool_idx, tool_idx, isToolSelected(builtin_tool, tool))
+                  "
                 >
                   <!-- 工具信息 -->
-                  <div class="flex items-center gap-2">
-                    <a-avatar
-                      :size="20"
-                      shape="circle"
-                      :image-url="`${apiPrefix}/builtin-tools/${builtin_tool.name}/icon`"
+                  <div class="flex min-w-0 items-center gap-3">
+                    <WorkbenchAssetVisual
+                      :name="builtin_tool.label || builtin_tool.name"
+                      :size="28"
                     />
-                    <div class="text-gray-900">{{ tool.label }}</div>
+                    <div class="tool-option__name">{{ tool.label }}</div>
                   </div>
                   <!-- 添加按钮 -->
                   <a-button
                     size="mini"
-                    class="hidden group-hover:block rounded px-1.5 flex-shrink-0"
-                    @click="() => handleSelectTool(builtin_tool_idx, tool_idx)"
+                    type="text"
+                    :status="isToolSelected(builtin_tool, tool) ? 'danger' : 'normal'"
+                    class="tool-option__action"
+                    @click.stop="handleSelectTool(builtin_tool_idx, tool_idx)"
                   >
                     <template #icon>
-                      <icon-plus />
+                      <icon-delete v-if="isToolSelected(builtin_tool, tool)" :size="13" />
+                      <icon-plus v-else :size="13" />
                     </template>
                     {{ isToolSelected(builtin_tool, tool) ? '删除' : '添加' }}
                   </a-button>
@@ -845,36 +958,88 @@ onMounted(() => {
           <div v-if="toolsActivateType === 'api_tool'">
             <a-spin
               :loading="getApiToolProvidersLoading"
-              class="block h-[calc(100vh-130px)] overflow-scroll scrollbar-w-none overflow-x-hidden"
+              class="tool-package-list block h-[calc(100vh-130px)] overflow-scroll scrollbar-w-none overflow-x-hidden"
               @scroll="handleScroll"
             >
               <div
                 v-for="(api_tool_provider, api_tool_provider_idx) in filteredApiTools"
                 :key="api_tool_provider.id"
-                class="flex flex-col gap-3 mb-3"
+                class="tool-package-card"
               >
                 <!-- 提供者信息 -->
-                <div class="text-gray-900">{{ api_tool_provider.name }}</div>
+                <div class="tool-package-card__header">
+                  <WorkbenchAssetVisual
+                    :name="api_tool_provider.name"
+                    :image="api_tool_provider.icon"
+                    :size="36"
+                  />
+                  <div class="min-w-0 flex-1">
+                    <div class="tool-package-card__title">{{ api_tool_provider.name }}</div>
+                    <div
+                      v-if="api_tool_provider.description"
+                      class="tool-package-card__description"
+                    >
+                      {{ api_tool_provider.description }}
+                    </div>
+                  </div>
+                </div>
                 <!-- 工具列表 -->
-                <div class="flex flex-col gap-1">
+                <div class="tool-package-card__tools">
                   <div
                     v-for="(tool, tool_idx) in api_tool_provider.tools"
                     :key="tool.name"
-                    :class="`flex items-center justify-between px-2 h-8 rounded-lg cursor-pointer hover:bg-gray-50 group ${isToolSelected(api_tool_provider, tool) ? 'bg-blue-50 border border-blue-700' : ''}`"
+                    data-tool-option
+                    :data-provider-id="api_tool_provider.id"
+                    :data-tool-name="tool.name"
+                    role="button"
+                    tabindex="0"
+                    :aria-pressed="isToolSelected(api_tool_provider, tool)"
+                    :class="[
+                      'tool-option group',
+                      { 'tool-option--selected': isToolSelected(api_tool_provider, tool) },
+                    ]"
+                    @click="
+                      handleChooseTool(
+                        Number(api_tool_provider_idx),
+                        tool_idx,
+                        isToolSelected(api_tool_provider, tool),
+                      )
+                    "
+                    @keydown.enter.prevent="
+                      handleChooseTool(
+                        Number(api_tool_provider_idx),
+                        tool_idx,
+                        isToolSelected(api_tool_provider, tool),
+                      )
+                    "
+                    @keydown.space.prevent="
+                      handleChooseTool(
+                        Number(api_tool_provider_idx),
+                        tool_idx,
+                        isToolSelected(api_tool_provider, tool),
+                      )
+                    "
                   >
                     <!-- 工具信息 -->
-                    <div class="flex items-center gap-2">
-                      <a-avatar :size="20" shape="circle" :image-url="api_tool_provider.icon" />
-                      <div class="text-gray-900">{{ tool.name }}</div>
+                    <div class="flex min-w-0 items-center gap-3">
+                      <WorkbenchAssetVisual
+                        :name="api_tool_provider.name"
+                        :image="api_tool_provider.icon"
+                        :size="28"
+                      />
+                      <div class="tool-option__name">{{ tool.name }}</div>
                     </div>
                     <!-- 添加按钮 -->
                     <a-button
                       size="mini"
-                      class="hidden group-hover:block rounded px-1.5 flex-shrink-0"
-                      @click="() => handleSelectTool(Number(api_tool_provider_idx), tool_idx)"
+                      type="text"
+                      :status="isToolSelected(api_tool_provider, tool) ? 'danger' : 'normal'"
+                      class="tool-option__action"
+                      @click.stop="handleSelectTool(Number(api_tool_provider_idx), tool_idx)"
                     >
                       <template #icon>
-                        <icon-plus />
+                        <icon-delete v-if="isToolSelected(api_tool_provider, tool)" :size="13" />
+                        <icon-plus v-else :size="13" />
                       </template>
                       {{ isToolSelected(api_tool_provider, tool) ? '删除' : '添加' }}
                     </a-button>
@@ -888,13 +1053,15 @@ onMounted(() => {
                 />
               </div>
               <!-- 加载器 -->
-              <a-row v-if="paginator.total_page >= 2 && !searchWord">
+              <a-row
+                v-if="
+                  paginator.total_page >= 2 &&
+                  !searchWord &&
+                  (getApiToolProvidersLoading || paginator.current_page > paginator.total_page)
+                "
+              >
                 <!-- 加载数据中 -->
-                <a-col
-                  v-if="paginator.current_page <= paginator.total_page"
-                  :span="24"
-                  class="!text-center"
-                >
+                <a-col v-if="getApiToolProvidersLoading" :span="24" class="!text-center">
                   <a-space class="my-4">
                     <a-spin />
                     <div class="text-gray-400">加载中</div>
@@ -911,37 +1078,83 @@ onMounted(() => {
           <div v-if="toolsActivateType === 'mcp_tool'">
             <a-spin
               :loading="getMcpToolProvidersLoading"
-              class="block h-[calc(100vh-130px)] overflow-scroll scrollbar-w-none overflow-x-hidden"
+              class="tool-package-list block h-[calc(100vh-130px)] overflow-scroll scrollbar-w-none overflow-x-hidden"
               @scroll="handleScroll"
             >
               <div
                 v-for="(mcp_tool_provider, mcp_tool_provider_idx) in filteredMcpTools"
                 :key="mcp_tool_provider.id"
-                class="flex flex-col gap-3 mb-3"
+                class="tool-package-card"
               >
-                <div class="text-gray-900 flex items-center gap-2">
-                  <span>{{ mcp_tool_provider.name }}</span>
-                  <a-tag size="small" color="arcoblue">MCP</a-tag>
+                <div class="tool-package-card__header">
+                  <a-avatar :size="36" shape="square" class="tool-package-card__avatar"
+                    >MCP</a-avatar
+                  >
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="tool-package-card__title">{{ mcp_tool_provider.name }}</span>
+                      <a-tag size="small" color="arcoblue">MCP</a-tag>
+                    </div>
+                    <div
+                      v-if="mcp_tool_provider.description"
+                      class="tool-package-card__description"
+                    >
+                      {{ mcp_tool_provider.description }}
+                    </div>
+                  </div>
                 </div>
-                <div class="flex flex-col gap-1">
+                <div class="tool-package-card__tools">
                   <div
                     v-for="(tool, tool_idx) in mcp_tool_provider.tools"
                     :key="tool.name"
-                    :class="`flex items-center justify-between px-2 h-8 rounded-lg cursor-pointer hover:bg-gray-50 group ${isToolSelected(mcp_tool_provider, tool) ? 'bg-blue-50 border border-blue-700' : ''}`"
+                    data-tool-option
+                    :data-provider-id="mcp_tool_provider.id"
+                    :data-tool-name="tool.name"
+                    role="button"
+                    tabindex="0"
+                    :aria-pressed="isToolSelected(mcp_tool_provider, tool)"
+                    :class="[
+                      'tool-option group',
+                      { 'tool-option--selected': isToolSelected(mcp_tool_provider, tool) },
+                    ]"
+                    @click="
+                      handleChooseTool(
+                        Number(mcp_tool_provider_idx),
+                        tool_idx,
+                        isToolSelected(mcp_tool_provider, tool),
+                      )
+                    "
+                    @keydown.enter.prevent="
+                      handleChooseTool(
+                        Number(mcp_tool_provider_idx),
+                        tool_idx,
+                        isToolSelected(mcp_tool_provider, tool),
+                      )
+                    "
+                    @keydown.space.prevent="
+                      handleChooseTool(
+                        Number(mcp_tool_provider_idx),
+                        tool_idx,
+                        isToolSelected(mcp_tool_provider, tool),
+                      )
+                    "
                   >
-                    <div class="flex items-center gap-2">
-                      <a-avatar :size="20" shape="circle" class="bg-gray-900 text-[10px]">
+                    <div class="flex min-w-0 items-center gap-3">
+                      <a-avatar :size="28" shape="square" class="tool-option__avatar text-[10px]">
                         MCP
                       </a-avatar>
-                      <div class="text-gray-900">{{ tool.name }}</div>
+                      <div class="tool-option__name">{{ tool.name }}</div>
                     </div>
                     <a-button
                       size="mini"
-                      class="hidden group-hover:block rounded px-1.5 flex-shrink-0"
-                      @click="() => handleSelectTool(Number(mcp_tool_provider_idx), tool_idx)"
+                      type="text"
+                      :status="isToolSelected(mcp_tool_provider, tool) ? 'danger' : 'normal'"
+                      class="tool-option__action"
+                      @click.stop="handleSelectTool(Number(mcp_tool_provider_idx), tool_idx)"
                     >
                       <template #icon>
-                        <icon-plus />
+                        <icon-delete v-if="isToolSelected(mcp_tool_provider, tool)" :size="13" />
+                        <icon-plus v-else :size="13" />
                       </template>
                       {{ isToolSelected(mcp_tool_provider, tool) ? '删除' : '添加' }}
                     </a-button>
@@ -954,12 +1167,15 @@ onMounted(() => {
                   class="h-[400px] flex flex-col items-center justify-center"
                 />
               </div>
-              <a-row v-if="mcpPaginator.total_page >= 2 && !searchWord">
-                <a-col
-                  v-if="mcpPaginator.current_page <= mcpPaginator.total_page"
-                  :span="24"
-                  class="!text-center"
-                >
+              <a-row
+                v-if="
+                  mcpPaginator.total_page >= 2 &&
+                  !searchWord &&
+                  (getMcpToolProvidersLoading ||
+                    mcpPaginator.current_page > mcpPaginator.total_page)
+                "
+              >
+                <a-col v-if="getMcpToolProvidersLoading" :span="24" class="!text-center">
                   <a-space class="my-4">
                     <a-spin />
                     <div class="text-gray-400">加载中</div>
@@ -990,7 +1206,8 @@ onMounted(() => {
   }
 
   .arco-modal-body {
-    padding: 0;
+    box-sizing: border-box;
+    padding: 16px 0 0;
     height: 100%;
     width: 100%;
     border-radius: 8px;
@@ -1006,6 +1223,150 @@ onMounted(() => {
 
   .arco-modal-container {
     overflow: hidden;
+  }
+
+  .tool-modal-panel {
+    width: min(1040px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+  }
+
+  .tool-package-list {
+    box-sizing: border-box;
+    padding: 6px 10px 28px;
+  }
+
+  .tool-package-card {
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--app-border) 72%, transparent);
+    border-radius: 14px;
+    background: var(--app-surface);
+    box-shadow: 0 3px 12px color-mix(in srgb, var(--app-text) 4%, transparent);
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .tool-package-card + .tool-package-card {
+    margin-top: 16px;
+  }
+
+  .tool-package-card:hover {
+    border-color: color-mix(in srgb, var(--app-border-strong) 75%, transparent);
+    box-shadow: 0 5px 16px color-mix(in srgb, var(--app-text) 7%, transparent);
+  }
+
+  .tool-package-card__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px 13px;
+    background: var(--app-surface);
+  }
+
+  .tool-package-card__avatar,
+  .tool-option__avatar {
+    flex-shrink: 0;
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    background: var(--app-bg-muted);
+    color: var(--app-text-muted);
+  }
+
+  .tool-package-card__title {
+    overflow: hidden;
+    color: var(--app-text);
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tool-package-card__description {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 3px;
+    color: var(--app-text-muted);
+    font-size: 12px;
+    line-height: 18px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .tool-package-card__tools {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 12px;
+    padding: 12px 0 14px;
+    border-top: 1px solid color-mix(in srgb, var(--app-border) 72%, transparent);
+  }
+
+  .tool-option {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--app-bg-muted) 32%, var(--app-surface));
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .tool-option:hover {
+    border-color: color-mix(in srgb, var(--app-border) 78%, transparent);
+    background: var(--app-bg-muted);
+  }
+
+  .tool-option:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--app-primary) 55%, transparent);
+    outline-offset: 2px;
+  }
+
+  .tool-option--selected {
+    border-color: color-mix(in srgb, var(--app-primary) 34%, var(--app-border));
+    background: var(--app-primary-soft);
+    box-shadow:
+      inset 3px 0 0 var(--app-primary),
+      0 1px 4px color-mix(in srgb, var(--app-primary) 8%, transparent);
+    cursor: default;
+  }
+
+  .tool-option--selected:hover {
+    border-color: color-mix(in srgb, var(--app-primary) 42%, var(--app-border));
+    background: var(--app-primary-soft);
+  }
+
+  .tool-option__name {
+    overflow: hidden;
+    color: var(--app-text);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tool-option__action {
+    flex-shrink: 0;
+    border-radius: 7px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .tool-option__action.arco-btn-text {
+    color: var(--app-text-muted);
+  }
+
+  .tool-option__action.arco-btn-text:hover {
+    background: var(--app-surface-muted);
+    color: var(--app-primary);
   }
 }
 

@@ -9,7 +9,6 @@ from flask_wtf import FlaskForm
 from marshmallow import Schema, fields
 from wtforms import StringField
 from wtforms.validators import DataRequired
-from wtforms.validators import UUID
 
 
 class CategorySchema(Schema):
@@ -57,5 +56,4 @@ class AddBuiltinWorkflowToSpaceReq(FlaskForm):
     """添加内置工作流到个人空间请求"""
     builtin_workflow_id = StringField("builtin_workflow_id", default="", validators=[
         DataRequired("内置工作流id不能为空"),
-        UUID("内置工具id格式必须为UUID"),
     ])

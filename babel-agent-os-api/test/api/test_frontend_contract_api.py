@@ -7,12 +7,22 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
+import yaml
 from langchain_core.messages import AIMessage
 
 import internal.service.chat_service_service as chat_service_service_module
 from internal.core.agent.entities.queue_entity import AgentThought, QueueEvent
 from internal.core.language_model.entities.model_entity import BaseLanguageModel
-from internal.model import Conversation, LocalBootstrapState, Message, StructuredServiceExecution
+from internal.model import (
+    ChatService,
+    ChatServiceConfigVersion,
+    Conversation,
+    LocalBootstrapState,
+    Message,
+    StructuredServiceExecution,
+    UserRuntimeConfig,
+    Workflow,
+)
 from internal.service.ai_service import AIService
 from internal.service.assistant_agent_service import AssistantAgentService
 from internal.service.audio_service import AudioService
@@ -190,7 +200,7 @@ FRONTEND_ROUTE_PATTERNS = [
     ("GET", "/workflows/<uuid:workflow_id>/export-yaml"),
     ("POST", "/workflows/import-yaml"),
     ("POST", "/workflows/<uuid:workflow_id>/debug"),
-    ("POST", "/workflows/<uuid:workflow_id>/run-traces/<uuid:trace_id>/human-decision"),
+    ("POST", "/workflows/<uuid:workflow_id>/run-traces/<uuid:trace_id>/cancel"),
     ("POST", "/workflows/<uuid:workflow_id>/debug-nodes/<string:node_id>/run"),
     ("GET", "/workflows/<uuid:workflow_id>/debug-nodes/<string:node_id>/histories"),
     ("GET", "/workflows/<uuid:workflow_id>/debug-nodes/pins"),
@@ -396,6 +406,121 @@ def test_login_and_runtime_config_flow_matches_frontend(anonymous_client, test_a
     _assert_success(anonymous_client.post(f"/runtime/configs/{config_id}/delete", headers=headers))
 
 
+def test_chat_service_yaml_import_binds_legacy_ollama_runtime_config(client, db, test_account):
+    """Portable YAML import must accept the old ``llama`` Ollama alias."""
+    db.session.add(UserRuntimeConfig(
+        account_id=test_account.id,
+        config_type="chat_model",
+        display_name="legacy Ollama",
+        url="http://localhost:11434/v1",
+        model_name="qwen2.5:7b",
+        extra={"provider_style": "llama"},
+    ))
+    db.session.flush()
+
+    yaml_content = """\
+name: 论文大纲
+category: assistant
+description: test import
+model_config:
+  parameters:
+    max_tokens: 4000
+tools: []
+"""
+    response = client.post(
+        "/chat-services/import-yaml",
+        data={"file": (io.BytesIO(yaml_content.encode("utf-8")), "论文大纲.yaml")},
+        content_type="multipart/form-data",
+    )
+
+    assert response.status_code == 200
+    assert response.json["code"] == HttpCode.SUCCESS
+    imported = db.session.query(ChatService).filter(
+        ChatService.account_id == test_account.id,
+        ChatService.name == "论文大纲",
+    ).one()
+    assert imported.draft_chat_service_config.model_config["provider_style"] == "ollama"
+
+
+def test_chat_service_yaml_import_returns_full_validation_error(client, db, test_account):
+    db.session.add(UserRuntimeConfig(
+        account_id=test_account.id,
+        config_type="chat_model",
+        display_name="unsupported provider",
+        url="https://openrouter.ai/api/v1",
+        model_name="unsupported/model",
+        extra={"provider_style": "openrouter"},
+    ))
+    db.session.flush()
+
+    yaml_content = """\
+name: 论文大纲
+category: assistant
+description: test import
+model_config:
+  parameters: {}
+tools: []
+"""
+    response = client.post(
+        "/chat-services/import-yaml",
+        data={"file": (io.BytesIO(yaml_content.encode("utf-8")), "论文大纲.yaml")},
+        content_type="multipart/form-data",
+    )
+
+    assert response.status_code == 200
+    assert response.json["code"] == HttpCode.VALIDATE_ERROR
+    assert "仅支持 OpenAI、Anthropic、Gemini 和 Ollama" in response.json["message"]
+
+
+def test_chat_service_yaml_export_is_portable(client, db, test_account):
+    chat_service_id = _create_chat_service(client)
+    config = db.session.query(ChatServiceConfigVersion).filter(
+        ChatServiceConfigVersion.chat_service_id == chat_service_id,
+    ).one()
+    config.model_config = {
+        "runtime_config_id": str(uuid4()),
+        "account_id": str(test_account.id),
+        "provider_style": "openai",
+        "provider": "openai",
+        "model": "local-only-model",
+        "display_name": "local-only-config",
+        "parameters": {"temperature": 0.2},
+    }
+    db.session.flush()
+
+    response = client.get(f"/chat-services/{chat_service_id}/export-yaml")
+
+    assert response.status_code == 200
+    exported = yaml.safe_load(response.data.decode("utf-8"))
+    assert exported["model_config"] == {"parameters": {"temperature": 0.2}}
+
+
+def test_workflow_yaml_export_is_portable(client, db, test_account):
+    workflow_id = _create_workflow(client)
+    workflow = db.session.get(Workflow, workflow_id)
+    workflow.draft_graph = {
+        "nodes": [{
+            "id": "llm-1",
+            "node_type": "llm",
+            "model_config": {
+                "runtime_config_id": str(uuid4()),
+                "provider_style": "anthropic",
+                "provider": "anthropic",
+                "model": "local-only-model",
+                "parameters": {"max_tokens": 512},
+            },
+        }],
+        "edges": [],
+    }
+    db.session.flush()
+
+    response = client.get(f"/workflows/{workflow_id}/export-yaml")
+
+    assert response.status_code == 200
+    exported = yaml.safe_load(response.data.decode("utf-8"))
+    assert exported["nodes"][0]["model_config"] == {"parameters": {"max_tokens": 512}}
+
+
 def test_workspace_crud_flows_match_frontend_payloads(client):
     chat_service_id = _create_chat_service(client)
     _assert_success(client.get("/chat-services", query_string={
@@ -484,11 +609,26 @@ def test_workspace_crud_flows_match_frontend_payloads(client):
     _assert_success(client.post(f"/prompts/{prompt_id}/versions/{version_id}/default"))
 
 
-def test_debug_chat_stream_consumes_frontend_file_urls_without_error(client, monkeypatch):
+def test_debug_chat_stream_consumes_frontend_file_urls_without_error(
+        client,
+        db,
+        test_account,
+        monkeypatch,
+):
+    db.session.add(UserRuntimeConfig(
+        account_id=test_account.id,
+        config_type="chat_model",
+        display_name="contract model",
+        url="https://api.example.com/v1",
+        api_key="sk-contract",
+        model_name="contract-model",
+        extra={"provider_style": "openai"},
+    ))
+    db.session.flush()
+
     llm = _ContractDebugLLM(features=[])
     monkeypatch.setattr(LanguageModelService, "load_language_model", lambda self, model_config: llm)
-    monkeypatch.setattr(chat_service_service_module, "FunctionCallAgent", _ContractDebugAgent)
-    monkeypatch.setattr(chat_service_service_module, "ReACTAgent", _ContractDebugAgent)
+    monkeypatch.setattr(chat_service_service_module, "AgentRuntime", _ContractDebugAgent)
     monkeypatch.setattr(
         ConversationService,
         "_generate_conversation_name_and_update",

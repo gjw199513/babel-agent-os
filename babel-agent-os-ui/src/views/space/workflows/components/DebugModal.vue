@@ -2,38 +2,17 @@
 import { useVueFlow } from '@vue-flow/core'
 import { computed, ref, watch } from 'vue'
 import { useDebugWorkflow } from '@/hooks/use-workflow'
-import type { ValidatedError } from '@arco-design/web-vue'
+import type { FieldRule, FileItem, RequestOption, UploadRequest, ValidatedError } from '@arco-design/web-vue'
 import { Message } from '@arco-design/web-vue'
-import hljs from 'highlight.js/lib/core'
-import json from 'highlight.js/lib/languages/json'
-import 'highlight.js/styles/atom-one-dark.css'
 import { uploadFile } from '@/services/upload-file'
-import { resolveWorkflowHumanDecision } from '@/services/workflow'
+import { cancelWorkflowRun } from '@/services/workflow'
 import { useWorkflowDebugResults } from '../hooks/use-workflow-debug-results'
 import { useAccountStore } from '@/stores/account'
 import { localCache, LocalCacheNamespace } from '@/utils/local-cache'
+import { isWorkflowDebugRequiredValueMissing } from '@/utils/workflow-debug-input'
 import { useI18n } from 'vue-i18n'
-
-// 注册JSON语言支持
-hljs.registerLanguage('json', json)
-
-// 上传选项类型
-interface UploadOption {
-  fileItem: { file: File }
-  onSuccess: (data: any) => void
-  onError: (error: any) => void
-}
-
-// 文件对象类型
-interface FileInfo {
-  id: string
-  key: string
-  name: string
-  size: number
-  extension: string
-  mime_type: string
-  created_at: number
-}
+import StructuredValueEditor from '@/components/StructuredValueEditor.vue'
+import WorkflowOutputRenderer from './WorkflowOutputRenderer.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -46,8 +25,6 @@ const accountStore = useAccountStore()
 const { nodes } = useVueFlow()
 const form = ref<Record<string, any>>({})
 const nodeResults = ref<Record<string, any>[]>([])
-const humanPending = ref<Record<string, any> | null>(null)
-const humanDecisionLoading = ref(false)
 const activatedTab = ref('input')
 const hydratedDraft = ref(false)
 const folderInputs = ref<Record<string, HTMLInputElement | null>>({})
@@ -56,8 +33,12 @@ const {
   error: debugWorkflowError,
   loading: debugWorkflowLoading,
   handleDebugWorkflow,
+  cancelDebugWorkflow,
 } = useDebugWorkflow()
 const { clearNodeDebugResults, setLastDebugInputs, setNodeDebugResult } = useWorkflowDebugResults()
+const runTraceId = ref('')
+const runCancelled = ref(false)
+const cancelLoading = ref(false)
 
 const cacheScope = computed(() => {
   return localCache.createScope({
@@ -87,7 +68,11 @@ const getCurrentDateTime = () => {
 }
 
 const hasWorkflowDefaultValue = (input: Record<string, any>) => {
-  return input?.value?.type === 'literal' && input.value.content !== undefined && input.value.content !== null
+  return (
+    input?.value?.type === 'literal' &&
+    input.value.content !== undefined &&
+    input.value.content !== null
+  )
 }
 
 const getWorkflowDefaultValue = (input: Record<string, any>) => {
@@ -100,14 +85,19 @@ const getWorkflowDefaultValue = (input: Record<string, any>) => {
 }
 
 const toDebugFormValue = (input: Record<string, any>, value: any) => {
-  if (isStructuredInput(input) && value !== undefined && value !== null) {
+  if (
+    isStructuredInput(input) &&
+    !isSchemaObjectInput(input) &&
+    value !== undefined &&
+    value !== null
+  ) {
     return typeof value === 'string' ? value : JSON.stringify(value, null, 2)
   }
   return value
 }
 
 const parseStructuredDebugValue = (input: Record<string, any>, value: any) => {
-  if (!isStructuredInput(input)) return value
+  if (!isStructuredInput(input) || isSchemaObjectInput(input)) return value
   if (value === undefined || value === null || value === '') return {}
   return typeof value === 'string' ? JSON.parse(value) : value
 }
@@ -118,16 +108,36 @@ const parseBooleanValue = (value: any) => {
 }
 
 const inputLabel = (input: Record<string, any>) => input?.meta?.label || input?.name || ''
-const inputHint = (input: Record<string, any>, fallback: string) => input?.meta?.placeholder || fallback
-const inputOptions = (input: Record<string, any>) => Array.isArray(input?.meta?.options)
-  ? input.meta.options.map((value: string) => ({ label: value, value }))
-  : []
-const isStructuredInput = (input: Record<string, any>) => (
-  ['json', 'object', 'map'].includes(input?.type) || input?.meta?.structured === true
-)
-const isFolderInput = (input: Record<string, any>) => (
-  input?.type === 'list[file]' && input?.meta?.directory_upload === true
-)
+const inputHint = (input: Record<string, any>, fallback: string) =>
+  input?.meta?.placeholder || fallback
+const inputOptions = (input: Record<string, any>) =>
+  Array.isArray(input?.meta?.options)
+    ? input.meta.options.map((value: string) => ({ label: value, value }))
+    : []
+const inputType = (input: Record<string, any>) =>
+  String(input?.type || '')
+    .trim()
+    .toLowerCase()
+const isStructuredInput = (input: Record<string, any>) =>
+  ['json', 'object', 'map'].includes(inputType(input)) || input?.meta?.structured === true
+const isSchemaObjectInput = (input: Record<string, any>) =>
+  ['object', 'list[object]'].includes(inputType(input))
+const isFolderInput = (input: Record<string, any>) =>
+  inputType(input) === 'list[file]' && input?.meta?.directory_upload === true
+
+const getDebugInputRules = (input: Record<string, any>): FieldRule[] => {
+  if (!input.required || input.name === 'query') return []
+
+  return [
+    {
+      validator: (value, callback) => {
+        callback(
+          isWorkflowDebugRequiredValueMissing(value) ? `${input.name}为必填参数` : undefined,
+        )
+      },
+    },
+  ]
+}
 
 const setFolderInput = (inputName: string, element: unknown) => {
   folderInputs.value[inputName] = element instanceof HTMLInputElement ? element : null
@@ -154,29 +164,10 @@ const outputs = computed(() => {
   return null
 })
 
-// 格式化并高亮JSON
-const formatAndHighlightJSON = (json: any) => {
-  try {
-    const formatted = JSON.stringify(json, null, 2)
-    return hljs.highlight(formatted, { language: 'json' }).value
-  } catch (error) {
-    return JSON.stringify(json)
-  }
-}
-
-// 复制JSON到剪贴板
-const copyToClipboard = () => {
-  if (!outputs.value) return
-
-  try {
-    const jsonStr = JSON.stringify(outputs.value, null, 2)
-    navigator.clipboard.writeText(jsonStr).then(() => {
-      Message.success('已复制到剪贴板')
-    })
-  } catch (error) {
-    Message.error('复制失败')
-  }
-}
+const endNodeFields = computed(() => {
+  const endNode = nodes.value.find((item) => item.type === 'end')
+  return endNode?.data?.outputs || []
+})
 
 // 4.定义整个工作流的响应耗时
 const latency = computed(() => {
@@ -194,52 +185,69 @@ const toolLatency = computed(() => {
 })
 
 // 处理文件上传
-const handleFileUploadChange = async (
+const handleFileUploadChange = (
   inputName: string,
   inputType: string,
-  option: UploadOption,
-) => {
-  const { fileItem, onSuccess, onError } = option
-  try {
-    // 调用上传文件服务
-    const resp = await uploadFile(fileItem.file)
-
-    if (resp && resp.data) {
-      // 确保设置file_url属性
-      if (!resp.data.file_url) {
-        console.warn('上传文件响应中缺少file_url属性')
-      }
-
-      // 更新表单中的文件值
-      if (inputType === 'file') {
-        // 单文件模式，直接设置文件对象
-        form.value[inputName] = resp.data
-      } else if (inputType === 'list[file]') {
-        // 多文件模式，添加到数组
-        if (!form.value[inputName]) {
-          form.value[inputName] = []
-        }
-        form.value[inputName].push(resp.data)
-      }
-
-      onSuccess(resp.data)
-    } else {
-      onError(new Error('上传失败'))
+  option: RequestOption,
+): UploadRequest => {
+  void (async () => {
+    const { fileItem, onSuccess, onError } = option
+    if (!fileItem.file) {
+      onError(new Error('上传文件为空'))
+      return
     }
-  } catch (error) {
-    onError(error)
-  }
+    try {
+      // 调用上传文件服务
+      const resp = await uploadFile(fileItem.file)
+
+      if (resp && resp.data) {
+        // 确保设置file_url属性
+        if (!resp.data.file_url) {
+          console.warn('上传文件响应中缺少file_url属性')
+        }
+
+        const uploadedFile = {
+          ...resp.data,
+          uid: resp.data.id || `${inputName}-${Date.now()}`,
+          name: resp.data.name || fileItem.file.name,
+          type: resp.data.mime_type || fileItem.file.type || 'application/octet-stream',
+          size: resp.data.size ?? fileItem.file.size,
+          status: 'done',
+        }
+
+        // 更新表单中的文件值，同时保留稳定的 name/uid 供上传组件显示。
+        if (inputType === 'file') {
+          // 单文件模式，直接设置文件对象
+          form.value[inputName] = uploadedFile
+        } else if (inputType === 'list[file]') {
+          // 多文件模式，添加到数组
+          if (!form.value[inputName]) {
+            form.value[inputName] = []
+          }
+          form.value[inputName].push(uploadedFile)
+        }
+
+        onSuccess(uploadedFile)
+      } else {
+        onError(new Error('上传失败'))
+      }
+    } catch (error) {
+      onError(error)
+    }
+  })()
+
+  return {}
 }
 
 // 移除已上传的文件
-const handleRemoveFile = (inputName: string, inputType: string, file: FileInfo) => {
+const handleRemoveFile = async (inputName: string, inputType: string, file: FileItem) => {
   if (inputType === 'file') {
     // 单文件模式，直接清空
     form.value[inputName] = null
   } else if (inputType === 'list[file]') {
     // 多文件模式，从数组中移除
     if (form.value[inputName] && Array.isArray(form.value[inputName])) {
-      form.value[inputName] = form.value[inputName].filter((f: FileInfo) => f.id !== file.id)
+      form.value[inputName] = form.value[inputName].filter((f: FileItem) => f.uid !== file.uid)
     }
   }
   return true
@@ -283,16 +291,17 @@ const preprocessFormData = () => {
   const processedData: Record<string, any> = {}
   inputs.value.forEach((input) => {
     const value = form.value[input.name]
+    const type = inputType(input)
 
     // 针对不同类型的数据进行预处理
-    if (input.type === 'file' && value?.id) {
+    if (type === 'file' && value?.id) {
       processedData[input.name] = {
         type: 'file',
         id: value.id,
         name: value.name,
         key: value.key,
       }
-    } else if (input.type === 'list[file]' && Array.isArray(value)) {
+    } else if (type === 'list[file]' && Array.isArray(value)) {
       processedData[input.name] = value.map((file) => ({
         type: 'file',
         id: file.id,
@@ -300,21 +309,21 @@ const preprocessFormData = () => {
         key: file.key,
         ...(file.relative_path ? { relative_path: file.relative_path } : {}),
       }))
-    } else if (input.type === 'int' && value !== undefined && value !== '') {
+    } else if (type === 'int' && value !== undefined && value !== '') {
       // 处理整数类型
       processedData[input.name] = parseInt(value, 10)
-    } else if (input.type === 'float' && value !== undefined && value !== '') {
+    } else if (type === 'float' && value !== undefined && value !== '') {
       // 处理浮点数类型
       processedData[input.name] = parseFloat(value)
-    } else if (input.type === 'boolean' && value !== undefined) {
+    } else if (type === 'boolean' && value !== undefined) {
       // 处理布尔类型
       processedData[input.name] = parseBooleanValue(value)
-    } else if (input.type === 'date' && value) {
+    } else if (type === 'date' && value) {
       // 处理日期类型，确保是YYYY-MM-DD格式
       const dateValue = value instanceof Date ? value : new Date(value)
       const dateStr = dateValue.toISOString().split('T')[0]
       processedData[input.name] = dateStr
-    } else if (input.type === 'datetime' && value) {
+    } else if (type === 'datetime' && value) {
       // 处理日期时间类型，确保是ISO格式
       const dateValue = value instanceof Date ? value : new Date(value)
       processedData[input.name] = dateValue.toISOString()
@@ -335,9 +344,11 @@ const buildDefaultForm = () => {
       const workflowDefaultValue = getWorkflowDefaultValue(input)
       if (workflowDefaultValue !== undefined) {
         defaultForm[input.name] = toDebugFormValue(input, workflowDefaultValue)
-      } else if (input.type === 'date') {
+      } else if (isSchemaObjectInput(input)) {
+        defaultForm[input.name] = inputType(input) === 'list[object]' ? [] : {}
+      } else if (inputType(input) === 'date') {
         defaultForm[input.name] = getCurrentDate()
-      } else if (input.type === 'datetime') {
+      } else if (inputType(input) === 'datetime') {
         defaultForm[input.name] = getCurrentDateTime()
       }
     })
@@ -382,16 +393,17 @@ const saveDebugInputDraft = async () => {
 const consumeWorkflowEvent = (event_response: Record<string, any>) => {
   const event = event_response?.event || event_response?.data?.event
   const data = event_response?.data ?? {}
+  if (data?.event === 'run_started') {
+    runTraceId.value = data.run_trace_id || ''
+    return
+  }
+  if (data?.event === 'workflow_cancelled') {
+    runCancelled.value = true
+    return
+  }
   if (event === 'error' || data?.event === 'error' || data?.code === 'fail') {
     debugWorkflowError.value = data?.message || data?.observation || '工作流运行失败'
     return
-  }
-  if (data?.human_pending || data?.status === 'waiting') {
-    const pending = data.human_pending || data.outputs?.request || null
-    humanPending.value = pending
-      ? { ...pending, node_id: data.node_data?.id || pending.node_id, run_trace_id: data.run_trace_id }
-      : null
-    activatedTab.value = 'output'
   }
   if (!data?.node_data?.id) return
   nodeResults.value.push(data)
@@ -405,27 +417,25 @@ const consumeWorkflowEvent = (event_response: Record<string, any>) => {
   })
 }
 
-const resolveHumanDecision = async (approved: boolean) => {
-  if (!humanPending.value?.node_id || !humanPending.value?.run_trace_id) return
-  humanDecisionLoading.value = true
-  debugWorkflowError.value = ''
+const cancelRun = async () => {
+  if (!debugWorkflowLoading.value || cancelLoading.value) return
+
+  cancelLoading.value = true
   try {
-    const response = await resolveWorkflowHumanDecision(
-      props.workflow_id,
-      humanPending.value.run_trace_id,
-      humanPending.value.node_id,
-      approved,
-      consumeWorkflowEvent,
-    )
-    if (response !== undefined) {
-      debugWorkflowError.value = response?.message || '人工确认提交失败'
-      return
+    if (runTraceId.value) {
+      const response = await cancelWorkflowRun(props.workflow_id, runTraceId.value)
+      if (response?.data?.status && response.data.status !== 'cancelled') {
+        Message.info('工作流已结束，无需中断')
+        return
+      }
     }
-    humanPending.value = null
-  } catch (error: any) {
-    debugWorkflowError.value = error?.message || '人工确认提交失败'
+    runCancelled.value = true
+    cancelDebugWorkflow()
+    Message.info('工作流已中断')
+  } catch (error) {
+    Message.error(error instanceof Error ? error.message : '中断工作流失败')
   } finally {
-    humanDecisionLoading.value = false
+    cancelLoading.value = false
   }
 }
 
@@ -433,15 +443,19 @@ const resolveHumanDecision = async (approved: boolean) => {
 const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | undefined }) => {
   // 6.1 运行前先将历史运行清空
   nodeResults.value = []
-  humanPending.value = null
   debugWorkflowError.value = ''
+  runTraceId.value = ''
+  runCancelled.value = false
   clearNodeDebugResults()
 
   // 6.2 检查表单是否出错，如果出错则直接结束
   if (errors) {
     // 检查必填字段
     const missingRequiredFields = inputs.value
-      .filter((input) => input.required && !form.value[input.name])
+      .filter(
+        (input) =>
+          input.required && isWorkflowDebugRequiredValueMissing(form.value[input.name]),
+      )
       .map((input) => input.name)
 
     if (missingRequiredFields.length > 0) {
@@ -476,16 +490,20 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
   try {
     processedForm = preprocessFormData()
   } catch (error) {
-    Message.error('JSON/Object/Map 输入不是合法 JSON，请检查后重试')
+    Message.error('JSON/Map 输入不是合法 JSON，请检查后重试')
     return
   }
   setLastDebugInputs(processedForm)
   await saveDebugInputDraft()
 
   // 6.5 调用hooks发起请求
-  const isSucceeded = await handleDebugWorkflow(props.workflow_id, processedForm, consumeWorkflowEvent)
+  const isSucceeded = await handleDebugWorkflow(
+    props.workflow_id,
+    processedForm,
+    consumeWorkflowEvent,
+  )
 
-  if (isSucceeded) emits('debug-success')
+  if (isSucceeded && !runCancelled.value) emits('debug-success')
 }
 
 // 7.监听调试模态窗的显示或隐藏
@@ -495,8 +513,10 @@ watch(
     if (newValue) {
       debugWorkflowError.value = ''
       nodeResults.value = []
-      humanPending.value = null
       clearNodeDebugResults()
+      runTraceId.value = ''
+      runCancelled.value = false
+      cancelLoading.value = false
       activatedTab.value = 'input'
       hydratedDraft.value = false
       await loadDebugInputDraft()
@@ -514,14 +534,21 @@ watch(
 </script>
 
 <template>
-  <div v-if="props.visible"
-    class="absolute right-0 top-0 bottom-0 w-[400px] bg-white z-50 border-l overflow-scroll scrollbar-w-none p-4">
+  <div
+    v-if="props.visible"
+    class="absolute right-0 top-0 bottom-0 w-[400px] bg-white z-50 border-l overflow-scroll scrollbar-w-none p-4"
+  >
     <!-- 调试面板标题 -->
     <div class="flex items-center justify-between mb-2">
       <!-- 左侧标题 -->
       <div class="text-base font-bold text-gray-700">工作流调试</div>
       <!-- 右侧关闭按钮 -->
-      <a-button size="mini" type="text" class="!text-gray-700" @click="() => emits('update:visible', false)">
+      <a-button
+        size="mini"
+        type="text"
+        class="!text-gray-700"
+        @click="() => emits('update:visible', false)"
+      >
         <template #icon>
           <icon-close />
         </template>
@@ -535,10 +562,13 @@ watch(
         <!-- 有数据的UI -->
         <a-form :model="form" layout="vertical" @submit="onSubmit">
           <!-- 输入数据表单列表 -->
-          <a-form-item v-for="(input, idx) in inputs" :key="idx" :field="input.name" hide-asterisk :rules="input.required && input.name !== 'query'
-            ? [{ required: true, message: `${input.name}为必填参数` }]
-            : []
-            ">
+          <a-form-item
+            v-for="(input, idx) in inputs"
+            :key="idx"
+            :field="input.name"
+            hide-asterisk
+            :rules="getDebugInputRules(input)"
+          >
             <template #label>
               <div class="flex items-center gap-2">
                 <div class="">{{ inputLabel(input) }}</div>
@@ -548,42 +578,91 @@ watch(
                 </div>
               </div>
             </template>
-            <p v-if="input.description" class="mt-1 text-xs text-gray-500">{{ input.description }}</p>
+            <p v-if="input.description" class="mt-1 text-xs text-gray-500">
+              {{ input.description }}
+            </p>
             <!-- 枚举选择 -->
-            <a-select v-if="inputOptions(input).length" v-model="form[input.name]" :options="inputOptions(input)"
-              :placeholder="inputHint(input, '请选择')" class="!rounded-lg" />
+            <a-select
+              v-if="inputOptions(input).length"
+              v-model="form[input.name]"
+              :options="inputOptions(input)"
+              :placeholder="inputHint(input, '请选择')"
+              class="!rounded-lg"
+            />
             <!-- 字符串输入 -->
-            <a-input v-else-if="input.type === 'string'" v-model="form[input.name]" :placeholder="inputHint(input, '请输入内容')"
-              class="!rounded-lg" />
+            <a-input
+              v-else-if="inputType(input) === 'string'"
+              v-model="form[input.name]"
+              :placeholder="inputHint(input, '请输入内容')"
+              class="!rounded-lg"
+            />
             <!-- 多行文本输入 -->
-            <a-textarea v-else-if="input.type === 'text'" v-model="form[input.name]" :placeholder="inputHint(input, '请输入内容')"
-              class="!rounded-lg" :auto-size="{ minRows: 3, maxRows: 8 }" />
+            <a-textarea
+              v-else-if="inputType(input) === 'text'"
+              v-model="form[input.name]"
+              :placeholder="inputHint(input, '请输入内容')"
+              class="!rounded-lg"
+              :auto-size="{ minRows: 3, maxRows: 8 }"
+            />
             <!-- 结构化 JSON 输入 -->
-            <a-textarea v-else-if="isStructuredInput(input)" v-model="form[input.name]"
-              :placeholder="inputHint(input, '请输入合法 JSON')" class="!rounded-lg" :auto-size="{ minRows: 5, maxRows: 12 }" />
+            <StructuredValueEditor
+              v-else-if="isSchemaObjectInput(input)"
+              :field="input"
+              v-model="form[input.name]"
+            />
+            <a-textarea
+              v-else-if="isStructuredInput(input)"
+              v-model="form[input.name]"
+              :placeholder="inputHint(input, '请输入合法 JSON')"
+              class="!rounded-lg"
+              :auto-size="{ minRows: 5, maxRows: 12 }"
+            />
             <!-- 数字输入 -->
-            <a-input-number v-else-if="['int', 'float'].includes(input.type)" v-model="form[input.name]"
-              placeholder="请输入参考值" class="!rounded-lg" />
+            <a-input-number
+              v-else-if="['int', 'float'].includes(inputType(input))"
+              v-model="form[input.name]"
+              placeholder="请输入参考值"
+              class="!rounded-lg"
+            />
             <!-- 布尔值输入 -->
-            <a-radio-group v-else-if="input.type === 'boolean'" v-model="form[input.name]">
+            <a-radio-group v-else-if="inputType(input) === 'boolean'" v-model="form[input.name]">
               <a-radio :value="true">是</a-radio>
               <a-radio :value="false">否</a-radio>
             </a-radio-group>
             <!-- 基础列表输入 -->
-            <a-input-tag v-else-if="input.type.startsWith('list') && input.type !== 'list[file]'"
-              v-model="form[input.name]" :placeholder="inputHint(input, '输入后按回车添加一项')" class="!rounded-lg" />
+            <a-input-tag
+              v-else-if="inputType(input).startsWith('list') && inputType(input) !== 'list[file]'"
+              v-model="form[input.name]"
+              :placeholder="inputHint(input, '输入后按回车添加一项')"
+              class="!rounded-lg"
+            />
             <!-- 日期选择器 -->
-            <a-date-picker v-else-if="input.type === 'date'" v-model="form[input.name]" class="!rounded-lg w-full"
-              :default-value="getCurrentDate()" />
+            <a-date-picker
+              v-else-if="inputType(input) === 'date'"
+              v-model="form[input.name]"
+              class="!rounded-lg w-full"
+              :default-value="getCurrentDate()"
+            />
             <!-- 日期时间选择器 -->
-            <a-date-picker v-else-if="input.type === 'datetime'" v-model="form[input.name]" class="!rounded-lg w-full"
-              show-time format="YYYY-MM-DD HH:mm" :default-value="getCurrentDateTime()" />
+            <a-date-picker
+              v-else-if="inputType(input) === 'datetime'"
+              v-model="form[input.name]"
+              class="!rounded-lg w-full"
+              show-time
+              format="YYYY-MM-DD HH:mm"
+              :default-value="getCurrentDateTime()"
+            />
             <!-- 文件上传 - 单文件 -->
-            <a-upload v-else-if="input.type === 'file'"
-              accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png,.webp,.gif,.svg" :limit="1" :multiple="false"
-              tip="支持PDF、TXT、DOC、DOCX、MD等文档格式及JPG、PNG、GIF等图片格式" :file-list="form[input.name] ? [form[input.name]] : []"
+            <a-upload
+              v-else-if="inputType(input) === 'file'"
+              accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png,.webp,.gif,.svg"
+              :limit="1"
+              :multiple="false"
+              tip="支持PDF、TXT、DOC、DOCX、MD等文档格式及JPG、PNG、GIF等图片格式"
+              :file-list="form[input.name] ? [form[input.name]] : []"
               :custom-request="(option) => handleFileUploadChange(input.name, input.type, option)"
-              :on-before-remove="(file) => handleRemoveFile(input.name, input.type, file)">
+              :on-before-remove="(file) => handleRemoveFile(input.name, input.type, file)"
+            >
               <template #upload-button>
                 <a-button type="primary" size="mini"> 上传文件 </a-button>
               </template>
@@ -613,17 +692,28 @@ watch(
                 </span>
               </a-space>
             </template>
-            <a-upload v-else-if="input.type === 'list[file]'"
-              accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png,.webp,.gif,.svg" :limit="10" :multiple="true"
-              tip="支持PDF、TXT、DOC、DOCX、MD等文档格式及JPG、PNG、GIF等图片格式，最多10个文件" :file-list="form[input.name] || []"
+            <a-upload
+              v-else-if="inputType(input) === 'list[file]'"
+              accept=".pdf,.doc,.docx,.txt,.md,.jpg,.jpeg,.png,.webp,.gif,.svg"
+              :limit="10"
+              :multiple="true"
+              tip="支持PDF、TXT、DOC、DOCX、MD等文档格式及JPG、PNG、GIF等图片格式，最多10个文件"
+              :file-list="form[input.name] || []"
               :custom-request="(option) => handleFileUploadChange(input.name, input.type, option)"
-              :on-before-remove="(file) => handleRemoveFile(input.name, input.type, file)">
+              :on-before-remove="(file) => handleRemoveFile(input.name, input.type, file)"
+            >
               <template #upload-button>
                 <a-button type="primary" size="mini"> 上传多个文件 </a-button>
               </template>
             </a-upload>
           </a-form-item>
-          <a-button :loading="debugWorkflowLoading" type="primary" html-type="submit" long class="rounded-lg">
+          <a-button
+            :loading="debugWorkflowLoading"
+            type="primary"
+            html-type="submit"
+            long
+            class="rounded-lg"
+          >
             <template #icon>
               <icon-play-arrow />
             </template>
@@ -633,34 +723,51 @@ watch(
       </a-tab-pane>
       <a-tab-pane key="output" title="输出">
         <!-- 运行中的状态 -->
-        <div v-if="debugWorkflowLoading"
-          class="flex flex-col gap-2 bg-green-100 rounded-lg border border-green-500 p-3 mb-2">
+        <div
+          v-if="debugWorkflowLoading"
+          class="flex flex-col gap-2 bg-green-100 rounded-lg border border-green-500 p-3 mb-2"
+        >
           <!-- 加载状态 -->
-          <div class="flex items-center gap-2">
-            <icon-loading class="text-green-500" />
-            <div class="text-green-500">工作流运行中</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <icon-loading class="text-green-500" />
+              <div class="text-green-500">工作流运行中</div>
+            </div>
+            <a-button
+              size="small"
+              type="outline"
+              status="danger"
+              :loading="cancelLoading"
+              class="rounded-lg"
+              @click="cancelRun"
+            >
+              <template #icon><icon-close /></template>
+              中断运行
+            </a-button>
           </div>
           <!-- 当前执行完成的节点 -->
           <div class="text-gray-500 text-xs">
             已成功运行节点【{{ nodeResults.slice(-1)[0]?.node_data?.title ?? '-' }}】
           </div>
         </div>
+        <!-- 已中断状态 -->
+        <div
+          v-else-if="runCancelled"
+          class="flex flex-col gap-2 bg-orange-50 rounded-lg border border-orange-300 p-3 mb-2"
+        >
+          <div class="flex items-center gap-2 text-orange-600">
+            <icon-close-circle />
+            <div>工作流已中断</div>
+          </div>
+          <div class="text-xs text-gray-500">已停止继续执行，已完成的节点结果仍保留。</div>
+        </div>
         <!-- 非运行时状态 -->
         <div v-else class="flex flex-col gap-2">
-          <div v-if="humanPending" class="flex flex-col gap-3 bg-amber-50 p-3 rounded-lg border border-amber-300">
-            <div class="flex items-center gap-2 text-amber-800">
-              <icon-user />
-              <div class="font-semibold">需要人工确认</div>
-            </div>
-            <div class="text-sm text-amber-900">{{ humanPending.action_summary || humanPending.prompt || '请确认是否继续执行后续动作' }}</div>
-            <div class="text-xs text-gray-600">未确认时，后续副作用节点不会执行；取消会安全结束本次运行。</div>
-            <div class="flex gap-2">
-              <a-button :loading="humanDecisionLoading" type="primary" class="flex-1" @click="resolveHumanDecision(true)">确认并继续</a-button>
-              <a-button :loading="humanDecisionLoading" status="danger" class="flex-1" @click="resolveHumanDecision(false)">取消</a-button>
-            </div>
-          </div>
           <!-- 运行失败UI -->
-          <div v-if="debugWorkflowError" class="flex flex-col gap-2 bg-red-100 p-3 rounded-lg border border-red-700">
+          <div
+            v-if="debugWorkflowError"
+            class="flex flex-col gap-2 bg-red-100 p-3 rounded-lg border border-red-700"
+          >
             <div class="flex items-center gap-2 text-red-500">
               <icon-exclamation-circle-fill />
               <div>工作流运行失败</div>
@@ -668,7 +775,10 @@ watch(
             <div class="text-xs text-gray-500">{{ debugWorkflowError }}</div>
           </div>
           <!-- 运行成功UI -->
-          <div v-if="outputs" class="flex flex-col gap-2 bg-green-100 p-3 rounded-lg border border-green-500">
+          <div
+            v-if="outputs"
+            class="flex flex-col gap-2 bg-green-100 p-3 rounded-lg border border-green-500"
+          >
             <!-- 状态统计 -->
             <div class="flex items-center gap-2 text-green-500">
               <icon-check-circle-fill />
@@ -690,38 +800,17 @@ watch(
               </div>
             </div>
           </div>
-          <!-- 运行结果 - 改为使用highlight.js格式化并高亮JSON -->
-          <div v-if="outputs" class="bg-gray-700 rounded-lg p-3 relative">
-            <!-- 添加复制按钮 -->
-            <a-button size="mini" type="text" class="absolute right-2 top-2 text-white" @click="copyToClipboard">
-              <template #icon>
-                <icon-copy />
-              </template>
-            </a-button>
-            <pre class="overflow-x-auto whitespace-pre-wrap break-all"><code class="hljs json"
-            v-html="formatAndHighlightJSON(outputs)"></code></pre>
-          </div>
+          <!-- 运行结果：默认按结束节点字段渲染，也可切换回 JSON -->
+          <WorkflowOutputRenderer v-if="outputs" :outputs="outputs" :fields="endNodeFields" />
         </div>
         <!-- 空数据状态 -->
-        <a-empty v-if="!debugWorkflowLoading && !outputs && !debugWorkflowError" class="my-4">
+        <a-empty
+          v-if="!debugWorkflowLoading && !runCancelled && !outputs && !debugWorkflowError"
+          class="my-4"
+        >
           该工作流暂无运行调试结果
         </a-empty>
       </a-tab-pane>
     </a-tabs>
   </div>
 </template>
-
-<style scoped>
-pre {
-  margin: 0;
-  font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-/* 确保hljs的样式被正确对话式服务 */
-:deep(.hljs) {
-  background: transparent;
-  padding: 0;
-}
-</style>

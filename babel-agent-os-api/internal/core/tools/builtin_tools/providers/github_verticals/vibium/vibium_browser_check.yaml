@@ -1,0 +1,9 @@
+name: vibium_browser_check
+label: GitHub·网页验证
+description: 检查网页HTTP状态、标题和可选文本正则。
+source_kind: github
+source_repo: https://github.com/VibiumDev/vibium
+source_commit: 016b001f56e33cb8af732c265c39f31a7708d284
+source_note_id: "1902193320860463656"
+source_code_paths: [clients/javascript/src/browser.ts, clients/javascript/src/index.ts, clicker/cmd/clicker/main.go]
+workflow_role: component

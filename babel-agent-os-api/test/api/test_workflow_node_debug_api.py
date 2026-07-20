@@ -1,10 +1,11 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 import json
+from datetime import datetime
 from uuid import uuid4
 
-from internal.entity.workflow_entity import WorkflowStatus
-from internal.model import Workflow, WorkflowRunTrace, WorkflowRunTraceEvent
+from internal.entity.workflow_entity import WorkflowResultStatus, WorkflowStatus
+from internal.model import Workflow, WorkflowResult, WorkflowRunTrace, WorkflowRunTraceEvent
 from pkg.response import HttpCode
 
 
@@ -109,79 +110,6 @@ def test_workflow_node_debug_history_and_pin_api(db, test_account, client):
     assert pins_after_unpin_resp.json["data"] == []
 
 
-def test_workflow_human_decision_waits_and_resumes_debug_run(db, test_account, client):
-    start_id, human_id, code_id, end_id = [str(uuid4()) for _ in range(4)]
-
-    def ref_variable(name, ref_node_id, ref_var_name, variable_type="object"):
-        return {
-            "name": name,
-            "description": "",
-            "required": True,
-            "type": variable_type,
-            "value": {"type": "ref", "content": {
-                "ref_node_id": ref_node_id,
-                "ref_var_name": ref_var_name,
-            }},
-        }
-
-    workflow = Workflow(
-        account_id=test_account.id,
-        name="pytest human decision workflow",
-        tool_call_name=f"pytest_human_decision_{uuid4().hex[:8]}",
-        icon="https://cdn.imooc.com/icon.png",
-        description="pytest human decision workflow",
-        graph={},
-        draft_graph={
-            "nodes": [
-                {"id": start_id, "node_type": "start", "title": "输入", "inputs": [
-                    {"name": "document", "description": "", "required": True, "type": "string", "value": {"type": "generated", "content": None}},
-                ]},
-                {"id": human_id, "node_type": "human_in_loop", "title": "确认发送", "prompt": "是否发送文件？", "action_summary": "发送文件", "inputs": [
-                    ref_variable("document", start_id, "document", "string"),
-                ]},
-                {"id": code_id, "node_type": "code", "title": "执行发送", "code": "def main(params):\n    return {'output': {'sent': True}}\n", "inputs": [
-                    ref_variable("input", human_id, "payload"),
-                ], "outputs": [
-                    {"name": "output", "description": "", "required": True, "type": "object", "value": {"type": "generated", "content": None}},
-                ]},
-                {"id": end_id, "node_type": "end", "title": "结束", "outputs": []},
-            ],
-            "edges": [
-                {"id": str(uuid4()), "source": start_id, "source_type": "start", "source_handle_id": None, "target": human_id, "target_type": "human_in_loop"},
-                {"id": str(uuid4()), "source": human_id, "source_type": "human_in_loop", "source_handle_id": None, "target": code_id, "target_type": "code"},
-                {"id": str(uuid4()), "source": code_id, "source_type": "code", "source_handle_id": None, "target": end_id, "target_type": "end"},
-            ],
-        },
-        status=WorkflowStatus.DRAFT,
-    )
-    db.session.add(workflow)
-    db.session.flush()
-
-    waiting = client.post(f"/workflows/{workflow.id}/debug", json={"document": "待发送文件"})
-    assert waiting.status_code == 200
-    waiting_payloads = [
-        json.loads(line.removeprefix("data: "))
-        for line in waiting.get_data(as_text=True).splitlines()
-        if line.startswith("data: ")
-    ]
-    pending = next(item for item in waiting_payloads if item.get("status") == "waiting")
-    trace_id = pending["run_trace_id"]
-    assert pending["human_pending"]["action_summary"] == "发送文件"
-    trace = db.session.get(WorkflowRunTrace, trace_id)
-    assert trace is not None
-    assert trace.status == "waiting"
-
-    resumed = client.post(
-        f"/workflows/{workflow.id}/run-traces/{trace_id}/human-decision",
-        json={"node_id": human_id, "approved": True},
-    )
-    assert resumed.status_code == 200
-    resumed_text = resumed.get_data(as_text=True)
-    assert "event: error" not in resumed_text
-    assert '"node_type": "code"' in resumed_text
-    assert db.session.get(WorkflowRunTrace, trace_id).status == "resumed"
-
-
 def test_workflow_run_trace_history_and_detail_api(db, test_account, client):
     node_id = str(uuid4())
     end_node_id = str(uuid4())
@@ -278,3 +206,49 @@ def test_workflow_run_trace_history_and_detail_api(db, test_account, client):
     assert detail_resp.json["data"]["id"] == str(trace.id)
     assert detail_resp.json["data"]["nodes"][0]["node_id"] == node_id
     assert detail_resp.json["data"]["nodes"][0]["payload"]["outputs"] == {"query": "trace"}
+
+
+def test_cancel_workflow_run_marks_result_and_trace_as_cancelled(db, test_account, client):
+    workflow = Workflow(
+        account_id=test_account.id,
+        name="pytest workflow cancellation",
+        tool_call_name=f"pytest_cancel_{uuid4().hex[:8]}",
+        icon="https://cdn.imooc.com/icon.png",
+        description="pytest workflow cancellation",
+        graph={},
+        draft_graph={"nodes": [], "edges": []},
+        status=WorkflowStatus.DRAFT,
+    )
+    db.session.add(workflow)
+    db.session.flush()
+
+    result = WorkflowResult(
+        account_id=test_account.id,
+        workflow_id=workflow.id,
+        graph={},
+        state=[],
+        latency=0,
+        status=WorkflowResultStatus.RUNNING.value,
+    )
+    db.session.add(result)
+    db.session.flush()
+    trace = WorkflowRunTrace(
+        account_id=test_account.id,
+        workflow_id=workflow.id,
+        workflow_result_id=result.id,
+        status=WorkflowResultStatus.RUNNING.value,
+        started_at=datetime.now(),
+    )
+    db.session.add(trace)
+    db.session.commit()
+
+    response = client.post(f"/workflows/{workflow.id}/run-traces/{trace.id}/cancel")
+    assert response.status_code == 200
+    assert response.json["code"] == HttpCode.SUCCESS
+    assert response.json["data"]["status"] == WorkflowResultStatus.CANCELLED.value
+
+    db.session.refresh(result)
+    db.session.refresh(trace)
+    assert result.status == WorkflowResultStatus.CANCELLED.value
+    assert trace.status == WorkflowResultStatus.CANCELLED.value
+    assert trace.error == "用户主动中断工作流"

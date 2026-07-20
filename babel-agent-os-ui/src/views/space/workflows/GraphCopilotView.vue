@@ -12,7 +12,7 @@ type PatchOperation = {
 
 type RiskLevel = 'low' | 'medium' | 'high'
 
-const intent = ref('失败时增加一次重试，并在最终输出前加入人工确认')
+const intent = ref('失败时增加一次重试，并在最终输出前加入校验')
 const generating = ref(false)
 const confirmed = ref(false)
 
@@ -27,45 +27,49 @@ const patchOperations = ref<PatchOperation[]>([
   {
     id: 'op-2',
     type: 'add',
-    target: 'Human ChatServiceroval',
-    summary: '新增人工确认节点',
-    detail: '在最终回复写入或发布前加入人工确认，用户确认后才继续执行后续动作。',
+    target: 'Output Validator',
+    summary: '新增输出校验规则',
+    detail: '在最终回复写入或发布前增加结构和内容校验，避免不完整结果进入后续动作。',
   },
   {
     id: 'op-3',
     type: 'connect',
-    target: 'LLM Summary -> Human ChatServiceroval -> End',
+    target: 'LLM Summary -> Output Validator -> End',
     summary: '调整主链路连线',
-    detail: '将总结节点输出改为先进入人工确认，再进入结束节点，保留原始输出变量。',
+    detail: '将总结节点输出接入校验步骤，再进入结束节点，保留原始输出变量。',
   },
 ])
 
 const riskLevel = ref<RiskLevel>('medium')
-const activeNode = ref('Human ChatServiceroval')
+const activeNode = ref('Output Validator')
 
-const operationMeta = computed<Record<PatchOperation['type'], { label: string; color: string }>>(() => ({
-  add: { label: '新增', color: 'green' },
-  modify: { label: '修改', color: 'arcoblue' },
-  connect: { label: '连线', color: 'purple' },
-}))
+const operationMeta = computed<Record<PatchOperation['type'], { label: string; color: string }>>(
+  () => ({
+    add: { label: '新增', color: 'green' },
+    modify: { label: '修改', color: 'arcoblue' },
+    connect: { label: '连线', color: 'purple' },
+  }),
+)
 
-const riskMeta = computed<Record<RiskLevel, { label: string; color: string; text: string }>>(() => ({
-  low: {
-    label: '低风险',
-    color: 'green',
-    text: '仅影响当前草稿结构，不涉及外部写入或付费工具。',
-  },
-  medium: {
-    label: '中风险',
-    color: 'orange',
-    text: '会改变主执行链路，需要重新跑下游节点验证输出。',
-  },
-  high: {
-    label: '高风险',
-    color: 'red',
-    text: '包含外部副作用、权限升级或发布状态变化，必须二次确认。',
-  },
-}))
+const riskMeta = computed<Record<RiskLevel, { label: string; color: string; text: string }>>(
+  () => ({
+    low: {
+      label: '低风险',
+      color: 'green',
+      text: '仅影响当前草稿结构，不涉及外部写入或付费工具。',
+    },
+    medium: {
+      label: '中风险',
+      color: 'orange',
+      text: '会改变主执行链路，需要重新跑下游节点验证输出。',
+    },
+    high: {
+      label: '高风险',
+      color: 'red',
+      text: '包含外部副作用、权限升级或发布状态变化，必须二次确认。',
+    },
+  }),
+)
 
 const canGenerate = computed(() => intent.value.trim().length > 0)
 
@@ -79,7 +83,6 @@ const generatePatch = async () => {
   confirmed.value = false
   window.setTimeout(() => {
     const text = intent.value.trim()
-    const needsHuman = text.includes('人工') || text.includes('确认')
     const needsRetry = text.includes('重试') || text.includes('失败')
     const needsSplit = text.includes('拆') || text.includes('分开')
 
@@ -99,13 +102,13 @@ const generatePatch = async () => {
             summary: '补充运行诊断信息',
             detail: '为关键节点增加可读的输入输出摘要，便于 Copilot 后续定位问题。',
           },
-      needsHuman
+      text.includes('校验') || text.includes('检查')
         ? {
-            id: 'op-human',
+            id: 'op-validate',
             type: 'add',
-            target: 'Human ChatServiceroval',
-            summary: '新增人工确认节点',
-            detail: '在高价值输出进入下一步之前加入人工确认，确认后才继续执行。',
+            target: 'Output Validator',
+            summary: '新增输出校验规则',
+            detail: '在高价值输出进入下一步之前增加校验，阻止不完整或不符合格式的结果继续传播。',
           }
         : {
             id: 'op-policy',
@@ -130,7 +133,7 @@ const generatePatch = async () => {
             detail: '按新增节点调整执行顺序，并保留原有入口和结束节点。',
           },
     ]
-    riskLevel.value = needsHuman || needsRetry ? 'medium' : 'low'
+    riskLevel.value = needsRetry ? 'medium' : 'low'
     activeNode.value = patchOperations.value[1]?.target || patchOperations.value[0].target
     generating.value = false
     Message.success('已生成 Graph Patch 预览')
@@ -155,7 +158,9 @@ const confirmPatch = () => {
           <a-tag color="orange">前端原型</a-tag>
         </div>
         <h1>Graph Copilot</h1>
-        <p>把自然语言改图需求转成可确认的 Graph Patch。Copilot 只能提出补丁，不能直接改动工作流。</p>
+        <p>
+          把自然语言改图需求转成可确认的 Graph Patch。Copilot 只能提出补丁，不能直接改动工作流。
+        </p>
       </div>
       <a-button :loading="generating" type="primary" class="rounded-lg" @click="generatePatch">
         <template #icon>
@@ -177,7 +182,7 @@ const confirmPatch = () => {
         <a-textarea
           v-model="intent"
           :auto-size="{ minRows: 7, maxRows: 10 }"
-          placeholder="例如：失败时重试一次、把检索和总结拆开、增加人工确认、补一个评估节点"
+          placeholder="例如：失败时重试一次、把检索和总结拆开、增加输出校验、补一个评估节点"
         />
         <div class="intent-examples">
           <button type="button" @click="intent = '把搜索和总结拆开，并增加一个评估节点'">
@@ -186,8 +191,8 @@ const confirmPatch = () => {
           <button type="button" @click="intent = '失败时重试一次，并把错误原因写入调试日志'">
             加失败重试
           </button>
-          <button type="button" @click="intent = '最终输出前增加人工确认，确认后再发布'">
-            加人工确认
+          <button type="button" @click="intent = '最终输出前增加输出校验，校验通过后再发布'">
+            加输出校验
           </button>
         </div>
         <div class="context-box">
@@ -247,8 +252,11 @@ const confirmPatch = () => {
           <i></i>
           <div class="graph-node">LLM Summary</div>
           <i></i>
-          <div class="graph-node" :class="{ 'graph-node--active': activeNode === 'Human ChatServiceroval' }">
-            Human ChatServiceroval
+          <div
+            class="graph-node"
+            :class="{ 'graph-node--active': activeNode === 'Output Validator' }"
+          >
+            Output Validator
           </div>
           <i></i>
           <div class="graph-node graph-node--muted">End</div>

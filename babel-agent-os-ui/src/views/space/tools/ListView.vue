@@ -3,26 +3,18 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
-  useCreateApiToolProvider,
-  useDeleteApiToolProvider,
-  useGetApiToolProvider,
-  useGetApiToolProvidersWithPage,
-  useUpdateApiToolProvider,
-  useValidateOpenAPISchema,
-} from '@/hooks/use-tool'
-import {
-  useCreateMcpToolProvider,
-  useDeleteMcpToolProvider,
-  useGetMcpToolProvider,
-  useGetMcpToolProvidersWithPage,
-  useUpdateMcpToolProvider,
-  useValidateMcpSchema,
-} from '@/hooks/use-mcp-tool'
-import { useUploadImage } from '@/hooks/use-upload-file'
-import { type CreateApiToolProviderRequest } from '@/models/api-tool'
-import { type CreateMcpToolProviderRequest } from '@/models/mcp-tool'
+  useGetToolProvider,
+  useGetToolProvidersWithPage,
+  useProtocolToolMutations,
+  useValidateProtocolTool,
+} from '@/hooks/use-protocol-tool'
+import type { CreateToolProviderRequest } from '@/models/tool'
 import moment from 'moment/moment'
-import { type FileItem, Form, type ValidatedError } from '@arco-design/web-vue'
+import { Form, type ValidatedError } from '@arco-design/web-vue'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
+import WorkbenchAssetCard from '@/components/workbench/WorkbenchAssetCard.vue'
+import WorkbenchAddCard from '@/components/workbench/WorkbenchAddCard.vue'
+import WorkbenchListToolbar from '@/components/workbench/WorkbenchListToolbar.vue'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -32,14 +24,10 @@ const props = defineProps({
 const emits = defineEmits(['update:create-type'])
 
 const openApiForm = ref<{
-  fileList: FileItem[]
-  icon: string
   name: string
   openapi_schema: string
   headers: Record<string, any>[]
 }>({
-  fileList: [],
-  icon: '',
   name: '',
   openapi_schema: '',
   headers: [],
@@ -47,76 +35,56 @@ const openApiForm = ref<{
 const mcpForm = ref<{ mcp_schema: string }>({
   mcp_schema: '',
 })
+const cliForm = ref<{ name: string; description: string; cli_manifest: string }>({
+  name: '',
+  description: '',
+  cli_manifest: JSON.stringify({ version: 1, executable: 'rg', operations: [] }, null, 2),
+})
 
-const { image_url, handleUploadImage } = useUploadImage()
-const { loading: getApiToolProviderLoading, api_tool_provider, loadApiToolProvider } =
-  useGetApiToolProvider()
+const { loading: getToolProviderLoading, tool_provider, loadToolProvider } = useGetToolProvider()
+const { loading: getToolProvidersLoading, paginator, tool_providers, loadToolProviders } =
+  useGetToolProvidersWithPage()
 const {
-  loading: getApiToolProvidersLoading,
-  paginator: apiPaginator,
-  api_tool_providers,
-  loadApiToolProviders,
-} = useGetApiToolProvidersWithPage()
-const { handleDelete: handleDeleteApiToolProvider } = useDeleteApiToolProvider()
-const { loading: updateApiToolProviderLoading, handleUpdateApiToolProvider } =
-  useUpdateApiToolProvider()
-const { loading: createApiToolProviderLoading, handleCreateApiToolProvider } =
-  useCreateApiToolProvider()
-const { handleValidateOpenAPISchema } = useValidateOpenAPISchema()
-
-const { loading: getMcpToolProviderLoading, mcp_tool_provider, loadMcpToolProvider } =
-  useGetMcpToolProvider()
-const {
-  loading: getMcpToolProvidersLoading,
-  paginator: mcpPaginator,
-  mcp_tool_providers,
-  loadMcpToolProviders,
-} = useGetMcpToolProvidersWithPage()
-const { handleDelete: handleDeleteMcpToolProvider } = useDeleteMcpToolProvider()
-const { loading: updateMcpToolProviderLoading, handleUpdateMcpToolProvider } =
-  useUpdateMcpToolProvider()
-const { loading: createMcpToolProviderLoading, handleCreateMcpToolProvider } =
-  useCreateMcpToolProvider()
-const {
-  loading: validateMcpSchemaLoading,
-  preview: mcpRemotePreview,
-  handleValidateMcpSchema,
-} = useValidateMcpSchema()
+  loading: toolMutationLoading,
+  handleCreate: handleCreateProvider,
+  handleUpdate: handleUpdateProvider,
+  handleDelete: handleDeleteProvider,
+} = useProtocolToolMutations()
+const { loading: validateSchemaLoading, preview: mcpRemotePreview, handleValidate } = useValidateProtocolTool()
 
 const openApiFormRef = ref<InstanceType<typeof Form>>()
 const mcpFormRef = ref<InstanceType<typeof Form>>()
+const cliFormRef = ref<InstanceType<typeof Form>>()
 const showIdx = ref<number>(-1)
 const showOpenApiUpdateModal = ref<boolean>(false)
 const showMcpUpdateModal = ref<boolean>(false)
+const showCliUpdateModal = ref<boolean>(false)
 
 const pluginProviders = computed(() => {
-  const apiProviders = api_tool_providers.value.map((item: any) => ({
+  return tool_providers.value.map((item: any) => ({
     ...item,
-    plugin_type: 'api_tool',
-    plugin_label: 'OpenAPI',
+    plugin_type: item.source_type === 'mcp' ? 'mcp_tool' : item.source_type === 'cli' ? 'cli_tool' : 'api_tool',
+    plugin_label: item.source_type === 'mcp' ? 'MCP' : item.source_type === 'cli' ? 'CLI' : 'OpenAPI',
   }))
-  const mcpProviders = mcp_tool_providers.value.map((item: any) => ({
-    ...item,
-    plugin_type: 'mcp_tool',
-    plugin_label: 'MCP',
-    icon: '',
-  }))
-  return [...apiProviders, ...mcpProviders]
 })
+const selectedCategoryId = ref('')
+const toolbarRef = ref<InstanceType<typeof WorkbenchListToolbar>>()
+const categoryAssetKeys = ref<string[] | null>(null)
+const providerAssetKey = (provider: { id: string }) => `tool_provider:${provider.id}`
+const visiblePluginProviders = computed(() => categoryAssetKeys.value === null
+  ? pluginProviders.value
+  : pluginProviders.value.filter((item) => categoryAssetKeys.value?.includes(providerAssetKey(item))))
+const setCategoryFilter = (assetKeys: string[] | null) => { categoryAssetKeys.value = assetKeys }
 const activeProvider = computed(() => {
   if (showIdx.value === -1) return {}
   return pluginProviders.value[showIdx.value] ?? {}
 })
-const loading = computed(() => getApiToolProvidersLoading.value || getMcpToolProvidersLoading.value)
-const hasMore = computed(() => {
-  const apiHasMore =
-    apiPaginator.value.total_page >= 2 &&
-    apiPaginator.value.current_page <= apiPaginator.value.total_page
-  const mcpHasMore =
-    mcpPaginator.value.total_page >= 2 &&
-    mcpPaginator.value.current_page <= mcpPaginator.value.total_page
-  return apiHasMore || mcpHasMore
-})
+const openProviderInDrawer = (providerId: string) => {
+  const index = pluginProviders.value.findIndex((provider) => provider.id === providerId)
+  if (index >= 0) showIdx.value = index
+}
+const loading = computed(() => getToolProvidersLoading.value || toolMutationLoading.value)
+const hasMore = computed(() => paginator.value.total_page >= 2 && paginator.value.current_page <= paginator.value.total_page)
 const apiToolsPreview = computed(() => {
   try {
     const availableTools = []
@@ -164,12 +132,19 @@ const mcpServersPreview = computed(() => {
     return []
   }
 })
+const cliToolsPreview = computed(() => {
+  try {
+    const manifest = JSON.parse(cliForm.value.cli_manifest)
+    return Array.isArray(manifest?.operations) ? manifest.operations : []
+  } catch (e) {
+    return []
+  }
+})
 
 const loadProviders = async (init = true) => {
   const searchWord = String(route.query?.search_word ?? '')
   await Promise.all([
-    loadApiToolProviders(init, searchWord),
-    loadMcpToolProviders(init, searchWord),
+    loadToolProviders(init, searchWord),
   ])
 }
 
@@ -178,16 +153,13 @@ const handleScroll = (event: UIEvent) => {
   if (scrollTop + clientHeight >= scrollHeight - 10) {
     if (loading.value) return
     const searchWord = String(route.query?.search_word ?? '')
-    loadApiToolProviders(false, searchWord)
-    loadMcpToolProviders(false, searchWord)
+    loadToolProviders(false, searchWord)
   }
 }
 
 const resetOpenApiForm = () => {
   openApiFormRef.value?.resetFields()
   openApiForm.value = {
-    fileList: [],
-    icon: '',
     name: '',
     openapi_schema: '',
     headers: [],
@@ -199,33 +171,42 @@ const resetMcpForm = () => {
   mcpForm.value = { mcp_schema: '' }
   mcpRemotePreview.value = []
 }
+const resetCliForm = () => {
+  cliFormRef.value?.resetFields()
+  cliForm.value = { name: '', description: '', cli_manifest: JSON.stringify({ version: 1, executable: 'rg', operations: [] }, null, 2) }
+}
 
 const handleUpdate = async () => {
   const provider = activeProvider.value
   if (!provider?.id) return
 
   if (provider.plugin_type === 'api_tool') {
-    await loadApiToolProvider(provider.id)
+    await loadToolProvider(provider.id)
     resetOpenApiForm()
-    openApiForm.value.fileList = [{ uid: '1', name: t('space.pluginIcon'), url: api_tool_provider.value.icon }]
-    openApiForm.value.icon = api_tool_provider.value.icon
-    openApiForm.value.name = api_tool_provider.value.name
-    openApiForm.value.openapi_schema = api_tool_provider.value.openapi_schema
-    openApiForm.value.headers = api_tool_provider.value.headers
+    openApiForm.value.name = tool_provider.value.name
+    openApiForm.value.openapi_schema = tool_provider.value.openapi_schema
+    openApiForm.value.headers = tool_provider.value.headers || []
     showOpenApiUpdateModal.value = true
-  } else {
-    await loadMcpToolProvider(provider.id)
+  } else if (provider.plugin_type === 'mcp_tool') {
+    await loadToolProvider(provider.id)
     resetMcpForm()
-    mcpForm.value.mcp_schema = mcp_tool_provider.value.mcp_schema
+    mcpForm.value.mcp_schema = tool_provider.value.mcp_schema
     mcpRemotePreview.value = [
       {
-        name: mcp_tool_provider.value.name,
-        description: mcp_tool_provider.value.description,
-        config: mcp_tool_provider.value.config,
-        tools: mcp_tool_provider.value.tools,
+        name: tool_provider.value.name,
+        description: tool_provider.value.description,
+        config: tool_provider.value.config,
+        tools: tool_provider.value.tools,
       },
     ]
     showMcpUpdateModal.value = true
+  } else {
+    await loadToolProvider(provider.id)
+    resetCliForm()
+    cliForm.value.name = tool_provider.value.name
+    cliForm.value.description = tool_provider.value.description || ''
+    cliForm.value.cli_manifest = JSON.stringify(tool_provider.value.config?.manifest || {}, null, 2)
+    showCliUpdateModal.value = true
   }
 }
 
@@ -239,11 +220,7 @@ const handleDelete = () => {
     await loadProviders(true)
   }
 
-  if (provider.plugin_type === 'api_tool') {
-    handleDeleteApiToolProvider(provider.id, successCallback)
-  } else {
-    handleDeleteMcpToolProvider(provider.id, successCallback)
-  }
+  handleDeleteProvider(provider.id, successCallback)
 }
 
 const handleSubmitOpenApi = async ({
@@ -255,9 +232,9 @@ const handleSubmitOpenApi = async ({
 }) => {
   if (errors) return
   if (props.createType === 'tool') {
-    await handleCreateApiToolProvider(values as CreateApiToolProviderRequest)
+    await handleCreateProvider({ source_type: 'api', ...(values as CreateToolProviderRequest) })
   } else if (showOpenApiUpdateModal.value) {
-    await handleUpdateApiToolProvider(activeProvider.value.id, values as CreateApiToolProviderRequest)
+    await handleUpdateProvider(activeProvider.value.id, { source_type: 'api', ...(values as CreateToolProviderRequest) })
   }
   handleCancel()
   showIdx.value = -1
@@ -273,10 +250,32 @@ const handleSubmitMcp = async ({
 }) => {
   if (errors) return
   if (props.createType === 'mcp_tool') {
-    await handleCreateMcpToolProvider(values as CreateMcpToolProviderRequest)
+    await handleCreateProvider({ source_type: 'mcp', ...(values as CreateToolProviderRequest) })
   } else if (showMcpUpdateModal.value) {
-    await handleUpdateMcpToolProvider(activeProvider.value.id, values as CreateMcpToolProviderRequest)
+    await handleUpdateProvider(activeProvider.value.id, { source_type: 'mcp', ...(values as CreateToolProviderRequest) })
   }
+  handleCancel()
+  showIdx.value = -1
+  await loadProviders(true)
+}
+
+const handleSubmitCli = async ({ values, errors }: { values: Record<string, any>; errors: Record<string, ValidatedError> | undefined }) => {
+  if (errors) return
+  let manifest: Record<string, any>
+  try {
+    manifest = JSON.parse(cliForm.value.cli_manifest)
+  } catch (error) {
+    window.console.error(error)
+    return
+  }
+  const payload: CreateToolProviderRequest = {
+    source_type: 'cli',
+    name: values.name,
+    description: values.description,
+    cli_manifest: manifest,
+  }
+  if (props.createType === 'cli_tool') await handleCreateProvider(payload)
+  else if (showCliUpdateModal.value) await handleUpdateProvider(activeProvider.value.id, payload)
   handleCancel()
   showIdx.value = -1
   await loadProviders(true)
@@ -285,16 +284,21 @@ const handleSubmitMcp = async ({
 const handleCancel = () => {
   resetOpenApiForm()
   resetMcpForm()
+  resetCliForm()
   emits('update:create-type', '')
   showOpenApiUpdateModal.value = false
   showMcpUpdateModal.value = false
-}
-
-const getProviderIconText = (provider: Record<string, any>) => {
-  return provider.plugin_type === 'mcp_tool' ? 'MCP' : ''
+  showCliUpdateModal.value = false
 }
 
 onMounted(() => loadProviders(true))
+
+watch(pluginProviders, (providers) => {
+  const providerId = String(route.query.provider_id || '')
+  if (!providerId || showIdx.value !== -1) return
+  const index = providers.findIndex((provider) => provider.id === providerId)
+  if (index >= 0) showIdx.value = index
+}, { immediate: true })
 
 watch(
   () => route.query?.search_word,
@@ -306,7 +310,7 @@ watch(
 watch(
   () => route.query?.create_type,
   (newValue) => {
-    if (newValue === 'tool' || newValue === 'mcp_tool') emits('update:create-type', String(newValue))
+    if (newValue === 'tool' || newValue === 'mcp_tool' || newValue === 'cli_tool') emits('update:create-type', String(newValue))
   },
   { immediate: true },
 )
@@ -315,52 +319,44 @@ watch(
 <template>
   <a-spin
     :loading="loading"
-    class="block h-full w-full scrollbar-w-none overflow-scroll"
+    class="workbench-list-content scrollbar-w-none"
     @scroll="handleScroll"
   >
-    <a-row :gutter="[20, 20]" class="flex-1">
-      <a-col v-for="(provider, idx) in pluginProviders" :key="`${provider.plugin_type}-${provider.id}`" :span="6">
-        <a-card hoverable class="cursor-pointer rounded-lg" @click="showIdx = Number(idx)">
-          <div class="flex items-center gap-3 mb-3">
-            <a-avatar
-              v-if="provider.plugin_type === 'api_tool'"
-              :size="40"
-              shape="square"
-              class="rounded-lg flex-shrink-0"
-              :image-url="provider.icon"
-            />
-            <a-avatar v-else :size="40" shape="square" class="bg-gray-900 rounded-lg text-xs flex-shrink-0">
-              {{ getProviderIconText(provider) }}
-            </a-avatar>
-            <div class="flex flex-col min-w-0 flex-1">
-              <div class="flex items-center gap-2 min-w-0">
-                <div class="text-base text-gray-900 font-bold line-clamp-1 break-all">
-                  {{ provider.name }}
-                </div>
-                <a-tag size="small" :color="provider.plugin_type === 'mcp_tool' ? 'arcoblue' : 'green'">
-                  {{ provider.plugin_label }}
-                </a-tag>
-              </div>
-              <div class="text-xs text-gray-500 line-clamp-1">
-                {{ t('space.provider') }} {{ provider.name }} · {{ provider.tools.length }} {{ t('space.pluginUnit') }}
-              </div>
+    <WorkbenchListToolbar
+      ref="toolbarRef"
+      v-model="selectedCategoryId"
+      asset-type="tool"
+      :assets="pluginProviders.map((item) => ({ id: item.id, name: item.name, assetType: 'tool_provider' }))"
+      route-search
+      :empty="visiblePluginProviders.length === 0"
+      @filter="setCategoryFilter"
+    />
+    <a-row class="workbench-list-grid flex-1" :gutter="[20, 20]">
+      <a-col v-for="provider in visiblePluginProviders" :key="`${provider.plugin_type}-${provider.id}`" :span="6">
+        <WorkbenchAssetCard
+          :name="provider.name"
+          :description="provider.description"
+          :meta="`${t('space.provider')} ${provider.name} · ${provider.tools.length} ${t('space.pluginUnit')}`"
+          :status="provider.plugin_label"
+          :status-color="provider.plugin_type === 'mcp_tool' ? 'arcoblue' : 'green'"
+          open-mode="drawer"
+          @open="openProviderInDrawer(provider.id)"
+        >
+          <template #footer>
+            <div class="flex min-w-0 items-center gap-1.5">
+              <a-avatar :size="18" class="bg-blue-700"><icon-user /></a-avatar>
+              <span class="truncate">
+                {{ t('space.ownerName') }} · {{ t('space.editTime') }}
+                {{ moment((provider.updated_at || provider.created_at) * 1000).format('MM-DD HH:mm') }}
+              </span>
             </div>
-          </div>
-          <div class="leading-[18px] text-gray-500 h-[72px] line-clamp-4 mb-2">
-            {{ provider.description }}
-          </div>
-          <div class="flex items-center gap-1.5">
-            <a-avatar :size="18" class="bg-blue-700">
-              <icon-user />
-            </a-avatar>
-            <div class="text-xs text-gray-400">
-              {{ t('space.ownerName') }} · {{ t('space.editTime') }}
-              {{ moment((provider.updated_at || provider.created_at) * 1000).format('MM-DD HH:mm') }}
-            </div>
-          </div>
-        </a-card>
+          </template>
+        </WorkbenchAssetCard>
       </a-col>
-      <a-col v-if="pluginProviders.length === 0" :span="24">
+      <a-col v-if="selectedCategoryId" :span="6">
+        <WorkbenchAddCard title="添加工具" @click="toolbarRef?.openCategoryContentPicker()" />
+      </a-col>
+      <a-col v-if="visiblePluginProviders.length === 0 && !selectedCategoryId" :span="24">
         <a-empty
           :description="t('space.emptyTools')"
           class="h-[400px] flex flex-col items-center justify-center"
@@ -368,7 +364,7 @@ watch(
       </a-col>
     </a-row>
 
-    <a-row v-if="hasMore">
+    <a-row v-if="loading && hasMore">
       <a-col :span="24" align="center">
         <a-space class="my-4">
           <a-spin />
@@ -387,16 +383,10 @@ watch(
     >
       <div v-if="showIdx != -1" class="">
         <div class="flex items-center gap-3 mb-3">
-          <a-avatar
-            v-if="activeProvider.plugin_type === 'api_tool'"
+          <WorkbenchAssetVisual
+            :name="activeProvider.name || (activeProvider.plugin_type === 'mcp_tool' ? 'MCP' : '工具')"
             :size="40"
-            shape="square"
-            class="rounded-lg flex-shrink-0"
-            :image-url="activeProvider.icon"
           />
-          <a-avatar v-else :size="40" shape="square" class="bg-gray-900 rounded-lg text-xs flex-shrink-0">
-            MCP
-          </a-avatar>
           <div class="flex flex-col min-w-0 flex-1">
             <div class="flex items-center gap-2 min-w-0">
               <div class="text-base text-gray-900 font-bold line-clamp-1 break-all">
@@ -418,7 +408,7 @@ watch(
           {{ activeProvider.url }}
         </div>
         <a-button
-          :loading="getApiToolProviderLoading || getMcpToolProviderLoading"
+          :loading="getToolProviderLoading"
           type="dashed"
           long
           class="mb-2 rounded-lg"
@@ -480,34 +470,6 @@ watch(
       </div>
       <div class="pt-6">
         <a-form ref="openApiFormRef" :model="openApiForm" @submit="handleSubmitOpenApi" layout="vertical">
-          <a-form-item field="fileList" hide-label :rules="[{ required: true, message: t('space.pluginIconRequired') }]">
-            <a-upload
-              v-model:file-list="openApiForm.fileList"
-              :limit="1"
-              list-type="picture-card"
-              accept="image/png, image/jpeg"
-              class="!w-auto mx-auto"
-              image-preview
-              :custom-request="
-                (option) => {
-                  const uploadTask = async () => {
-                    const { fileItem, onSuccess } = option
-                    await handleUploadImage(fileItem.file as File)
-                    openApiForm.icon = image_url
-                    onSuccess(image_url)
-                  }
-                  uploadTask()
-                  return {}
-                }
-              "
-              :on-before-remove="
-                async () => {
-                  openApiForm.icon = ''
-                  return true
-                }
-              "
-            />
-          </a-form-item>
           <a-form-item
             field="name"
             :label="t('space.pluginName')"
@@ -528,7 +490,7 @@ watch(
               :placeholder="t('space.openApiSchemaPlaceholder')"
               @blur="
                 () => {
-                  if (openApiForm.openapi_schema.trim() !== '') handleValidateOpenAPISchema(openApiForm.openapi_schema)
+                  if (openApiForm.openapi_schema.trim() !== '') handleValidate('api', openApiForm.openapi_schema)
                 }
               "
             />
@@ -603,7 +565,7 @@ watch(
             <a-space :size="16">
               <a-button class="rounded-lg" @click="handleCancel">{{ t('common.cancel') }}</a-button>
               <a-button
-                :loading="updateApiToolProviderLoading || createApiToolProviderLoading"
+                :loading="toolMutationLoading"
                 type="primary"
                 html-type="submit"
                 class="rounded-lg"
@@ -648,13 +610,13 @@ watch(
               :placeholder="t('space.mcpJsonPlaceholder')"
               @blur="
                 () => {
-                  if (mcpForm.mcp_schema.trim() !== '') handleValidateMcpSchema(mcpForm.mcp_schema)
+                  if (mcpForm.mcp_schema.trim() !== '') handleValidate('mcp', mcpForm.mcp_schema)
                 }
               "
             />
           </a-form-item>
           <a-form-item :label="t('space.serversAndTools')">
-            <a-spin :loading="validateMcpSchemaLoading" class="block w-full">
+            <a-spin :loading="validateSchemaLoading" class="block w-full">
             <div class="rounded-lg border border-gray-200 w-full overflow-x-auto">
               <table class="w-full leading-[18px] text-xs text-gray-700 font-normal">
                 <thead class="text-gray-500">
@@ -685,7 +647,7 @@ watch(
             <a-space :size="16">
               <a-button class="rounded-lg" @click="handleCancel">{{ t('common.cancel') }}</a-button>
               <a-button
-                :loading="updateMcpToolProviderLoading || createMcpToolProviderLoading"
+                :loading="toolMutationLoading"
                 type="primary"
                 html-type="submit"
                 class="rounded-lg"
@@ -697,7 +659,60 @@ watch(
         </a-form>
       </div>
     </a-modal>
+
+    <a-modal
+      :width="720"
+      :visible="props.createType === 'cli_tool' || showCliUpdateModal"
+      hide-title
+      :footer="false"
+      modal-class="rounded-xl"
+      @cancel="handleCancel"
+    >
+      <div class="flex items-center justify-between">
+        <div class="text-lg font-bold text-gray-700">
+          {{ props.createType === 'cli_tool' ? t('space.addCliTool') : t('space.updateCliTool') }}
+        </div>
+        <a-button type="text" class="!text-gray-700" size="small" @click="handleCancel">
+          <template #icon><icon-close /></template>
+        </a-button>
+      </div>
+      <div class="pt-6">
+        <a-form ref="cliFormRef" :model="cliForm" layout="vertical" @submit="handleSubmitCli">
+          <a-form-item field="name" :label="t('space.pluginName')" :rules="[{ required: true, message: t('space.pluginNameRequired') }]">
+            <a-input v-model="cliForm.name" :placeholder="t('space.cliNamePlaceholder')" />
+          </a-form-item>
+          <a-form-item field="description" :label="t('space.description')">
+            <a-input v-model="cliForm.description" :placeholder="t('space.cliDescriptionPlaceholder')" />
+          </a-form-item>
+          <a-form-item field="cli_manifest" label="CLI Manifest" :rules="[{ required: true, message: t('space.cliManifestRequired') }]">
+            <a-textarea
+              v-model="cliForm.cli_manifest"
+              :auto-size="{ minRows: 12, maxRows: 22 }"
+              :placeholder="t('space.cliManifestPlaceholder')"
+              @blur="() => { if (cliForm.cli_manifest.trim() !== '') handleValidate('cli', cliForm.cli_manifest) }"
+            />
+          </a-form-item>
+          <a-form-item label="Operations">
+            <div class="rounded-lg border border-gray-200 w-full overflow-x-auto">
+              <table class="w-full leading-[18px] text-xs text-gray-700 font-normal">
+                <thead class="text-gray-500"><tr class="border-b border-gray-200"><th class="p-2 pl-3 text-left">{{ t('space.name') }}</th><th class="p-2 pl-3 text-left">{{ t('space.description') }}</th><th class="p-2 pl-3 text-left">Effect</th></tr></thead>
+                <tbody><tr v-for="item in cliToolsPreview" :key="item.name" class="border-b last:border-0 border-gray-200"><td class="p-2 pl-3">{{ item.name }}</td><td class="p-2 pl-3">{{ item.description }}</td><td class="p-2 pl-3">{{ item.effect || 'read' }}</td></tr></tbody>
+              </table>
+            </div>
+          </a-form-item>
+          <div class="flex items-center justify-between">
+            <a-button v-if="showCliUpdateModal" class="rounded-lg !text-red-700" @click="handleDelete">{{ t('common.delete') }}</a-button>
+            <div v-else />
+            <a-space :size="16">
+              <a-button class="rounded-lg" @click="handleCancel">{{ t('common.cancel') }}</a-button>
+              <a-button :loading="toolMutationLoading" type="primary" html-type="submit" class="rounded-lg">{{ showCliUpdateModal ? t('common.update') : t('common.add') }}</a-button>
+            </a-space>
+          </div>
+        </a-form>
+      </div>
+    </a-modal>
   </a-spin>
 </template>
 
-<style scoped></style>
+<style scoped>
+</style>

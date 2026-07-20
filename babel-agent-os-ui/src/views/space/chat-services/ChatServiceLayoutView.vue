@@ -2,11 +2,12 @@
 import moment from 'moment'
 import { useRoute } from 'vue-router'
 import { useCancelPublish, useCopyChatService, useGetChatService, usePublish } from '@/hooks/use-chat-service'
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import PublishHistoryDrawer from '@/views/space/chat-services/components/PublishHistoryDrawer.vue'
 import { downloadChatServiceYaml } from '@/services/chat-service'
 import { Message, Modal } from '@arco-design/web-vue'
 import { useI18n } from 'vue-i18n'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -16,6 +17,7 @@ const { loading: publishLoading, handlePublish } = usePublish()
 const { handleCancelPublish } = useCancelPublish()
 const { handleCopyChatService } = useCopyChatService()
 const isEditorRoute = computed(() => route.name === 'space-chat-services-detail')
+const chatServiceId = computed(() => String(route.params?.chat_service_id || ''))
 
 const showReferenceLockModal = () => {
   const references = (app.value.agent_orchestration_references || [])
@@ -63,7 +65,9 @@ const handleExportChatServiceYaml = async (chat_service_id: string) => {
   }
 }
 
-onMounted(async () => await loadChatService(String(route.params?.chat_service_id)))
+watch(chatServiceId, (id) => {
+  if (id) void loadChatService(id)
+}, { immediate: true })
 </script>
 
 <template>
@@ -75,18 +79,10 @@ onMounted(async () => await loadChatService(String(route.params?.chat_service_id
     >
       <!-- 左侧对话式服务信息 -->
       <div class="flex items-center gap-2">
-        <!-- 回退按钮 -->
-        <router-link :to="{ name: 'space-chat-services-list' }">
-          <a-button size="mini">
-            <template #icon>
-              <icon-left />
-            </template>
-          </a-button>
-        </router-link>
         <!-- 对话式服务容器 -->
         <div class="flex items-center gap-3">
           <!-- 对话式服务图标 -->
-          <a-avatar :size="40" shape="square" class="rounded-lg" :image-url="app.icon" />
+          <WorkbenchAssetVisual :name="app.name" :image="app.icon" :size="40" />
           <!-- 对话式服务信息 -->
           <div class="flex flex-col justify-between h-[40px]">
             <a-skeleton-line v-if="loading" :widths="[100]" />
@@ -214,7 +210,9 @@ onMounted(async () => await loadChatService(String(route.params?.chat_service_id
     </div>
     <!-- 底部内容区 -->
     <div class="relative min-h-0 flex-1">
-      <router-view :app="app" />
+      <router-view v-slot="{ Component }">
+        <component :is="Component" :key="route.fullPath" :app="app" />
+      </router-view>
       <button
         v-if="app.is_agent_orchestration_locked && isEditorRoute"
         type="button"

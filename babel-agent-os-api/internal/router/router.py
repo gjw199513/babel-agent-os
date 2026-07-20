@@ -36,6 +36,7 @@ from internal.handler import (
     AudioHandler,
     PlatformHandler,
     PromptHandler,
+    SkillHandler,
     RuntimeHandler,
     UserConfigurationHandler,
     FileArtifactHandler,
@@ -44,7 +45,13 @@ from internal.handler import (
     WechatHandler,
     BuiltinWorkflowHandler,
     StructuredServiceHandler,
+    DataAssetHandler,
+    ChatServiceSkillHandler,
+    WorkbenchHandler,
+    ToolHandler,
+    CLIHandler,
 )
+from internal.core.agentic_projects.http import register_agentic_project_routes
 
 
 @inject
@@ -75,6 +82,7 @@ class Router:
     audio_handler: AudioHandler
     platform_handler: PlatformHandler
     prompt_handler: PromptHandler
+    skill_handler: SkillHandler
     runtime_handler: RuntimeHandler
     user_configuration_handler: UserConfigurationHandler
     file_artifact_handler: FileArtifactHandler
@@ -83,15 +91,32 @@ class Router:
     wechat_handler: WechatHandler
     builtin_workflow_handler: BuiltinWorkflowHandler
     structured_service_handler: StructuredServiceHandler
+    data_asset_handler: DataAssetHandler
+    chat_service_skill_handler: ChatServiceSkillHandler
+    workbench_handler: WorkbenchHandler
+    tool_handler: ToolHandler
+    cli_handler: CLIHandler
 
     def register_router(self, app: Flask):
         """注册路由"""
+        register_agentic_project_routes(app)
         # 1.创建一个蓝图
         bp = Blueprint("babel-agent-os", __name__, url_prefix="")
         openapi_bp = Blueprint("openapi", __name__, url_prefix="")
 
         # 2.将url与对应的控制器方法做绑定
         bp.add_url_rule("/ping", view_func=self.chat_service_handler.ping)
+        bp.add_url_rule("/data-assets", endpoint="data_asset_list", view_func=self.data_asset_handler.list_assets)
+        bp.add_url_rule("/data-assets/append", endpoint="data_asset_append", methods=["POST"], view_func=self.data_asset_handler.append_rows)
+        bp.add_url_rule("/data-assets/<uuid:asset_id>", endpoint="data_asset_get", view_func=self.data_asset_handler.get_asset)
+        bp.add_url_rule("/data-assets/<uuid:asset_id>/rows", endpoint="data_asset_rows", view_func=self.data_asset_handler.get_rows)
+        bp.add_url_rule("/data-assets/<uuid:asset_id>/references", endpoint="data_asset_references", view_func=self.data_asset_handler.get_references)
+        bp.add_url_rule("/data-assets/<uuid:asset_id>/rows", endpoint="data_asset_row_create", methods=["POST"], view_func=self.data_asset_handler.create_row)
+        bp.add_url_rule("/data-assets/<uuid:asset_id>/rows/<string:row_id>", endpoint="data_asset_row_update", methods=["PATCH"], view_func=self.data_asset_handler.update_row)
+        bp.add_url_rule("/data-assets/<uuid:asset_id>/rows/<string:row_id>", endpoint="data_asset_row_delete", methods=["DELETE"], view_func=self.data_asset_handler.delete_row)
+        bp.add_url_rule("/data-assets/<uuid:asset_id>/schema/fields", endpoint="data_asset_field_add", methods=["POST"], view_func=self.data_asset_handler.add_field)
+        bp.add_url_rule("/data-assets/<uuid:asset_id>/schema/fields/<string:field_name>", endpoint="data_asset_field_rename", methods=["PATCH"], view_func=self.data_asset_handler.rename_field)
+        bp.add_url_rule("/data-assets/<uuid:asset_id>/schema/fields/<string:field_name>", endpoint="data_asset_field_delete", methods=["DELETE"], view_func=self.data_asset_handler.delete_field)
         bp.add_url_rule("/chat-services", view_func=self.chat_service_handler.get_chat_services_with_page)
 
         bp.add_url_rule("/chat-services", methods=["POST"], view_func=self.chat_service_handler.create_chat_service)
@@ -101,6 +126,16 @@ class Router:
         bp.add_url_rule("/chat-services/<uuid:chat_service_id>/delete", methods=["POST"], view_func=self.chat_service_handler.delete_chat_service)
         bp.add_url_rule("/chat-services/<uuid:chat_service_id>/copy", methods=["POST"], view_func=self.chat_service_handler.copy_chat_service)
         bp.add_url_rule("/chat-services/<uuid:chat_service_id>/draft-chat-service-config", view_func=self.chat_service_handler.get_draft_chat_service_config)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/skills", view_func=self.chat_service_skill_handler.list)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/skills/from-asset", methods=["POST"], view_func=self.chat_service_skill_handler.add_from_asset)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/skills/upload", methods=["POST"], view_func=self.chat_service_skill_handler.upload)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/skills/<uuid:binding_id>/delete", methods=["POST"], view_func=self.chat_service_skill_handler.remove)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/skills/<uuid:binding_id>/sync", methods=["POST"], view_func=self.chat_service_skill_handler.sync)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/agent-files/agents", view_func=self.chat_service_handler.get_agents_markdown)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/agent-files/agents", methods=["POST"], view_func=self.chat_service_handler.update_agents_markdown)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/agent-files/memory", view_func=self.chat_service_handler.get_memory_markdown)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/agent-files/memory", methods=["POST"], view_func=self.chat_service_handler.update_memory_markdown)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/agent-files/memory/clear", methods=["POST"], view_func=self.chat_service_handler.clear_memory_markdown)
         bp.add_url_rule(
             "/chat-services/<uuid:chat_service_id>/draft-chat-service-config",
             methods=["POST"],
@@ -174,13 +209,22 @@ class Router:
 
         # 3.内置插件广场模块
         bp.add_url_rule("/builtin-tools", view_func=self.builtin_tool_handler.get_builtin_tools)
+        bp.add_url_rule("/tools", endpoint="tool_provider_list", view_func=self.tool_handler.list_providers)
+        bp.add_url_rule("/tools/validate", endpoint="tool_provider_validate", methods=["POST"], view_func=self.tool_handler.validate_schema)
+        bp.add_url_rule("/tools", endpoint="tool_provider_create", methods=["POST"], view_func=self.tool_handler.create_provider)
+        bp.add_url_rule("/tools/<uuid:provider_id>", endpoint="tool_provider_get", view_func=self.tool_handler.get_provider)
+        bp.add_url_rule("/tools/<uuid:provider_id>", endpoint="tool_provider_update", methods=["POST"], view_func=self.tool_handler.update_provider)
+        bp.add_url_rule("/tools/<uuid:provider_id>/delete", endpoint="tool_provider_delete", methods=["POST"], view_func=self.tool_handler.delete_provider)
+        bp.add_url_rule("/tools/<uuid:provider_id>/status", endpoint="tool_provider_status", methods=["POST"], view_func=self.tool_handler.set_status)
+        bp.add_url_rule("/tools/items/<uuid:tool_id>", endpoint="tool_get", view_func=self.tool_handler.get_tool)
+        bp.add_url_rule("/cli-tools/discover", endpoint="cli_discover", view_func=self.cli_handler.discover)
+        bp.add_url_rule("/cli-tools/<uuid:provider_id>/run", methods=["POST"], endpoint="cli_run", view_func=self.cli_handler.run)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/cli-policy", endpoint="cli_policy_get", view_func=self.cli_handler.get_policy)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/cli-policy", methods=["POST"], endpoint="cli_policy_update", view_func=self.cli_handler.update_policy)
+        bp.add_url_rule("/chat-services/<uuid:chat_service_id>/cli-policy/select-folders", methods=["POST"], endpoint="cli_policy_select_folders", view_func=self.cli_handler.choose_policy_folders)
         bp.add_url_rule(
             "/builtin-tools/<string:provider_name>/tools/<string:tool_name>",
             view_func=self.builtin_tool_handler.get_provider_tool,
-        )
-        bp.add_url_rule(
-            "/builtin-tools/<string:provider_name>/icon",
-            view_func=self.builtin_tool_handler.get_provider_icon,
         )
         bp.add_url_rule(
             "/builtin-tools/categories",
@@ -258,6 +302,7 @@ class Router:
         # 4.上传文件模块
         bp.add_url_rule("/upload-files/file", methods=["POST"], view_func=self.upload_file_handler.upload_file)
         bp.add_url_rule("/upload-files/image", methods=["POST"], view_func=self.upload_file_handler.upload_image)
+        bp.add_url_rule("/upload-files/preview", view_func=self.upload_file_handler.preview_external_file)
         bp.add_url_rule("/upload-files/check-image-text", view_func=self.upload_file_handler.check_image_text)
         bp.add_url_rule("/upload-files/recognize-image-text", view_func=self.upload_file_handler.recognize_image_text)
         bp.add_url_rule("/upload-files/extract-document-text", view_func=self.upload_file_handler.extract_document_text)
@@ -521,17 +566,17 @@ class Router:
             view_func=self.workflow_handler.debug_workflow,
         )
         bp.add_url_rule(
-            "/workflows/<uuid:workflow_id>/run-traces/<uuid:trace_id>/human-decision",
-            methods=["POST"],
-            view_func=self.workflow_handler.resolve_workflow_human_decision,
-        )
-        bp.add_url_rule(
             "/workflows/<uuid:workflow_id>/run-traces",
             view_func=self.workflow_handler.get_workflow_run_traces,
         )
         bp.add_url_rule(
             "/workflows/<uuid:workflow_id>/run-traces/<uuid:trace_id>",
             view_func=self.workflow_handler.get_workflow_run_trace_detail,
+        )
+        bp.add_url_rule(
+            "/workflows/<uuid:workflow_id>/run-traces/<uuid:trace_id>/cancel",
+            methods=["POST"],
+            view_func=self.workflow_handler.cancel_workflow_run,
         )
         bp.add_url_rule(
             "/workflows/<uuid:workflow_id>/debug-nodes/pins",
@@ -963,6 +1008,44 @@ class Router:
             methods=["POST"],
         )
         bp.add_url_rule("/prompts/<uuid:prompt_id>/diff", view_func=self.prompt_handler.diff_versions, methods=["GET"])
+
+        # 22.Skill 资产管理模块（与 PromptOps 独立）
+        bp.add_url_rule("/skills", endpoint="skill_get_skills", view_func=self.skill_handler.get_skills, methods=["GET"])
+        bp.add_url_rule("/skills", endpoint="skill_create_skill", view_func=self.skill_handler.create_skill, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>", endpoint="skill_get_skill", view_func=self.skill_handler.get_skill, methods=["GET"])
+        bp.add_url_rule("/skills/<uuid:skill_id>", endpoint="skill_update_skill", view_func=self.skill_handler.update_skill, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/open-folder", endpoint="skill_open_folder", view_func=self.skill_handler.open_folder, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/archive", endpoint="skill_archive_skill", view_func=self.skill_handler.archive_skill, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/delete", endpoint="skill_delete_skill", view_func=self.skill_handler.delete_skill, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/draft", endpoint="skill_save_draft", view_func=self.skill_handler.save_draft, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/versions", endpoint="skill_get_versions", view_func=self.skill_handler.get_versions, methods=["GET"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/versions", endpoint="skill_commit_version", view_func=self.skill_handler.commit_version, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/versions/<uuid:version_id>/default", endpoint="skill_set_default", view_func=self.skill_handler.set_default, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/versions/<uuid:version_id>/rollback", endpoint="skill_rollback_version", view_func=self.skill_handler.rollback_version, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/diff", endpoint="skill_diff", view_func=self.skill_handler.diff, methods=["GET"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/scan/static", endpoint="skill_scan_static", view_func=self.skill_handler.scan_static, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/scan/llm", endpoint="skill_scan_llm", view_func=self.skill_handler.scan_llm, methods=["POST"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/export", endpoint="skill_export", view_func=self.skill_handler.export_skill, methods=["GET"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/versions/<uuid:version_id>/export", endpoint="skill_version_export", view_func=self.skill_handler.export_skill, methods=["GET"])
+        bp.add_url_rule("/skills/<uuid:skill_id>/files/<path:path>", endpoint="skill_get_file", view_func=self.skill_handler.get_file, methods=["GET"])
+
+        # 23.首页工作台：项目、收藏和按资产类型隔离的分类
+        bp.add_url_rule("/workbench/projects", endpoint="workbench_project_list", view_func=self.workbench_handler.list_projects, methods=["GET"])
+        bp.add_url_rule("/workbench/projects", endpoint="workbench_project_create", view_func=self.workbench_handler.create_project, methods=["POST"])
+        bp.add_url_rule("/workbench/projects/<uuid:project_id>", endpoint="workbench_project_get", view_func=self.workbench_handler.get_project, methods=["GET"])
+        bp.add_url_rule("/workbench/projects/<uuid:project_id>", endpoint="workbench_project_update", view_func=self.workbench_handler.update_project, methods=["PATCH", "POST"])
+        bp.add_url_rule("/workbench/projects/<uuid:project_id>/archive", endpoint="workbench_project_archive", view_func=self.workbench_handler.archive_project, methods=["POST"])
+        bp.add_url_rule("/workbench/projects/<uuid:project_id>/pin", endpoint="workbench_project_pin", view_func=self.workbench_handler.pin_project, methods=["POST"])
+        bp.add_url_rule("/workbench/projects/<uuid:project_id>/assets", endpoint="workbench_project_assets_replace", view_func=self.workbench_handler.replace_project_assets, methods=["PUT", "POST"])
+        bp.add_url_rule("/workbench/assets/search", endpoint="workbench_asset_search", view_func=self.workbench_handler.search_assets, methods=["GET"])
+        bp.add_url_rule("/workbench/favorites", endpoint="workbench_favorite_list", view_func=self.workbench_handler.list_favorites, methods=["GET"])
+        bp.add_url_rule("/workbench/favorites/<string:asset_type>/<uuid:asset_id>", endpoint="workbench_favorite_set", view_func=self.workbench_handler.set_favorite, methods=["PUT", "POST"])
+        bp.add_url_rule("/workbench/favorites/<string:asset_type>/<uuid:asset_id>", endpoint="workbench_favorite_delete", view_func=self.workbench_handler.delete_favorite, methods=["DELETE"])
+        bp.add_url_rule("/workbench/categories/<string:asset_type>", endpoint="workbench_category_list", view_func=self.workbench_handler.list_categories, methods=["GET"])
+        bp.add_url_rule("/workbench/categories/<string:asset_type>", endpoint="workbench_category_create", view_func=self.workbench_handler.create_category, methods=["POST"])
+        bp.add_url_rule("/workbench/categories/<uuid:category_id>", endpoint="workbench_category_update", view_func=self.workbench_handler.update_category, methods=["PATCH", "POST"])
+        bp.add_url_rule("/workbench/categories/<uuid:category_id>/delete", endpoint="workbench_category_delete", view_func=self.workbench_handler.delete_category, methods=["POST", "DELETE"])
+        bp.add_url_rule("/workbench/categories/<uuid:category_id>/assets", endpoint="workbench_category_assets_replace", view_func=self.workbench_handler.replace_category_assets, methods=["PUT", "POST"])
 
         # 22.在应用上注册蓝图
         app.register_blueprint(bp)

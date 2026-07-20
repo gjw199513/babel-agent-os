@@ -50,25 +50,43 @@ export const useGetStructuredService = () => {
   const requestCache = new Map<string, StructuredService>()
   // 记录进行中的请求，防止同一ID的并发请求
   const pendingRequests = new Map<string, Promise<StructuredService | null>>()
+  let requestVersion = 0
 
   const fetchStructuredService = async (id: string) => {
+    const version = ++requestVersion
     // 确保id是字符串
     const safeId = String(id || '')
 
     // 严格检查ID有效性
     if (!safeId || safeId === 'undefined' || safeId === undefined) {
-      error.value = '结构化服务ID无效'
+      if (version === requestVersion) {
+        assistant.value = null
+        loading.value = false
+      }
+      if (version === requestVersion) error.value = '结构化服务ID无效'
       return null
     }
 
+    if (version === requestVersion) assistant.value = null
+
     // 检查是否有相同ID的请求正在进行中
     if (pendingRequests.has(safeId)) {
-      return pendingRequests.get(safeId)
+      const pendingRequest = pendingRequests.get(safeId) as Promise<StructuredService | null>
+      pendingRequest.then((result) => {
+        if (version === requestVersion) {
+          assistant.value = result
+          loading.value = false
+        }
+      })
+      return pendingRequest
     }
 
     // 检查缓存
     if (requestCache.has(safeId)) {
-      assistant.value = requestCache.get(safeId) || null
+      if (version === requestVersion) {
+        assistant.value = requestCache.get(safeId) || null
+        loading.value = false
+      }
       return assistant.value
     }
 
@@ -80,19 +98,19 @@ export const useGetStructuredService = () => {
       try {
         getStructuredService(safeId).then(response => {
           if (response && response.code === 'success' && response.data) {
-            assistant.value = response.data
+            if (version === requestVersion) assistant.value = response.data
             // 添加到缓存
             requestCache.set(safeId, response.data)
-            resolve(assistant.value)
+            resolve(response.data)
           } else {
-            error.value = '获取结构化服务详情失败：响应格式不正确'
+            if (version === requestVersion) error.value = '获取结构化服务详情失败：响应格式不正确'
             resolve(null)
           }
         }).catch(e => {
-          error.value = e.message || '获取结构化服务详情失败'
+          if (version === requestVersion) error.value = e.message || '获取结构化服务详情失败'
           resolve(null)
         }).finally(() => {
-          loading.value = false
+          if (version === requestVersion) loading.value = false
           // 请求完成后，移除记录
           pendingRequests.delete(safeId)
         })

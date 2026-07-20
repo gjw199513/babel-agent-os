@@ -1,0 +1,9 @@
+name: quarkdown_render
+label: GitHub·Markdown渲染HTML
+description: 将受限Markdown渲染为单一HTML文档。
+source_kind: github
+source_repo: https://github.com/iamgio/quarkdown
+source_commit: 5f51f7edd4d6e68cd910a9bc55333f00b8b081dd
+source_note_id: "1902209502150222432"
+source_code_paths: [quarkdown-core, quarkdown-html, quarkdown-cli]
+workflow_role: node

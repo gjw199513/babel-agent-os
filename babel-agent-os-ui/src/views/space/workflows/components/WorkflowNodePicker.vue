@@ -6,15 +6,14 @@ import {
   IconEdit,
   IconFile,
   IconFilter,
-  IconHome,
-  IconImage,
+  IconLayers,
   IconLanguage,
   IconLink,
   IconLoop,
   IconStorage,
   IconSync,
+  IconUnorderedList,
   IconTool,
-  IconUser,
 } from '@arco-design/web-vue/es/icon'
 import IconMergeCustom from '@/components/icons/IconMerge.vue'
 
@@ -26,6 +25,7 @@ interface NodeOption {
   description: string
   icon: Component
   color: string
+  tag?: string
   unavailableInLoop?: boolean
 }
 
@@ -45,14 +45,6 @@ const nodeGroups: NodeGroup[] = [
     label: '流程控制',
     options: [
       {
-        type: 'start',
-        label: '开始节点',
-        description: '工作流的起始节点，支持定义工作流的起点输入等信息。',
-        icon: IconHome,
-        color: '#1d4ed8',
-        unavailableInLoop: true,
-      },
-      {
         type: 'ifelse',
         label: '条件分支',
         description: '根据条件判断执行不同的分支路径。',
@@ -63,32 +55,9 @@ const nodeGroups: NodeGroup[] = [
         type: 'loop_container',
         label: '循环体',
         description: '当前工作流内的局部子画布：按次数重复执行，可按评分选择结果。',
-        icon: IconLoop,
+        icon: IconLayers,
         color: '#6d28d9',
-        unavailableInLoop: true,
-      },
-      {
-        type: 'iteration_container',
-        label: '迭代体',
-        description: '当前工作流内的局部子画布：按输入列表逐项执行并聚合输出。',
-        icon: IconSync,
-        color: '#0f766e',
-        unavailableInLoop: true,
-      },
-      {
-        type: 'human_in_loop',
-        label: '人工确认',
-        description: '在发送、写入或删除等外部动作之前要求用户明确确认。',
-        icon: IconUser,
-        color: '#d97706',
-        unavailableInLoop: true,
-      },
-      {
-        type: 'iteration',
-        label: '迭代节点',
-        description: '调用一个已发布的外部工作流，对列表数据逐项执行。',
-        icon: IconSync,
-        color: '#be185d',
+        tag: '内部画布',
         unavailableInLoop: true,
       },
       {
@@ -97,14 +66,25 @@ const nodeGroups: NodeGroup[] = [
         description: '调用一个已发布的外部工作流，按循环条件重复执行。',
         icon: IconLoop,
         color: '#7e22ce',
+        tag: '调用工作流',
         unavailableInLoop: true,
       },
       {
-        type: 'end',
-        label: '结束节点',
-        description: '工作流的结束节点，定义最终输出变量。',
-        icon: IconFilter,
-        color: '#b91c1c',
+        type: 'iteration_container',
+        label: '迭代体',
+        description: '当前工作流内的局部子画布：按输入列表逐项执行并聚合输出。',
+        icon: IconUnorderedList,
+        color: '#0f766e',
+        tag: '内部画布',
+        unavailableInLoop: true,
+      },
+      {
+        type: 'iteration',
+        label: '迭代节点',
+        description: '调用一个已发布的外部工作流，对列表数据逐项执行。',
+        icon: IconSync,
+        color: '#be185d',
+        tag: '调用工作流',
         unavailableInLoop: true,
       },
     ],
@@ -197,18 +177,6 @@ const nodeGroups: NodeGroup[] = [
     ],
   },
   {
-    label: '特殊节点',
-    options: [
-      {
-        type: 'image_composer',
-        label: '图片排版画板',
-        description: '拼接图片、文字和色块，并输出画板工程数据。',
-        icon: IconImage,
-        color: '#d946ef',
-      },
-    ],
-  },
-  {
     label: '扩展',
     options: [
       {
@@ -232,7 +200,7 @@ const selectOption = (option: NodeOption) => {
 <template>
   <div class="workflow-node-picker">
     <div v-if="scope === 'loop'" class="workflow-node-picker__notice">
-      <icon-loop /> 循环体或迭代体内只允许普通执行节点；不可嵌套循环、迭代、人工确认或边界节点
+      <icon-loop /> 循环体或迭代体内只允许普通执行节点；不可嵌套循环、迭代或边界节点
     </div>
     <template v-for="(group, groupIndex) in nodeGroups" :key="group.label">
       <a-divider v-if="groupIndex > 0" class="my-1" />
@@ -261,7 +229,10 @@ const selectOption = (option: NodeOption) => {
           <span class="workflow-node-picker__icon" :style="{ backgroundColor: option.color }">
             <component :is="option.icon" />
           </span>
-          <span class="workflow-node-picker__label">{{ option.label }}</span>
+          <span class="workflow-node-picker__label">
+            <span>{{ option.label }}</span>
+            <small v-if="option.tag">{{ option.tag }}</small>
+          </span>
           <span v-if="isDisabled(option)" class="workflow-node-picker__lock">不可用</span>
         </button>
       </div>
@@ -383,12 +354,24 @@ const selectOption = (option: NodeOption) => {
 }
 
 .workflow-node-picker__label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
   overflow: hidden;
   font-size: 14px;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.workflow-node-picker__label small {
+  overflow: hidden;
+  color: rgb(156 163 175);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+  text-overflow: ellipsis;
 }
 
 .workflow-node-picker__lock {

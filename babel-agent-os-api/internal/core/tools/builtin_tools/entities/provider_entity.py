@@ -20,10 +20,14 @@ class ProviderEntity(BaseModel):
     name: str  # 名字
     label: str  # 标签、展示给前端显示的
     description: str  # 描述
-    icon: str  # 图标地址
     background: str  # 图标的颜色
     category: str  # 分类信息
     created_at: int = 0  # 提供商/工具的创建时间戳
+    source_kind: str = "builtin"  # builtin / github / mcp / api
+    source_repo: str = ""  # 上游来源仓库
+    source_commit: str = ""  # 集成时锁定的来源提交
+    source_note_id: str = ""  # 知识库笔记 ID
+    workflow_role: str = "node"  # node / component / template / agent_node
 
 
 class Provider(BaseModel):
@@ -47,7 +51,7 @@ class Provider(BaseModel):
         """根据工具的名字，来获取到该服务提供商下的指定工具"""
         return self.tool_func_map.get(tool_name)
 
-    def get_tool_entity(self, tool_name: str) -> ToolEntity:
+    def get_tool_entity(self, tool_name: str) -> ToolEntity | None:
         """根据工具的名字，来获取到该服务提供商下的指定工具的实体/信息"""
         return self.tool_entity_map.get(tool_name)
 
@@ -67,18 +71,38 @@ class Provider(BaseModel):
         with open(positions_yaml_path, encoding="utf-8") as f:
             positions_yaml_data = yaml.safe_load(f)
 
-        # 3.循环读取位置信息获取服务提供商的工具名字
-        for tool_name in positions_yaml_data:
-            # 4.获取工具的yaml数据
-            tool_yaml_path = os.path.join(provider_path, f"{tool_name}.yaml")
+        # 3. Each entry may be a legacy flat tool name or a project package.
+        # The package form keeps the provider id stable while isolating the
+        # source metadata and implementation behind the upstream project.
+        for entry in positions_yaml_data or []:
+            if isinstance(entry, dict):
+                package_id = str(entry["package_id"])
+                tool_name = str(entry["tool_name"])
+                package_path = os.path.join(provider_path, package_id)
+                package_yaml_path = os.path.join(package_path, "package.yaml")
+                with open(package_yaml_path, encoding="utf-8") as f:
+                    package_data = yaml.safe_load(f) or {}
+                tool_yaml_path = os.path.join(package_path, f"{tool_name}.yaml")
+                module_name = f"internal.core.tools.builtin_tools.providers.{self.name}.{package_id}"
+            else:
+                package_id = ""
+                tool_name = str(entry)
+                package_data = {}
+                package_path = provider_path
+                tool_yaml_path = os.path.join(package_path, f"{tool_name}.yaml")
+                module_name = f"internal.core.tools.builtin_tools.providers.{self.name}"
+
             with open(tool_yaml_path, encoding="utf-8") as f:
-                tool_yaml_data = yaml.safe_load(f)
+                tool_yaml_data = yaml.safe_load(f) or {}
 
-            # 5.将工具信息实体赋值填充到tool_entity_map中
+            if package_id:
+                tool_yaml_data.update({
+                    "package_id": package_id,
+                    "package_label": package_data.get("label", ""),
+                    "package_description": package_data.get("description", ""),
+                    "package_purpose": package_data.get("purpose", ""),
+                    "package_service_surface": package_data.get("service_surface", ""),
+                })
+
             self.tool_entity_map[tool_name] = ToolEntity(**tool_yaml_data)
-
-            # 6.动态导入对应的工具并填充到tool_func_map中
-            self.tool_func_map[tool_name] = dynamic_import(
-                f"internal.core.tools.builtin_tools.providers.{self.name}",
-                tool_name,
-            )
+            self.tool_func_map[tool_name] = dynamic_import(module_name, tool_name)

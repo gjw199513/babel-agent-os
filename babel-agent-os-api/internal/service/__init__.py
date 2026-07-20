@@ -33,6 +33,9 @@ from .oauth_service import OAuthService
 from .openapi_service import OpenAPIService
 from .platform_service import PlatformService
 from .prompt_service import PromptService
+from .skill_service import SkillService
+from .chat_service_skill_service import ChatServiceSkillService
+from .chat_service_memory_service import ChatServiceMemoryService
 from .process_rule_service import ProcessRuleService
 from .retrieval_service import RetrievalService
 from .runtime_service import RuntimeService
@@ -55,6 +58,9 @@ from .web_chat_service_service import WebChatServiceService
 from .wechat_service import WechatService
 from .workflow_service import WorkflowService
 from .structured_service_service import StructuredServiceService
+from .data_asset_service import DataAssetService
+from .workbench_service import WorkbenchService
+from .tool_service import ToolService
 from internal.task.dispatcher import TaskDispatcher
 
 __all__ = [
@@ -105,5 +111,11 @@ __all__ = [
     "BuiltinWorkflowService",
     "StructuredServiceService",
     "PromptService",
+    "SkillService",
+    "ChatServiceSkillService",
+    "ChatServiceMemoryService",
     "TaskDispatcher",
+    "DataAssetService",
+    "WorkbenchService",
+    "ToolService",
 ]

@@ -3,6 +3,7 @@ import { Handle, type NodeProps, Position } from '@vue-flow/core'
 import { computed } from 'vue'
 import { useWorkflowDebugResults } from '../../hooks/use-workflow-debug-results'
 import WorkflowNodeDebugResult from './WorkflowNodeDebugResult.vue'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps<NodeProps>()
@@ -73,7 +74,7 @@ const debugResult = computed(() => nodeDebugResults.value[props.id])
         <div v-for="workflow in props.data?.meta?.workflows ?? []" :key="workflow.id"
           class="flex items-center gap-2 text-xs">
           <!-- 左侧工作流图标 -->
-          <a-avatar :size="16" shape="square" :image-url="workflow?.icon" />
+          <WorkbenchAssetVisual :name="workflow?.name || '工作流'" :image="workflow?.icon" :size="16" />
           <!-- 右侧工作流名称 -->
           <div class="text-gray-700">{{ workflow?.name }}</div>
         </div>

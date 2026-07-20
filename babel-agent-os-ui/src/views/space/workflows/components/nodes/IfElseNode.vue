@@ -94,7 +94,7 @@ const elifConditionGroups = computed(() => {
       class="bg-purple-100 rounded-lg px-3 py-1.5 text-xs font-bold relative flex items-center justify-between">
       <p>ELIF 条件组 {{ group.display_index + 1 }}</p>
       <handle v-if="group.source_handle_id" type="source" :id="group.source_handle_id" :position="Position.Right"
-        class="branch-handle !w-4 !h-4 !rounded-full !bg-purple-700 !text-white flex items-center justify-center">
+        class="branch-handle !w-4 !h-4 !rounded-full !bg-blue-700 !text-white flex items-center justify-center">
         <icon-plus :size="12" class="pointer-events-none" />
       </handle>
     </div>
@@ -105,7 +105,7 @@ const elifConditionGroups = computed(() => {
       <p>ELSE</p>
       <!-- Use dynamic ID from props.data -->
       <handle type="source" :id="props.data.else_source_handle_id" :position="Position.Right"
-        class="branch-handle !w-4 !h-4 !rounded-full !bg-gray-500 !text-white flex items-center justify-center">
+        class="branch-handle !w-4 !h-4 !rounded-full !bg-blue-700 !text-white flex items-center justify-center">
         <icon-plus :size="12" class="pointer-events-none" />
       </handle>
     </div>

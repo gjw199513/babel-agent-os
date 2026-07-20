@@ -32,8 +32,6 @@ class ChatServiceConfigType(str, Enum):
 # 应用默认配置信息
 DEFAULT_CHAT_SERVICE_CONFIG = {
     "model_config": {
-        "provider": "deepseek",
-        "model": "deepseek-chat",
         "parameters": {
             "temperature": 0.5,
             "top_p": 0.85,
@@ -43,7 +41,7 @@ DEFAULT_CHAT_SERVICE_CONFIG = {
         },
     },
     "dialog_round": 3,
-    "preset_prompt": "",
+    "preset_prompt": "",  # 旧配置迁移字段；Agent 运行时使用 AGENTS.md
     "prompt_reference": {
         "enabled": False,
         "prompt_id": "",
@@ -58,7 +56,7 @@ DEFAULT_CHAT_SERVICE_CONFIG = {
         "score": 0.5,
     },
     "long_term_memory": {
-        "enable": False,
+        "enable": True,
     },
     "opening_statement": "",
     "opening_questions": [],
@@ -84,4 +82,6 @@ DEFAULT_CHAT_SERVICE_CONFIG = {
             "enable": False,
         },
     },
+    "skill_reference_mode": "auto",
+    "skill_references": [],
 }

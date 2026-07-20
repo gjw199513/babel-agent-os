@@ -419,33 +419,34 @@ function Prepare-Environment([string]$Uv, [string]$Npm) {
     Invoke-NativeWithRetry $Uv @(
         'pip', 'sync', '--python', $venvPython, '--default-index', $pythonIndex, $requirementsFile
     ) 'Installing Python dependencies from the selected index' 3
-    if (-not (Test-Path (Join-Path $UiDir 'node_modules\.bin\vite.cmd'))) {
-        $primaryRegistry = $env:NPM_CONFIG_REGISTRY
-        if (-not $primaryRegistry) { $primaryRegistry = 'https://registry.npmjs.org' }
-        $registries = @($primaryRegistry.TrimEnd('/'))
-        $configuredRegistry = Get-ConfiguredNpmRegistry $Npm
-        if ($configuredRegistry -and $registries -notcontains $configuredRegistry) {
-            $registries += $configuredRegistry
-            Write-Host "A second npm registry from the user's normal configuration is available as fallback."
-        }
-        if ($registries -notcontains 'https://registry.npmjs.org') {
-            $registries += 'https://registry.npmjs.org'
-            Write-Host 'The official npm registry is available as the final fallback.'
-        }
-        if ($env:BABEL_AGENT_OS_NETWORK -eq 'cn' -and $registries -notcontains 'https://mirrors.cloud.tencent.com/npm') {
-            $registries += 'https://mirrors.cloud.tencent.com/npm'
-            Write-Host 'Tencent npm mirror is available as an additional domestic fallback.'
-        }
+    $frontendLock = Join-Path $UiDir 'package-lock.json'
+    $frontendLockMarker = Join-Path $RuntimeDir 'ui-package-lock.sha256'
+    $frontendLockHash = if (Test-Path $frontendLock) { (Get-FileHash -Algorithm SHA256 $frontendLock).Hash.ToLowerInvariant() } else { '' }
+    $frontendNeedsInstall = -not (Test-Path (Join-Path $UiDir 'node_modules\.bin\vite.cmd')) -or
+        -not $frontendLockHash -or -not (Test-Path $frontendLockMarker) -or
+        ((Get-Content -Raw $frontendLockMarker).Trim() -ne $frontendLockHash)
+    $primaryRegistry = $env:NPM_CONFIG_REGISTRY
+    if (-not $primaryRegistry) { $primaryRegistry = 'https://registry.npmjs.org' }
+    $registries = @($primaryRegistry.TrimEnd('/'))
+    $configuredRegistry = Get-ConfiguredNpmRegistry $Npm
+    if ($configuredRegistry -and $registries -notcontains $configuredRegistry) {
+        $registries += $configuredRegistry
+        Write-Host "A second npm registry from the user's normal configuration is available as fallback."
+    }
+    if ($registries -notcontains 'https://registry.npmjs.org') {
+        $registries += 'https://registry.npmjs.org'
+        Write-Host 'The official npm registry is available as the final fallback.'
+    }
+    if ($env:BABEL_AGENT_OS_NETWORK -eq 'cn' -and $registries -notcontains 'https://mirrors.cloud.tencent.com/npm') {
+        $registries += 'https://mirrors.cloud.tencent.com/npm'
+        Write-Host 'Tencent npm mirror is available as an additional domestic fallback.'
+    }
+    if ($frontendNeedsInstall) {
+        Write-Host 'Frontend lockfile changed or dependencies are missing; reconciling frontend dependencies.'
         Install-FrontendDependencies $Npm $UiDir $registries
+        Set-Content -NoNewline -Path $frontendLockMarker -Value $frontendLockHash
     } else {
         Write-Host 'Frontend dependencies already installed; skipping npm ci.'
-        $primaryRegistry = $env:NPM_CONFIG_REGISTRY
-        if (-not $primaryRegistry) { $primaryRegistry = 'https://registry.npmjs.org' }
-        $registries = @($primaryRegistry.TrimEnd('/'))
-        if ($registries -notcontains 'https://registry.npmjs.org') { $registries += 'https://registry.npmjs.org' }
-        if ($env:BABEL_AGENT_OS_NETWORK -eq 'cn' -and $registries -notcontains 'https://mirrors.cloud.tencent.com/npm') {
-            $registries += 'https://mirrors.cloud.tencent.com/npm'
-        }
     }
     Repair-WindowsRollupOptionalDependency $Npm $UiDir $registries
 }

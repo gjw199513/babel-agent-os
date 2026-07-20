@@ -4,8 +4,6 @@ name: 考试 — 挖空练习
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/2bd8b0b8-e41d-4d32-b757-659f4afbdb84.png
 description: 创建填空题来测试对关键知识点的理解，并根据你的回答动态调整难度和内容。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

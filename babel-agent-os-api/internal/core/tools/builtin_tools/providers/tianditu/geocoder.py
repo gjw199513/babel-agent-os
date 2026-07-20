@@ -6,8 +6,6 @@
 @File    : geocoder.py
 """
 import json
-from typing import Any
-
 import requests
 from pydantic import BaseModel, Field
 from langchain_core.tools import BaseTool
@@ -22,7 +20,7 @@ class GeocoderArgsSchema(BaseModel):
 @add_attribute("args_schema", GeocoderArgsSchema)
 def geocoder(**kwargs) -> BaseTool:
     """返回天地图地理编码工具"""
-    from langchain.tools.base import Tool
+    from langchain_core.tools import Tool
 
     def _run(address: str) -> str:
         """执行天地图地理编码"""

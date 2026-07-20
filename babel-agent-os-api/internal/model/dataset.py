@@ -39,6 +39,11 @@ class Dataset(db.Model):
     name = Column(String(255), nullable=False, default="")
     icon = Column(String(255), nullable=False, default="")
     description = Column(Text, nullable=False, default="")
+    # Fingerprint of the embedding configuration used for the current vector
+    # index.  A changed embedding model must never query old vectors silently.
+    embedding_fingerprint = Column(String(128), nullable=False, default="")
+    embedding_reindex_required = Column(Boolean, nullable=False, default=False)
+    index_manifest = Column(JSONB, nullable=False, default=dict)
     updated_at = Column(
         DateTime,
         nullable=False,

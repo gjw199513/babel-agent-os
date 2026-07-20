@@ -1,0 +1,7 @@
+id: pdfmathtranslate
+label: PDFMathTranslate 工具包
+project: PDFMathTranslate/PDFMathTranslate
+description: PDF 页面翻译编排能力包。
+purpose: 提取 PDF 页面文本并调用显式翻译端点返回翻译结果。
+service_surface: workflow_tool
+tool_name: pdf_translate

@@ -17,5 +17,11 @@ class BuiltinWorkflowEntity(BaseModel):
     description: str = Field(default="")
     yaml_content: str = Field(default="")
     created_at: int = Field(default=0)
+    source_kind: str = Field(default="builtin")
+    source_repo: str = Field(default="")
+    source_commit: str = Field(default="")
+    source_note_id: str = Field(default="")
+    workflow_role: str = Field(default="node")
+    github_tool_id: str = Field(default="")
 
     model_config = ConfigDict(arbitrary_types_allowed=True)

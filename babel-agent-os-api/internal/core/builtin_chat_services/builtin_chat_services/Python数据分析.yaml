@@ -4,8 +4,6 @@ name: Python数据分析
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/31800373-ea8a-456a-85cf-e43d32854cd4.png
 description: 辅助进行数据科学相关的课程项目或研究，同时学习Python编程和数据科学技能。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

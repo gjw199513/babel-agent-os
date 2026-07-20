@@ -1,0 +1,7 @@
+id: iamgio_quarkdown
+label: Quarkdown 工具包
+project: iamgio/quarkdown
+description: Markdown 转 HTML 能力包。
+purpose: 将受限 Markdown 渲染为单一 HTML 文档。
+service_surface: workflow_tool
+tool_name: quarkdown_render

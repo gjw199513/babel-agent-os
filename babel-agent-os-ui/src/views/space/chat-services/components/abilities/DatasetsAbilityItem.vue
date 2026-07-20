@@ -4,6 +4,7 @@ import { useUpdateDraftChatServiceConfig } from '@/hooks/use-chat-service'
 import { useGetDatasetsWithPage } from '@/hooks/use-dataset'
 import { cloneDeep, isEqual } from 'lodash'
 import { Message } from '@arco-design/web-vue'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -255,12 +256,7 @@ onMounted(() => {
           <!-- 左侧知识库信息 -->
           <div class="flex items-center gap-2">
             <!-- 图标 -->
-            <a-avatar
-              :size="36"
-              shape="square"
-              class="rounded flex-shrink-0"
-              :image-url="dataset.icon"
-            />
+            <WorkbenchAssetVisual :name="dataset.name" :image="dataset.icon" :size="36" />
             <!-- 名称与描述信息 -->
             <div class="flex flex-col flex-1 gap-1 h-9">
               <div class="text-gray-700 font-bold leading-[18px] line-clamp-1 break-all">
@@ -343,12 +339,7 @@ onMounted(() => {
               :class="`flex items-center gap-2 border px-3 py-2 rounded-lg cursor-pointer hover:bg-blue-50 hover:border-blue-700 ${activateDatasets.some((activateDataset) => activateDataset.id === dataset.id) ? 'bg-blue-50 border-blue-700' : ''}`"
               @click="() => handleSelectDataset(idx)"
             >
-              <a-avatar
-                :size="24"
-                shape="square"
-                class="flex-shrink-0 rounded"
-                :image-url="dataset.icon"
-              />
+              <WorkbenchAssetVisual :name="dataset.name" :image="dataset.icon" :size="24" />
               <div class="line-clamp-1 text-gray-500 flex-1">{{ dataset.name }}</div>
             </div>
             <!-- 无数据UI状态 -->
@@ -359,10 +350,10 @@ onMounted(() => {
             />
           </div>
           <!-- 加载器 -->
-          <a-row v-if="paginator.total_page >= 2">
+          <a-row v-if="paginator.total_page >= 2 && (loading || paginator.current_page > paginator.total_page)">
             <!-- 加载数据中 -->
             <a-col
-              v-if="paginator.current_page <= paginator.total_page"
+              v-if="loading"
               :span="24"
               class="!text-center"
             >

@@ -6,6 +6,7 @@ import ReviewConfigAbilityItem from './abilities/ReviewConfigAbilityItem.vue'
 import DatasetsAbilityItem from './abilities/DatasetsAbilityItem.vue'
 import ToolsAbilityItem from './abilities/ToolsAbilityItem.vue'
 import WorkflowsAbilityItem from './abilities/WorkflowsAbilityItem.vue'
+import SkillsAbilityItem from './abilities/SkillsAbilityItem.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -21,6 +22,7 @@ const defaultActivateKeys = [
   'opening',
   'suggested_after_answer',
   'review_config',
+  'skills',
 ]
 </script>
 
@@ -58,6 +60,13 @@ const defaultActivateKeys = [
               })
           "
           :chat_service_id="props.chat_service_id"
+        />
+        <skills-ability-item
+          :chat_service_id="props.chat_service_id"
+          :skill_reference_mode="props.draft_chat_service_config.skill_reference_mode || 'auto'"
+          :skill_references="props.draft_chat_service_config.skill_references || []"
+          @update:skill_reference_mode="(skill_reference_mode) => emits('update:draft_chat_service_config', { ...props.draft_chat_service_config, skill_reference_mode })"
+          @update:skill_references="(skill_references) => emits('update:draft_chat_service_config', { ...props.draft_chat_service_config, skill_references })"
         />
         <!-- 知识库组件 -->
         <datasets-ability-item

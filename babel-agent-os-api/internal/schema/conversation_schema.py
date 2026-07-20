@@ -12,7 +12,7 @@ from wtforms import IntegerField, StringField, BooleanField
 from wtforms.validators import Optional, NumberRange, DataRequired, Length
 
 from internal.lib.helper import datetime_to_timestamp
-from internal.model import Message
+from internal.model import ChatServiceSkill, Message
 from pkg.paginator import PaginatorReq
 
 
@@ -38,6 +38,19 @@ class GetConversationMessagesWithPageResp(Schema):
 
     @pre_dump
     def process_data(self, data: Message, **kwargs):
+        skill_ids = {
+            str((agent_thought.tool_input or {}).get("skill_id") or "")
+            for agent_thought in data.agent_thoughts
+            if agent_thought.tool == "read_skill_file"
+        }
+        skill_names = {
+            str(skill.id): str(skill.display_name or skill.original_name or "")
+            for skill in ChatServiceSkill.query.filter(
+                ChatServiceSkill.chat_service_id == data.chat_service_id,
+                ChatServiceSkill.id.in_(skill_ids),
+            ).all()
+        } if skill_ids else {}
+
         return {
             "id": data.id,
             "conversation_id": data.conversation_id,
@@ -54,6 +67,32 @@ class GetConversationMessagesWithPageResp(Schema):
                 "observation": agent_thought.observation,
                 "tool": agent_thought.tool,
                 "tool_input": agent_thought.tool_input,
+                "skill_usage": (
+                    {
+                        "status": (
+                            "error"
+                            if str(agent_thought.observation or "").lstrip().lower().startswith(
+                                ("error", "错误", "skill 文件")
+                            )
+                            else (
+                                "used"
+                                if str(agent_thought.observation or "").strip()
+                                else "empty"
+                            )
+                        ),
+                        "skill_id": str((agent_thought.tool_input or {}).get("skill_id") or ""),
+                        "skill_name": str(
+                            (agent_thought.tool_input or {}).get("skill_name")
+                            or skill_names.get(
+                                str((agent_thought.tool_input or {}).get("skill_id") or ""),
+                                "",
+                            )
+                        ),
+                        "path": str((agent_thought.tool_input or {}).get("path") or "SKILL.md"),
+                    }
+                    if agent_thought.tool == "read_skill_file"
+                    else {}
+                ),
                 "latency": agent_thought.latency,
                 "created_at": datetime_to_timestamp(agent_thought.created_at),
             } for agent_thought in data.agent_thoughts],

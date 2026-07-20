@@ -1,0 +1,4 @@
+name: create_workspace
+label: 创建隔离代码工作区
+description: 为代码 Agent 创建一次性、无网络的隔离工作区。
+params: []

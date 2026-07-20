@@ -4,8 +4,6 @@ name: 编程助手
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/c5c0f2a1-9a8e-4ab1-a984-dc4a4afd297f.png
 description: 描述编程需求，根据指定的编程语言提供相应的代码示例，并附带详细注释。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

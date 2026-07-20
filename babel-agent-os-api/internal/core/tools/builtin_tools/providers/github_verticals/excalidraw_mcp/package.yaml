@@ -1,0 +1,7 @@
+id: excalidraw_mcp
+label: Excalidraw MCP 工具包
+project: excalidraw/excalidraw-mcp
+description: Excalidraw 图形 JSON 生成能力包。
+purpose: 将节点和连线转换为可继续编辑的最小 Excalidraw 文档。
+service_surface: workflow_tool
+tool_name: excalidraw_diagram

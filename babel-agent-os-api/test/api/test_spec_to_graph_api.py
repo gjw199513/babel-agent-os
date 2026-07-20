@@ -1611,17 +1611,8 @@ def test_update_draft_graph_creates_manual_graph_version(db, test_account, clien
 
     workflow = db.session.get(Workflow, workflow_id)
     graph = deepcopy(workflow.draft_graph)
-    graph["nodes"] = [
-        {
-            "id": str(uuid4()),
-            "node_type": "start",
-            "title": "开始",
-            "description": "",
-            "position": {"x": 0, "y": 0},
-            "inputs": [],
-            "outputs": [],
-        }
-    ]
+    start_node = next(node for node in graph["nodes"] if node["node_type"] == "start")
+    start_node["title"] = "开始（手动编辑）"
 
     update_resp = client.post(f"/workflows/{workflow_id}/draft-graph", json=graph)
     assert update_resp.status_code == 200
@@ -1636,4 +1627,7 @@ def test_update_draft_graph_creates_manual_graph_version(db, test_account, clien
     )
     assert [version.version_number for version in versions] == [1, 2]
     assert versions[1].source == "manual_edit"
-    assert versions[1].diff["added_nodes"][0]["title"] == "开始"
+    assert any(
+        item["after"]["title"] == "开始（手动编辑）"
+        for item in versions[1].diff["updated_nodes"]
+    )

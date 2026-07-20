@@ -8,13 +8,16 @@
 from .account import Account, AccountOAuth
 from .api_key import ApiKey
 from .api_tool import ApiTool, ApiToolProvider
-from .chat_service import ChatService, ChatServiceDatasetJoin, ChatServiceConfig, ChatServiceConfigVersion
+from .chat_service import ChatService, ChatServiceDatasetJoin, ChatServiceConfig, ChatServiceConfigVersion, ChatServiceSkill
+from .chat_service_memory import ChatServiceMemoryMetadata
 from .conversation import Conversation, Message, MessageAgentThought
 from .dataset import Dataset, Document, Segment, KeywordTable, DatasetQuery, ProcessRule
 from .end_user import EndUser
 from .mcp_tool import McpTool, McpToolProvider
+from .tool import Tool, ToolProvider
 from .platform import ChatServiceChannelConfig, WechatConfig, WechatEndUser, WechatMessage
 from .prompt import Prompt, PromptVersion
+from .skill import Skill, SkillVersion
 from .runtime import LocalBootstrapState, UserRuntimeConfig
 from .user_configuration import (
     ConfigurationFieldDefinition,
@@ -40,11 +43,20 @@ from .workflow import (
     WorkflowRunTraceUsage,
 )
 from .structured_service import StructuredService, StructuredServiceExecution
+from .data_asset import UserDataAsset, UserDataAssetAudit
+from .workbench import (
+    WorkbenchCategory,
+    WorkbenchCategoryAsset,
+    WorkbenchFavorite,
+    WorkbenchProject,
+    WorkbenchProjectAsset,
+)
 
 __all__ = [
-    "ChatService", "ChatServiceDatasetJoin", "ChatServiceConfig", "ChatServiceConfigVersion",
+    "ChatService", "ChatServiceDatasetJoin", "ChatServiceConfig", "ChatServiceConfigVersion", "ChatServiceSkill", "ChatServiceMemoryMetadata",
     "ApiTool", "ApiToolProvider",
     "McpTool", "McpToolProvider",
+    "Tool", "ToolProvider",
     "UploadFile",
     "Dataset", "Document", "Segment", "KeywordTable", "DatasetQuery", "ProcessRule",
     "Conversation", "Message", "MessageAgentThought",
@@ -54,8 +66,12 @@ __all__ = [
     "WorkflowRunTrace", "WorkflowRunTraceEvent", "WorkflowRunTraceUsage",
     "WechatConfig", "WechatEndUser", "WechatMessage", "ChatServiceChannelConfig",
     "Prompt", "PromptVersion",
+    "Skill", "SkillVersion",
     "SolutionAsset", "SolutionAssetVersion", "SpecToGraphTask",
     "LocalBootstrapState", "UserRuntimeConfig",
     "ConfigurationTemplate", "ConfigurationFieldDefinition", "UserConfigurationProfile", "UserConfigurationValue", "FileArtifact", "SystemConfigurationValue",
     "StructuredService", "StructuredServiceExecution",
+    "UserDataAsset", "UserDataAssetAudit",
+    "WorkbenchProject", "WorkbenchProjectAsset", "WorkbenchFavorite",
+    "WorkbenchCategory", "WorkbenchCategoryAsset",
 ]

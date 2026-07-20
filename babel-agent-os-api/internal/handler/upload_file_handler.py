@@ -6,12 +6,17 @@
 @File    : upload_file_handler.py
 """
 import io
+import ipaddress
 import logging
 import os
+import socket
 import tempfile
 from dataclasses import dataclass
+from typing import Iterator
+from urllib.parse import urljoin, urlparse
 
-from flask import request
+import requests
+from flask import Response, request, stream_with_context
 from flask_login import current_user, login_required
 from injector import inject
 
@@ -22,6 +27,81 @@ from pkg.response import validate_error_json, success_json, fail_message
 
 
 logger = logging.getLogger(__name__)
+
+_PREVIEW_CHUNK_SIZE = 64 * 1024
+_PREVIEW_TIMEOUT = (10, 60)
+_REDIRECT_STATUS_CODES = {301, 302, 303, 307, 308}
+_FORWARDED_RESPONSE_HEADERS = {
+    "Accept-Ranges",
+    "Content-Length",
+    "Content-Range",
+    "Content-Type",
+    "ETag",
+    "Last-Modified",
+}
+
+
+def _validate_public_preview_url(url: str) -> None:
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("仅支持 HTTP 或 HTTPS 文件地址")
+    if parsed.username or parsed.password:
+        raise ValueError("文件地址不能包含账号信息")
+    try:
+        port = parsed.port
+    except ValueError as error:
+        raise ValueError("文件地址端口无效") from error
+    if port not in {None, 80, 443}:
+        raise ValueError("文件地址端口不受支持")
+
+    try:
+        addresses = socket.getaddrinfo(
+            parsed.hostname,
+            port or (443 if parsed.scheme == "https" else 80),
+            type=socket.SOCK_STREAM,
+        )
+    except socket.gaierror as error:
+        raise ValueError("文件地址无法解析") from error
+
+    if not addresses:
+        raise ValueError("文件地址无法解析")
+    for address in addresses:
+        if not ipaddress.ip_address(address[4][0]).is_global:
+            raise ValueError("不允许预览内网或本机文件地址")
+
+
+def _request_preview_file(url: str) -> requests.Response:
+    current_url = url
+    for _ in range(6):
+        _validate_public_preview_url(current_url)
+        response = requests.get(
+            current_url,
+            stream=True,
+            allow_redirects=False,
+            timeout=_PREVIEW_TIMEOUT,
+            headers={
+                "Accept": request.headers.get("Accept", "*/*"),
+                "Range": request.headers.get("Range", ""),
+                "User-Agent": "Babel-Agent-OS-File-Preview/1.0",
+            },
+        )
+        if response.status_code not in _REDIRECT_STATUS_CODES:
+            return response
+
+        location = response.headers.get("Location")
+        response.close()
+        if not location:
+            raise ValueError("文件地址重定向无效")
+        current_url = urljoin(current_url, location)
+
+    raise ValueError("文件地址重定向次数过多")
+
+
+def _stream_response(response: requests.Response) -> Iterator[bytes]:
+    try:
+        yield from response.iter_content(chunk_size=_PREVIEW_CHUNK_SIZE)
+    finally:
+        response.close()
 
 
 @inject
@@ -69,6 +149,30 @@ class UploadFileHandler:
         image_url = storage_service.get_file_url(upload_file.key)
 
         return success_json({"image_url": image_url})
+
+    @login_required
+    def preview_external_file(self):
+        """Relay a public external file so browser previews are not blocked by CORS."""
+        source_url = (request.args.get("url") or "").strip()
+        if not source_url:
+            return fail_message("必须提供文件地址")
+
+        try:
+            upstream = _request_preview_file(source_url)
+        except (requests.RequestException, ValueError) as error:
+            return fail_message(f"文件预览加载失败：{error}")
+
+        headers = {
+            key: value
+            for key, value in upstream.headers.items()
+            if key.title() in _FORWARDED_RESPONSE_HEADERS
+        }
+        headers["Cache-Control"] = "private, max-age=300"
+        return Response(
+            stream_with_context(_stream_response(upstream)),
+            status=upstream.status_code,
+            headers=headers,
+        )
 
     @login_required
     def check_image_text(self):

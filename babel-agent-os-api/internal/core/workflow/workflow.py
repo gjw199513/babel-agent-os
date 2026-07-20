@@ -45,7 +45,6 @@ from .nodes import (
     LoopContainerNode,
     LoopStartNode,
     LoopEndNode,
-    HumanInLoopNode,
     DocumentExtractorNode,
     VariableAggregatorNode,
     FieldExtractorNode,
@@ -74,7 +73,6 @@ NodeClasses = {
     NodeType.LOOP_CONTAINER: LoopContainerNode,
     NodeType.LOOP_START: LoopStartNode,
     NodeType.LOOP_END: LoopEndNode,
-    NodeType.HUMAN_IN_LOOP: HumanInLoopNode,
     NodeType.VARIABLE_AGGREGATOR: VariableAggregatorNode,
     NodeType.DOCUMENT_EXTRACTOR: DocumentExtractorNode,
     NodeType.FIELD_EXTRACTOR: FieldExtractorNode,
@@ -196,7 +194,13 @@ class Workflow(BaseTool):
             elif node.node_type == NodeType.LLM:
                 graph.add_node(
                     node_flag,
-                    self._wrap_runtime_node(node, NodeClasses[NodeType.LLM](node_data=node)),
+                    self._wrap_runtime_node(
+                        node,
+                        NodeClasses[NodeType.LLM](
+                            node_data=node,
+                            account_id=self._workflow_config.account_id,
+                        ),
+                    ),
                 )
             elif node.node_type == NodeType.TEMPLATE_TRANSFORM:
                 graph.add_node(
@@ -262,14 +266,20 @@ class Workflow(BaseTool):
                 # 4.2[补充更新] 将虚拟起点和终点使用条件边进行拼接
                 graph.add_conditional_edges(
                     node_flag,
-                    NodeClasses[NodeType.QUESTION_CLASSIFIER](node_data=node)
+                    NodeClasses[NodeType.QUESTION_CLASSIFIER](
+                        node_data=node,
+                        account_id=self._workflow_config.account_id,
+                    )
                 )
             elif node.node_type == NodeType.PARAMETER_EXTRACTOR:
                 graph.add_node(
                     node_flag,
                     self._wrap_runtime_node(
                         node,
-                        NodeClasses[NodeType.PARAMETER_EXTRACTOR](node_data=node),
+                        NodeClasses[NodeType.PARAMETER_EXTRACTOR](
+                            node_data=node,
+                            account_id=self._workflow_config.account_id,
+                        ),
                     ),
                 )
             elif node.node_type == NodeType.VARIABLE_ASSIGNER:
@@ -362,11 +372,6 @@ class Workflow(BaseTool):
                     node_flag,
                     self._wrap_runtime_node(node, iteration_node),
                 )
-            elif node.node_type == NodeType.HUMAN_IN_LOOP:
-                graph.add_node(
-                    node_flag,
-                    self._wrap_runtime_node(node, NodeClasses[NodeType.HUMAN_IN_LOOP](node_data=node)),
-                )
             elif node.node_type == NodeType.VARIABLE_AGGREGATOR:
                 graph.add_node(
                     node_flag,
@@ -395,7 +400,6 @@ class Workflow(BaseTool):
         start_node = ""
         end_node = ""
         non_parallel_nodes = []  # 用于存储不能并行执行的节点列表信息(主要用来处理意图节点的虚拟起点和终点)
-        human_targets: dict[str, str] = {}
         conditional_branch_targets = {
             edge.target
             for edge in edges
@@ -448,11 +452,6 @@ class Workflow(BaseTool):
             if edge.target_type in {NodeType.END, NodeType.LOOP_END, NodeType.ITERATION_END}:
                 end_node = f"{edge.target_type.value}_{edge.target}"
 
-            # 人在回路节点用条件边决定是否允许进入具有副作用的后续节点。
-            if edge.source_type == NodeType.HUMAN_IN_LOOP:
-                human_targets[source_node] = target_node
-                continue
-
             # 12.处理并行节点
             if target_node not in parallel_edges:
                 parallel_edges[target_node] = [source_node]
@@ -493,30 +492,6 @@ class Workflow(BaseTool):
 
             # 15.2[更新升级] 正常添加其他边
             graph.add_edge(source_nodes_tmp, target_node)
-
-        for human_node, approved_target in human_targets.items():
-            def route_human(
-                state: WorkflowState,
-                approved_target: str = approved_target,
-                human_node: str = human_node,
-            ) -> str:
-                pending = state.get("human_pending")
-                decisions = state.get("human_decision", {})
-                human_id = (
-                    human_node.removeprefix("human_in_loop_")
-                    if human_node.startswith("human_in_loop_")
-                    else human_node
-                )
-                approved = decisions.get(human_id) if isinstance(decisions, dict) else None
-                if approved is False:
-                    return end_node
-                return approved_target if not pending else end_node
-
-            graph.add_conditional_edges(
-                human_node,
-                route_human,
-                {approved_target: approved_target, end_node: end_node},
-            )
 
         # 17.构建图程序并编译
         return graph.compile()
@@ -574,12 +549,6 @@ class Workflow(BaseTool):
                 failed = failed_results[0]
                 detail = failed.error or "节点未返回可用输出"
                 raise FailException(f"工作流节点[{failed.node_data.title}]执行失败：{detail}")
-
-            if result.get("human_pending"):
-                pending = result["human_pending"]
-                raise FailException(
-                    f"工作流等待人工确认：{pending.get('action_summary') or pending.get('prompt') or '请在确认后继续'}"
-                )
 
             # 提取响应结果的outputs内容作为输出
             logger.info(f"工作流 {self.name} 执行完成")

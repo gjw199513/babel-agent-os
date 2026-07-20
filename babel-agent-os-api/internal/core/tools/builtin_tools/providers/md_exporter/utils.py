@@ -38,6 +38,19 @@ class MDExporterStorage:
         self.storage_service = storage_service
         self.logger = logging.getLogger(__name__)
 
+    def ensure_bucket_exists(self) -> None:
+        """Keep the exporter API compatible with object-storage backends.
+
+        The runtime storage abstraction creates/ensures its destination inside
+        ``put_bytes`` (the local backend writes the parent directory there and
+        MinIO checks the bucket there).  Older exporter implementations called
+        this method explicitly, so retain it as a harmless preflight hook
+        instead of failing before the actual save operation.
+        """
+        ensure = getattr(self.storage_service, "ensure_bucket_exists", None)
+        if callable(ensure):
+            ensure()
+
     def save_file_and_get_url(self,
                              content: Union[str, bytes],
                              file_name: str,

@@ -123,6 +123,10 @@ class AgentQueueManager:
             return True
         return False
 
+    def is_stopped(self, task_id: UUID) -> bool:
+        """供 Agent 执行线程在发布事件前检查取消状态。"""
+        return self._is_stopped(task_id)
+
     def _ensure_task_registered(self, task_id: UUID) -> None:
         """记录任务归属，供停止接口校验调用者身份。"""
         task_key = str(task_id)

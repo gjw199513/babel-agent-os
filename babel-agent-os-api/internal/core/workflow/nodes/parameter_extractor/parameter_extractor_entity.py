@@ -57,7 +57,7 @@ class ParameterConfig(BaseModel):
 
 
 class ParameterExtractorNodeData(BaseNodeData):
-    """Dify-style structured parameter extraction node configuration."""
+    """Structured parameter extraction node configuration."""
 
     inputs: list[VariableEntity] = Field(default_factory=list)
     outputs: list[VariableEntity] = Field(default_factory=list)

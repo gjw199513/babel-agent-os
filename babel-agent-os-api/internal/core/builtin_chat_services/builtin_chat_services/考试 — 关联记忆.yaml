@@ -4,8 +4,6 @@ name: 考试 — 关联记忆
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/a201ca81-746a-4378-bd12-c377a397097c.png
 description: 运用记忆技巧（如记忆宫殿、联想记忆等）将知识点与日常生活场景联系起来，使学习内容更容易记忆和理解。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

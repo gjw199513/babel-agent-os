@@ -124,7 +124,7 @@ watch(
 
         // 4.5 更新表单数据
         form.value = {
-          fileList: [{ uid: '1', name: '对话式服务图标', url: String(workflow.value?.icon) }],
+          fileList: workflow.value?.icon ? [{ uid: '1', name: '工作流图标', url: String(workflow.value.icon) }] : [],
           icon: String(workflow.value?.icon),
           name: String(workflow.value?.name),
           tool_call_name: String(workflow.value?.tool_call_name),
@@ -221,7 +221,6 @@ watch(
         <a-form-item
           field="fileList"
           hide-label
-          :rules="[{ required: true, message: '工作流图标不能为空' }]"
         >
           <a-upload
             :limit="1"

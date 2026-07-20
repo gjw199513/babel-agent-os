@@ -35,9 +35,9 @@ class CreateWorkflowReq(FlaskForm):
         Regexp(WORKFLOW_CONFIG_NAME_PATTERN, message="英文名称仅支持字母、数字和下划线，且以字母/下划线为开头")
     ])
     icon = StringField("icon", validators=[
-        DataRequired("工作流图标不能为空"),
+        Optional(),
         URL(message="工作流图标必须是图片URL地址"),
-    ])
+    ], default="")
     description = StringField("description", validators=[
         DataRequired("工作流描述不能为空"),
         Length(max=1024, message="工作流描述不能超过1024个字符")
@@ -56,9 +56,9 @@ class UpdateWorkflowReq(FlaskForm):
         Regexp(WORKFLOW_CONFIG_NAME_PATTERN, message="英文名称仅支持字母、数字和下划线，且以字母/下划线为开头")
     ])
     icon = StringField("icon", validators=[
-        DataRequired("工作流图标不能为空"),
+        Optional(),
         URL(message="工作流图标必须是图片URL地址"),
-    ])
+    ], default="")
     description = StringField("description", validators=[
         DataRequired("工作流描述不能为空"),
         Length(max=1024, message="工作流描述不能超过1024个字符")

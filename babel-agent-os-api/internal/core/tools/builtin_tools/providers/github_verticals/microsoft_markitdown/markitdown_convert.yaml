@@ -1,0 +1,12 @@
+name: markitdown_convert
+label: GitHub·文档转Markdown
+description: 使用 MarkItDown 的窄化核心能力，将一个本地文档转换为 Markdown。
+source_kind: github
+source_repo: https://github.com/microsoft/markitdown
+source_commit: e144e0a2be95b34df17433bac904e635f2c5e551
+source_note_id: "1907897260769075400"
+source_code_paths:
+  - packages/markitdown/src/markitdown/_markitdown.py
+  - packages/markitdown/src/markitdown/_base_converter.py
+  - packages/markitdown/src/markitdown/converters/_html_converter.py
+workflow_role: component

@@ -1,12 +1,7 @@
 <template>
   <div class="p-6 w-full">
     <div class="flex justify-between items-center mb-6">
-      <div class="flex items-center gap-2">
-        <a-button icon-only @click="router.back()">
-          <icon-left />
-        </a-button>
-        <h1 class="text-2xl font-medium">{{ assistant?.name }} - 使用统计</h1>
-      </div>
+      <h1 class="text-2xl font-medium">{{ assistant?.name }} - 使用统计</h1>
       <a-button type="outline" @click="handleEdit">编辑结构化服务</a-button>
     </div>
 
@@ -87,13 +82,12 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useGetStructuredService, useGetExecutions, useGetStatistics } from '@/hooks/use-structured-service'
 import { formatDate } from '@/utils/format'
 import CreateOrUpdateStructuredServiceModal from './components/CreateOrUpdateStructuredServiceModal.vue'
 
 const route = useRoute()
-const router = useRouter()
 const { assistant, loading, fetchStructuredService } = useGetStructuredService()
 const { executions, loadingHistory, pagination: execPagination, fetchExecutions } = useGetExecutions()
 const { statistics, fetchStatistics } = useGetStatistics()

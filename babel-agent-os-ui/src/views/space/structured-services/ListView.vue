@@ -1,91 +1,67 @@
 <template>
-  <a-spin :loading="loading" class="block h-full w-full scrollbar-w-none overflow-scroll" @scroll="handleScroll">
+  <a-spin :loading="loading" class="workbench-list-content scrollbar-w-none" @scroll="handleScroll">
+    <WorkbenchListToolbar
+      ref="toolbarRef"
+      v-model="selectedCategoryId"
+      asset-type="structured_service"
+      :assets="structuredServices.map((item) => ({ id: item.id, name: item.name }))"
+      route-search
+      :empty="visibleStructuredServices.length === 0"
+      @filter="setCategoryFilter"
+    />
     <!-- 底部结构化服务列表 -->
-    <a-row :gutter="[20, 20]" class="flex-1">
+    <a-row class="workbench-list-grid flex-1" :gutter="[20, 20]">
       <!-- 有数据的UI状态 -->
-      <a-col v-for="assistant in structuredServices" :key="assistant.id" :span="6">
-        <a-card hoverable class="cursor-pointer rounded-lg"
-          @click="() => router.push({ name: 'space-structuredServices-detail', params: { structured_service_id: assistant.id } })">
-          <!-- 顶部结构化服务名称 -->
-          <div class="flex items-center gap-3 mb-3">
-            <!-- 左侧图标 -->
-            <a-avatar :size="40" shape="square" :image-url="assistant.icon">
-              <icon-robot />
-            </a-avatar>
-            <!-- 右侧结构化服务信息 -->
-            <div class="flex flex-1 justify-between">
-              <div class="flex flex-col">
-                <div class="text-base text-gray-900 font-bold cursor-pointer">
-                  {{ assistant.name }}
-                  <icon-check-circle-fill v-if="assistant.status === 'active'" class="text-green-700" />
-                </div>
-                <div class="text-xs text-gray-500 line-clamp-1">
-                  {{ t('space.linkedWorkflow') }} · {{ getWorkflowName(assistant.workflow_id) }}
-                </div>
-              </div>
-              <a-button
-                type="text"
-                size="small"
-                class="rounded-lg !text-gray-700"
-                @click.stop="handleTogglePin(assistant)"
-              >
-                <template #icon>
-                  <icon-star-fill v-if="isPinned(assistant.id)" />
-                  <icon-star v-else />
-                </template>
+      <a-col v-for="assistant in visibleStructuredServices" :key="assistant.id" :span="6">
+        <WorkbenchAssetCard
+          :name="assistant.name"
+          :image="assistant.icon"
+          :description="assistant.description || t('space.noDescription')"
+          :meta="`${t('space.linkedWorkflow')} · ${getWorkflowName(assistant.workflow_id)}`"
+          :status="assistant.status === 'active' ? '启用' : assistant.status"
+          :status-color="assistant.status === 'active' ? 'green' : 'blue'"
+          open-mode="new-tab"
+          @open="openStructuredServiceInNewTab(assistant.id)"
+        >
+          <template #actions>
+            <a-dropdown position="br">
+              <a-button type="text" size="small" class="rounded-lg !text-gray-700" @click.stop>
+                <template #icon><icon-more /></template>
               </a-button>
-              <!-- 操作按钮 -->
-              <a-dropdown position="br">
-                <a-button type="text" size="small" class="rounded-lg !text-gray-700" @click.stop>
-                  <template #icon>
-                    <icon-more />
-                  </template>
-                </a-button>
-                <template #content>
-                  <a-doption
-                    @click="() => router.push({ name: 'space-structuredServices-analysis', params: { structured_service_id: assistant.id } })">
-                    {{ t('space.analysis') }}
-                  </a-doption>
-                  <a-doption @click="
-                    () => {
-                      updateStructuredServiceId = assistant.id
-                      createOrUpdateStructuredServiceModalVisible = true
-                    }
-                  ">
-                    {{ t('space.editStructuredService') }}
-                  </a-doption>
-                  <a-doption class="text-red-700" @click="() => handleDeleteStructuredServiceWithConfirm(assistant.id)">
-                    {{ t('common.delete') }}
-                  </a-doption>
-                </template>
-              </a-dropdown>
+              <template #content>
+                <a-doption @click="openStructuredAnalysisInNewTab(assistant.id)">{{ t('space.analysis') }}</a-doption>
+                <a-doption @click="() => { updateStructuredServiceId = assistant.id; createOrUpdateStructuredServiceModalVisible = true }">
+                  {{ t('space.editStructuredService') }}
+                </a-doption>
+                <a-doption class="text-red-700" @click="() => handleDeleteStructuredServiceWithConfirm(assistant.id)">
+                  {{ t('common.delete') }}
+                </a-doption>
+              </template>
+            </a-dropdown>
+          </template>
+          <template #footer>
+            <div class="flex min-w-0 items-center gap-1.5">
+              <a-avatar :size="18" class="bg-blue-700"><icon-user /></a-avatar>
+              <span class="truncate">
+                {{ accountStore.account.name }} · {{ t('space.recentEdit') }}
+                {{ moment(Number(assistant.created_at) * 1000).format('MM-DD HH:mm') }}
+              </span>
             </div>
-          </div>
-          <!-- 结构化服务的描述信息 -->
-          <div class="leading-[18px] text-gray-500 h-[72px] line-clamp-4 mb-2 break-all">
-            {{ assistant.description || t('space.noDescription') }}
-          </div>
-          <!-- 结构化服务的归属者信息 -->
-          <div class="flex items-center gap-1.5">
-            <a-avatar :size="18" class="bg-blue-700">
-              <icon-user />
-            </a-avatar>
-            <div class="text-xs text-gray-400">
-              {{ accountStore.account.name }} · {{ t('space.recentEdit') }}
-              {{ moment(Number(assistant.created_at) * 1000).format('MM-DD HH:mm') }}
-            </div>
-          </div>
-        </a-card>
+          </template>
+        </WorkbenchAssetCard>
+      </a-col>
+      <a-col v-if="selectedCategoryId" :span="6">
+        <WorkbenchAddCard title="添加结构化服务" @click="toolbarRef?.openCategoryContentPicker()" />
       </a-col>
       <!-- 没数据的UI状态 -->
-      <a-col v-if="structuredServices.length === 0" :span="24">
+      <a-col v-if="visibleStructuredServices.length === 0 && !selectedCategoryId" :span="24">
         <a-empty :description="t('space.emptyStructuredServices')" class="h-[400px] flex flex-col items-center justify-center" />
       </a-col>
     </a-row>
     <!-- 加载器 -->
-    <a-row v-if="pagination && pagination.total > pagination.size">
+    <a-row v-if="pagination && pagination.total > pagination.size && (loading || pagination.page * pagination.size >= pagination.total)">
       <!-- 加载数据中 -->
-      <a-col v-if="pagination && pagination.page * pagination.size < pagination.total" :span="24" align="center">
+      <a-col v-if="loading" :span="24" align="center">
         <a-space class="my-4">
           <a-spin />
           <div class="text-gray-400">{{ t('common.loading') }}</div>
@@ -117,7 +93,10 @@ import { useGetStructuredServices, useDeleteStructuredService } from '@/hooks/us
 import { useWorkflow } from '@/hooks/use-workflow'
 import { useAccountStore } from '@/stores/account'
 import CreateOrUpdateStructuredServiceModal from './components/CreateOrUpdateStructuredServiceModal.vue'
-import { getWorkbenchPins, toggleWorkbenchPin } from '@/utils/workbench-pins'
+import WorkbenchListToolbar from '@/components/workbench/WorkbenchListToolbar.vue'
+import WorkbenchAssetCard from '@/components/workbench/WorkbenchAssetCard.vue'
+import WorkbenchAddCard from '@/components/workbench/WorkbenchAddCard.vue'
+import { openRouteInNewTab } from '@/utils/open-in-new-tab'
 
 // 1.定义页面所需数据
 const route = useRoute()
@@ -133,31 +112,19 @@ const { handleDeleteStructuredService } = useDeleteStructuredService()
 const { workflows, fetchWorkflows } = useWorkflow()
 const createOrUpdateStructuredServiceModalVisible = ref(false)
 const updateStructuredServiceId = ref('')
-const pinnedStructuredServiceIds = ref<string[]>([])
-
-const refreshPinnedState = async () => {
-  pinnedStructuredServiceIds.value = (await getWorkbenchPins())
-    .filter((pin) => pin.type === 'structured_service')
-    .map((pin) => pin.id)
-}
-
-const isPinned = (id: string) => pinnedStructuredServiceIds.value.includes(id)
-
-const handleTogglePin = async (assistant: (typeof structuredServices.value)[number]) => {
-  const pinned = await toggleWorkbenchPin({
-    type: 'structured_service',
-    id: assistant.id,
-    name: assistant.name,
-    description: assistant.description || '',
-    icon: assistant.icon,
-    status: assistant.status,
-    href: `/space/structured-services/${assistant.id}`,
-    meta: assistant.workflow_id ? `${t('space.linkedWorkflow')} · ${getWorkflowName(assistant.workflow_id)}` : t('space.unlinked'),
-    updatedAt: Number(assistant.updated_at),
-  })
-  await refreshPinnedState()
-  Message.success(pinned ? '已钉到首页' : '已从首页取消钉选')
-}
+const selectedCategoryId = ref('')
+const toolbarRef = ref<InstanceType<typeof WorkbenchListToolbar>>()
+const categoryAssetIds = ref<string[] | null>(null)
+const visibleStructuredServices = computed(() => categoryAssetIds.value === null ? structuredServices.value : structuredServices.value.filter((item) => categoryAssetIds.value?.includes(item.id)))
+const setCategoryFilter = (assetIds: string[] | null) => { categoryAssetIds.value = assetIds }
+const openStructuredServiceInNewTab = (id: string) => openRouteInNewTab(router, {
+  name: 'space-structuredServices-detail',
+  params: { structured_service_id: id },
+})
+const openStructuredAnalysisInNewTab = (id: string) => openRouteInNewTab(router, {
+  name: 'space-structuredServices-analysis',
+  params: { structured_service_id: id },
+})
 
 // 处理删除结构化服务
 const handleDeleteStructuredServiceWithConfirm = (id: string) => {
@@ -195,7 +162,7 @@ const handleScroll = async (event: UIEvent) => {
 
   // 2.判断是否滑动到底部
   if (scrollTop + clientHeight >= scrollHeight - 10) {
-    if (loading.value) return
+    if (loading.value || pagination.value.page * pagination.value.size >= pagination.value.total) return
     await fetchStructuredServices({
       page: pagination.value.page + 1,
       size: pagination.value.size,
@@ -216,7 +183,6 @@ onMounted(async () => {
       size: 20,
       search_word: String(route.query?.search_word ?? '')
     }),
-    refreshPinnedState(),
   ])
 })
 

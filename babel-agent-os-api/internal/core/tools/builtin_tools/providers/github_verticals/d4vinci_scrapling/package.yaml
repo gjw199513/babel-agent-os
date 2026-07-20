@@ -1,0 +1,7 @@
+id: d4vinci_scrapling
+label: Scrapling HTML 提取工具包
+project: D4Vinci/Scrapling
+description: CSS 选择器提取能力包。
+purpose: 从 HTML 中按 CSS 选择器提取文本或属性。
+service_surface: workflow_tool
+tool_name: scrapling_extract

@@ -16,6 +16,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from internal.lib.helper import download_image_as_base64
 
 
+SUPPORTED_CHAT_MODEL_PROVIDER_STYLES = (
+    "openai",
+    "anthropic",
+    "gemini",
+    "ollama",
+)
+
+
 class DefaultModelParameterName(str, Enum):
     """默认的参数名字，一般是所有LLM都有的一些参数"""
     TEMPERATURE = "temperature"  # 温度

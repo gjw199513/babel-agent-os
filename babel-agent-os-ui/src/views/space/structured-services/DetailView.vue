@@ -221,40 +221,13 @@ const workflowName = computed(() => {
   return assistantData.value?.name || '未找到工作流名称'
 })
 
-const isObjectType = (type?: string) => {
-  const normalized = (type || '').toLowerCase()
-  return normalized === 'object' || normalized === 'map' || normalized === 'json'
-}
-
 const flattenWorkflowInputs = (inputs: InputField[], parentPath = ''): InputField[] => {
-  const flattened: InputField[] = []
-
-  inputs.forEach((input) => {
-    const fieldPath = parentPath ? `${parentPath}.${input.name}` : input.name
-    const properties = input.properties || {}
-
-    if (isObjectType(input.type) && Object.keys(properties).length > 0) {
-      flattened.push(
-        ...flattenWorkflowInputs(
-          Object.entries(properties).map(([name, property]) => ({
-            ...property,
-            name,
-            required: Boolean(property.required),
-          })),
-          fieldPath,
-        ),
-      )
-      return
-    }
-
-    flattened.push({
-      ...input,
-      name: fieldPath,
-      required: Boolean(input.required),
-    })
-  })
-
-  return flattened
+  // Object/List[Object] 必须作为整体字段保留，内部属性由结构化控件绑定填写。
+  return inputs.map((input) => ({
+    ...input,
+    name: parentPath ? `${parentPath}.${input.name}` : input.name,
+    required: Boolean(input.required),
+  }))
 }
 
 // 更新结构化服务状态
@@ -351,8 +324,11 @@ function initializeComponentSpecificDefaults(
       currentInputConfig.componentType = 'text'
     } else if (inputType === 'text') {
       currentInputConfig.componentType = 'textarea'
-    } else if (inputType === 'json' || inputType === 'object' || inputType === 'map') {
+    } else if (inputType === 'json' || inputType === 'map') {
       currentInputConfig.componentType = 'textarea'
+    } else if (inputType === 'object' || inputType === 'list[object]') {
+      currentInputConfig.componentType = 'structured'
+      currentInputConfig.multiple = inputType === 'list[object]'
     } else if (inputType === 'int') {
       currentInputConfig.componentType = 'number'
       // isUpdateMode下，只有当draft_config中没有这些值时才设置
@@ -429,6 +405,8 @@ function initializeComponentSpecificDefaults(
         if (!isUpdateMode) currentInputConfig.placeholder = '请选择日期和时间'
         if (!isUpdateMode || currentInputConfig.dateFormat === undefined)
           currentInputConfig.dateFormat = 'YYYY-MM-DD HH:mm:ss'
+      } else if (listItemType === 'object') {
+        currentInputConfig.componentType = 'structured'
       } else {
         // 其他未明确处理的 list item type
         currentInputConfig.componentType = 'input-tag'

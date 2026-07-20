@@ -35,6 +35,15 @@ class RedisProvider(StrEnum):
     REDIS = "redis"
 
 
+class AgentCheckpointerProvider(StrEnum):
+    """LangGraph Agent 短期状态的持久化后端。"""
+
+    SQLITE = "sqlite"
+    POSTGRES = "postgres"
+    REDIS = "redis"
+    MEMORY = "memory"
+
+
 class AgentEventProvider(StrEnum):
     LOCAL = "local"
     REDIS = "redis"

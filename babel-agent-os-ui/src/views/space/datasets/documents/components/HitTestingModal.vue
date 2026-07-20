@@ -213,7 +213,11 @@ watch(
                       class="flex items-center gap-2 mb-1.5"
                     >
                       <icon-pushpin />
-                      <a-progress :stroke-width="6" :show-text="false" :percent="segment.score" />
+                      <a-progress
+                        :stroke-width="6"
+                        :show-text="false"
+                        :percent="Math.min(100, Math.max(0, segment.score * 100))"
+                      />
                       <div class="text-gray-700 text-xs">{{ segment.score.toFixed(2) }}</div>
                     </div>
                     <!-- 中间内容部分 -->

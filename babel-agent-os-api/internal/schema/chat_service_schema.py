@@ -16,7 +16,7 @@ from wtforms.validators import AnyOf, DataRequired, Length, URL, ValidationError
 
 from internal.entity.chat_service_entity import ChatServiceStatus
 from internal.lib.helper import datetime_to_timestamp
-from internal.model import ChatService, ChatServiceConfigVersion, Message
+from internal.model import ChatService, ChatServiceConfigVersion, ChatServiceSkill, Message
 from internal.schema import ListField
 from pkg.paginator import PaginatorReq
 
@@ -28,9 +28,9 @@ class CreateChatServiceReq(FlaskForm):
         Length(max=40, message="对话式服务名称长度最大不能超过40个字符"),
     ])
     icon = StringField("icon", validators=[
-        DataRequired("对话式服务图标不能为空"),
+        Optional(),
         URL(message="对话式服务图标必须是图片URL链接"),
-    ])
+    ], default="")
     description = StringField("description", validators=[
         Length(max=800, message="对话式服务描述的长度不能超过800个字符")
     ])
@@ -43,9 +43,9 @@ class UpdateChatServiceReq(FlaskForm):
         Length(max=40, message="对话式服务名称长度最大不能超过40个字符"),
     ])
     icon = StringField("icon", validators=[
-        DataRequired("对话式服务图标不能为空"),
+        Optional(),
         URL(message="对话式服务图标必须是图片URL链接"),
-    ])
+    ], default="")
     description = StringField("description", validators=[
         Length(max=800, message="对话式服务描述的长度不能超过800个字符")
     ])
@@ -142,6 +142,8 @@ class GetPublishHistoriesWithPageResp(Schema):
     text_to_speech = fields.Dict(dump_default=dict)
     suggested_after_answer = fields.Dict(dump_default=dict)
     review_config = fields.Dict(dump_default=dict)
+    skill_reference_mode = fields.String(dump_default="auto")
+    skill_references = fields.List(fields.String(), dump_default=list)
     resource_details = fields.Dict(dump_default=dict)
     updated_at = fields.Integer(dump_default=0)
     created_at = fields.Integer(dump_default=0)
@@ -166,6 +168,8 @@ class GetPublishHistoriesWithPageResp(Schema):
             "text_to_speech": data.text_to_speech or {},
             "suggested_after_answer": data.suggested_after_answer or {},
             "review_config": data.review_config or {},
+            "skill_reference_mode": getattr(data, "skill_reference_mode", "auto") or "auto",
+            "skill_references": [str(item) for item in (getattr(data, "skill_references", []) or [])],
             "resource_details": getattr(data, "resource_details", {}) or {},
             "updated_at": datetime_to_timestamp(data.updated_at),
             "created_at": datetime_to_timestamp(data.created_at),
@@ -255,6 +259,19 @@ class GetDebugConversationMessagesWithPageResp(Schema):
 
     @pre_dump
     def process_data(self, data: Message, **kwargs):
+        skill_ids = {
+            str((agent_thought.tool_input or {}).get("skill_id") or "")
+            for agent_thought in data.agent_thoughts
+            if agent_thought.tool == "read_skill_file"
+        }
+        skill_names = {
+            str(skill.id): str(skill.display_name or skill.original_name or "")
+            for skill in ChatServiceSkill.query.filter(
+                ChatServiceSkill.chat_service_id == data.chat_service_id,
+                ChatServiceSkill.id.in_(skill_ids),
+            ).all()
+        } if skill_ids else {}
+
         return {
             "id": data.id,
             "conversation_id": data.conversation_id,
@@ -272,6 +289,23 @@ class GetDebugConversationMessagesWithPageResp(Schema):
                 "observation": agent_thought.observation,
                 "tool": agent_thought.tool,
                 "tool_input": agent_thought.tool_input,
+                "skill_usage": (
+                    {
+                        "status": (
+                            "error"
+                            if str(agent_thought.observation or "").lstrip().lower().startswith(("error", "错误", "skill 文件"))
+                            else ("used" if str(agent_thought.observation or "").strip() else "empty")
+                        ),
+                        "skill_id": str((agent_thought.tool_input or {}).get("skill_id") or ""),
+                        "skill_name": str(
+                            (agent_thought.tool_input or {}).get("skill_name")
+                            or skill_names.get(str((agent_thought.tool_input or {}).get("skill_id") or ""), "")
+                        ),
+                        "path": str((agent_thought.tool_input or {}).get("path") or "SKILL.md"),
+                    }
+                    if agent_thought.tool == "read_skill_file"
+                    else {}
+                ),
                 "latency": agent_thought.latency,
                 "created_at": datetime_to_timestamp(agent_thought.created_at),
             } for agent_thought in data.agent_thoughts],

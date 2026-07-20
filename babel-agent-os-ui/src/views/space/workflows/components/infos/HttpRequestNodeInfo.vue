@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { getReferencedVariables } from '@/utils/helper'
-import { Message, type ValidatedError } from '@arco-design/web-vue'
+import { type ValidatedError } from '@arco-design/web-vue'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
+import VariableBatchEditor from '@/components/VariableBatchEditor.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -33,23 +36,12 @@ const variableTypes = [
   { label: 'LIST[FLOAT]', value: 'list[float]' },
   { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
 ]
+const literalVariableTypes = variableTypes.filter((option) => option.value !== 'ref')
 
 // 2.定义输入变量引用选项
 const inputRefOptions = computed(() => {
   return getReferencedVariables(cloneDeep(nodes.value), cloneDeep(edges.value), props.node.id)
 })
-
-// 2.定义添加表单字段函数
-const addFormInputField = (meta_type: string) => {
-  if (meta_type === 'params') {
-    form.value?.paramsInputs.push({ name: '', type: 'string', content: null, ref: '', meta_type })
-  } else if (meta_type === 'headers') {
-    form.value?.headersInputs.push({ name: '', type: 'string', content: null, ref: '', meta_type })
-  } else if (meta_type === 'body') {
-    form.value?.bodyInputs.push({ name: '', type: 'string', content: null, ref: '', meta_type })
-  }
-  Message.success('新增输入字段成功')
-}
 
 // 3.定义移除表单字段函数
 const removeFormInputField = (meta_type: string, idx: number) => {
@@ -92,9 +84,9 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
           content:
             input.type === 'ref'
               ? {
-                ref_node_id: input.ref.split('/')[0] || '',
-                ref_var_name: input.ref.split('/')[1] || '',
-              }
+                  ref_node_id: input.ref.split('/')[0] || '',
+                  ref_var_name: input.ref.split('/')[1] || '',
+                }
               : input.content,
         },
         meta: {
@@ -158,8 +150,11 @@ watch(
 </script>
 
 <template>
-  <div v-if="props.visible" id="llm-node-info"
-    class="absolute top-0 right-0 bottom-0 w-[400px] border-l z-50 bg-white overflow-scroll scrollbar-w-none p-3">
+  <div
+    v-if="props.visible"
+    id="llm-node-info"
+    class="absolute top-0 right-0 bottom-0 w-[400px] border-l z-50 bg-white overflow-scroll scrollbar-w-none p-3"
+  >
     <!-- 顶部标题信息 -->
     <div class="flex items-center justify-between gap-3 mb-2">
       <!-- 左侧标题 -->
@@ -167,20 +162,31 @@ watch(
         <a-avatar :size="30" shape="square" class="bg-rose-500 rounded-lg flex-shrink-0">
           <icon-link />
         </a-avatar>
-        <a-input v-model:model-value="form.title" placeholder="请输入标题"
-          class="!bg-white text-gray-700 font-semibold px-2" />
+        <a-input
+          v-model:model-value="form.title"
+          placeholder="请输入标题"
+          class="!bg-white text-gray-700 font-semibold px-2"
+        />
       </div>
       <!-- 右侧关闭按钮 -->
-      <a-button type="text" size="mini" class="!text-gray700 flex-shrink-0"
-        @click="() => emits('update:visible', false)">
+      <a-button
+        type="text"
+        size="mini"
+        class="!text-gray700 flex-shrink-0"
+        @click="() => emits('update:visible', false)"
+      >
         <template #icon>
           <icon-close />
         </template>
       </a-button>
     </div>
     <!-- 描述信息 -->
-    <a-textarea :auto-size="{ minRows: 3, maxRows: 5 }" v-model="form.description"
-      class="rounded-lg text-gray-700 !text-xs" placeholder="输入描述..." />
+    <a-textarea
+      :auto-size="{ minRows: 3, maxRows: 5 }"
+      v-model="form.description"
+      class="rounded-lg text-gray-700 !text-xs"
+      placeholder="输入描述..."
+    />
     <!-- 分隔符 -->
     <a-divider class="my-2" />
     <!-- 表单信息 -->
@@ -192,23 +198,30 @@ watch(
           <!-- 标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">基本信息</div>
-            <a-tooltip content="配置请求的基础方法与基础URL地址">
+            <WorkflowHoverHint content="配置请求的基础方法与基础URL地址">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
         <!-- 字段信息 -->
         <div class="flex items-center gap-2">
           <div class="w-[25%] flex-shrink-0">
-            <a-select v-model="form.method" size="mini" default-value="get" :options="[
-              { label: 'GET', value: 'get' },
-              { label: 'POST', value: 'post' },
-              { label: 'PUT', value: 'put' },
-              { label: 'PATCH', value: 'patch' },
-              { label: 'DELETE', value: 'delete' },
-              { label: 'HEAD', value: 'head' },
-              { label: 'OPTIONS', value: 'options' },
-            ]" placeholder="请选择请求方法" class="px-2" />
+            <a-select
+              v-model="form.method"
+              size="mini"
+              default-value="get"
+              :options="[
+                { label: 'GET', value: 'get' },
+                { label: 'POST', value: 'post' },
+                { label: 'PUT', value: 'put' },
+                { label: 'PATCH', value: 'patch' },
+                { label: 'DELETE', value: 'delete' },
+                { label: 'HEAD', value: 'head' },
+                { label: 'OPTIONS', value: 'options' },
+              ]"
+              placeholder="请选择请求方法"
+              class="px-2"
+            />
           </div>
           <div class="w-[75%] flex-shrink-0">
             <a-input v-model="form.url" size="mini" placeholder="请填写请求URL" />
@@ -223,42 +236,37 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">HEADERS参数</div>
-            <a-tooltip content="附加到URL中headers的参数信息">
+            <WorkflowHoverHint content="附加到URL中headers的参数信息">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧新增字段按钮 -->
-          <a-button type="text" size="mini" class="!text-gray-700" @click="() => addFormInputField('headers')">
-            <template #icon>
-              <icon-plus />
-            </template>
-          </a-button>
+          <VariableBatchEditor
+            v-model:fields="form.headersInputs"
+            :type-options="literalVariableTypes"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            :field-template="{ name: '', type: 'string', content: null, ref: '', meta_type: 'headers' }"
+          />
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[20%]">参数名</div>
-          <div class="w-[25%]">类型</div>
-          <div class="w-[47%]">值</div>
-          <div class="w-[8%]"></div>
-        </div>
-        <div v-for="(input, idx) in form?.headersInputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[20%] flex-shrink-0">
-            <a-input v-model="input.name" size="mini" placeholder="请输入参数名" class="!px-2" />
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select size="mini" v-model="input.type" class="px-2" :options="variableTypes" />
-          </div>
-          <div class="w-[47%] flex-shrink-0 flex items-center gap-1">
-            <a-input-tag v-if="input.type.startsWith('list')" size="mini" v-model="input.content" :default-value="[]"
-              placeholder="请输入参数值，按回车结束" />
-            <a-input v-else-if="input.type !== 'ref'" size="mini" v-model="input.content" placeholder="请输入参数值" />
-            <a-select v-else placeholder="请选择引用变量" size="mini" tag-nowrap v-model="input.ref"
-              :options="inputRefOptions" />
-          </div>
-          <div class="w-[8%] text-right">
-            <icon-minus-circle class="text-gray-500 hover:text-gray-700 cursor-pointer flex-shrink-0"
-              @click="() => removeFormInputField('headers', idx)" />
-          </div>
+        <div
+          v-for="(input, idx) in form?.headersInputs"
+          :key="idx"
+          class="border-b border-gray-100"
+        >
+          <CompactVariableRow
+            v-model="form.headersInputs[idx]"
+            :type-options="literalVariableTypes"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            @remove="removeFormInputField('headers', idx)"
+          />
         </div>
         <!-- 空数据状态 -->
         <a-empty v-if="form?.headersInputs.length <= 0" class="my-4">该节点暂无HEADERS参数</a-empty>
@@ -271,41 +279,33 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">PARAMS参数</div>
-            <a-tooltip content="附加到URL中query中的参数信息">
+            <WorkflowHoverHint content="附加到URL中query中的参数信息">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧新增字段按钮 -->
-          <a-button type="text" size="mini" class="!text-gray-700" @click="() => addFormInputField('params')">
-            <template #icon>
-              <icon-plus />
-            </template>
-          </a-button>
+          <VariableBatchEditor
+            v-model:fields="form.paramsInputs"
+            :type-options="literalVariableTypes"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            :field-template="{ name: '', type: 'string', content: null, ref: '', meta_type: 'params' }"
+          />
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[20%]">参数名</div>
-          <div class="w-[25%]">类型</div>
-          <div class="w-[47%]">值</div>
-          <div class="w-[8%]"></div>
-        </div>
-        <!-- 循环遍历字段列表 -->
-        <div v-for="(input, idx) in form?.paramsInputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[20%] flex-shrink-0">
-            <a-input v-model="input.name" size="mini" placeholder="请输入参数名" class="!px-2" />
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select size="mini" v-model="input.type" class="px-2" :options="variableTypes" />
-          </div>
-          <div class="w-[47%] flex-shrink-0 flex items-center gap-1">
-            <a-input v-if="input.type !== 'ref'" size="mini" v-model="input.content" placeholder="请输入参数值" />
-            <a-select v-else placeholder="请选择引用变量" size="mini" tag-nowrap v-model="input.ref"
-              :options="inputRefOptions" />
-          </div>
-          <div class="w-[8%] text-right">
-            <icon-minus-circle class="text-gray-500 hover:text-gray-700 cursor-pointer flex-shrink-0"
-              @click="() => removeFormInputField('params', idx)" />
-          </div>
+        <div v-for="(input, idx) in form?.paramsInputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.paramsInputs[idx]"
+            :type-options="literalVariableTypes"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            @remove="removeFormInputField('params', idx)"
+          />
         </div>
         <!-- 空数据状态 -->
         <a-empty v-if="form?.paramsInputs.length <= 0" class="my-4">该节点暂无PARAMS参数</a-empty>
@@ -318,40 +318,33 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">BODY参数</div>
-            <a-tooltip content="附加到URL中body的参数信息">
+            <WorkflowHoverHint content="附加到URL中body的参数信息">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧新增字段按钮 -->
-          <a-button type="text" size="mini" class="!text-gray-700" @click="() => addFormInputField('body')">
-            <template #icon>
-              <icon-plus />
-            </template>
-          </a-button>
+          <VariableBatchEditor
+            v-model:fields="form.bodyInputs"
+            :type-options="literalVariableTypes"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            :field-template="{ name: '', type: 'string', content: null, ref: '', meta_type: 'body' }"
+          />
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[20%]">参数名</div>
-          <div class="w-[25%]">类型</div>
-          <div class="w-[47%]">值</div>
-          <div class="w-[8%]"></div>
-        </div>
-        <div v-for="(input, idx) in form?.bodyInputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[20%] flex-shrink-0">
-            <a-input v-model="input.name" size="mini" placeholder="请输入参数名" class="!px-2" />
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select size="mini" v-model="input.type" class="px-2" :options="variableTypes" />
-          </div>
-          <div class="w-[47%] flex-shrink-0 flex items-center gap-1">
-            <a-input v-if="input.type !== 'ref'" size="mini" v-model="input.content" placeholder="请输入参数值" />
-            <a-select v-else placeholder="请选择引用变量" size="mini" tag-nowrap v-model="input.ref"
-              :options="inputRefOptions" />
-          </div>
-          <div class="w-[8%] text-right">
-            <icon-minus-circle class="text-gray-500 hover:text-gray-700 cursor-pointer flex-shrink-0"
-              @click="() => removeFormInputField('body', idx)" />
-          </div>
+        <div v-for="(input, idx) in form?.bodyInputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.bodyInputs[idx]"
+            :type-options="literalVariableTypes"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            @remove="removeFormInputField('body', idx)"
+          />
         </div>
         <!-- 空数据状态 -->
         <a-empty v-if="form?.bodyInputs.length <= 0" class="my-4">该节点暂无BODY参数</a-empty>
@@ -373,7 +366,14 @@ watch(
       </div>
       <a-divider class="my-4" />
       <!-- 保存按钮 -->
-      <a-button :loading="props.loading" type="primary" size="small" html-type="submit" long class="rounded-lg">
+      <a-button
+        :loading="props.loading"
+        type="primary"
+        size="small"
+        html-type="submit"
+        long
+        class="rounded-lg"
+      >
         保存
       </a-button>
     </a-form>

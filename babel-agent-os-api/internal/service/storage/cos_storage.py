@@ -93,6 +93,9 @@ class CosService(StorageService):
         client.put_object(bucket, content, key)
         return self.get_file_url(key)
 
+    def delete_file(self, key: str) -> None:
+        self.get_client().delete_object(Bucket=self.get_bucket(), Key=key)
+
     @classmethod
     def get_file_url(cls, key: str) -> str:
         """根据传递的cos云端key获取图片的实际URL地址"""

@@ -4,8 +4,6 @@ name: 职业兴趣分析师
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/852eccd7-603d-4372-83b0-99ed4cd27220.png
 description: 通过分析人格、兴趣爱好、擅长技能，推荐相关职业
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

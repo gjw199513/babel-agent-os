@@ -1,0 +1,9 @@
+name: skillspector_scan
+label: GitHub·Skill安全扫描
+description: 扫描一个Agent Skill的高风险命令、网络访问和凭据模式。
+source_kind: github
+source_repo: https://github.com/NVIDIA/skillspector
+source_commit: 8f534e2951e0b7d0b8fb8e84832cd3605f95c032
+source_note_id: "1914074370779734656"
+source_code_paths: [src/skillspector/models.py, src/skillspector/graph.py, src/skillspector/mcp_server.py]
+workflow_role: node

@@ -1,0 +1,7 @@
+id: nvidia_skillspector
+label: NVIDIA SkillSpector 工具包
+project: NVIDIA/skillspector
+description: Skill 安装前安全扫描能力包。
+purpose: 扫描高风险命令、网络访问和凭据模式，给出安装前安全结论。
+service_surface: deferred_skill_guard
+tool_name: skillspector_scan

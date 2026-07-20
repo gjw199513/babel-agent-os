@@ -4,8 +4,6 @@ name: 研究生复试联系导师邮件
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/10/0d788be1-cd99-4857-b87b-e24464f3620b.png
 description: 帮助准备读研的同学创作一封专业、有礼貌且有针对性的邮件来联系潜在的导师。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

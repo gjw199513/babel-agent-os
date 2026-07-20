@@ -1,0 +1,7 @@
+id: firecrawl_firecrawl
+label: Firecrawl 网页提取工具包
+project: firecrawl/firecrawl
+description: 网页内容提取能力包。
+purpose: 将一个网页 URL 提取为 Markdown 或清洗后的文本。
+service_surface: workflow_tool
+tool_name: firecrawl_extract

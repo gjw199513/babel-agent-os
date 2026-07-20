@@ -6,15 +6,19 @@ from typing import cast
 from flask import Flask
 from flask_weaviate import FlaskWeaviate
 from injector import Injector, Module
-from langchain_core.documents import Document
-from langchain_core.embeddings import Embeddings
-
+from internal.core.rag.entities import KnowledgeNode
 from internal.service.embeddings_service import EmbeddingsService
 from internal.service.vector_database import QdrantVectorDatabase
 from internal.service.vector_database_service import VectorDatabaseService
 
 
-class FakeEmbeddings(Embeddings):
+class FakeEmbeddings:
+    def get_text_embedding(self, text: str) -> list[float]:
+        return self._embed(text)
+
+    def get_query_embedding(self, text: str) -> list[float]:
+        return self._embed(text)
+
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         return [self._embed(text) for text in texts]
 
@@ -32,7 +36,7 @@ class FakeEmbeddings(Embeddings):
 
 class FakeEmbeddingsService:
     embeddings = FakeEmbeddings()
-    cache_backed_embeddings = embeddings
+    llama_embeddings = embeddings
 
 
 def _service() -> VectorDatabaseService:
@@ -55,10 +59,11 @@ def test_qdrant_local_persists_search_and_delete(tmp_path):
     with app.app_context():
         service = _service()
         assert isinstance(service.database, QdrantVectorDatabase)
-        service.vector_store.add_documents(
+        service.add_nodes(
             [
-                Document(
-                    page_content="alpha local vector payload",
+                KnowledgeNode(
+                    node_id=str(node_id),
+                    text="alpha local vector payload",
                     metadata={
                         "account_id": str(uuid.uuid4()),
                         "dataset_id": str(dataset_id),
@@ -69,8 +74,7 @@ def test_qdrant_local_persists_search_and_delete(tmp_path):
                         "segment_enabled": True,
                     },
                 )
-            ],
-            ids=[str(node_id)],
+            ]
         )
         service.close()
 
@@ -107,3 +111,39 @@ def test_qdrant_local_injector_reuses_service_and_client(tmp_path):
         assert isinstance(other_database, QdrantVectorDatabase)
         assert database.client is other_database.client
         first.close()
+
+
+def test_qdrant_local_metadata_update_changes_retrieval_visibility(tmp_path):
+    app = Flask(__name__)
+    app.config["BABEL_AGENT_OS_VECTOR_PROVIDER"] = "qdrant"
+    app.config["BABEL_AGENT_OS_QDRANT_PATH"] = str(tmp_path / "qdrant")
+
+    dataset_id = uuid.uuid4()
+    node_id = uuid.uuid4()
+    account_id = uuid.uuid4()
+
+    with app.app_context():
+        service = _service()
+        service.add_nodes(
+            [
+                KnowledgeNode(
+                    node_id=str(node_id),
+                    text="toggleable vector payload",
+                    metadata={
+                        "account_id": str(account_id),
+                        "dataset_id": str(dataset_id),
+                        "document_id": str(uuid.uuid4()),
+                        "segment_id": str(uuid.uuid4()),
+                        "node_id": str(node_id),
+                        "document_enabled": True,
+                        "segment_enabled": True,
+                    },
+                )
+            ]
+        )
+        assert service.semantic_search("toggleable", [dataset_id], k=1)
+        service.update_segment_enabled(node_id, False)
+        assert service.semantic_search("toggleable", [dataset_id], k=1) == []
+        service.update_segment_enabled(node_id, True)
+        assert service.semantic_search("toggleable", [dataset_id], k=1)
+        service.close()

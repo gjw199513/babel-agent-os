@@ -4,8 +4,6 @@ name: 论文结论撰写
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/09/66436eef-7040-4933-b362-dabae8f57c6a.png
 description: 帮助大学生改进学术论文的结论部分，使用专业术语来增强结论的说服力。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

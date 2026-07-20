@@ -15,6 +15,7 @@ import threading
 import time
 import traceback
 import uuid
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
@@ -22,7 +23,7 @@ from typing import Annotated, Any, Callable, Generator, TypedDict, cast
 from uuid import UUID
 
 import yaml
-from flask import current_app, request
+from flask import current_app
 from injector import inject
 from jinja2 import Template
 from langgraph.graph import END, START, StateGraph
@@ -56,18 +57,22 @@ from internal.core.workflow.nodes import (
     LoopContainerNodeData,
     LoopStartNodeData,
     LoopEndNodeData,
-    HumanInLoopNodeData,
     VariableAggregatorNodeData,
     DocumentExtractorNodeData,
     FieldExtractorNodeData,
     ImageComposerNodeData,
 )
-from internal.entity.workflow_entity import WorkflowStatus, DEFAULT_WORKFLOW_CONFIG, WorkflowResultStatus
+from internal.entity.workflow_entity import (
+    WorkflowStatus,
+    DEFAULT_WORKFLOW_CONFIG,
+    WorkflowResultStatus,
+    build_default_workflow_draft_graph,
+    needs_default_workflow_draft_graph,
+)
 from internal.exception import ValidateErrorException, NotFoundException, ForbiddenException, FailException
 from internal.lib.helper import convert_model_to_dict, sanitize_string_for_json
 from internal.model import (
     Account,
-    ChatService,
     Workflow,
     MultiAgentOrchestration,
     MultiAgentChatServiceReference,
@@ -81,6 +86,7 @@ from internal.model import (
     WorkflowRunTraceEvent,
     WorkflowRunTraceUsage,
     McpTool,
+    Tool,
     UserRuntimeConfig,
     UploadFile,
 )
@@ -94,6 +100,10 @@ from .prompt_service import PromptService
 
 MULTI_AGENT_STREAM_HEARTBEAT_SECONDS = 10.0
 MULTI_AGENT_STREAM_SILENCE_TIMEOUT_SECONDS = 600.0
+
+
+class WorkflowRunCancelled(Exception):
+    """用户主动中断工作流执行。"""
 
 
 def json_dumps_safe(obj, **kwargs):
@@ -162,6 +172,7 @@ class WorkflowService(BaseService):
         workflow = self.create(Workflow, **{
             **req.data,
             **DEFAULT_WORKFLOW_CONFIG,
+            "draft_graph": build_default_workflow_draft_graph(),
             "account_id": account.id,
             "is_debug_passed": False,
             "status": WorkflowStatus.DRAFT,
@@ -1289,11 +1300,23 @@ class WorkflowService(BaseService):
         # 1.根据传递的id获取工作流并校验权限
         workflow = self.get_workflow(workflow_id, account)
 
-        # 2.校验传递的草稿图配置，因为有可能边有可能还未建立，所以需要校验关联的数据
-        validate_draft_graph = self._validate_graph(workflow_id, draft_graph, account)
+        # 2.Vue Flow 在父子节点拖动、重测量时可能短暂提交缺少容器节点的快照。
+        # 子节点仍指向该容器，说明这不是一次完整删除；先从上一次草稿（或已发布图）
+        # 恢复容器和它的外层连线，再进入常规校验，避免损坏草稿覆盖正确数据。
+        next_graph = deepcopy(draft_graph)
+        self._restore_missing_container_hierarchy(
+            next_graph,
+            workflow.draft_graph or {},
+            workflow.graph or {},
+        )
 
-        # 3.更新工作流草稿图配置；仅布局位置变化不影响运行逻辑，因此保留调试通过状态
+        # 3.校验传递的草稿图配置，因为有可能边有可能还未建立，所以需要校验关联的数据
+        validate_draft_graph = self._validate_graph(workflow_id, next_graph, account)
+        self._assert_required_boundary_nodes(validate_draft_graph)
+
+        # 4.更新工作流草稿图配置；仅布局位置变化不影响运行逻辑，因此保留调试通过状态
         previous_graph = workflow.draft_graph or {"nodes": [], "edges": []}
+        self._preserve_container_child_ownership(previous_graph, validate_draft_graph)
         is_debug_sensitive_changed = self._is_debug_sensitive_graph_changed(
             previous_graph,
             validate_draft_graph,
@@ -1313,6 +1336,135 @@ class WorkflowService(BaseService):
             )
 
         return workflow
+
+    @staticmethod
+    def _restore_missing_container_hierarchy(
+            target_graph: dict[str, Any],
+            *fallback_graphs: dict[str, Any],
+    ) -> set[str]:
+        """Restore omitted loop/iteration owners that still have referenced children.
+
+        A container is considered omitted rather than deleted only when at least one
+        submitted child still references its id. The owner and its persisted outer
+        edges are copied from the newest available fallback graph. Complete deletes,
+        where the owner and all of its children disappear together, remain untouched.
+        """
+        container_types = {NodeType.LOOP_CONTAINER, NodeType.ITERATION_CONTAINER}
+        target_nodes = target_graph.setdefault("nodes", [])
+        target_edges = target_graph.setdefault("edges", [])
+        if not isinstance(target_nodes, list) or not isinstance(target_edges, list):
+            return set()
+
+        target_node_ids = {
+            str(node.get("id"))
+            for node in target_nodes
+            if isinstance(node, dict) and node.get("id")
+        }
+        fallback_nodes: dict[str, dict[str, Any]] = {}
+        fallback_parent_by_child_id: dict[str, str] = {}
+        fallback_edges: list[dict[str, Any]] = []
+        for graph in fallback_graphs:
+            if not isinstance(graph, dict):
+                continue
+            for node in graph.get("nodes", []):
+                if not isinstance(node, dict) or not node.get("id"):
+                    continue
+                node_id = str(node["id"])
+                if node_id not in fallback_nodes and node.get("node_type") in container_types:
+                    fallback_nodes[node_id] = node
+                if node_id not in fallback_parent_by_child_id and node.get("parent_id"):
+                    fallback_parent_by_child_id[node_id] = str(node["parent_id"])
+            fallback_edges.extend(
+                edge for edge in graph.get("edges", []) if isinstance(edge, dict)
+            )
+
+        referenced_parent_ids = {
+            str(node.get("parent_id"))
+            for node in target_nodes
+            if isinstance(node, dict) and node.get("parent_id")
+        }
+        # 同一个瞬时快照也可能同时漏掉 body/owner，并把 child.parent_id 清空。
+        # 只对仍存在的同一子节点采用上一版归属，完整删除父子节点不会命中。
+        referenced_parent_ids.update(
+            fallback_parent_by_child_id[str(node["id"])]
+            for node in target_nodes
+            if isinstance(node, dict)
+            and node.get("id")
+            and not node.get("parent_id")
+            and str(node["id"]) in fallback_parent_by_child_id
+        )
+        missing_parent_ids = referenced_parent_ids - target_node_ids
+        if not missing_parent_ids:
+            return set()
+
+        restored_ids = set(missing_parent_ids & fallback_nodes.keys())
+        if not restored_ids:
+            return set()
+
+        target_nodes.extend(deepcopy(fallback_nodes[node_id]) for node_id in restored_ids)
+        target_node_ids.update(restored_ids)
+
+        target_edge_ids = {
+            str(edge.get("id"))
+            for edge in target_edges
+            if isinstance(edge, dict) and edge.get("id")
+        }
+        target_edge_connections = {
+            (str(edge.get("source")), str(edge.get("source_handle_id") or ""), str(edge.get("target")))
+            for edge in target_edges
+            if isinstance(edge, dict)
+        }
+        for edge in fallback_edges:
+            source = str(edge.get("source") or "")
+            target = str(edge.get("target") or "")
+            connection = (source, str(edge.get("source_handle_id") or ""), target)
+            if (
+                    not ({source, target} & restored_ids)
+                    or source not in target_node_ids
+                    or target not in target_node_ids
+                    or (edge.get("id") and str(edge["id"]) in target_edge_ids)
+                    or connection in target_edge_connections
+            ):
+                continue
+            target_edges.append(deepcopy(edge))
+            if edge.get("id"):
+                target_edge_ids.add(str(edge["id"]))
+            target_edge_connections.add(connection)
+
+        return restored_ids
+
+    @staticmethod
+    def _preserve_container_child_ownership(
+            previous_graph: dict[str, Any],
+            next_graph: dict[str, Any],
+    ) -> None:
+        """Prevent a transient canvas update from flattening loop/iteration children.
+
+        The editor projects each persisted container into an additional local body
+        node. During Vue Flow remounts a short-lived update can omit that body and
+        therefore send an existing child with ``parent_id=None``. A child is not
+        allowed to leave a container by this transient state, so retain its prior
+        ownership when the same container still exists in the submitted graph.
+        """
+        previous_nodes = {
+            str(node.get("id")): node
+            for node in previous_graph.get("nodes", [])
+            if isinstance(node, dict) and node.get("id")
+        }
+        current_container_ids = {
+            str(node.get("id"))
+            for node in next_graph.get("nodes", [])
+            if isinstance(node, dict)
+            and node.get("id")
+            and node.get("node_type") in {NodeType.LOOP_CONTAINER, NodeType.ITERATION_CONTAINER}
+        }
+        for node in next_graph.get("nodes", []):
+            if not isinstance(node, dict) or node.get("parent_id"):
+                continue
+            previous_node = previous_nodes.get(str(node.get("id")))
+            previous_parent_id = str((previous_node or {}).get("parent_id") or "")
+            if previous_parent_id and previous_parent_id in current_container_ids:
+                node["parent_id"] = previous_parent_id
 
     def get_graph(self, workflow_id: UUID, account: Account) -> dict[str, Any]:
         """根据传递的工作流id+账号信息，获取指定工作流的已发布配置信息"""
@@ -1363,7 +1515,7 @@ class WorkflowService(BaseService):
                             "id": provider_entity.name,
                             "name": provider_entity.name,
                             "label": provider_entity.label,
-                            "icon": f"{request.scheme}://{request.host}/builtin-tools/{provider_entity.name}/icon",
+                            "icon": "",
                             "description": provider_entity.description,
                         },
                         "tool": {
@@ -1374,53 +1526,27 @@ class WorkflowService(BaseService):
                             "params": params,
                         }
                     }
-                elif node.get("tool_type") == "api_tool":
-                    # 查询数据库获取对应的工具记录，并检测是否存在
-                    tool_record = self.db.session.query(ApiTool).filter(
-                        ApiTool.provider_id == node.get("provider_id"),
-                        ApiTool.name == node.get("tool_id"),
-                        ApiTool.account_id == account.id,
-                    ).one_or_none()
-                    if not tool_record:
-                        continue
-
-                    # 组装api工具展示信息
-                    provider = tool_record.provider
-                    node["meta"] = {
-                        "type": "api_tool",
-                        "provider": {
-                            "id": str(provider.id),
-                            "name": provider.name,
-                            "label": provider.name,
-                            "icon": provider.icon,
-                            "description": provider.description,
-                        },
-                        "tool": {
-                            "id": str(tool_record.id),
-                            "name": tool_record.name,
-                            "label": tool_record.name,
-                            "description": tool_record.description,
-                            "params": {},
-                        },
-                    }
-                elif node.get("tool_type") == "mcp_tool":
-                    tool_record = self.db.session.query(McpTool).filter(
-                        McpTool.provider_id == node.get("provider_id"),
-                        McpTool.name == node.get("tool_id"),
-                        McpTool.account_id == account.id,
+                elif node.get("tool_type") == "provider_tool":
+                    tool_record = self.db.session.query(Tool).filter(
+                        Tool.id == node.get("tool_id"),
+                        Tool.provider_id == node.get("provider_id"),
+                        Tool.account_id == account.id,
+                        Tool.enabled.is_(True),
+                        Tool.status == "active",
                     ).one_or_none()
                     if not tool_record:
                         continue
 
                     provider = tool_record.provider
                     node["meta"] = {
-                        "type": "mcp_tool",
+                        "type": "provider_tool",
                         "provider": {
                             "id": str(provider.id),
                             "name": provider.name,
                             "label": provider.name,
                             "icon": "",
                             "description": provider.description,
+                            "source_type": provider.source_type,
                         },
                         "tool": {
                             "id": str(tool_record.id),
@@ -1432,7 +1558,7 @@ class WorkflowService(BaseService):
                     }
                 else:
                     node["meta"] = {
-                        "type": "api_tool",
+                        "type": "provider_tool",
                         "provider": {
                             "id": "",
                             "name": "",
@@ -1511,11 +1637,34 @@ class WorkflowService(BaseService):
         # 1.根据传递的id获取工作流并校验权限
         workflow = self.get_workflow(workflow_id, account)
 
-        # 2.提取草稿图结构信息并校验(不更新校验后的数据到数据库)
-        draft_graph = workflow.draft_graph
+        # 2.补齐历史空草稿。开始/结束是工作流的必备边界，空画布会让用户
+        # 误以为已有编排丢失；只处理完全没有节点的记录，不触碰已有节点。
+        draft_graph = deepcopy(workflow.draft_graph)
+        restored_container_ids: set[str] = set()
+        if needs_default_workflow_draft_graph(draft_graph):
+            draft_graph = build_default_workflow_draft_graph()
+            self.update(workflow, **{
+                "draft_graph": draft_graph,
+                "is_debug_passed": False,
+            })
+        else:
+            # 修复已经被历史瞬时快照破坏的草稿：发布图仍保留相同容器 id 时，
+            # 按子节点 parent_id 恢复容器与外层连线，并将修复结果写回草稿。
+            restored_container_ids = self._restore_missing_container_hierarchy(
+                draft_graph,
+                workflow.graph or {},
+            )
+            if restored_container_ids:
+                logging.warning(
+                    "[get_draft_graph] Restored missing container nodes for workflow %s: %s",
+                    workflow_id,
+                    sorted(restored_container_ids),
+                )
         logging.info(f"[get_draft_graph] Raw draft_graph from DB for workflow {workflow_id}: {draft_graph}")
         validate_draft_graph = self._validate_graph(workflow_id, draft_graph, account)
         logging.info(f"[get_draft_graph] Validated draft_graph for workflow {workflow_id}: {validate_draft_graph}")
+        if restored_container_ids:
+            self.update(workflow, **{"draft_graph": validate_draft_graph})
 
         # 3.循环遍历节点信息，为工具节点/知识库节点附加元数据
         for node in validate_draft_graph["nodes"]:
@@ -1550,7 +1699,7 @@ class WorkflowService(BaseService):
                             "id": provider_entity.name,
                             "name": provider_entity.name,
                             "label": provider_entity.label,
-                            "icon": f"{request.scheme}://{request.host}/builtin-tools/{provider_entity.name}/icon",
+                            "icon": "",
                             "description": provider_entity.description,
                         },
                         "tool": {
@@ -1561,53 +1710,27 @@ class WorkflowService(BaseService):
                             "params": params,
                         }
                     }
-                elif node.get("tool_type") == "api_tool":
-                    # 9.查询数据库获取对应的工具记录，并检测是否存在
-                    tool_record = self.db.session.query(ApiTool).filter(
-                        ApiTool.provider_id == node.get("provider_id"),
-                        ApiTool.name == node.get("tool_id"),
-                        ApiTool.account_id == account.id,
-                    ).one_or_none()
-                    if not tool_record:
-                        continue
-
-                    # 10.组装api工具展示信息
-                    provider = tool_record.provider
-                    node["meta"] = {
-                        "type": "api_tool",
-                        "provider": {
-                            "id": str(provider.id),
-                            "name": provider.name,
-                            "label": provider.name,
-                            "icon": provider.icon,
-                            "description": provider.description,
-                        },
-                        "tool": {
-                            "id": str(tool_record.id),
-                            "name": tool_record.name,
-                            "label": tool_record.name,
-                            "description": tool_record.description,
-                            "params": {},
-                        },
-                    }
-                elif node.get("tool_type") == "mcp_tool":
-                    tool_record = self.db.session.query(McpTool).filter(
-                        McpTool.provider_id == node.get("provider_id"),
-                        McpTool.name == node.get("tool_id"),
-                        McpTool.account_id == account.id,
+                elif node.get("tool_type") == "provider_tool":
+                    tool_record = self.db.session.query(Tool).filter(
+                        Tool.id == node.get("tool_id"),
+                        Tool.provider_id == node.get("provider_id"),
+                        Tool.account_id == account.id,
+                        Tool.enabled.is_(True),
+                        Tool.status == "active",
                     ).one_or_none()
                     if not tool_record:
                         continue
 
                     provider = tool_record.provider
                     node["meta"] = {
-                        "type": "mcp_tool",
+                        "type": "provider_tool",
                         "provider": {
                             "id": str(provider.id),
                             "name": provider.name,
                             "label": provider.name,
                             "icon": "",
                             "description": provider.description,
+                            "source_type": provider.source_type,
                         },
                         "tool": {
                             "id": str(tool_record.id),
@@ -1619,7 +1742,7 @@ class WorkflowService(BaseService):
                     }
                 else:
                     node["meta"] = {
-                        "type": "api_tool",
+                        "type": "provider_tool",
                         "provider": {
                             "id": "",
                             "name": "",
@@ -1736,10 +1859,31 @@ class WorkflowService(BaseService):
                 run_scope="workflow",
             )
 
-            # 4.调用stream服务获取工具信息
             start_at = time.perf_counter()
+
+            def raise_if_cancelled() -> None:
+                if self._is_workflow_run_cancelled(workflow_result.id):
+                    raise WorkflowRunCancelled()
+
+            def cancelled_event() -> str:
+                return f"event: workflow\ndata: {json_dumps_safe({
+                    'event': 'workflow_cancelled',
+                    'run_trace_id': str(run_trace.id),
+                    'message': '工作流已中断',
+                })}\n\n"
+
+            # 先把本次运行的 trace id 发给前端，确保运行刚开始还没有节点结果时
+            # 也可以点击中断按钮并取消服务端执行。
+            yield f"event: workflow\ndata: {json_dumps_safe({
+                'event': 'run_started',
+                'run_trace_id': str(run_trace.id),
+                'workflow_result_id': str(workflow_result.id),
+            })}\n\n"
+
             try:
+                raise_if_cancelled()
                 for chunk in workflow_tool.stream(inputs):
+                    raise_if_cancelled()
                     # 5.chunk的格式为:{"node_name": WorkflowState}，所以需要取出节点响应结构的第1个key
                     first_key = next(iter(chunk))
 
@@ -1752,6 +1896,7 @@ class WorkflowService(BaseService):
 
                     # 6.2 处理node_results数组，可能包含多个结果
                     for node_result in chunk_state["node_results"]:
+                        raise_if_cancelled()
                         if node_result.status == NodeStatus.FAILED and not node_result.error:
                             node_result.error = f"工作流节点[{node_result.node_data.title}]运行失败"
                         node_result_dict = cast(dict[str, Any], convert_model_to_dict(node_result))
@@ -1780,34 +1925,12 @@ class WorkflowService(BaseService):
                             "run_trace_id": str(run_trace.id),
                             **node_result_dict,
                         }
-                        if node_result.status == NodeStatus.WAITING:
-                            data["human_pending"] = (
-                                node_result_dict.get("outputs", {}).get("request", {})
-                            )
-                            data["run_status"] = WorkflowResultStatus.WAITING.value
                         yield f"event: workflow\ndata: {json_dumps_safe(data)}\n\n"
 
                         if node_result.status == NodeStatus.FAILED:
                             error = node_result.error or f"工作流节点[{node_result.node_data.title}]运行失败"
                             raise FailException(error)
-                        if node_result.status == NodeStatus.WAITING:
-                            pending = node_result_dict.get("outputs", {}).get("request", {})
-                            self.update(workflow_result, **{
-                                "status": WorkflowResultStatus.WAITING,
-                                "state": {
-                                    "node_results": node_results,
-                                    "human_pending": pending,
-                                },
-                                "latency": (time.perf_counter() - start_at),
-                            })
-                            self._finish_workflow_run_trace(
-                                run_trace,
-                                status=WorkflowResultStatus.WAITING,
-                                node_results=node_results,
-                                total_latency=(time.perf_counter() - start_at),
-                            )
-                            return
-
+                raise_if_cancelled()
                 # 8.流式输出完毕后，将结果存储到数据库中
                 self.update(workflow_result, **{
                     "status": WorkflowResultStatus.SUCCEEDED,
@@ -1821,7 +1944,25 @@ class WorkflowService(BaseService):
                     total_latency=(time.perf_counter() - start_at),
                 )
                 update_workflow_debug_status(True)
+            except WorkflowRunCancelled:
+                self._finish_cancelled_workflow_run(
+                    workflow_result,
+                    run_trace,
+                    node_results,
+                    start_at,
+                )
+                yield cancelled_event()
+                return
             except Exception as e:
+                if self._is_workflow_run_cancelled(workflow_result.id):
+                    self._finish_cancelled_workflow_run(
+                        workflow_result,
+                        run_trace,
+                        node_results,
+                        start_at,
+                    )
+                    yield cancelled_event()
+                    return
                 logging.exception("执行工作流发生错误, 错误信息: %(error)s", {"error": e})
                 # 确保结果中不包含空字符
                 self.update(workflow_result, **{
@@ -1840,66 +1981,6 @@ class WorkflowService(BaseService):
                 raise
 
         return handle_stream()
-
-    def resolve_workflow_human_decision(
-        self,
-        workflow_id: UUID,
-        trace_id: UUID,
-        data: dict[str, Any],
-        account: Account,
-    ) -> Generator:
-        """Resume a waiting debug run after an explicit approve/cancel decision."""
-        self.get_workflow(workflow_id, account)
-        trace = (
-            self.db.session.query(WorkflowRunTrace)
-            .filter(
-                WorkflowRunTrace.id == trace_id,
-                WorkflowRunTrace.workflow_id == workflow_id,
-                WorkflowRunTrace.account_id == account.id,
-            )
-            .one_or_none()
-        )
-        if trace is None:
-            raise NotFoundException("工作流运行轨迹不存在")
-        if trace.status != WorkflowResultStatus.WAITING.value:
-            raise ValidateErrorException("当前运行不在等待人工确认状态")
-        approved = data.get("approved")
-        if not isinstance(approved, bool):
-            raise ValidateErrorException("approved 必须是布尔值")
-
-        events = (
-            self.db.session.query(WorkflowRunTraceEvent)
-            .filter(
-                WorkflowRunTraceEvent.trace_id == trace.id,
-                WorkflowRunTraceEvent.node_type == NodeType.HUMAN_IN_LOOP.value,
-                WorkflowRunTraceEvent.status == NodeStatus.WAITING.value,
-            )
-            .order_by(desc(WorkflowRunTraceEvent.position))
-            .all()
-        )
-        pending_event = events[0] if events else None
-        pending_node_id = str(pending_event.node_id) if pending_event else ""
-        node_id = str(data.get("node_id") or pending_node_id)
-        if not pending_node_id or node_id != pending_node_id:
-            raise ValidateErrorException("人工确认节点与等待中的运行不匹配")
-
-        inputs = dict(trace.inputs or {})
-        decisions = dict(inputs.get("__human_decisions") or {})
-        decisions[node_id] = {"approved": approved}
-        inputs["__human_decisions"] = decisions
-        self.update(trace, **{
-            "status": "resumed",
-            "summary": "已提交人工确认，创建恢复运行",
-            "trace_metadata": {
-                **dict(trace.trace_metadata or {}),
-                "human_decision": {
-                    "node_id": node_id,
-                    "approved": approved,
-                    "resolved_at": datetime.now().isoformat(),
-                },
-            },
-        })
-        return self.debug_workflow(workflow_id, inputs, account)
 
     def debug_workflow_node(
             self,
@@ -2242,6 +2323,7 @@ class WorkflowService(BaseService):
         node_data["language_model_config"] = new_model_config
         node_data["model_config"] = new_model_config
         validated_graph = self._validate_graph(workflow_id, next_graph, account)
+        self._assert_required_boundary_nodes(validated_graph)
         self.update(workflow, **{
             "draft_graph": validated_graph,
             "is_debug_passed": False,
@@ -2315,6 +2397,78 @@ class WorkflowService(BaseService):
             ],
             "usage_summary": self._summarize_trace_usages(usages),
         }
+
+    def cancel_workflow_run(
+            self,
+            workflow_id: UUID,
+            trace_id: UUID,
+            account: Account,
+    ) -> dict[str, Any]:
+        """标记一次工作流运行已被用户中断。"""
+        self.get_workflow(workflow_id, account)
+        trace = self.db.session.query(WorkflowRunTrace).filter(
+            WorkflowRunTrace.id == trace_id,
+            WorkflowRunTrace.workflow_id == workflow_id,
+            WorkflowRunTrace.account_id == account.id,
+        ).one_or_none()
+        if not trace:
+            raise NotFoundException("工作流运行监控记录不存在")
+
+        status_value = trace.status.value if isinstance(trace.status, Enum) else str(trace.status)
+        if status_value == WorkflowResultStatus.RUNNING.value:
+            now = datetime.now()
+            total_latency = max(0.0, (now - trace.started_at).total_seconds()) if trace.started_at else 0.0
+            workflow_result = self.db.session.query(WorkflowResult).filter(
+                WorkflowResult.id == trace.workflow_result_id,
+                WorkflowResult.workflow_id == workflow_id,
+                WorkflowResult.account_id == account.id,
+            ).one_or_none()
+            if workflow_result:
+                result_status = workflow_result.status.value if isinstance(workflow_result.status, Enum) else str(workflow_result.status)
+                if result_status == WorkflowResultStatus.RUNNING.value:
+                    self.update(workflow_result, **{
+                        "status": WorkflowResultStatus.CANCELLED.value,
+                        "latency": total_latency,
+                    })
+            self.update(trace, **{
+                "status": WorkflowResultStatus.CANCELLED.value,
+                "summary": "工作流已中断",
+                "error": "用户主动中断工作流",
+                "total_latency": total_latency,
+                "finished_at": now,
+            })
+
+        return self._dump_workflow_run_trace(trace)
+
+    def _is_workflow_run_cancelled(self, workflow_result_id: UUID) -> bool:
+        """从数据库读取取消状态，支持取消请求与流式执行跨请求协作。"""
+        status = self.db.session.query(WorkflowResult.status).filter(
+            WorkflowResult.id == workflow_result_id,
+        ).scalar()
+        status_value = status.value if isinstance(status, Enum) else str(status or "")
+        return status_value == WorkflowResultStatus.CANCELLED.value
+
+    def _finish_cancelled_workflow_run(
+            self,
+            workflow_result: WorkflowResult,
+            trace: WorkflowRunTrace,
+            node_results: list[dict[str, Any]],
+            start_at: float,
+    ) -> None:
+        """保存中断后的部分结果，并结束运行轨迹。"""
+        total_latency = time.perf_counter() - start_at
+        self.update(workflow_result, **{
+            "status": WorkflowResultStatus.CANCELLED.value,
+            "state": node_results,
+            "latency": total_latency,
+        })
+        self._finish_workflow_run_trace(
+            trace,
+            status=WorkflowResultStatus.CANCELLED.value,
+            node_results=node_results,
+            total_latency=total_latency,
+            error="用户主动中断工作流",
+        )
 
     def _create_workflow_run_trace(
             self,
@@ -2459,11 +2613,11 @@ class WorkflowService(BaseService):
     ) -> str:
         status_value = status.value if isinstance(status, Enum) else str(status)
         node_count = len(node_results)
+        if status_value == WorkflowResultStatus.CANCELLED.value:
+            return f"工作流已中断，共运行 {node_count} 个节点，耗时 {total_latency:.2f}s"
         if status_value == WorkflowResultStatus.FAILED.value:
             suffix = f"，错误：{error}" if error else ""
             return f"工作流执行失败，共运行 {node_count} 个节点，耗时 {total_latency:.2f}s{suffix}"
-        if status_value == WorkflowResultStatus.WAITING.value:
-            return f"工作流等待人工确认，已运行 {node_count} 个节点，耗时 {total_latency:.2f}s"
         if slowest_node:
             return (
                 f"工作流执行完成，共运行 {node_count} 个节点，耗时 {total_latency:.2f}s；"
@@ -2888,6 +3042,7 @@ class WorkflowService(BaseService):
         target_version = self.get_graph_version(workflow_id, version_id, account)
         previous_graph = workflow.draft_graph or {"nodes": [], "edges": []}
         validated_graph = self._validate_graph(workflow_id, target_version.graph or {}, account)
+        self._assert_required_boundary_nodes(validated_graph)
         self.update(workflow, **{
             "draft_graph": validated_graph,
             "is_debug_passed": False,
@@ -2908,6 +3063,7 @@ class WorkflowService(BaseService):
         current_graph = self._validate_graph(workflow_id, workflow.draft_graph or {}, account)
         proposed_graph = self._apply_patch_to_graph(current_graph, patch)
         validated_graph = self._validate_graph(workflow_id, proposed_graph, account)
+        self._assert_required_boundary_nodes(validated_graph)
         diff = self.diff_graphs(current_graph, validated_graph)
         return {
             "intent": str(payload.get("intent", "") or ""),
@@ -3157,6 +3313,7 @@ class WorkflowService(BaseService):
 
         # 3.使用WorkflowConfig二次校验，如果校验失败则不发布
         try:
+            self._assert_required_boundary_nodes(workflow.draft_graph)
             WorkflowConfig(
                 account_id=account.id,
                 name=workflow.tool_call_name,
@@ -3208,6 +3365,21 @@ class WorkflowService(BaseService):
 
         return workflow
 
+    @staticmethod
+    def _assert_required_boundary_nodes(graph: dict[str, Any]) -> None:
+        """确保可保存、发布或导入的工作流始终包含唯一的系统边界。"""
+        nodes = graph.get("nodes", []) if isinstance(graph, dict) else []
+        start_count = sum(
+            1 for node in nodes
+            if isinstance(node, dict) and node.get("node_type") == NodeType.START
+        )
+        end_count = sum(
+            1 for node in nodes
+            if isinstance(node, dict) and node.get("node_type") == NodeType.END
+        )
+        if start_count != 1 or end_count != 1:
+            raise ValidateErrorException("工作流必须保留且只能保留一个开始节点和一个结束节点")
+
     def _validate_graph(self, workflow_id: UUID, graph: dict[str, Any], account: Account) -> dict[str, Any]:
         """校验传递的graph信息，涵盖nodes和edges对应的数据，该函数使用相对宽松的校验方式，并且因为是草稿，不需要校验节点与边的关系"""
         # 1.提取nodes和edges数据
@@ -3240,7 +3412,6 @@ class WorkflowService(BaseService):
             NodeType.LOOP_CONTAINER: LoopContainerNodeData,
             NodeType.LOOP_START: LoopStartNodeData,
             NodeType.LOOP_END: LoopEndNodeData,
-            NodeType.HUMAN_IN_LOOP: HumanInLoopNodeData,
             # 新增变量聚合器节点
             NodeType.VARIABLE_AGGREGATOR: VariableAggregatorNodeData,
             # 新增文档提取器节点
@@ -3323,34 +3494,27 @@ class WorkflowService(BaseService):
                     NodeType.QUESTION_CLASSIFIER,
                     NodeType.PARAMETER_EXTRACTOR,
                 }:
+                    # LLM 节点支持复用 Prompt；分类器和参数提取器虽然同样
+                    # 绑定语言模型，但它们的实体没有 prompt_reference/prompt
+                    # 字段。校验草稿时不能因为复用了 LLM 分支而把这两类节点丢掉。
+                    prompt_reference_value = getattr(node_data, "prompt_reference", {})
                     prompt_reference, referenced_prompt = self.prompt_service.normalize_reference(
-                        node_data.prompt_reference,
+                        prompt_reference_value,
                         account,
                     )
-                    node_data.prompt_reference = prompt_reference
-                    if prompt_reference.get("enabled"):
+                    if hasattr(node_data, "prompt_reference"):
+                        node_data.prompt_reference = prompt_reference
+                    if prompt_reference.get("enabled") and hasattr(node_data, "prompt"):
                         node_data.prompt = referenced_prompt
 
-                    runtime_config_id = (
-                        node_data.language_model_config.get("runtime_config_id")
-                        or node_data.language_model_config.get("config_id")
+                    node_data.language_model_config = self.language_model_service.resolve_model_config_for_account(
+                        node_data.language_model_config,
+                        cast(UUID, account.id),
                     )
-                    if runtime_config_id:
-                        try:
-                            runtime_config_uuid = UUID(str(runtime_config_id))
-                        except Exception:
-                            raise ValidateErrorException("用户模型配置 ID 格式错误")
-                        runtime_config = self.db.session.query(UserRuntimeConfig).filter(
-                            UserRuntimeConfig.id == runtime_config_uuid,
-                            UserRuntimeConfig.account_id == account.id,
-                            UserRuntimeConfig.config_type == "chat_model",
-                        ).one_or_none()
-                        if not runtime_config:
-                            raise ValidateErrorException("用户模型配置不存在或无权限")
-                        node_data.language_model_config["runtime_config_id"] = str(runtime_config.id)
-                        node_data.language_model_config["account_id"] = str(account.id)
                 # 13.将数据添加到node_data_dict中
                 node_data_dict[node_data.id] = node_data
+            except (ValidateErrorException, NotFoundException):
+                raise
             except Exception:
                 logging.error("校验工作流节点数据出错", exc_info=True)
                 continue
@@ -5323,7 +5487,9 @@ class WorkflowService(BaseService):
             "name": workflow.name,  # 使用工作流显示名称
             "tool_call_name": workflow.tool_call_name,  # 添加工具调用名称
             "description": workflow.description,
-            "nodes": graph_data.get("nodes", []),
+            # 节点中的模型身份属于当前账号运行时配置，不随 YAML 导出。
+            # 导入时会按目标账号的聊天模型配置重新绑定。
+            "nodes": self._strip_exported_model_configs(graph_data.get("nodes", [])),
             "edges": graph_data.get("edges", [])
         }
 
@@ -5331,6 +5497,28 @@ class WorkflowService(BaseService):
         yaml_content = yaml.dump(workflow_config, allow_unicode=True, sort_keys=False)
 
         return yaml_content
+
+    def _strip_exported_model_configs(self, value: Any) -> Any:
+        """移除工作流 YAML 中不可移植的模型身份，只保留可复用参数。"""
+        if isinstance(value, list):
+            return [self._strip_exported_model_configs(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+
+        result = {
+            key: self._strip_exported_model_configs(item)
+            for key, item in value.items()
+        }
+        node_type = str(result.get("node_type") or "")
+        if node_type in {"llm", "question_classifier", "parameter_extractor"}:
+            config_key = "language_model_config" if "language_model_config" in result else "model_config"
+            source_config = result.get(config_key)
+            result[config_key] = {
+                "parameters": source_config.get("parameters", {})
+                if isinstance(source_config, dict)
+                else {},
+            }
+        return result
 
     def import_workflow_from_yaml(self, yaml_content: str, account: Account) -> Workflow:
         """从YAML文件导入工作流
@@ -5371,8 +5559,11 @@ class WorkflowService(BaseService):
                 "edges": edges
             }
 
+            graph_data = self._bind_imported_model_configs(graph_data, cast(UUID, account.id))
+
             # 4.1 校验导入的工作流图结构
             validated_graph = self._validate_graph(None, graph_data, account)
+            self._assert_required_boundary_nodes(validated_graph)
 
             # 5.创建工作流
             workflow = self.create(Workflow, **{
@@ -5390,3 +5581,29 @@ class WorkflowService(BaseService):
         except Exception as e:
             logging.exception("导入工作流失败: %(error)s", {"error": e})
             raise ValidateErrorException(f"导入工作流失败: {str(e)}")
+
+    def _bind_imported_model_configs(self, value: Any, account_id: UUID) -> Any:
+        """将导入工作流中的模型配置绑定到目标账号当前模型。"""
+        if isinstance(value, list):
+            return [self._bind_imported_model_configs(item, account_id) for item in value]
+        if not isinstance(value, dict):
+            return value
+
+        result = {
+            key: self._bind_imported_model_configs(item, account_id)
+            for key, item in value.items()
+        }
+        node_type = str(result.get("node_type") or "")
+        if node_type in {"llm", "question_classifier", "parameter_extractor"}:
+            config_key = "language_model_config" if "language_model_config" in result else "model_config"
+            source_config = result.get(config_key)
+            portable_model_config = {
+                "parameters": source_config.get("parameters", {})
+                if isinstance(source_config, dict)
+                else {},
+            }
+            result[config_key] = self.language_model_service.resolve_model_config_for_account(
+                portable_model_config,
+                account_id,
+            )
+        return result

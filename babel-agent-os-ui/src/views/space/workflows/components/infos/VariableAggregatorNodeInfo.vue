@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { getReferencedVariables } from '@/utils/helper'
 import { Message, type ValidatedError } from '@arco-design/web-vue'
 import IconMerge from '@/components/icons/IconMerge.vue'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
+import VariableBatchEditor from '@/components/VariableBatchEditor.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -27,28 +30,6 @@ const inputRefOptions = computed(() => {
   return getReferencedVariables(cloneDeep(nodes.value), cloneDeep(edges.value), props.node.id)
 })
 
-// 3.定义添加表单字段函数（自动使用引用类型）
-const addFormInputField = () => {
-  // 为非分组模式自动生成输入名称（在处理时会被忽略，但前端展示需要）
-  if (!form.value.enable_grouping) {
-    const inputCount = form.value?.inputs?.length || 0;
-    form.value?.inputs.push({
-      name: `input_${inputCount + 1}`,
-      type: 'ref',
-      content: null,
-      ref: ''
-    })
-  } else {
-    form.value?.inputs.push({
-      name: '',
-      type: 'ref',
-      content: null,
-      ref: ''
-    })
-  }
-  Message.success('新增输入字段成功')
-}
-
 // 4.定义移除表单字段函数
 const removeFormInputField = (idx: number) => {
   form.value?.inputs?.splice(idx, 1)
@@ -60,14 +41,14 @@ const addGroup = () => {
   if (!form.value.groups) {
     form.value.groups = []
   }
-  const groupCount = form.value.groups.length;
+  const groupCount = form.value.groups.length
   form.value.groups.push({
     name: `聚合组 ${groupCount + 1}`,
     inputs: [],
     output: {
       name: `output_${groupCount + 1}`,
-      type: 'string'
-    }
+      type: 'string',
+    },
   })
   Message.success('新增聚合分组成功')
 }
@@ -76,17 +57,6 @@ const addGroup = () => {
 const removeGroup = (idx: number) => {
   form.value?.groups?.splice(idx, 1)
   Message.success('删除聚合分组成功')
-}
-
-// 5.3.添加分组输入字段（仅使用引用类型）
-const addGroupInputField = (groupIdx: number) => {
-  form.value?.groups[groupIdx].inputs.push({
-    name: '',
-    type: 'ref',
-    content: null,
-    ref: ''
-  })
-  Message.success('新增分组输入字段成功')
 }
 
 // 5.4.移除分组输入字段
@@ -118,13 +88,13 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
       name: input.name,
       description: '',
       required: true,
-      type: 'string',  // 对于聚合器节点，统一使用string类型
+      type: 'string', // 对于聚合器节点，统一使用string类型
       value: {
-        type: 'ref',  // 只使用引用类型
+        type: 'ref', // 只使用引用类型
         content: {
           ref_node_id: input.ref.split('/', 2)[0] || '',
           ref_var_name: input.ref.split('/', 2)[1] || '',
-        }
+        },
       },
       meta: {},
     }
@@ -139,13 +109,13 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
           name: input.name,
           description: '',
           required: true,
-          type: 'string',  // 统一使用string类型
+          type: 'string', // 统一使用string类型
           value: {
-            type: 'ref',  // 只使用引用类型
+            type: 'ref', // 只使用引用类型
             content: {
               ref_node_id: input.ref.split('/', 2)[0] || '',
               ref_var_name: input.ref.split('/', 2)[1] || '',
-            }
+            },
           },
           meta: {},
         }
@@ -266,7 +236,7 @@ watch(
         output: {
           name: group.output?.name || `output_${groupIndex + 1}`,
           type: 'string',
-        }
+        },
       }
     })
 
@@ -289,8 +259,11 @@ watch(
 </script>
 
 <template>
-  <div v-if="props.visible" id="variable-aggregator-node-info"
-    class="absolute top-0 right-0 bottom-0 w-[400px] border-l z-50 bg-white overflow-scroll scrollbar-w-none p-3">
+  <div
+    v-if="props.visible"
+    id="variable-aggregator-node-info"
+    class="absolute top-0 right-0 bottom-0 w-[400px] border-l z-50 bg-white overflow-scroll scrollbar-w-none p-3"
+  >
     <!-- 顶部标题信息 -->
     <div class="flex items-center justify-between gap-3 mb-2">
       <!-- 左侧标题 -->
@@ -298,20 +271,31 @@ watch(
         <a-avatar :size="30" shape="square" class="bg-emerald-400 rounded-lg flex-shrink-0">
           <IconMerge />
         </a-avatar>
-        <a-input v-model:model-value="form.title" placeholder="请输入标题"
-          class="!bg-white text-gray-700 font-semibold px-2" />
+        <a-input
+          v-model:model-value="form.title"
+          placeholder="请输入标题"
+          class="!bg-white text-gray-700 font-semibold px-2"
+        />
       </div>
       <!-- 右侧关闭按钮 -->
-      <a-button type="text" size="mini" class="!text-gray700 flex-shrink-0"
-        @click="() => emits('update:visible', false)">
+      <a-button
+        type="text"
+        size="mini"
+        class="!text-gray700 flex-shrink-0"
+        @click="() => emits('update:visible', false)"
+      >
         <template #icon>
           <icon-close />
         </template>
       </a-button>
     </div>
     <!-- 描述信息 -->
-    <a-textarea :auto-size="{ minRows: 3, maxRows: 5 }" v-model="form.description"
-      class="rounded-lg text-gray-700 !text-xs" placeholder="输入描述..." />
+    <a-textarea
+      :auto-size="{ minRows: 3, maxRows: 5 }"
+      v-model="form.description"
+      class="rounded-lg text-gray-700 !text-xs"
+      placeholder="输入描述..."
+    />
     <!-- 分隔符 -->
     <a-divider class="my-2" />
 
@@ -322,9 +306,9 @@ watch(
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">启用聚合分组</div>
-            <a-tooltip content="开启后可设置多组变量聚合，各组内要求同一种数据类型">
+            <WorkflowHoverHint content="开启后可设置多组变量聚合，各组内要求同一种数据类型">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <a-switch v-model="form.enable_grouping" @change="toggleGrouping" />
         </div>
@@ -335,9 +319,9 @@ watch(
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">聚合分组</div>
-            <a-tooltip content="添加多个聚合分组，每组内聚合同类型变量">
+            <WorkflowHoverHint content="添加多个聚合分组，每组内聚合同类型变量">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <a-button type="text" size="mini" class="!text-gray-700" @click="addGroup">
             <template #icon>
@@ -347,14 +331,29 @@ watch(
         </div>
 
         <!-- 分组列表 -->
-        <div v-for="(group, groupIdx) in form.groups" :key="groupIdx" class="border rounded-lg p-3 mt-2">
+        <div
+          v-for="(group, groupIdx) in form.groups"
+          :key="groupIdx"
+          class="border rounded-lg p-3 mt-2"
+        >
           <!-- 分组标题和操作 -->
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
               <a-input v-model="group.name" size="mini" placeholder="分组名称" />
-              <a-input v-model="group.output.name" size="mini" placeholder="输出名称" class="max-w-24" :max-length="20" />
+              <a-input
+                v-model="group.output.name"
+                size="mini"
+                placeholder="输出名称"
+                class="max-w-24"
+                :max-length="20"
+              />
             </div>
-            <a-button type="text" size="mini" class="!text-red-500" @click="() => removeGroup(groupIdx)">
+            <a-button
+              type="text"
+              size="mini"
+              class="!text-red-500"
+              @click="() => removeGroup(groupIdx)"
+            >
               <template #icon>
                 <icon-delete />
               </template>
@@ -364,11 +363,16 @@ watch(
           <!-- 分组内输入字段 -->
           <div class="flex items-center justify-between mb-2">
             <div class="text-xs text-gray-700">分组输入变量</div>
-            <a-button type="text" size="mini" class="!text-gray-700" @click="() => addGroupInputField(groupIdx)">
-              <template #icon>
-                <icon-plus />
-              </template>
-            </a-button>
+            <VariableBatchEditor
+              v-model:fields="group.inputs"
+              variant="reference-only"
+              :reference-options="inputRefOptions"
+              mode-field="type"
+              type-field="type"
+              ref-field="ref"
+              :field-template="{ name: '', type: 'ref', ref: '' }"
+              add-label="添加输入"
+            />
           </div>
 
           <!-- 分组内字段标题 -->
@@ -379,17 +383,21 @@ watch(
           </div>
 
           <!-- 分组内字段列表 -->
-          <div v-for="(input, inputIdx) in group.inputs" :key="inputIdx" class="flex items-center gap-1 mb-2">
-            <div class="w-[40%] flex-shrink-0">
-              <a-input v-model="input.name" size="mini" placeholder="请输入引用名称" class="!px-2" />
-            </div>
-            <div class="w-[52%] flex-shrink-0">
-              <a-select placeholder="请选择引用变量" size="mini" tag-nowrap v-model="input.ref" :options="inputRefOptions" />
-            </div>
-            <div class="w-[8%] text-right">
-              <icon-minus-circle class="text-gray-500 hover:text-gray-700 cursor-pointer flex-shrink-0"
-                @click="() => removeGroupInputField(groupIdx, inputIdx)" />
-            </div>
+          <div
+            v-for="(input, inputIdx) in group.inputs"
+            :key="inputIdx"
+            class="border-b border-gray-100"
+          >
+            <CompactVariableRow
+              v-model="group.inputs[inputIdx]"
+              :reference-options="inputRefOptions"
+              mode-field="type"
+              type-field="type"
+              ref-field="ref"
+              :show-type="false"
+              :show-mode="false"
+              @remove="removeGroupInputField(groupIdx, inputIdx)"
+            />
           </div>
           <a-empty v-if="group.inputs.length <= 0" class="my-2">该分组暂无输入数据</a-empty>
         </div>
@@ -406,16 +414,20 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输入参数</div>
-            <a-tooltip content="添加需要聚合的变量，聚合器会选择第一个非空的变量作为输出">
+            <WorkflowHoverHint content="添加需要聚合的变量，聚合器会选择第一个非空的变量作为输出">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧新增字段按钮 -->
-          <a-button type="text" size="mini" class="!text-gray-700" @click="() => addFormInputField()">
-            <template #icon>
-              <icon-plus />
-            </template>
-          </a-button>
+          <VariableBatchEditor
+            v-model:fields="form.inputs"
+            variant="reference-only"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            ref-field="ref"
+            :field-template="{ name: '', type: 'ref', ref: '' }"
+          />
         </div>
 
         <!-- 字段标题 -->
@@ -425,14 +437,18 @@ watch(
         </div>
 
         <!-- 循环遍历字段列表 -->
-        <div v-for="(input, idx) in form?.inputs" :key="idx" class="flex items-center gap-1 mb-2">
-          <div class="w-[92%] flex-shrink-0">
-            <a-select placeholder="请选择引用变量" size="mini" tag-nowrap v-model="input.ref" :options="inputRefOptions" />
-          </div>
-          <div class="w-[8%] text-right">
-            <icon-minus-circle class="text-gray-500 hover:text-gray-700 cursor-pointer flex-shrink-0"
-              @click="() => removeFormInputField(idx)" />
-          </div>
+        <div v-for="(input, idx) in form?.inputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.inputs[idx]"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            ref-field="ref"
+            :show-type="false"
+            :show-mode="false"
+            :editable-name="false"
+            @remove="removeFormInputField(idx)"
+          />
         </div>
 
         <!-- 空数据状态 -->
@@ -455,7 +471,9 @@ watch(
           <div v-for="(group, idx) in form.groups" :key="idx" class="flex flex-col gap-2 mb-2">
             <div class="flex items-center gap-2">
               <div class="text-gray-700">{{ group.output.name }}</div>
-              <div class="text-gray-500 bg-gray-200 px-1 py-0.5 rounded">{{ group.output.type }}</div>
+              <div class="text-gray-500 bg-gray-200 px-1 py-0.5 rounded">
+                {{ group.output.type }}
+              </div>
               <div class="text-xs text-gray-400">(来自 {{ group.name }})</div>
             </div>
           </div>
@@ -476,7 +494,14 @@ watch(
 
       <!-- 提交按钮 -->
       <a-divider class="my-4" />
-      <a-button :loading="props.loading" type="primary" size="small" html-type="submit" long class="rounded-lg">
+      <a-button
+        :loading="props.loading"
+        type="primary"
+        size="small"
+        html-type="submit"
+        long
+        class="rounded-lg"
+      >
         保存
       </a-button>
     </a-form>

@@ -17,8 +17,8 @@ from hashlib import sha3_256
 from typing import Any
 from uuid import UUID
 
-from langchain_core.documents import Document
 from pydantic import BaseModel
+from pydantic.networks import AnyUrl
 
 
 def dynamic_import(module_name: str, symbol_name: str) -> Any:
@@ -53,7 +53,7 @@ def datetime_to_timestamp(dt: datetime) -> int:
     return int(dt.timestamp())
 
 
-def combine_documents(documents: list[Document]) -> str:
+def combine_documents(documents: list[Any]) -> str:
     """将对应的文档列表使用换行符进行合并"""
     return "\n\n".join([document.page_content for document in documents])
 
@@ -88,6 +88,12 @@ def convert_model_to_dict(obj: Any, *args, **kwargs):
     # 4.如果是 Enum 类型，转换为其值
     elif isinstance(obj, Enum):
         return obj.value
+
+    # Pydantic 2 keeps HttpUrl/AnyUrl as a dedicated URL object instead of a
+    # plain string. Convert it before persisting or returning a graph so Flask
+    # and JSONB can serialize HTTP request node URLs consistently.
+    elif isinstance(obj, AnyUrl):
+        return str(obj)
 
     # 5.如果是列表类型，递归处理列表中的每个元素
     elif isinstance(obj, list):

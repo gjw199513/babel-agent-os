@@ -1,5 +1,16 @@
 <template>
   <div :class="[$style.formField, animationClass]" :data-field-name="input.name">
+    <!-- Object/List[Object] 使用预先定义的属性结构填写；JSON 保留自由 JSON 编辑 -->
+    <div v-if="isSchemaObjectInput">
+      <label :class="$style.formLabel" class="block mb-1 font-medium">
+        {{ config.label }}
+        <span v-if="config.required" class="text-red-500">*</span>
+      </label>
+      <StructuredValueEditor :field="input" v-model="inputValue" />
+      <div v-if="error" class="mt-1">
+        <span class="text-xs text-red-500">{{ error }}</span>
+      </div>
+    </div>
     <!-- 文本输入框 -->
     <div v-if="['text', 'email', 'phone', 'url', 'password', 'regex'].includes(config.componentType)">
       <label :class="$style.formLabel" class="block mb-1 font-medium">
@@ -15,7 +26,7 @@
         $style.formInput,
         inputStyleClass,
         { 'border-red-500 bg-red-50': error },
-      ]" size="medium" :type="htmlInputType" :placeholder="config.placeholder" :style="{ width: widthStyle }" />
+      ]" size="medium" type="text" :placeholder="config.placeholder" :style="{ width: widthStyle }" />
       <div v-if="textValidationHint" class="mt-1 text-xs text-gray-500">
         {{ textValidationHint }}
       </div>
@@ -253,6 +264,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { FileUpload, FileUploadGrid } from '@/components/ui/file-upload'
+import StructuredValueEditor from '@/components/StructuredValueEditor.vue'
 import { Message } from '@arco-design/web-vue'
 import type { InputField as InputFieldType, InputConfig } from '../../types/FormPreviewTypes'
 
@@ -284,6 +296,8 @@ const inputValue = computed({
 const selectedCodeLanguage = computed({
   get: () => props.config.codeLanguage || 'python',
   set: (value) => {
+    // 该配置对象来自结构化服务的响应式配置树，需要保留现有的即时配置行为。
+    // eslint-disable-next-line vue/no-mutating-props
     props.config.codeLanguage = value || 'text'
   }
 })
@@ -307,13 +321,6 @@ const isMultiSelectField = computed(() => {
   return props.config.componentType === 'multiselect' || props.input.type.toLowerCase().includes('list')
 })
 
-const htmlInputType = computed(() => {
-  if (props.config.componentType === 'email') return 'email'
-  if (props.config.componentType === 'phone') return 'tel'
-  if (props.config.componentType === 'url') return 'url'
-  return 'text'
-})
-
 const textValidationHint = computed(() => {
   if (props.config.componentType === 'email') return '请输入邮箱地址'
   if (props.config.componentType === 'phone') return '请输入手机号或电话号'
@@ -330,6 +337,11 @@ const structuredTextHint = computed(() => {
   if (type === 'object') return 'Object 需要填写符合字段结构的 JSON 对象'
   if (type === 'json') return 'JSON 可填写对象、数组、字符串、数字、布尔值等合法 JSON'
   return ''
+})
+
+const isSchemaObjectInput = computed(() => {
+  const type = props.input.type.toLowerCase()
+  return type === 'object' || type === 'list[object]'
 })
 
 const defaultCodeLanguages = [
@@ -486,7 +498,7 @@ const formatBooleanTag = (value: any): string => {
 }
 
 // 输入标签验证
-const validateInputTagOnEnter = (event: KeyboardEvent) => {
+const validateInputTagOnEnter = (_value: string, event: KeyboardEvent) => {
   if (isBooleanList(props.input.type)) return true
 
   const target = event.target as HTMLInputElement | null

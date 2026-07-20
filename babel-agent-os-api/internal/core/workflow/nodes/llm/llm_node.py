@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# pyright: reportIncompatibleVariableOverride=false, reportIncompatibleMethodOverride=false, reportReturnType=false
 # -*- coding: utf-8 -*-
 """
 @Time    : 2024/12/14 12:12
@@ -7,6 +8,7 @@
 """
 import time
 from typing import Optional
+from uuid import UUID
 
 from jinja2 import Template
 from langchain_core.runnables import RunnableConfig
@@ -28,6 +30,7 @@ from .llm_entity import LLMNodeData
 class LLMNode(BaseNode):
     """大语言模型节点"""
     node_data: LLMNodeData
+    account_id: UUID | None = None
 
     def invoke(self, state: WorkflowState, config: Optional[RunnableConfig] = None) -> WorkflowState:
         """大语言模型节点调用工具，根据输入字段+预设prompt生成对应内容后输出"""
@@ -61,7 +64,13 @@ class LLMNode(BaseNode):
         from internal.service import LanguageModelService
 
         language_model_service = injector.get(LanguageModelService)
-        llm = language_model_service.load_language_model(self.node_data.language_model_config)
+        model_config = self.node_data.language_model_config
+        if self.account_id:
+            model_config = language_model_service.resolve_model_config_for_account(
+                model_config,
+                self.account_id,
+            )
+        llm = language_model_service.load_language_model(model_config)
 
         # 5.使用stream来代替invoke，避免接口长时间未响应超时
         content = ""

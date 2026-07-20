@@ -2,8 +2,12 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import moment from 'moment'
-import { apiPrefix } from '@/config'
 import { useGetBuiltinTools, useGetCategories } from '@/hooks/use-builtin-tool'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
+import WorkbenchAssetCard from '@/components/workbench/WorkbenchAssetCard.vue'
+import WorkbenchListToolbar from '@/components/workbench/WorkbenchListToolbar.vue'
+import WorkbenchListHeader from '@/components/workbench/WorkbenchListHeader.vue'
+import WorkbenchListCategoryChips from '@/components/workbench/WorkbenchListCategoryChips.vue'
 
 // 1.定义页面所需数据
 const { t } = useI18n()
@@ -12,12 +16,46 @@ const { loading: getBuiltinToolsLoading, builtin_tools, loadBuiltinTools } = use
 const category = ref<string>('all')
 const search_word = ref<string>('')
 const showIdx = ref<number>(-1)
+const packageBuiltinTools = computed(() => {
+  return builtin_tools.value.flatMap((provider: any) => {
+    const packages = new Map<string, any>()
+    provider.tools.forEach((tool: any) => {
+      const packageId = tool.package_id || ''
+      if (!packageId) {
+        packages.set(`${provider.name}:legacy`, { ...provider, tools: [tool] })
+        return
+      }
+      const key = `${provider.name}:${packageId}`
+      const current = packages.get(key)
+      packages.set(key, {
+        ...provider,
+        ...(!current
+          ? {
+              name: key,
+              provider_name: provider.name,
+              label: tool.package_label || tool.label,
+              description: tool.package_description || tool.package_purpose || provider.description,
+              package_purpose: tool.package_purpose || '',
+            }
+          : {}),
+        tools: [...(current?.tools || []), tool],
+      })
+    })
+    return Array.from(packages.values())
+  })
+})
 const filterBuiltinTools = computed(() => {
-  return builtin_tools.value.filter((item: any) => {
+  return packageBuiltinTools.value.filter((item: any) => {
     // 分别检索分类信息+搜索词，只有同时符合的时候才返回数据
     const matchCategory = category.value === 'all' || item.category === category.value
+    const keyword = search_word.value.toLowerCase().trim()
     const matchSearchWord =
-      search_word.value === '' || item.label.toLowerCase().includes(search_word.value)
+      keyword === '' ||
+      item.label.toLowerCase().includes(keyword) ||
+      item.description.toLowerCase().includes(keyword) ||
+      item.tools.some((tool: any) =>
+        `${tool.label || ''} ${tool.description || ''}`.toLowerCase().includes(keyword),
+      )
 
     return matchCategory && matchSearchWord
   })
@@ -33,89 +71,54 @@ onMounted(() => {
 <template>
   <a-spin
     :loading="getBuiltinToolsLoading"
-    class="store-page-scroll block h-full min-h-0 w-full overflow-y-auto"
+    class="workbench-list-content scrollbar-w-none"
   >
-    <div class="flex min-h-full flex-col p-6">
-      <!-- 顶层标题 -->
-      <div class="flex items-center justify-between mb-6">
-        <!-- 左侧标题 -->
-        <div class="flex items-center gap-2">
-          <a-avatar :size="32" class="bg-blue-700">
-            <icon-common :size="18" />
-          </a-avatar>
-          <div class="text-lg font-medium text-gray-900">{{ t('store.toolStore') }}</div>
-        </div>
+    <div class="workbench-list-layout">
+      <div class="workbench-list-layout__header">
+        <WorkbenchListHeader :title="t('store.toolStore')" :eyebrow="t('nav.square')" icon="icon-common" />
       </div>
-      <!-- 插件分类+搜索框 -->
-      <div class="flex items-center justify-between mb-6">
-        <!-- 左侧分类 -->
-        <div class="flex items-center gap-2">
-          <a-button
-            :type="category === 'all' ? 'secondary' : 'text'"
-            class="rounded-lg !text-gray-700 px-3"
-            @click="category = 'all'"
-            >{{ t('common.all') }}
-          </a-button>
-          <a-button
-            v-for="item in categories"
-            :key="item.category"
-            :type="category === item.category ? 'secondary' : 'text'"
-            class="rounded-lg !text-gray-700 px-3"
-            @click="category = item.category"
-          >
-            {{ item.name }}
-          </a-button>
-        </div>
-        <!-- 右侧搜索 -->
-        <a-input-search
-          v-model="search_word"
-          :placeholder="t('store.searchTool')"
-          class="w-[240px] bg-white rounded-lg border-gray-300"
-          @press-enter="(event: KeyboardEvent) => (search_word = (event.target as HTMLInputElement).value)"
-        />
-      </div>
-      <!-- 底部插件列表 -->
-      <a-row :gutter="[20, 20]" class="flex-1">
+      <div class="workbench-list-layout__content">
+        <WorkbenchListToolbar
+          asset-type="store-tool"
+          :assets="[]"
+          :search-value="search_word"
+          :search-placeholder="t('store.searchTool')"
+          @update:search-value="search_word = $event"
+        >
+          <template #categories>
+            <WorkbenchListCategoryChips
+              :items="categories.map((item) => ({ id: item.category, name: item.name }))"
+              :model-value="category"
+              @update:model-value="category = $event"
+            />
+          </template>
+        </WorkbenchListToolbar>
+        <a-row class="workbench-list-grid" :gutter="[20, 20]">
         <!-- 有数据的UI状态 -->
         <a-col v-for="(builtinTool, idx) in filterBuiltinTools" :key="builtinTool.name" :span="6">
-          <a-card hoverable class="cursor-pointer rounded-lg" @click="showIdx = idx">
-            <!-- 顶部提供商名称 -->
-            <div class="flex items-center gap-3 mb-3">
-              <!-- 左侧图标 -->
-              <a-avatar
-                :size="40"
-                shape="square"
-                :style="{ backgroundColor: builtinTool.background }"
-              >
-                <img
-                  :src="`${apiPrefix}/builtin-tools/${builtinTool.name}/icon`"
-                  :alt="builtinTool.name"
-                />
-              </a-avatar>
-              <!-- 右侧工具信息 -->
-              <div class="flex flex-col">
-                <div class="text-base text-gray-900 font-bold">{{ builtinTool.label }}</div>
-                <div class="text-xs text-gray-500 line-clamp-1">
-                  {{ t('store.provider') }} {{ builtinTool.name }} · {{ builtinTool.tools.length }}
-                  {{ t('space.tools') }}
-                </div>
+          <WorkbenchAssetCard
+            :name="builtinTool.label || builtinTool.name"
+            :description="builtinTool.description"
+            :meta="`${t('store.provider')} ${builtinTool.name} · ${builtinTool.tools.length} ${t('space.tools')}`"
+            open-mode="drawer"
+            @open="showIdx = idx"
+          >
+            <template #description>
+              <span>{{ builtinTool.description || '暂无描述' }}</span>
+              <span v-if="builtinTool.package_purpose" class="mt-1 block truncate text-xs text-blue-700" :title="builtinTool.package_purpose">
+                用途：{{ builtinTool.package_purpose }}
+              </span>
+            </template>
+            <template #footer>
+              <div class="flex min-w-0 items-center gap-1.5">
+                <a-avatar :size="18" class="bg-blue-700"><icon-user /></a-avatar>
+                <span class="truncate">
+                  {{ t('common.productName') }} · {{ t('store.publishedAt') }}
+                  {{ moment(builtinTool.created_at * 1000).format('MM-DD HH:mm') }}
+                </span>
               </div>
-            </div>
-            <!-- 提供商的描述信息 -->
-            <div class="leading-[18px] text-gray-500 h-[72px] line-clamp-4 mb-2">
-              {{ builtinTool.description }}
-            </div>
-            <!-- 提供商的发布信息 -->
-            <div class="flex items-center gap-1.5">
-              <a-avatar :size="18" class="bg-blue-700">
-                <icon-user />
-              </a-avatar>
-              <div class="text-xs text-gray-400">
-                {{ t('common.productName') }} · {{ t('store.publishedAt') }}
-                {{ moment(builtinTool.created_at * 1000).format('MM-DD HH:mm') }}
-              </div>
-            </div>
-          </a-card>
+            </template>
+          </WorkbenchAssetCard>
         </a-col>
         <!-- 没数据的UI状态 -->
         <a-col v-if="filterBuiltinTools.length === 0" :span="24">
@@ -124,7 +127,8 @@ onMounted(() => {
             class="h-[400px] flex flex-col items-center justify-center"
           />
         </a-col>
-      </a-row>
+        </a-row>
+      </div>
       <!-- 卡片抽屉 -->
       <a-drawer
         :visible="showIdx != -1"
@@ -139,16 +143,10 @@ onMounted(() => {
           <!-- 顶部提供商名称 -->
           <div class="flex items-center gap-3 mb-3">
             <!-- 左侧图标 -->
-            <a-avatar
-              :size="40"
-              shape="square"
-              :style="{ backgroundColor: filterBuiltinTools[showIdx].background }"
-            >
-              <img
-                :src="`${apiPrefix}/builtin-tools/${filterBuiltinTools[showIdx].name}/icon`"
-                :alt="filterBuiltinTools[showIdx].name"
-              />
-            </a-avatar>
+            <WorkbenchAssetVisual
+              :name="filterBuiltinTools[showIdx].label || filterBuiltinTools[showIdx].name"
+              :size="48"
+            />
             <!-- 右侧工具信息 -->
             <div class="flex flex-col">
               <div class="text-base text-gray-900 font-bold">
@@ -163,6 +161,9 @@ onMounted(() => {
           <!-- 提供商的描述信息 -->
           <div class="leading-[18px] text-gray-500 mb-2">
             {{ filterBuiltinTools[showIdx].description }}
+          </div>
+          <div v-if="filterBuiltinTools[showIdx].package_purpose" class="text-xs text-blue-700 mb-2">
+            用途：{{ filterBuiltinTools[showIdx].package_purpose }}
           </div>
           <!-- 分隔符 -->
           <hr class="my-4" />

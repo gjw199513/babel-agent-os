@@ -41,8 +41,6 @@ class NodeType(str, Enum):
     ITERATION_CONTAINER = "iteration_container"
     ITERATION_START = "iteration_start"
     ITERATION_END = "iteration_end"
-    # 人在回路：在执行具有副作用的后续节点前等待明确确认
-    HUMAN_IN_LOOP = "human_in_loop"
     # 新增变量聚合节点
     VARIABLE_AGGREGATOR = "variable_aggregator"
     # 新增文档提取器节点
@@ -76,7 +74,6 @@ class NodeStatus(str, Enum):
     RUNNING = "running"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
-    WAITING = "waiting"
 
 
 class NodeResult(BaseModel):

@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
 import moment from 'moment'
 import { useRoute } from 'vue-router'
-import { onMounted, ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { Message } from '@arco-design/web-vue'
 import { useGetStructuredService } from '@/hooks/use-structured-service'
 
@@ -11,7 +12,7 @@ const { loading, assistant, fetchStructuredService } = useGetStructuredService()
 const structuredServiceId = computed(() => String(route.params?.structured_service_id || ''))
 
 // 处理导出结构化服务YAML
-const handleExportStructuredServiceYaml = async (structured_service_id: string) => {
+const handleExportStructuredServiceYaml = async () => {
   try {
     // 使用下载函数，此处需要实现
     Message.info('导出结构化服务YAML功能待实现')
@@ -22,13 +23,15 @@ const handleExportStructuredServiceYaml = async (structured_service_id: string) 
 }
 
 // 改进onMounted，添加更多日志和判断
-onMounted(async () => {
-  if (!structuredServiceId.value || structuredServiceId.value === 'undefined') {
+const loadCurrentService = async (id: string) => {
+  if (!id || id === 'undefined') {
     return
   }
 
-  await fetchStructuredService(structuredServiceId.value)
-})
+  await fetchStructuredService(id)
+}
+
+watch(structuredServiceId, loadCurrentService, { immediate: true })
 </script>
 
 <template>
@@ -38,20 +41,10 @@ onMounted(async () => {
     <div class="h-[77px] flex-shrink-0 bg-gray-50 p-4 flex items-center justify-between relative border-b">
       <!-- 左侧结构化服务信息 -->
       <div class="flex items-center gap-2">
-        <!-- 回退按钮 -->
-        <router-link :to="{ name: 'space-structuredServices-list' }">
-          <a-button size="mini">
-            <template #icon>
-              <icon-left />
-            </template>
-          </a-button>
-        </router-link>
         <!-- 结构化服务容器 -->
         <div class="flex items-center gap-3">
           <!-- 结构化服务图标 -->
-          <a-avatar :size="40" shape="square" class="rounded-lg" :image-url="assistant?.icon">
-            <icon-robot />
-          </a-avatar>
+          <WorkbenchAssetVisual :name="assistant?.name || '结构化服务'" :image="assistant?.icon" :size="40" />
           <!-- 结构化服务信息 -->
           <div class="flex flex-col justify-between h-[40px]">
             <a-skeleton-line v-if="loading" :widths="[100]" />
@@ -119,7 +112,7 @@ onMounted(async () => {
                 <a-doption :disabled="assistant?.status === 'draft'" class="!text-red-700">
                   取消发布
                 </a-doption>
-                <a-doption @click="() => handleExportStructuredServiceYaml(String(route.params?.structured_service_id))">
+                <a-doption @click="handleExportStructuredServiceYaml">
                   导出YAML
                 </a-doption>
               </template>
@@ -133,7 +126,9 @@ onMounted(async () => {
       <a-spin dot />
       <span class="ml-2">加载结构化服务数据中...</span>
     </div>
-    <router-view v-else :assistant="assistant || null" />
+    <router-view v-else v-slot="{ Component }">
+      <component :is="Component" :key="route.fullPath" :assistant="assistant || null" />
+    </router-view>
   </div>
 </template>
 

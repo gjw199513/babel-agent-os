@@ -140,3 +140,56 @@ export const getReferencedVariables = (
 
   return options
 }
+
+// Arco TreeSelect uses `key`/`title`, while workflow reference options keep
+// the backend-friendly `value`/`label` shape. Normalize once at the shared UI boundary.
+export const normalizeReferenceTreeOptions = (options: any[] = []): any[] => {
+  const normalize = (items: any[]): any[] =>
+    items.filter(Boolean).map((option, index) => {
+      const childrenSource = Array.isArray(option.children)
+        ? option.children
+        : Array.isArray(option.options)
+          ? option.options
+          : undefined
+      const value = option.value ?? option.key ?? `reference-${index}`
+      const next = {
+        ...option,
+        key: option.key ?? value,
+        title: option.title ?? option.label ?? String(value),
+        selectable: option.selectable ?? !option.isGroup,
+      }
+      if (childrenSource) next.children = normalize(childrenSource)
+      return next
+    })
+
+  return normalize(options)
+}
+
+const VARIABLE_TYPE_LABELS: Record<string, string> = {
+  string: 'String',
+  text: 'Text',
+  int: 'Int',
+  integer: 'Int',
+  float: 'Float',
+  number: 'Number',
+  boolean: 'Boolean',
+  bool: 'Boolean',
+  date: 'Date',
+  datetime: 'DateTime',
+  json: 'JSON',
+  object: 'Object',
+  map: 'Map',
+  file: 'File',
+}
+
+// Variable types are programming-language concepts, so their visible labels stay
+// language-neutral even when a node passes localized option labels.
+export const getVariableTypeLabel = (value: unknown, fallback?: unknown): string => {
+  const normalized = String(value ?? '')
+    .trim()
+    .toLowerCase()
+  if (normalized.startsWith('list[') && normalized.endsWith(']')) {
+    return `List · ${getVariableTypeLabel(normalized.slice(5, -1))}`
+  }
+  return VARIABLE_TYPE_LABELS[normalized] || String(fallback ?? value ?? '')
+}

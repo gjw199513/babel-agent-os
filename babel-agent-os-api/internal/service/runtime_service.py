@@ -9,8 +9,9 @@ from flask import current_app
 from injector import inject
 from sqlalchemy import desc
 
-from internal.exception import FailException, ForbiddenException
-from internal.model import Account, LocalBootstrapState, UserRuntimeConfig
+from internal.core.language_model.entities.model_entity import SUPPORTED_CHAT_MODEL_PROVIDER_STYLES
+from internal.exception import FailException, ForbiddenException, ValidateErrorException
+from internal.model import Account, Dataset, LocalBootstrapState, UserRuntimeConfig
 from internal.runtime import RuntimeProfile
 from pkg.sqlalchemy import SQLAlchemy
 from .base_service import BaseService
@@ -106,6 +107,7 @@ class RuntimeService(BaseService):
             extra: dict | None = None,
     ) -> UserRuntimeConfig:
         self.assert_local_registered_account(account)
+        self._validate_chat_model_provider_style(config_type, extra)
         return self.create(
             UserRuntimeConfig,
             account_id=account.id,
@@ -124,19 +126,37 @@ class RuntimeService(BaseService):
             **kwargs,
     ) -> UserRuntimeConfig:
         config = self.get_user_runtime_config(config_id, account)
+        previous_config_type = config.config_type
+        config_type = kwargs.get("config_type") or ""
+        extra = kwargs.get("extra") or {}
+        self._validate_chat_model_provider_style(config_type, extra)
         data = {
-            "config_type": kwargs.get("config_type") or "",
+            "config_type": config_type,
             "display_name": kwargs.get("display_name") or "",
             "url": kwargs.get("url") or "",
             "model_name": kwargs.get("model_name") or "",
-            "extra": kwargs.get("extra") or {},
+            "extra": extra,
         }
         if kwargs.get("api_key") is not None:
             api_key = kwargs.get("api_key") or ""
             if api_key != self._mask_secret(config.api_key or ""):
                 data["api_key"] = api_key
         self.update(config, **data)
+        if previous_config_type == "embedding" or data["config_type"] == "embedding":
+            self._mark_embedding_indexes_stale(account.id)
         return config
+
+    @staticmethod
+    def _validate_chat_model_provider_style(config_type: str, extra: dict | None) -> None:
+        if config_type != "chat_model":
+            return
+        provider_style = str((extra or {}).get("provider_style") or "openai").lower()
+        if provider_style not in SUPPORTED_CHAT_MODEL_PROVIDER_STYLES:
+            raise ValidateErrorException(
+                "聊天模型仅支持 OpenAI、Anthropic、Gemini 和 Ollama"
+            )
+        if (extra or {}).get("tool_call") is False:
+            raise ValidateErrorException("聊天模型必须支持原生 function calling")
 
     @classmethod
     def _mask_secret(cls, value: str) -> str:
@@ -149,7 +169,16 @@ class RuntimeService(BaseService):
     def delete_user_runtime_config(self, config_id: UUID, account: Account) -> UserRuntimeConfig:
         config = self.get_user_runtime_config(config_id, account)
         self.delete(config)
+        if config.config_type == "embedding":
+            self._mark_embedding_indexes_stale(account.id)
         return config
+
+    def _mark_embedding_indexes_stale(self, account_id: UUID) -> None:
+        """Make an embedding switch explicit instead of serving mixed vectors."""
+        self.db.session.query(Dataset).filter(
+            Dataset.account_id == account_id,
+            Dataset.embedding_fingerprint != "",
+        ).update({"embedding_reindex_required": True}, synchronize_session=False)
 
     def delete_runtime_configs_by_account_id(self, account_id: UUID) -> int:
         configs = self.db.session.query(UserRuntimeConfig).filter(

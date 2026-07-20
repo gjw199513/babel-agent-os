@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import MarkdownIt from 'markdown-it'
 import '@vue-office/docx/lib/index.css'
 import '@vue-office/excel/lib/index.css'
 import 'github-markdown-css/github-markdown-light.css'
 import { Message } from '@arco-design/web-vue'
 import { useCredentialStore } from '@/stores/credential'
+import { apiPrefix } from '@/config'
+import { normalizePreviewUrl, previewRequestUrl } from '@/utils/file-preview-url'
 
 export type PreviewFile = {
   name: string
@@ -13,7 +15,7 @@ export type PreviewFile = {
   url?: string
 }
 
-type RendererType = 'docx' | 'excel' | 'pdf' | 'pptx' | 'markdown' | 'text' | 'image' | 'video' | 'unsupported'
+type RendererType = 'docx' | 'excel' | 'pdf' | 'pptx' | 'markdown' | 'text' | 'image' | 'video' | 'audio' | 'unsupported'
 
 const props = defineProps<{
   visible: boolean
@@ -27,9 +29,10 @@ const emits = defineEmits<{
 const credentialStore = useCredentialStore()
 const VueOfficeDocx = defineAsyncComponent(() => import('@vue-office/docx'))
 const VueOfficeExcel = defineAsyncComponent(() => import('@vue-office/excel'))
-const VueOfficePdf = defineAsyncComponent(() => import('@vue-office/pdf'))
 const VueOfficePptx = defineAsyncComponent(() => import('@vue-office/pptx'))
 const textLoading = ref(false)
+const binaryLoading = ref(false)
+const previewLoadError = ref(false)
 const textContent = ref('')
 const md = new MarkdownIt({
   html: false,
@@ -40,7 +43,10 @@ const md = new MarkdownIt({
 
 const fileName = computed(() => props.file?.name || '文件预览')
 const fileType = computed(() => props.file?.type || '')
-const fileUrl = computed(() => props.file?.url || '')
+const fileUrl = computed(() => normalizePreviewUrl(props.file?.url || ''))
+const previewUrl = computed(() => previewRequestUrl(fileUrl.value, apiPrefix))
+const previewBlob = ref<Blob | null>(null)
+const previewObjectUrl = ref('')
 const fileExtension = computed(() => {
   const name = fileName.value.toLowerCase()
   const extension = name.split('.').pop()
@@ -56,6 +62,7 @@ const rendererRegistry: Record<RendererType, string[]> = {
   text: ['txt', 'csv', 'html', 'htm', 'xml', 'json'],
   image: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'],
   video: ['mp4', 'webm', 'ogg', 'mov', 'm4v'],
+  audio: ['mp3', 'wav', 'm4a', 'aac', 'flac', 'oga'],
   unsupported: [],
 }
 
@@ -87,6 +94,9 @@ const rendererType = computed<RendererType>(() => {
   if (rendererRegistry.video.includes(extension) || mimeType.startsWith('video/')) {
     return 'video'
   }
+  if (rendererRegistry.audio.includes(extension) || mimeType.startsWith('audio/')) {
+    return 'audio'
+  }
   return 'unsupported'
 })
 
@@ -98,32 +108,76 @@ const officeRequestOptions = computed(() => {
   }
   return {
     credentials: 'include',
+    withCredentials: true,
     headers,
   }
 })
 
 const renderedMarkdown = computed(() => md.render(textContent.value || ''))
 const isTextRenderer = computed(() => ['markdown', 'text'].includes(rendererType.value))
+const officeSource = computed(() => previewObjectUrl.value)
+const mediaSource = computed(() => previewObjectUrl.value)
+
+let previewLoadVersion = 0
+
+const clearPreviewBlob = () => {
+  previewBlob.value = null
+  if (previewObjectUrl.value) {
+    URL.revokeObjectURL(previewObjectUrl.value)
+    previewObjectUrl.value = ''
+  }
+}
 
 const loadTextContent = async () => {
-  if (!props.visible || !fileUrl.value || !isTextRenderer.value) {
+  const loadVersion = ++previewLoadVersion
+  clearPreviewBlob()
+  previewLoadError.value = false
+  if (!props.visible || !fileUrl.value) {
     textContent.value = ''
+    binaryLoading.value = false
     return
   }
 
   try {
-    textLoading.value = true
-    const response = await fetch(fileUrl.value, officeRequestOptions.value as RequestInit)
+    if (isTextRenderer.value) {
+      textLoading.value = true
+    } else {
+      binaryLoading.value = true
+    }
+    const response = await fetch(previewUrl.value, officeRequestOptions.value as RequestInit)
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`)
     }
-    textContent.value = await response.text()
+    if (loadVersion !== previewLoadVersion) {
+      return
+    }
+    if (isTextRenderer.value) {
+      const content = await response.text()
+      if (loadVersion !== previewLoadVersion) {
+        return
+      }
+      textContent.value = content
+      return
+    }
+
+    previewBlob.value = await response.blob()
+    if (loadVersion !== previewLoadVersion) {
+      return
+    }
+    previewObjectUrl.value = URL.createObjectURL(previewBlob.value)
   } catch (error) {
-    console.error('文件文本预览失败:', error)
+    if (loadVersion !== previewLoadVersion) {
+      return
+    }
+    console.error('文件预览失败:', error)
     textContent.value = ''
+    previewLoadError.value = true
     Message.error('文件预览加载失败')
   } finally {
-    textLoading.value = false
+    if (loadVersion === previewLoadVersion) {
+      textLoading.value = false
+      binaryLoading.value = false
+    }
   }
 }
 
@@ -132,12 +186,17 @@ const handleClose = () => {
 }
 
 watch(
-  () => [props.visible, fileUrl.value, rendererType.value],
+  () => [props.visible, previewUrl.value, rendererType.value],
   async () => {
     await loadTextContent()
   },
   { immediate: true },
 )
+
+onBeforeUnmount(() => {
+  previewLoadVersion += 1
+  clearPreviewBlob()
+})
 </script>
 
 <template>
@@ -152,18 +211,6 @@ watch(
     <div class="file-preview-shell">
       <a-empty v-if="!fileUrl" description="暂无可预览地址" />
 
-      <template v-else-if="rendererType === 'image'">
-        <div class="file-preview-image">
-          <a-image :src="fileUrl" fit="contain" class="max-h-full max-w-full" />
-        </div>
-      </template>
-
-      <template v-else-if="rendererType === 'video'">
-        <div class="file-preview-video">
-          <video :src="fileUrl" controls playsinline class="file-preview-video-player" />
-        </div>
-      </template>
-
       <template v-else-if="rendererType === 'markdown'">
         <a-spin :loading="textLoading" class="block h-full">
           <article class="markdown-body file-preview-text" v-html="renderedMarkdown"></article>
@@ -176,35 +223,63 @@ watch(
         </a-spin>
       </template>
 
+      <a-spin v-else-if="binaryLoading" :loading="true" class="file-preview-loading">
+        <div></div>
+      </a-spin>
+
+      <a-empty v-else-if="previewLoadError" description="文件预览加载失败" />
+
+      <template v-else-if="rendererType === 'image'">
+        <div class="file-preview-image">
+          <a-image :src="mediaSource" fit="contain" class="max-h-full max-w-full" />
+        </div>
+      </template>
+
+      <template v-else-if="rendererType === 'video'">
+        <div class="file-preview-video">
+          <video :src="mediaSource" controls playsinline class="file-preview-video-player" />
+        </div>
+      </template>
+
+      <template v-else-if="rendererType === 'audio'">
+        <div class="file-preview-audio">
+          <audio :src="mediaSource" controls class="w-full" />
+        </div>
+      </template>
+
       <vue-office-docx
         v-else-if="rendererType === 'docx'"
-        :src="fileUrl"
-        :request-options="officeRequestOptions"
+        :src="officeSource"
         class="file-preview-office"
       />
 
       <vue-office-excel
         v-else-if="rendererType === 'excel'"
-        :src="fileUrl"
-        :request-options="officeRequestOptions"
+        :src="officeSource"
         class="file-preview-office"
       />
 
-      <vue-office-pdf
+      <iframe
         v-else-if="rendererType === 'pdf'"
-        :src="fileUrl"
-        :request-options="officeRequestOptions"
-        class="file-preview-office"
+        :src="previewObjectUrl"
+        :title="fileName"
+        class="file-preview-browser"
       />
 
       <vue-office-pptx
         v-else-if="rendererType === 'pptx'"
-        :src="fileUrl"
-        :request-options="officeRequestOptions"
+        :src="officeSource"
         class="file-preview-office"
       />
 
-      <a-empty v-else description="当前文件类型暂不支持预览" />
+      <iframe
+        v-else-if="previewObjectUrl"
+        :src="previewObjectUrl"
+        :title="fileName"
+        class="file-preview-browser"
+      />
+
+      <a-empty v-else description="正在加载文件预览" />
     </div>
   </a-modal>
 </template>
@@ -222,8 +297,27 @@ watch(
 .file-preview-text,
 .file-preview-plain,
 .file-preview-image,
-.file-preview-video {
+.file-preview-video,
+.file-preview-browser {
   min-height: min(72vh, 760px);
+}
+
+.file-preview-browser {
+  width: 100%;
+  border: 0;
+  background: var(--app-surface);
+}
+
+.file-preview-loading {
+  display: block;
+  min-height: min(72vh, 760px);
+}
+
+.file-preview-audio {
+  display: flex;
+  align-items: center;
+  min-height: 180px;
+  padding: 24px;
 }
 
 .file-preview-text {

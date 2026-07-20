@@ -6,6 +6,8 @@
 @File    : builtin_chat_service_service.py
 """
 from dataclasses import dataclass
+from typing import cast
+from uuid import UUID
 
 from injector import inject
 
@@ -18,6 +20,8 @@ from internal.exception import NotFoundException
 from internal.model import Account, ChatService, ChatServiceConfigVersion
 from pkg.sqlalchemy import SQLAlchemy
 from .base_service import BaseService
+from .language_model_service import LanguageModelService
+from .chat_service_memory_service import ChatServiceMemoryService
 
 
 @inject
@@ -26,6 +30,8 @@ class BuiltinChatServiceService(BaseService):
     """内置对话式服务"""
     db: SQLAlchemy
     builtin_chat_service_manager: BuiltinChatServiceManager
+    language_model_service: LanguageModelService
+    chat_service_memory_service: ChatServiceMemoryService
 
     def get_categories(self) -> list[CategoryEntity]:
         """获取分类列表信息"""
@@ -42,6 +48,11 @@ class BuiltinChatServiceService(BaseService):
         if not builtin_chat_service:
             raise NotFoundException("该内置对话式服务模板不存在，请核实后重试")
 
+        model_config = self.language_model_service.resolve_model_config_for_account(
+            builtin_chat_service.language_model_config,
+            cast(UUID, account.id),
+        )
+
         # 2.创建自定提交上下文
         with self.db.auto_commit():
             # 3.创建对话式服务信息
@@ -56,7 +67,7 @@ class BuiltinChatServiceService(BaseService):
             # 4.创建草稿配置信息
             draft_chat_service_config = ChatServiceConfigVersion(
                 chat_service_id=app.id,
-                model_config=builtin_chat_service.language_model_config,
+                model_config=model_config,
                 config_type=ChatServiceConfigType.DRAFT,
                 **builtin_chat_service.model_dump(include={
                     "dialog_round", "preset_prompt", "tools", "retrieval_config", "long_term_memory",
@@ -70,4 +81,5 @@ class BuiltinChatServiceService(BaseService):
             # 5.更新对话式服务草稿配置
             app.draft_chat_service_config_id = draft_chat_service_config.id
 
+        self.chat_service_memory_service.ensure_workspace(app)
         return app

@@ -7,10 +7,9 @@
 """
 
 import json
-import os
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Generator
+from typing import Any, Generator, cast
 from uuid import UUID
 
 from flask import current_app
@@ -20,11 +19,10 @@ from langchain_core.tools import BaseTool, tool
 from sqlalchemy import desc
 from sqlalchemy.orm import joinedload
 
-from internal.core.agent.agents import AgentQueueManager, FunctionCallAgent
+from internal.core.agent.agents import AgentQueueManager, AgentRuntime
 from internal.core.agent.entities.agent_entity import AgentConfig
 from internal.core.agent.entities.queue_entity import QueueEvent, queue_event_name
 from internal.core.language_model.entities.model_entity import BaseLanguageModel
-from internal.core.memory import TokenBufferMemory
 from internal.entity.conversation_entity import InvokeFrom, MessageStatus
 from internal.model import Account, Message
 from internal.schema.assistant_agent_schema import GetAssistantAgentMessagesWithPageReq, AssistantAgentChat
@@ -48,6 +46,8 @@ class AssistantAgentService(BaseService):
 
     def chat(self, req: AssistantAgentChat, account: Account) -> Generator:
         """传递query与账号实现与辅助Agent进行会话"""
+        account_id = cast(UUID, account.id)
+
         # 1.获取辅助Agent对应的id
         assistant_agent_id = current_app.config.get("ASSISTANT_AGENT_ID")
 
@@ -66,29 +66,22 @@ class AssistantAgentService(BaseService):
             status=MessageStatus.NORMAL,
         )
 
-        # 4.使用可配置模型作为辅助Agent的LLM大脑
-        llm = self.load_assistant_agent_llm()
-
-        # 5.实例化TokenBufferMemory用于提取短期记忆
-        token_buffer_memory = TokenBufferMemory(
-            db=self.db,
-            conversation=conversation,
-            model_instance=llm,
-        )
-        history = token_buffer_memory.get_history_prompt_messages(message_limit=3)
+        # 4.使用当前账号的运行配置作为辅助Agent的LLM大脑
+        llm = self.load_assistant_agent_llm(account_id)
 
         # 6.将草稿配置中的tools转换成LangChain工具
         tools = [
             self.faiss_service.convert_faiss_to_tool(),
-            self.convert_create_chat_service_to_tool(account.id),
+            self.convert_create_chat_service_to_tool(account_id),
         ]
 
-        # 7.构建Agent智能体，使用FunctionCallAgent
-        agent = FunctionCallAgent(
+        # 7.构建 Agent 运行时
+        agent = AgentRuntime(
             llm=llm,
             agent_config=AgentConfig(
-                user_id=account.id,
+                user_id=account_id,
                 invoke_from=InvokeFrom.ASSISTANT_AGENT,
+                thread_id=str(conversation.id),
                 enable_long_term_memory=True,
                 tools=tools,
             ),
@@ -97,7 +90,6 @@ class AssistantAgentService(BaseService):
         agent_thoughts = {}
         for agent_thought in agent.stream({
             "messages": [llm.convert_to_human_message(req.query.data, req.image_urls.data)],
-            "history": history,
             "long_term_memory": conversation.summary,
         }):
             # 8.提取thought以及answer
@@ -115,7 +107,7 @@ class AssistantAgentService(BaseService):
                         agent_thoughts[event_id] = agent_thoughts[event_id].model_copy(update={
                             "thought": agent_thoughts[event_id].thought + agent_thought.thought,
                             # 消息相关数据
-                            "message": agent_thought.message,
+                            "message": agent_thought.message or agent_thoughts[event_id].message,
                             "message_token_count": agent_thought.message_token_count,
                             "message_unit_price": agent_thought.message_unit_price,
                             "message_price_unit": agent_thought.message_price_unit,
@@ -134,7 +126,7 @@ class AssistantAgentService(BaseService):
                     agent_thoughts[event_id] = agent_thought
             data = {
                 **agent_thought.model_dump(include={
-                    "event", "thought", "observation", "tool", "tool_input", "answer", "latency",
+                    "event", "thought", "observation", "tool", "tool_input", "skill_usage", "answer", "latency",
                     "total_token_count",
                 }),
                 "id": event_id,
@@ -154,33 +146,13 @@ class AssistantAgentService(BaseService):
             agent_thoughts=[agent_thought for agent_thought in agent_thoughts.values()],
         )
 
-    def load_assistant_agent_llm(self) -> BaseLanguageModel:
-        """加载辅助Agent模型，避免把首页助手绑定到单一供应商。"""
+    def load_assistant_agent_llm(self, account_id: UUID) -> BaseLanguageModel:
+        """从当前账号的运行配置加载辅助Agent模型。"""
         model_config: dict[str, Any] = {
-            "provider": os.getenv("ASSISTANT_AGENT_MODEL_PROVIDER", "openai"),
-            "model": os.getenv("ASSISTANT_AGENT_MODEL", "gpt-4o-mini"),
-            "parameters": {
-                "temperature": self._get_float_env("ASSISTANT_AGENT_TEMPERATURE", 0.8),
-                "max_tokens": self._get_int_env("ASSISTANT_AGENT_MAX_TOKENS", 1024),
-            },
+            "account_id": str(account_id),
+            "parameters": {"temperature": 0.8, "max_tokens": 1024},
         }
         return self.language_model_service.load_language_model(model_config)
-
-    @staticmethod
-    def _get_int_env(name: str, default: int) -> int:
-        """读取整数环境变量。"""
-        try:
-            return int(os.getenv(name, str(default)))
-        except (TypeError, ValueError):
-            return default
-
-    @staticmethod
-    def _get_float_env(name: str, default: float) -> float:
-        """读取浮点数环境变量。"""
-        try:
-            return float(os.getenv(name, str(default)))
-        except (TypeError, ValueError):
-            return default
 
     @classmethod
     def stop_chat(cls, task_id: UUID, account: Account) -> None:

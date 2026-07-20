@@ -15,15 +15,12 @@ from uuid import UUID
 
 from flask import current_app, Flask
 from injector import inject
-from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
 from sqlalchemy import desc
 from sqlalchemy.orm import joinedload
 
 from internal.core.agent.entities.queue_entity import AgentThought, QueueEvent
 from internal.entity.conversation_entity import (
-    SUMMARIZER_TEMPLATE,
     CONVERSATION_NAME_TEMPLATE,
     ConversationInfo,
     SUGGESTED_QUESTIONS_TEMPLATE,
@@ -35,6 +32,7 @@ from pkg.paginator import Paginator
 from pkg.sqlalchemy import SQLAlchemy
 from .base_service import BaseService
 from ..exception import NotFoundException
+from .language_model_service import LanguageModelService
 
 
 @inject
@@ -42,29 +40,9 @@ from ..exception import NotFoundException
 class ConversationService(BaseService):
     """会话服务"""
     db: SQLAlchemy
+    language_model_service: LanguageModelService
 
-    @classmethod
-    def summary(cls, human_message: str, ai_message: str, old_summary: str = "") -> str:
-        """根据传递的人类消息、AI消息还有原始的摘要信息总结生成一段新的摘要"""
-        # 1.创建prompt
-        prompt = ChatPromptTemplate.from_template(SUMMARIZER_TEMPLATE)
-
-        # 2.构建大语言模型实例，并且将大语言模型的温度调低，降低幻觉的概率
-        llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.5)
-
-        # 3.构建链应用
-        summary_chain = prompt | llm | StrOutputParser()
-
-        # 4.调用链并获取新摘要信息
-        new_summary = summary_chain.invoke({
-            "summary": old_summary,
-            "new_lines": f"Human: {human_message}\nAI: {ai_message}",
-        })
-
-        return new_summary
-
-    @classmethod
-    def generate_conversation_name(cls, query: str) -> str:
+    def generate_conversation_name(self, query: str, account_id: UUID | None = None) -> str:
         """根据传递的query生成对应的会话名字，并且语言与用户的输入保持一致"""
         # 1.创建prompt
         prompt = ChatPromptTemplate.from_messages([
@@ -73,7 +51,7 @@ class ConversationService(BaseService):
         ])
 
         # 2.构建大语言模型实例，并且将大语言模型的温度调低，降低幻觉的概率
-        llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+        llm = self._load_account_language_model(account_id, temperature=0)
         structured_llm = llm.with_structured_output(ConversationInfo)
 
         # 3.构建链应用
@@ -102,8 +80,7 @@ class ConversationService(BaseService):
 
         return name
 
-    @classmethod
-    def generate_suggested_questions(cls, histories: str) -> list[str]:
+    def generate_suggested_questions(self, histories: str, account_id: UUID | None = None) -> list[str]:
         """根据传递的历史信息生成最多不超过3个的建议问题"""
         # 1.创建prompt
         prompt = ChatPromptTemplate.from_messages([
@@ -112,7 +89,7 @@ class ConversationService(BaseService):
         ])
 
         # 2.构建大语言模型实例，并且将大语言模型的温度调低，降低幻觉的概率
-        llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+        llm = self._load_account_language_model(account_id, temperature=0)
         structured_llm = llm.with_structured_output(SuggestedQuestions)
 
         # 3.构建链应用
@@ -136,6 +113,18 @@ class ConversationService(BaseService):
 
         return questions
 
+    def _load_account_language_model(
+            self,
+            account_id: UUID | None,
+            temperature: float,
+    ):
+        if not account_id:
+            raise NotFoundException("请先配置聊天模型后再使用该会话功能")
+        return self.language_model_service.load_language_model({
+            "account_id": str(account_id),
+            "parameters": {"temperature": temperature},
+        })
+
     def save_agent_thoughts(
             self,
             account_id: UUID,
@@ -149,6 +138,8 @@ class ConversationService(BaseService):
         # 1.定义变量存储推理位置及总耗时
         position = 0
         latency = 0
+        total_token_count = sum(thought.total_token_count for thought in agent_thoughts)
+        total_price = sum(thought.total_price for thought in agent_thoughts)
 
         # 2.在子线程中重新查询conversation以及message，确保对象会被子线程的会话管理到
         conversation = self.get(Conversation, conversation_id)
@@ -214,22 +205,14 @@ class ConversationService(BaseService):
                     answer_unit_price=agent_thought.answer_unit_price,
                     answer_price_unit=agent_thought.answer_price_unit,
                     # Agent推理统计相关
-                    total_token_count=agent_thought.total_token_count,
-                    total_price=agent_thought.total_price,
+                    total_token_count=total_token_count,
+                    total_price=total_price,
                     latency=latency,
                 )
 
-                # 9.检测是否开启长期记忆
-                if chat_service_config["long_term_memory"]["enable"]:
-                    Thread(
-                        target=self._generate_summary_and_update,
-                        kwargs={
-                            "flask_app": current_app._get_current_object(),
-                            "conversation_id": conversation.id,
-                            "query": message.query,
-                            "answer": agent_thought.answer,
-                        },
-                    ).start()
+                # Conversation.summary 仅保留为历史/兼容字段；新的会话级
+                # 压缩由 AgentRuntime 的 LangChain SummarizationMiddleware
+                # 管理，跨会话长期记忆由 MEMORY.md 工具链管理。
 
                 # 10.处理生成新会话名称
                 if conversation.is_new:
@@ -251,30 +234,6 @@ class ConversationService(BaseService):
                 )
                 break
 
-    def _generate_summary_and_update(
-            self,
-            flask_app: Flask,
-            conversation_id: UUID,
-            query: str,
-            answer: str,
-    ):
-        with flask_app.app_context():
-            # 1.根据id获取会话
-            conversation = self.get(Conversation, conversation_id)
-
-            # 2.计算会话新摘要信息
-            new_summary = self.summary(
-                query,
-                answer,
-                conversation.summary
-            )
-
-            # 3.更新会话的摘要信息
-            self.update(
-                conversation,
-                summary=new_summary,
-            )
-
     def _generate_conversation_name_and_update(
             self,
             flask_app: Flask,
@@ -287,7 +246,7 @@ class ConversationService(BaseService):
             conversation = self.get(Conversation, conversation_id)
 
             # 2.计算获取新会话名字
-            new_conversation_name = self.generate_conversation_name(query)
+            new_conversation_name = self.generate_conversation_name(query, conversation.created_by)
 
             # 3.调用更新服务更新会话名称
             self.update(

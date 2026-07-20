@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useLogout } from '@/hooks/use-auth'
 import LayoutSidebar from './components/LayoutSidebar.vue'
@@ -9,11 +9,13 @@ import { useCredentialStore } from '@/stores/credential'
 import { useAccountStore } from '@/stores/account'
 import SettingModal from '@/views/layouts/components/SettingModal.vue'
 import BrandLogo from '@/assets/images/brand/babel-agent-os-logo.png'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
 
 // 1.定义页面所需数据
 const { t } = useI18n()
 const settingModalVisible = ref(false)
 const router = useRouter()
+const route = useRoute()
 const credentialStore = useCredentialStore()
 const accountStore = useAccountStore()
 const { handleLogout: handleLogoutHook } = useLogout()
@@ -86,13 +88,12 @@ onMounted(async () => {
               class="flex items-center p-2 gap-2 transition-all cursor-pointer rounded-lg hover:bg-gray-100"
             >
               <!-- 头像 -->
-              <a-avatar
+              <WorkbenchAssetVisual
+                :name="accountStore.account.name || accountStore.account.email"
+                :image="accountStore.account.avatar"
                 :size="32"
-                class="text-sm bg-blue-700"
-                :image-url="accountStore.account.avatar"
-              >
-                {{ accountStore.account.name[0] }}
-              </a-avatar>
+                :square="false"
+              />
               <!-- 个人信息 -->
               <div v-if="!sidebarCollapsed" class="flex flex-col min-w-0">
                 <div class="text-sm text-gray-900 truncate">{{ accountStore.account.name }}</div>
@@ -118,8 +119,10 @@ onMounted(async () => {
       </div>
     </a-layout-sider>
     <!-- 右侧内容 -->
-    <a-layout-content class="min-w-0 flex-1 overflow-hidden">
-      <router-view />
+    <a-layout-content class="min-w-0 min-h-0 flex flex-1 flex-col overflow-hidden">
+      <router-view v-slot="{ Component }">
+        <component :is="Component" :key="route.fullPath" />
+      </router-view>
     </a-layout-content>
     <!-- 设置模态窗 -->
     <setting-modal v-model:visible="settingModalVisible" />

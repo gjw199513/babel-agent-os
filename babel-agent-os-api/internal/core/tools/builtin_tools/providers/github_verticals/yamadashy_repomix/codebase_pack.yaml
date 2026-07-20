@@ -1,0 +1,13 @@
+name: codebase_pack
+label: GitHub·代码库上下文打包
+description: 使用 Repomix 的窄化核心能力，将本地代码目录打包成单一 Markdown Agent 上下文。
+source_kind: github
+source_repo: https://github.com/yamadashy/repomix
+source_commit: 0f2e7954f8f2973405391728b27b6c12fcfdf165
+source_note_id: "1902189123603694528"
+source_code_paths:
+  - src/core/file/fileCollect.ts
+  - src/core/file/fileProcess.ts
+  - src/core/output/outputGenerate.ts
+  - src/core/output/outputStyles/markdownStyle.ts
+workflow_role: component

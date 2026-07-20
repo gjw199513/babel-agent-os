@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# pyright: reportIncompatibleVariableOverride=false, reportIncompatibleMethodOverride=false
 # -*- coding: utf-8 -*-
 """
 @Time    : 2025/4/14 10:45
@@ -7,6 +8,7 @@
 """
 import json
 from typing import Optional
+from uuid import UUID
 
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
@@ -22,6 +24,7 @@ from .question_classifier_entity import QuestionClassifierNodeData, QUESTION_CLA
 class QuestionClassifierNode(BaseNode):
     """问题分类器节点"""
     node_data: QuestionClassifierNodeData
+    account_id: UUID | None = None
 
     def invoke(self, state: WorkflowState, config: Optional[RunnableConfig] = None) -> str:
         """覆盖重写invoke实现问题分类器节点，执行问题分类后返回节点的名称，如果LLM判断错误默认返回第一个节点名称"""
@@ -38,9 +41,14 @@ class QuestionClassifierNode(BaseNode):
         from app.http.module import injector
         from internal.service import LanguageModelService
 
-        llm = injector.get(LanguageModelService).load_language_model(
-            self.node_data.language_model_config,
-        )
+        language_model_service = injector.get(LanguageModelService)
+        model_config = self.node_data.language_model_config
+        if self.account_id:
+            model_config = language_model_service.resolve_model_config_for_account(
+                model_config,
+                self.account_id,
+            )
+        llm = language_model_service.load_language_model(model_config)
 
         # 4.构建分类链
         chain = prompt | llm | StrOutputParser()

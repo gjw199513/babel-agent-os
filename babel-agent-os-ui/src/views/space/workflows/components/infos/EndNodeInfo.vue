@@ -4,6 +4,9 @@ import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { getReferencedVariables } from '@/utils/helper'
 import { Message, type ValidatedError } from '@arco-design/web-vue'
+import ObjectSchemaEditor from '@/components/ObjectSchemaEditor.vue'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -36,9 +39,11 @@ const variableTypes = [
   { label: 'LIST[INT]', value: 'list[int]' },
   { label: 'LIST[FLOAT]', value: 'list[float]' },
   { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
+  { label: 'LIST[OBJECT]', value: 'list[object]' },
   { label: 'FILE', value: 'file' },
   { label: 'LIST[FILE]', value: 'list[file]' },
 ]
+const literalVariableTypes = variableTypes.filter((option) => option.value !== 'ref')
 
 // 2.定义输出变量引用选项
 const outputRefOptions = computed(() => {
@@ -55,6 +60,10 @@ const addFormField = () => {
 const removeFormField = (idx: number) => {
   form.value?.outputs?.splice(idx, 1)
 }
+
+const schemaTypeOf = (output: Record<string, any>) =>
+  output.type === 'ref' ? output.original_type : output.type
+const isSchemaObjectType = (type?: string) => type === 'object' || type === 'list[object]'
 
 // 5.定义表单提交函数
 const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | undefined }) => {
@@ -84,9 +93,9 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
           content:
             output.type === 'ref'
               ? {
-                ref_node_id: output.ref.split('/', 2)[0] || '',
-                ref_var_name: output.ref.split('/', 2)[1] || '',
-              }
+                  ref_node_id: output.ref.split('/', 2)[0] || '',
+                  ref_var_name: output.ref.split('/', 2)[1] || '',
+                }
               : output.content,
         },
         meta: output.meta || {},
@@ -140,8 +149,11 @@ watch(
 </script>
 
 <template>
-  <div v-if="props.visible" id="llm-node-info"
-    class="absolute top-0 right-0 bottom-0 w-[400px] border-l z-50 bg-white overflow-scroll scrollbar-w-none p-3">
+  <div
+    v-if="props.visible"
+    id="llm-node-info"
+    class="absolute top-0 right-0 bottom-0 w-[400px] border-l z-50 bg-white overflow-scroll scrollbar-w-none p-3"
+  >
     <!-- 顶部标题信息 -->
     <div class="flex items-center justify-between gap-3 mb-2">
       <!-- 左侧标题 -->
@@ -149,20 +161,31 @@ watch(
         <a-avatar :size="30" shape="square" class="bg-red-700 rounded-lg flex-shrink-0">
           <icon-filter />
         </a-avatar>
-        <a-input v-model:model-value="form.title" placeholder="请输入标题"
-          class="!bg-white text-gray-700 font-semibold px-2" />
+        <a-input
+          v-model:model-value="form.title"
+          placeholder="请输入标题"
+          class="!bg-white text-gray-700 font-semibold px-2"
+        />
       </div>
       <!-- 右侧关闭按钮 -->
-      <a-button type="text" size="mini" class="!text-gray700 flex-shrink-0"
-        @click="() => emits('update:visible', false)">
+      <a-button
+        type="text"
+        size="mini"
+        class="!text-gray700 flex-shrink-0"
+        @click="() => emits('update:visible', false)"
+      >
         <template #icon>
           <icon-close />
         </template>
       </a-button>
     </div>
     <!-- 描述信息 -->
-    <a-textarea :auto-size="{ minRows: 3, maxRows: 5 }" v-model="form.description"
-      class="rounded-lg text-gray-700 !text-xs" placeholder="输入描述..." />
+    <a-textarea
+      :auto-size="{ minRows: 3, maxRows: 5 }"
+      v-model="form.description"
+      class="rounded-lg text-gray-700 !text-xs"
+      placeholder="输入描述..."
+    />
     <!-- 分隔符 -->
     <a-divider class="my-2" />
     <!-- 表单信息 -->
@@ -174,9 +197,9 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输出参数</div>
-            <a-tooltip content="组件运行完成后的最终输出。">
+            <WorkflowHoverHint content="组件运行完成后的最终输出。">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧新增字段按钮 -->
           <a-button type="text" size="mini" class="!text-gray-700" @click="() => addFormField()">
@@ -185,39 +208,37 @@ watch(
             </template>
           </a-button>
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[20%]">参数名</div>
-          <div class="w-[25%]">类型</div>
-          <div class="w-[47%]">值</div>
-          <div class="w-[8%]"></div>
-        </div>
-        <!-- 循环遍历字段列表 -->
-        <div v-for="(output, idx) in form?.outputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[20%] flex-shrink-0">
-            <a-input v-model="output.name" size="mini" placeholder="请输入参数名" class="!px-2" />
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select size="mini" v-model="output.type" class="px-2" :options="variableTypes" />
-          </div>
-          <div class="w-[47%] flex-shrink-0 flex items-center gap-1">
-            <a-input-tag v-if="output.type.startsWith('list')" size="mini" v-model="output.content" :default-value="[]"
-              placeholder="请输入参数值，按回车结束" />
-            <a-input v-else-if="output.type !== 'ref'" size="mini" v-model="output.content" placeholder="请输入参数值" />
-            <a-select v-else placeholder="请选择引用变量" size="mini" tag-nowrap v-model="output.ref"
-              :options="outputRefOptions" />
-          </div>
-          <div class="w-[8%] text-right">
-            <icon-minus-circle class="text-gray-500 hover:text-gray-700 cursor-pointer flex-shrink-0"
-              @click="() => removeFormField(idx)" />
-          </div>
+        <div v-for="(output, idx) in form?.outputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.outputs[idx]"
+            :type-options="literalVariableTypes"
+            :reference-options="outputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            @remove="removeFormField(idx)"
+          >
+            <template #modal-extra="{ model }">
+              <div v-if="isSchemaObjectType(schemaTypeOf(model))" class="pl-7">
+                <ObjectSchemaEditor v-model="model.properties" />
+              </div>
+            </template>
+          </CompactVariableRow>
         </div>
         <!-- 空数据状态 -->
         <a-empty v-if="form?.outputs.length <= 0" class="my-4">该节点暂无输入数据</a-empty>
       </div>
       <a-divider class="my-4" />
       <!-- 保存按钮 -->
-      <a-button :loading="props.loading" type="primary" size="small" html-type="submit" long class="rounded-lg">
+      <a-button
+        :loading="props.loading"
+        type="primary"
+        size="small"
+        html-type="submit"
+        long
+        class="rounded-lg"
+      >
         保存
       </a-button>
     </a-form>

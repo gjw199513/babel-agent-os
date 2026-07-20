@@ -16,7 +16,7 @@ from urllib.parse import urlencode
 from wsgiref.handlers import format_date_time
 
 import requests
-from langchain.tools import BaseTool
+from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field
 
 from internal.lib.helper import add_attribute

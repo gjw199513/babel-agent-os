@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { v4 } from 'uuid'
@@ -6,6 +7,7 @@ import { cloneDeep } from 'lodash'
 import { getReferencedVariables } from '@/utils/helper'
 import { Message, type ValidatedError } from '@arco-design/web-vue'
 import ModelConfig from './components/ModelConfig.vue'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -27,6 +29,16 @@ const { nodes, edges } = useVueFlow()
 const inputRefOptions = computed(() => {
   return getReferencedVariables(cloneDeep(nodes.value), cloneDeep(edges.value), props.node.id)
 })
+const variableTypeOptions = [
+  { label: 'STRING', value: 'string' },
+  { label: 'INT', value: 'int' },
+  { label: 'FLOAT', value: 'float' },
+  { label: 'BOOLEAN', value: 'boolean' },
+  { label: 'LIST[STRING]', value: 'list[string]' },
+  { label: 'LIST[INT]', value: 'list[int]' },
+  { label: 'LIST[FLOAT]', value: 'list[float]' },
+  { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
+]
 
 // 3.定义添加问题分类字段函数
 const addClass = () => {
@@ -122,7 +134,9 @@ watch(
         }
       }),
       outputs: [],
-      language_model_config: cloneDeep(newNode.data.language_model_config || newNode.data.model_config || {}),
+      language_model_config: cloneDeep(
+        newNode.data.language_model_config || newNode.data.model_config || {},
+      ),
     }
   },
   { immediate: true },
@@ -173,7 +187,7 @@ watch(
       <span>模型配置</span>
       <model-config
         :model_config="form.language_model_config"
-        @update:model_config="(value) => form.language_model_config = value"
+        @update:model_config="(value) => (form.language_model_config = value)"
       />
     </div>
     <!-- 表单信息 -->
@@ -185,63 +199,25 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输入数据</div>
-            <a-tooltip content="传递给LLM的相关数据，LLM会根据该数据自行判断需要执行的路由线路。">
+            <WorkflowHoverHint
+              content="传递给LLM的相关数据，LLM会根据该数据自行判断需要执行的路由线路。"
+            >
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[20%]">参数名</div>
-          <div class="w-[25%]">类型</div>
-          <div class="w-[55%]">值</div>
-        </div>
-        <!-- 循环遍历字段列表 -->
-        <div v-for="(input, idx) in form?.inputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[20%] flex-shrink-0">
-            <div class="text-xs text-gray-500">{{ input.name }}</div>
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select
-              size="mini"
-              v-model="input.type"
-              class="px-2"
-              :options="[
-                { label: '引用', value: 'ref' },
-                { label: 'STRING', value: 'string' },
-                { label: 'INT', value: 'int' },
-                { label: 'FLOAT', value: 'float' },
-                { label: 'BOOLEAN', value: 'boolean' },
-                { label: 'LIST[STRING]', value: 'list[string]' },
-                { label: 'LIST[INT]', value: 'list[int]' },
-                { label: 'LIST[FLOAT]', value: 'list[float]' },
-                { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
-              ]"
-            />
-          </div>
-          <div class="w-[55%] flex-shrink-0 flex items-center gap-1">
-            <a-input-tag
-              v-if="input.type.startsWith('list')"
-              size="mini"
-              v-model="input.content"
-              :default-value="[]"
-              placeholder="请输入参数值，按回车结束"
-            />
-            <a-input
-              v-else-if="input.type !== 'ref'"
-              size="mini"
-              v-model="input.content"
-              placeholder="请输入参数值"
-            />
-            <a-select
-              v-else
-              placeholder="请选择引用变量"
-              size="mini"
-              tag-nowrap
-              v-model="input.ref"
-              :options="inputRefOptions"
-            />
-          </div>
+        <div v-for="(input, idx) in form?.inputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.inputs[idx]"
+            :type-options="variableTypeOptions"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            :editable-name="false"
+            :show-delete="false"
+          />
         </div>
       </div>
       <a-divider class="my-4" />
@@ -252,9 +228,9 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">问题分类</div>
-            <a-tooltip content="设置不同的问题分类，LLM会根据query自动选择对应的路由。">
+            <WorkflowHoverHint content="设置不同的问题分类，LLM会根据query自动选择对应的路由。">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧新增问题按钮 -->
           <a-button type="text" size="mini" class="!text-gray-700" @click="() => addClass()">

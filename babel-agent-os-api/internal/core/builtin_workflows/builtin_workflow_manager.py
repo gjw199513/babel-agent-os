@@ -25,7 +25,7 @@ class BuiltinWorkflowManager(BaseModel):
         self._init_categories()
         self._init_builtin_workflow_map()
 
-    def get_builtin_workflow(self, builtin_workflow_id: str) -> BuiltinWorkflowEntity:
+    def get_builtin_workflow(self, builtin_workflow_id: str) -> BuiltinWorkflowEntity | None:
         return self.builtin_workflow_map.get(builtin_workflow_id, None)
 
     def get_builtin_workflows(self) -> list[BuiltinWorkflowEntity]:
@@ -49,7 +49,9 @@ class BuiltinWorkflowManager(BaseModel):
         except OSError:
             return
 
-        for filename in filenames:
+        # Filesystem order differs across platforms; a stable catalogue keeps
+        # API responses and category rendering deterministic between restarts.
+        for filename in sorted(filenames):
             if not (filename.endswith(".yaml") or filename.endswith(".yml")):
                 continue
 
@@ -74,6 +76,12 @@ class BuiltinWorkflowManager(BaseModel):
                     description=builtin_workflow.get("description", f"工作流: {name}"),
                     yaml_content=yaml_content,
                     created_at=builtin_workflow.get("created_at", int(time.time())),
+                    source_kind=builtin_workflow.get("source_kind", "builtin"),
+                    source_repo=builtin_workflow.get("source_repo", ""),
+                    source_commit=builtin_workflow.get("source_commit", ""),
+                    source_note_id=str(builtin_workflow.get("source_note_id", "")),
+                    workflow_role=builtin_workflow.get("workflow_role", "node"),
+                    github_tool_id=builtin_workflow.get("github_tool_id", ""),
                 )
             except (OSError, TypeError, ValueError, yaml.YAMLError):
                 continue

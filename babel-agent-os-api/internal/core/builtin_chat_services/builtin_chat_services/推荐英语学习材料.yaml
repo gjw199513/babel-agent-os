@@ -4,8 +4,6 @@ name: 推荐英语学习材料
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/b652d08a-4711-4292-8895-a2a262df0ab6.png
 description: 提供个性化英语学习材料，包括听说读写等资源。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

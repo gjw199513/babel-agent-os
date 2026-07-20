@@ -4,8 +4,6 @@ name: 代码解读学习
 icon: http://127.0.0.1:9000/babel-agent-os/2025/05/07/fb7b3300-49cb-4929-8427-abed79a0c376.png
 description: 基于你提供的代码，通义AI 会按照开发者规范为代码生成详细的中文注释，解释代码的主要功能和每行代码的作用。
 model_config:
-  provider: deepseek
-  model: deepseek-chat
   parameters:
     max_tokens: 4000
 dialog_round: 3

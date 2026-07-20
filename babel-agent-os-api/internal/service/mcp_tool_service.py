@@ -72,6 +72,7 @@ class McpToolService(BaseService):
             for server, tools in server_tools:
                 provider = McpToolProvider(
                     account_id=account.id,
+                    source_type="mcp",
                     name=server["name"],
                     description=server["description"],
                     transport=server["config"]["transport"],
@@ -87,6 +88,8 @@ class McpToolService(BaseService):
                     self.db.session.add(McpTool(
                         account_id=account.id,
                         provider_id=provider.id,
+                        source_type="mcp",
+                        tool_key=tool["name"],
                         name=tool["name"],
                         description=tool["description"],
                         input_schema=tool["input_schema"],
@@ -134,6 +137,8 @@ class McpToolService(BaseService):
                 self.db.session.add(McpTool(
                     account_id=account.id,
                     provider_id=provider.id,
+                    source_type="mcp",
+                    tool_key=tool["name"],
                     name=tool["name"],
                     description=tool["description"],
                     input_schema=tool["input_schema"],
@@ -147,7 +152,7 @@ class McpToolService(BaseService):
     ) -> tuple[list[Any], Paginator]:
         """获取MCP工具服务提供者分页列表数据"""
         paginator = Paginator(db=self.db, req=req)
-        filters = [McpToolProvider.account_id == account.id]
+        filters = [McpToolProvider.account_id == account.id, McpToolProvider.source_type == "mcp"]
         if req.search_word.data:
             filters.append(McpToolProvider.name.ilike(f"%{req.search_word.data}%"))
 

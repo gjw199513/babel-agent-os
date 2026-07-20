@@ -22,7 +22,7 @@ from internal.core.workflow.entities.workflow_entity import WorkflowState
 from internal.core.workflow.nodes import BaseNode
 from internal.core.workflow.utils.helper import extract_variables_from_state
 from internal.exception import FailException, NotFoundException
-from internal.model import ApiTool, McpTool
+from internal.model import Tool
 from .tool_entity import ToolNodeData
 
 
@@ -64,59 +64,52 @@ class ToolNode(BaseNode):
                     storage_key_prefix=f"accounts/{account_id}",
                     file_artifact_service=file_artifact_service,
                 )
+            elif self.node_data.provider_id == "data_asset":
+                # 数据资产工具必须绑定当前 Workflow 账号，工具参数中不允许由用户伪造 account_id。
+                self._tool = _tool(**self.node_data.params, account_id=str(account_id))
             else:
                 self._tool = _tool(**self.node_data.params)
-        elif self.node_data.tool_type == "api_tool":
-            # 5.API插件，调用数据库查询记录并创建API插件
+        elif self.node_data.tool_type == "provider_tool":
+            # 5.统一协议工具：先按新 Tool ID 查询，再由 Provider source_type 选择适配器。
             from pkg.sqlalchemy import SQLAlchemy
             db = injector.get(SQLAlchemy)
-
-            # 6.根据传递的提供者名字+工具名字查询工具
-            api_tool = db.session.query(ApiTool).filter(
-                ApiTool.provider_id == self.node_data.provider_id,
-                ApiTool.name == self.node_data.tool_id
+            tool_record = db.session.query(Tool).filter(
+                Tool.id == self.node_data.tool_id,
+                Tool.provider_id == self.node_data.provider_id,
+                Tool.account_id == account_id,
+                Tool.enabled.is_(True),
+                Tool.status == "active",
             ).one_or_none()
-            if not api_tool:
-                raise NotFoundException("该API扩展插件不存在，请核实重试")
+            if not tool_record or not tool_record.provider or tool_record.provider.status != "active":
+                raise NotFoundException("该协议工具不存在、已失效或已禁用，请核实后重试")
 
-            # 7.导入API插件提供者
-            from internal.core.tools.api_tools.providers import ApiProviderManager
-            api_provider_manager = injector.get(ApiProviderManager)
-
-            # 8.创建API工具提供者并赋值
-            self._tool = api_provider_manager.get_tool(ToolEntity(
-                id=str(api_tool.id),
-                name=api_tool.name,
-                url=api_tool.url,
-                method=api_tool.method,
-                description=api_tool.description,
-                headers=api_tool.provider.headers,
-                parameters=api_tool.parameters,
-            ))
-        elif self.node_data.tool_type == "mcp_tool":
-            from pkg.sqlalchemy import SQLAlchemy
-            db = injector.get(SQLAlchemy)
-
-            mcp_tool = db.session.query(McpTool).filter(
-                McpTool.provider_id == self.node_data.provider_id,
-                McpTool.name == self.node_data.tool_id,
-            ).one_or_none()
-            if not mcp_tool:
-                raise NotFoundException("该MCP扩展插件不存在，请核实重试")
-
-            from internal.core.tools.mcp_tools.providers import McpProviderManager
-            mcp_provider_manager = injector.get(McpProviderManager)
-            provider = mcp_tool.provider
-
-            self._tool = mcp_provider_manager.get_tool(McpToolEntity(
-                provider_id=str(provider.id),
-                name=mcp_tool.name,
-                description=mcp_tool.description,
-                url=provider.url,
-                headers=provider.headers,
-                input_schema=mcp_tool.input_schema,
-                metadata=mcp_tool.tool_metadata,
-            ))
+            provider = tool_record.provider
+            if provider.source_type == "api":
+                from internal.core.tools.api_tools.providers import ApiProviderManager
+                api_provider_manager = injector.get(ApiProviderManager)
+                self._tool = api_provider_manager.get_tool(ToolEntity(
+                    id=str(tool_record.id),
+                    name=tool_record.name,
+                    url=tool_record.url,
+                    method=tool_record.method,
+                    description=tool_record.description,
+                    headers=provider.headers,
+                    parameters=tool_record.parameters,
+                ))
+            elif provider.source_type == "mcp":
+                from internal.core.tools.mcp_tools.providers import McpProviderManager
+                mcp_provider_manager = injector.get(McpProviderManager)
+                self._tool = mcp_provider_manager.get_tool(McpToolEntity(
+                    provider_id=str(provider.id),
+                    name=tool_record.name,
+                    description=tool_record.description,
+                    url=provider.url,
+                    headers=provider.headers,
+                    input_schema=tool_record.input_schema,
+                    metadata=tool_record.tool_metadata,
+                ))
+            else:
+                raise NotFoundException(f"暂不支持 {provider.source_type} 协议工具")
         else:
             raise NotFoundException("该扩展插件不存在，请核实后重试")
 

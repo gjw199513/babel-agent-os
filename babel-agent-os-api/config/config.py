@@ -12,6 +12,7 @@ from typing import Any
 
 from internal.runtime import (
     AgentEventProvider,
+    AgentCheckpointerProvider,
     DatabaseProvider,
     RedisProvider,
     RuntimeProfile,
@@ -129,6 +130,12 @@ class Config:
             AgentEventProvider,
             AgentEventProvider.LOCAL.value,
         )
+        self.BABEL_AGENT_OS_AGENT_CHECKPOINTER_PROVIDER = _get_profile_provider(
+            self.BABEL_AGENT_OS_PROFILE,
+            "agent_checkpointer",
+            AgentCheckpointerProvider,
+            AgentCheckpointerProvider.SQLITE.value,
+        )
         qdrant_path = os.getenv("BABEL_AGENT_OS_QDRANT_PATH") or str(Path(self.BABEL_AGENT_OS_LOCAL_DATA_DIR) / "qdrant")
         local_files_dir = os.getenv("BABEL_AGENT_OS_LOCAL_FILES_DIR") or str(Path(self.BABEL_AGENT_OS_LOCAL_DATA_DIR) / "files")
         local_embedding_cache_dir = (
@@ -144,7 +151,6 @@ class Config:
         self.BABEL_AGENT_OS_QDRANT_PATH = str(_resolve_project_path(qdrant_path))
         self.BABEL_AGENT_OS_LOCAL_FILES_DIR = str(_resolve_project_path(local_files_dir))
         self.BABEL_AGENT_OS_LOCAL_EMBEDDING_CACHE_DIR = str(_resolve_project_path(local_embedding_cache_dir))
-
         # 关闭wtf的csrf保护
         self.WTF_CSRF_ENABLED = _get_bool_env("WTF_CSRF_ENABLED")
 
@@ -195,6 +201,25 @@ class Config:
         self.REDIS_PASSWORD = _get_env("REDIS_PASSWORD")
         self.REDIS_DB = _get_env("REDIS_DB")
         self.REDIS_USE_SSL = _get_bool_env("REDIS_USE_SSL")
+
+        self.BABEL_AGENT_OS_AGENT_CHECKPOINTER_SQLITE_PATH = str(
+            _resolve_project_path(
+                os.getenv("BABEL_AGENT_OS_AGENT_CHECKPOINTER_SQLITE_PATH")
+                or self.BABEL_AGENT_OS_SQLITE_PATH
+                or str(Path(self.BABEL_AGENT_OS_LOCAL_DATA_DIR) / "sqlite" / "agent-checkpoints.db")
+            )
+        )
+        self.BABEL_AGENT_OS_AGENT_CHECKPOINTER_POSTGRES_URI = (
+            os.getenv("BABEL_AGENT_OS_AGENT_CHECKPOINTER_POSTGRES_URI")
+            or self.SQLALCHEMY_DATABASE_URI
+        )
+        self.BABEL_AGENT_OS_AGENT_CHECKPOINTER_REDIS_URL = (
+            os.getenv("BABEL_AGENT_OS_AGENT_CHECKPOINTER_REDIS_URL")
+            or (
+                f"redis://{self.REDIS_USERNAME}:{self.REDIS_PASSWORD}@"
+                f"{self.REDIS_HOST}:{self.REDIS_PORT}/{int(self.REDIS_DB)}"
+            )
+        )
 
         # Celery配置
         self.CELERY = {

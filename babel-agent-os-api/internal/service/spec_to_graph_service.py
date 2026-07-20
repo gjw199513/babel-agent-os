@@ -57,9 +57,8 @@ from internal.lib.helper import convert_model_to_dict, datetime_to_timestamp
 from internal.lib.id_generator import uuid7
 from internal.model import (
     Account,
-    ApiTool,
+    Tool,
     Dataset,
-    McpTool,
     SolutionAsset,
     SolutionAssetVersion,
     SpecToGraphTask,
@@ -801,12 +800,6 @@ class SpecToGraphService(BaseService):
             raise ValidateErrorException("候选流程缺少可执行 DSL")
 
         inputs = data.get("inputs") if isinstance(data.get("inputs"), dict) else {}
-        human_decisions = inputs.get("__human_decisions")
-        run_config = (
-            {"configurable": {"human_decisions": human_decisions}}
-            if isinstance(human_decisions, dict)
-            else None
-        )
         workflow_tool = WorkflowTool(
             workflow_config=WorkflowConfig(
                 account_id=cast(UUID, account.id),
@@ -818,10 +811,9 @@ class SpecToGraphService(BaseService):
         )
         node_results: list[dict[str, Any]] = []
         error = ""
-        human_pending: dict[str, Any] = {}
         started_at = time.perf_counter()
         try:
-            for chunk in workflow_tool.stream(inputs, config=run_config):
+            for chunk in workflow_tool.stream(inputs):
                 if not isinstance(chunk, dict) or not chunk:
                     continue
                 state = chunk[next(iter(chunk))]
@@ -833,11 +825,6 @@ class SpecToGraphService(BaseService):
                     if _clean_text(result.get("status")) == NodeStatus.FAILED.value:
                         error = _clean_error(result.get("error"))
                         break
-                    if _clean_text(result.get("status")) == NodeStatus.WAITING.value:
-                        human_pending = dict(
-                            (result.get("outputs") or {}).get("request") or {}
-                        )
-                        break
                 if error:
                     break
         except Exception as exc:  # noqa: BLE001 - experience boundary normalizes runner failures
@@ -847,12 +834,11 @@ class SpecToGraphService(BaseService):
         if node_results:
             output = dict(node_results[-1].get("outputs") or {})
         experience = {
-            "status": "failed" if error else "waiting" if human_pending else "succeeded",
+            "status": "failed" if error else "succeeded",
             "inputs": inputs,
             "node_results": node_results,
             "output": output,
             "error": error,
-            "human_pending": human_pending,
             "latency_ms": round((time.perf_counter() - started_at) * 1000),
             "preview_task_id": preview_task_id,
             "draft_graph_hash": self._graph_hash(draft_graph),
@@ -862,18 +848,10 @@ class SpecToGraphService(BaseService):
         with self.db.auto_commit():
             session.checkpoint = checkpoint
             session.status = (
-                "ready_to_confirm"
-                if not error and not human_pending
-                else "experience_waiting"
-                if human_pending
-                else "experience_failed"
+                "ready_to_confirm" if not error else "experience_failed"
             )
             session.current_step = (
-                "confirm"
-                if not error and not human_pending
-                else "human_confirmation"
-                if human_pending
-                else "repair"
+                "confirm" if not error else "repair"
             )
             session.updated_at = datetime.now()
         return experience
@@ -1130,30 +1108,15 @@ class SpecToGraphService(BaseService):
     ) -> list[dict[str, Any]]:
         candidates: list[dict[str, Any]] = []
         for tool in (
-            self.db.session.query(ApiTool)
-            .filter(ApiTool.account_id == account.id)
+            self.db.session.query(Tool)
+            .filter(Tool.account_id == account.id)
             .all()
         ):
             candidates.append(
                 {
-                    "type": "api_tool",
+                    "type": "provider_tool",
                     "provider_id": str(tool.provider_id),
-                    "tool_id": tool.name,
-                    "name": tool.name,
-                    "description": tool.description,
-                    "params": {},
-                }
-            )
-        for tool in (
-            self.db.session.query(McpTool)
-            .filter(McpTool.account_id == account.id)
-            .all()
-        ):
-            candidates.append(
-                {
-                    "type": "mcp_tool",
-                    "provider_id": str(tool.provider_id),
-                    "tool_id": tool.name,
+                    "tool_id": str(tool.id),
                     "name": tool.name,
                     "description": tool.description,
                     "params": {},
@@ -1420,7 +1383,7 @@ class SpecToGraphService(BaseService):
             recognized["key_steps"] = [
                 step for step in recognized["key_steps"]
                 if not (
-                    re.search(r"(输入|输出|字段|格式|人工确认)", step)
+                    re.search(r"(输入|输出|字段|格式)", step)
                     and re.search(r"(确定|设计|决定|标记|定义|指定|规划)", step)
                 )
             ]
@@ -2980,8 +2943,6 @@ class SpecToGraphService(BaseService):
                                     _clean_text(step.get("code"))
                                 )
                             )
-            elif node_type == "human_in_loop":
-                invalid = invalid or not _clean_text(implementation.get("prompt"))
             if invalid:
                 invalid_implementations.append(str(item.get("node_id", "")))
         add_rule(
@@ -3264,8 +3225,8 @@ class SpecToGraphService(BaseService):
             if is_word_flow
             else spec["key_steps"]
         )
-        # Dify marketplace workflows often describe one branch as a compact
-        # chain such as "code node prepares context -> LLM drafts reply".
+        # Complex workflows often describe one branch as a compact chain such
+        # as "code node prepares context -> LLM drafts reply".
         # Preserve that executable topology instead of letting the first
         # classifier match the whole sentence as one generic LLM node.
         expanded_steps: list[str] = []
@@ -3292,48 +3253,6 @@ class SpecToGraphService(BaseService):
                 classified_type = "iteration_container"
             elif re.search(r"(?:循环|重复|多次|\d+\s*次)", step, flags=re.IGNORECASE):
                 classified_type = "loop_container"
-            # Human-in-the-loop is a side-effect safety gate, not a generic
-            # "please review this output" marker.  A pure computation step
-            # may mention confirmation (for example, "判断是否需要人工确认")
-            # without pausing the workflow.  Only explicit approval/review
-            # actions or operations with external impact create the gate.
-            requires_human_gate = bool(
-                re.search(
-                    r"(?:人工审核|审批|发送|发布|提交|支付|外部系统|邮件|通知|推送|调用第三方|写入(?:数据库|外部系统)|删除(?:数据|记录|文件))",
-                    step,
-                    flags=re.IGNORECASE,
-                )
-                or re.search(
-                    r"确认后(?:执行|发送|发布|提交|支付|写入|删除|推送|通知)",
-                    step,
-                    flags=re.IGNORECASE,
-                )
-            )
-            if requires_human_gate:
-                confirm_id = f"n_confirm_{index}"
-                nodes.append(
-                    {
-                        "node_id": confirm_id,
-                        "node_name": f"确认：{step[:24]}",
-                        "node_type": "human_in_loop",
-                        "workflow_node_type": "human_in_loop",
-                        "responsibility": "在具有外部影响的操作前等待用户明确确认",
-                        "inputs": ["payload"],
-                        "outputs": ["approved", "payload"],
-                        "upstream": [previous_id],
-                        "downstream": [],
-                        "status": "generated",
-                        "todo": [],
-                        "annotation": "安全闸门：未确认时下游节点不会执行。",
-                        "implementation": {
-                            "type": "human_in_loop",
-                            "prompt": f"即将执行：{step}。是否确认继续？",
-                            "action_summary": step,
-                        },
-                    }
-                )
-                nodes[-2]["downstream"].append(confirm_id)
-                previous_id = confirm_id
             node_type = classified_type
             node_id = f"n_{index}"
             node_name = f"步骤{index}：{step[:28]}"
@@ -3849,7 +3768,7 @@ class SpecToGraphService(BaseService):
 
         The model node remains responsible for extraction at runtime.  This
         deterministic compiler only chooses the declared output contract so a
-        Dify-style ``LLM -> structured JSON -> iteration`` description does
+        ``LLM -> structured JSON -> iteration`` description does
         not collapse into a generic code node.
         """
         if re.search(r"(章节|chapter)", step, flags=re.IGNORECASE):
@@ -3905,11 +3824,47 @@ class SpecToGraphService(BaseService):
     def _build_mermaid(self, node_summaries: list[dict[str, Any]]) -> str:
         lines = ["flowchart TD"]
         for node in node_summaries:
-            lines.append(f'  {node["node_id"]}["{_mermaid_label(node["node_name"])}"]')
+            if not isinstance(node, dict):
+                continue
+            node_id = _clean_text(node.get("node_id"))
+            node_name = _clean_text(node.get("node_name"))
+            if not node_id or not node_name:
+                continue
+            lines.append(f'  {node_id}["{_mermaid_label(node_name)}"]')
         for node in node_summaries:
-            for downstream in node.get("downstream", []):
-                lines.append(f"  {node['node_id']} --> {downstream}")
+            if not isinstance(node, dict):
+                continue
+            node_id = _clean_text(node.get("node_id"))
+            if not node_id:
+                continue
+            downstream_nodes = node.get("downstream", [])
+            if not isinstance(downstream_nodes, list):
+                continue
+            for downstream in downstream_nodes:
+                downstream_id = _clean_text(downstream)
+                if downstream_id:
+                    lines.append(f"  {node_id} --> {downstream_id}")
         return "\n".join(lines)
+
+    @staticmethod
+    def _has_graph_node_summaries(node_summaries: object) -> bool:
+        """Return whether summaries use the executable graph-node shape.
+
+        Solution assets also persist compact summaries for roles such as
+        ``manifest`` and ``acceptance``. Those records intentionally do not
+        have ``node_id``/``node_name`` and must not be treated as graph nodes
+        when the asset list is serialized.
+        """
+        return bool(
+            isinstance(node_summaries, list)
+            and node_summaries
+            and all(
+                isinstance(node, dict)
+                and _clean_text(node.get("node_id"))
+                and _clean_text(node.get("node_name"))
+                for node in node_summaries
+            )
+        )
 
     def _build_draft_graph(
         self,
@@ -4294,29 +4249,6 @@ class SpecToGraphService(BaseService):
                 )
                 output_name_by_node[item["node_id"]] = "outputs"
                 output_type_by_node[item["node_id"]] = "list[object]"
-            elif workflow_type == "human_in_loop":
-                implementation = item.get("implementation", {})
-                base.update(
-                    {
-                        "prompt": implementation.get("prompt", "该操作将产生外部影响，是否确认继续？"),
-                        "action_summary": implementation.get("action_summary", item["responsibility"]),
-                        "inputs": [
-                            _variable(
-                                "payload", item["responsibility"],
-                                _variable_ref(previous_uuid, previous_output)
-                                if previous_uuid else _literal_value(""),
-                                True, output_type_by_node.get(previous, "object"),
-                            )
-                        ],
-                        "outputs": [
-                            _variable("approved", "是否已确认", {"type": "generated"}, True, "boolean"),
-                            _variable("request", "人工确认请求", {"type": "generated"}, True, "object"),
-                            _variable("payload", "已确认后继续传递的输入", {"type": "generated"}, True, "object"),
-                        ],
-                    }
-                )
-                output_name_by_node[item["node_id"]] = "payload"
-                output_type_by_node[item["node_id"]] = "object"
             elif workflow_type == "tool":
                 implementation = item.get("implementation", {})
                 base.update(
@@ -4616,7 +4548,9 @@ class SpecToGraphService(BaseService):
             return {}
         node_summaries = version.node_summaries or []
         mermaid = (
-            self._build_mermaid(node_summaries) if node_summaries else version.mermaid
+            self._build_mermaid(node_summaries)
+            if self._has_graph_node_summaries(node_summaries)
+            else version.mermaid
         )
         return {
             "id": str(version.id),

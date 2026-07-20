@@ -189,35 +189,21 @@ def _create_runtime_chat_config(client, provider_style: str, **overrides):
 
 def test_builtin_chat_model_providers_are_langchain_backed(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-pytest-key")
-    monkeypatch.setenv("MOONSHOT_API_KEY", "sk-moonshot-pytest-key")
-    monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-dashscope-pytest-key")
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-deepseek-pytest-key")
-    monkeypatch.setenv("DEEPSEEK_API_BASE", "https://api.deepseek.com")
-    monkeypatch.setenv("QIANFAN_API_KEY", "sk-qianfan-pytest-key")
-    monkeypatch.setenv("ZHIPUAI_API_KEY", "sk-zhipu-pytest-key")
-    monkeypatch.setenv("ZHIPUAI_API_BASE", "https://open.bigmodel.cn/api/paas/v4")
 
     from app.http.module import injector
     from internal.core.language_model import LanguageModelManager
-    from langchain_community.chat_models.moonshot import MoonshotChat
-    from langchain_community.chat_models.tongyi import ChatTongyi
-    from langchain_deepseek import ChatDeepSeek
     from langchain_ollama import ChatOllama
     from langchain_openai import ChatOpenAI
-    from langchain_openai.chat_models.base import BaseChatOpenAI
 
     expected_langchain_base_by_provider = {
         "openai": ChatOpenAI,
-        "moonshot": MoonshotChat,
-        "tongyi": ChatTongyi,
         "ollama": ChatOllama,
-        "deepseek": ChatDeepSeek,
-        "wenxin_v2": BaseChatOpenAI,
-        "zhipu": BaseChatOpenAI,
     }
     language_model_manager = injector.get(LanguageModelManager)
+    providers = language_model_manager.get_providers()
+    assert {provider.name for provider in providers} == {"openai", "ollama"}
 
-    for provider in language_model_manager.get_providers():
+    for provider in providers:
         expected_base = expected_langchain_base_by_provider[provider.name]
         for model_entity in provider.get_model_entities():
             model_class = provider.get_model_class(model_entity.model_type)
@@ -271,38 +257,26 @@ def test_runtime_openai_compatible_chat_model_uses_langchain_openai(db, test_acc
     assert llm.metadata["provider_style"] == "openai"
 
 
-def test_runtime_openrouter_chat_model_uses_langchain_openai_headers(db, test_account, client):
-    _lock_local_account(db, test_account)
-    runtime_config = _create_runtime_chat_config(
+@pytest.mark.parametrize("provider_style", ["openrouter", "llama", "deepseek"])
+def test_runtime_chat_config_rejects_unsupported_provider_styles(
+        db,
+        test_account,
         client,
-        "openrouter",
-        url="https://openrouter.ai/api/v1",
-        api_key="sk-openrouter-pytest-key",
-        model_name="anthropic/claude-3.5-sonnet",
-        extra={
-            "provider_style": "openrouter",
-            "default_headers": {"X-Title": "pytest-title"},
-        },
-    )
-
-    from app.http.module import injector
-    from internal.service import LanguageModelService
-
-    language_model_service = injector.get(LanguageModelService)
-    llm = language_model_service.load_language_model({
-        "runtime_config_id": runtime_config["id"],
-        "account_id": str(test_account.id),
-        "parameters": {},
+        provider_style,
+):
+    _lock_local_account(db, test_account)
+    response = client.post("/runtime/configs", json={
+        "config_type": "chat_model",
+        "display_name": f"unsupported {provider_style}",
+        "url": "https://api.example.com/v1",
+        "api_key": "sk-unsupported",
+        "model_name": "unsupported-model",
+        "extra": {"provider_style": provider_style},
     })
 
-    assert isinstance(llm, OpenAIChatModel)
-    assert llm.model_name == "anthropic/claude-3.5-sonnet"
-    assert str(llm.openai_api_base) == "https://openrouter.ai/api/v1"
-    assert llm.default_headers == {
-        "HTTP-Referer": "https://babel-agent-os.local/",
-        "X-Title": "pytest-title",
-    }
-    assert llm.metadata["provider_style"] == "openrouter"
+    assert response.status_code == 200
+    assert response.json["code"] == HttpCode.VALIDATE_ERROR
+    assert "仅支持 OpenAI、Anthropic、Gemini 和 Ollama" in response.json["message"]
 
 
 def test_runtime_anthropic_chat_model_uses_langchain_anthropic(db, test_account, client):
@@ -313,7 +287,7 @@ def test_runtime_anthropic_chat_model_uses_langchain_anthropic(db, test_account,
         url="https://api.anthropic.com",
         api_key="sk-ant-pytest-key",
         model_name="claude-3-5-sonnet-latest",
-        extra={"provider_style": "anthropic", "tool_call": False},
+        extra={"provider_style": "anthropic"},
     )
 
     from app.http.module import injector
@@ -336,7 +310,7 @@ def test_runtime_anthropic_chat_model_uses_langchain_anthropic(db, test_account,
     assert llm.anthropic_api_key.get_secret_value() == "sk-ant-pytest-key"
     assert llm.temperature == 0.1
     assert llm.max_tokens == 2048
-    assert llm.features == [ModelFeature.AGENT_THOUGHT, ModelFeature.IMAGE_INPUT]
+    assert llm.features == [ModelFeature.AGENT_THOUGHT, ModelFeature.TOOL_CALL, ModelFeature.IMAGE_INPUT]
     assert llm.metadata["provider_style"] == "anthropic"
 
 
@@ -379,11 +353,11 @@ def test_runtime_ollama_chat_model_uses_langchain_ollama(db, test_account, clien
 
     runtime_config = _create_runtime_chat_config(
         client,
-        "llama",
+        "ollama",
         url="http://localhost:11434/v1",
         api_key="",
         model_name="qwen2.5:7b",
-        extra={"provider_style": "llama"},
+        extra={"provider_style": "ollama"},
     )
 
     from app.http.module import injector
@@ -433,6 +407,39 @@ def test_runtime_ollama_cloud_api_uses_auth_header(db, test_account, client):
     assert llm.base_url == "https://ollama.com"
     assert llm.client_kwargs is not None
     assert llm.client_kwargs["headers"]["Authorization"] == "Bearer ollama-pytest-key"
+
+
+def test_language_model_loader_does_not_fall_back_to_fixed_openai_model(db):
+    from app.http.module import injector
+    from internal.exception import NotFoundException
+    from internal.service import LanguageModelService
+
+    language_model_service = injector.get(LanguageModelService)
+
+    with pytest.raises(NotFoundException, match="模型配置无效或模型不存在"):
+        language_model_service.load_language_model({"parameters": {}})
+
+
+def test_assistant_agent_uses_current_account_runtime_model(monkeypatch, test_account):
+    from app.http.module import injector
+    from internal.service import AssistantAgentService
+
+    service = injector.get(AssistantAgentService)
+    captured: dict[str, object] = {}
+    sentinel = object()
+
+    def fake_load_language_model(model_config):
+        captured.update(model_config)
+        return sentinel
+
+    monkeypatch.setattr(service.language_model_service, "load_language_model", fake_load_language_model)
+
+    result = service.load_assistant_agent_llm(test_account.id)
+
+    assert result is sentinel
+    assert captured["account_id"] == str(test_account.id)
+    assert "provider" not in captured
+    assert "model" not in captured
 
 
 def test_chat_service_draft_config_accepts_user_runtime_chat_model(db, test_account, client):

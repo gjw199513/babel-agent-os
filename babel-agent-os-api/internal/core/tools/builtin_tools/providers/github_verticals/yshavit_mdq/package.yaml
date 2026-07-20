@@ -1,0 +1,7 @@
+id: yshavit_mdq
+label: yshavit/mdq 工具包
+project: yshavit/mdq
+description: Markdown 结构查询的单一能力包。
+purpose: 从 Markdown 中定位标题、列表、链接或正则命中行。
+service_surface: workflow_tool
+tool_name: markdown_query

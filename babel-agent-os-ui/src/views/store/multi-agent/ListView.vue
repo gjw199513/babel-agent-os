@@ -8,6 +8,10 @@ import {
   getMultiAgentTemplates,
 } from '@/services/workflow'
 import type { MultiAgentTemplate } from '@/models/workflow'
+import WorkbenchAssetCard from '@/components/workbench/WorkbenchAssetCard.vue'
+import WorkbenchListToolbar from '@/components/workbench/WorkbenchListToolbar.vue'
+import WorkbenchListHeader from '@/components/workbench/WorkbenchListHeader.vue'
+import WorkbenchListCategoryChips from '@/components/workbench/WorkbenchListCategoryChips.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -54,9 +58,13 @@ const loadTemplates = async () => {
 const createFromTemplate = async (template: MultiAgentTemplate) => {
   try {
     creatingMode.value = template.mode
-    await createMultiAgentOrchestrationFromTemplate(template.mode, { name: template.name })
+    const response = await createMultiAgentOrchestrationFromTemplate(template.mode, { name: template.name })
     Message.success('多 Agent 编排已创建')
-    await router.push({ name: 'space-workflows-multi-agent' })
+    const { href } = router.resolve({
+      name: 'space-agent-orchestration-detail',
+      params: { orchestration_id: response.data.id },
+    })
+    window.open(href, '_blank', 'noopener,noreferrer')
   } finally {
     creatingMode.value = ''
   }
@@ -68,106 +76,67 @@ onMounted(loadTemplates)
 <template>
   <a-spin
     :loading="loading"
-    class="store-page-scroll block h-full min-h-0 w-full overflow-y-auto"
+    class="workbench-list-content scrollbar-w-none"
   >
-    <div class="flex min-h-full flex-col p-6">
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-2">
-          <a-avatar :size="32" class="bg-teal-600">
-            <icon-mind-mapping :size="18" />
-          </a-avatar>
-          <div class="text-lg font-medium text-gray-900">{{ t('store.multiAgentStore') }}</div>
-        </div>
+    <div class="workbench-list-layout">
+      <div class="workbench-list-layout__header">
+        <WorkbenchListHeader :title="t('store.multiAgentStore')" :eyebrow="t('nav.square')" icon="icon-mind-mapping" />
       </div>
+      <div class="workbench-list-layout__content">
+        <WorkbenchListToolbar
+          asset-type="store-multi-agent"
+          :assets="[]"
+          :search-value="search_word"
+          :search-placeholder="t('store.searchMultiAgentTemplate')"
+          @update:search-value="search_word = $event"
+        >
+          <template #categories>
+            <WorkbenchListCategoryChips
+              :items="categories.map((item) => ({ id: item.category, name: item.name }))"
+              :model-value="category"
+              @update:model-value="category = $event"
+            />
+          </template>
+        </WorkbenchListToolbar>
 
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-2">
-          <a-button
-            :type="category === 'all' ? 'secondary' : 'text'"
-            class="rounded-lg !text-gray-700 px-3"
-            @click="category = 'all'"
-          >
-            {{ t('common.all') }}
-          </a-button>
-          <a-button
-            v-for="item in categories"
-            :key="item.category"
-            :type="category === item.category ? 'secondary' : 'text'"
-            class="rounded-lg !text-gray-700 px-3"
-            @click="category = item.category"
-          >
-            {{ item.name }}
-          </a-button>
-        </div>
-        <a-input-search
-          v-model="search_word"
-          :placeholder="t('store.searchMultiAgentTemplate')"
-          class="w-[240px] bg-white rounded-lg border-gray-300"
-          @press-enter="
-            (event: KeyboardEvent) => (search_word = (event.target as HTMLInputElement).value)
-          "
-        />
-      </div>
-
-      <a-row :gutter="[20, 20]" class="flex-1">
+        <a-row class="workbench-list-grid" :gutter="[20, 20]">
         <a-col v-for="template in filterTemplates" :key="template.mode" :span="6">
-          <a-card hoverable class="cursor-pointer rounded-lg">
-            <div class="flex items-center gap-3 mb-3">
-              <a-avatar
-                :size="40"
-                shape="square"
-                :class="modeMeta[template.mode]?.iconClass || 'bg-gray-700'"
+          <WorkbenchAssetCard
+            :name="template.name"
+            :description="template.description"
+            :meta="`${modeMeta[template.mode]?.label || template.mode} · ${template.agent_count} 个 Agent`"
+          >
+            <template #actions>
+              <a-dropdown position="br">
+                <a-button type="text" size="small" class="rounded-lg !text-gray-700" @click.stop>
+                  <template #icon><icon-more /></template>
+                </a-button>
+                <template #content>
+                  <a-doption @click="() => createFromTemplate(template)">
+                    {{ t('store.createOrchestration') }}
+                  </a-doption>
+                </template>
+              </a-dropdown>
+            </template>
+            <template #footer>
+              <div class="flex min-w-0 items-center gap-1.5">
+                <a-avatar :size="18" class="bg-teal-600"><icon-user /></a-avatar>
+                <span class="truncate">{{ t('common.productName') }} · AgentOS · {{ template.agent_count }} 个 Agent</span>
+              </div>
+            </template>
+            <template #footer-action>
+              <a-button
+                type="primary"
+                size="small"
+                class="shrink-0 rounded-lg"
+                :loading="creatingMode === template.mode"
+                @click.stop="() => createFromTemplate(template)"
               >
-                <icon-mind-mapping :size="24" />
-              </a-avatar>
-              <div class="flex flex-1 justify-between">
-                <div class="flex min-w-0 flex-col">
-                  <div class="text-base text-gray-900 font-bold line-clamp-1">
-                    {{ template.name }}
-                  </div>
-                  <div class="text-xs text-gray-500 line-clamp-1">
-                    {{ modeMeta[template.mode]?.label || template.mode }} ·
-                    {{ template.agent_count }} 个 Agent
-                  </div>
-                </div>
-                <a-dropdown position="br">
-                  <a-button type="text" size="small" class="rounded-lg !text-gray-700">
-                    <template #icon>
-                      <icon-more />
-                    </template>
-                  </a-button>
-                  <template #content>
-                    <a-doption @click="() => createFromTemplate(template)">
-                      {{ t('store.createOrchestration') }}
-                    </a-doption>
-                  </template>
-                </a-dropdown>
-              </div>
-            </div>
-            <div class="leading-[18px] text-gray-500 h-[72px] line-clamp-4 mb-2 break-all">
-              {{ template.description }}
-            </div>
-            <div class="flex items-center gap-1.5">
-              <a-avatar :size="18" class="bg-teal-600">
-                <icon-user />
-              </a-avatar>
-              <div class="text-xs text-gray-400">
-                {{ t('common.productName') }} · AgentOS · {{ template.agent_count }} 个 Agent
-              </div>
-            </div>
-            <a-button
-              type="primary"
-              long
-              class="mt-4 rounded-lg"
-              :loading="creatingMode === template.mode"
-              @click="() => createFromTemplate(template)"
-            >
-              <template #icon>
-                <icon-plus />
-              </template>
-              {{ t('store.createOrchestration') }}
-            </a-button>
-          </a-card>
+                <template #icon><icon-plus /></template>
+                {{ t('store.createOrchestration') }}
+              </a-button>
+            </template>
+          </WorkbenchAssetCard>
         </a-col>
         <a-col v-if="filterTemplates.length === 0" :span="24">
           <a-empty
@@ -175,7 +144,8 @@ onMounted(loadTemplates)
             class="h-[400px] flex flex-col items-center justify-center"
           />
         </a-col>
-      </a-row>
+        </a-row>
+      </div>
     </div>
   </a-spin>
 </template>

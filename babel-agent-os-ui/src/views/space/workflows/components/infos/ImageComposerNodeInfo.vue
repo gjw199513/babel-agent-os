@@ -28,7 +28,9 @@ const inputRefOptions = computed(() => {
 })
 
 const boundElements = computed(() => {
-  return (form.value.project?.elements ?? []).filter((element: Record<string, any>) => element.bindingRef)
+  return (form.value.project?.elements ?? []).filter(
+    (element: Record<string, any>) => element.bindingRef,
+  )
 })
 
 const buildInputsFromProject = (project: Record<string, any>) => {
@@ -106,9 +108,18 @@ watch(
         <a-avatar :size="30" shape="square" class="bg-fuchsia-500 rounded-lg flex-shrink-0">
           <icon-image />
         </a-avatar>
-        <a-input v-model:model-value="form.title" placeholder="请输入标题" class="!bg-white text-gray-700 font-semibold px-2" />
+        <a-input
+          v-model:model-value="form.title"
+          placeholder="请输入标题"
+          class="!bg-white text-gray-700 font-semibold px-2"
+        />
       </div>
-      <a-button type="text" size="mini" class="!text-gray-700 flex-shrink-0" @click="() => emits('update:visible', false)">
+      <a-button
+        type="text"
+        size="mini"
+        class="!text-gray-700 flex-shrink-0"
+        @click="() => emits('update:visible', false)"
+      >
         <template #icon>
           <icon-close />
         </template>
@@ -160,12 +171,21 @@ watch(
       <a-divider class="my-4" />
       <div class="flex flex-col gap-2">
         <div class="text-gray-700 font-semibold">元素参数</div>
-        <div v-if="boundElements.length === 0" class="rounded-lg border border-gray-200 p-3 text-xs text-gray-500">
+        <div
+          v-if="boundElements.length === 0"
+          class="rounded-lg border border-gray-200 p-3 text-xs text-gray-500"
+        >
           打开画板后，为文本或图片元素绑定上游变量。
         </div>
-        <div v-for="element in boundElements" :key="element.id" class="rounded-lg border border-gray-200 p-3 text-xs text-gray-500">
+        <div
+          v-for="element in boundElements"
+          :key="element.id"
+          class="rounded-lg border border-gray-200 p-3 text-xs text-gray-500"
+        >
           <span class="text-gray-700 font-semibold">{{ element.name }}</span>
-          <span class="ml-2 bg-gray-100 px-1 py-0.5 rounded">{{ element.role === 'image' ? 'file' : 'string' }}</span>
+          <span class="ml-2 bg-gray-100 px-1 py-0.5 rounded">{{
+            element.role === 'image' ? 'file' : 'string'
+          }}</span>
           <div class="mt-1 truncate">引用 {{ element.bindingRef }}</div>
         </div>
       </div>
@@ -180,7 +200,9 @@ watch(
       </div>
 
       <div class="mt-4">
-        <a-button :loading="props.loading" type="primary" html-type="submit" long>保存配置</a-button>
+        <a-button :loading="props.loading" type="primary" html-type="submit" long
+          >保存配置</a-button
+        >
       </div>
     </a-form>
 

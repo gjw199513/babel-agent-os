@@ -1,9 +1,17 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { getReferencedVariables } from '@/utils/helper'
 import { Message, type ValidatedError } from '@arco-design/web-vue'
+import hljs from 'highlight.js/lib/core'
+import python from 'highlight.js/lib/languages/python'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
+import VariableBatchEditor from '@/components/VariableBatchEditor.vue'
+import PythonCodeEditor from '@/components/PythonCodeEditor.vue'
+
+hljs.registerLanguage('python', python)
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -20,17 +28,28 @@ const props = defineProps({
 const emits = defineEmits(['update:visible', 'updateNode'])
 const { nodes, edges } = useVueFlow()
 const form = ref<Record<string, any>>({})
+const codeEditorVisible = ref(false)
+
+const highlightedCode = computed(() => {
+  const code = String(form.value.code || '')
+  if (!code) return '<span class="code-preview-empty">暂未编写代码</span>'
+  return hljs.highlight(code, { language: 'python' }).value
+})
 
 // 2.定义输入变量引用选项
 const inputRefOptions = computed(() => {
   return getReferencedVariables(cloneDeep(nodes.value), cloneDeep(edges.value), props.node.id)
 })
-
-// 2.定义添加表单字段函数
-const addFormInputField = () => {
-  form.value?.inputs.push({ name: '', type: 'string', content: null, ref: '' })
-  Message.success('新增输入字段成功')
-}
+const variableTypeOptions = [
+  { label: 'STRING', value: 'string' },
+  { label: 'INT', value: 'int' },
+  { label: 'FLOAT', value: 'float' },
+  { label: 'BOOLEAN', value: 'boolean' },
+  { label: 'LIST[STRING]', value: 'list[string]' },
+  { label: 'LIST[INT]', value: 'list[int]' },
+  { label: 'LIST[FLOAT]', value: 'list[float]' },
+  { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
+]
 
 // 3.定义移除表单字段函数
 const removeFormInputField = (idx: number) => {
@@ -187,81 +206,32 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输入参数</div>
-            <a-tooltip content="代码运行的输入变量。代码中可以直接引用此处添加的变量。">
+            <WorkflowHoverHint content="代码运行的输入变量。代码中可以直接引用此处添加的变量。">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧新增字段按钮 -->
-          <a-button
-            type="text"
-            size="mini"
-            class="!text-gray-700"
-            @click="() => addFormInputField()"
-          >
-            <template #icon>
-              <icon-plus />
-            </template>
-          </a-button>
+          <VariableBatchEditor
+            v-model:fields="form.inputs"
+            :type-options="variableTypeOptions"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+          />
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[20%]">参数名</div>
-          <div class="w-[25%]">类型</div>
-          <div class="w-[47%]">值</div>
-          <div class="w-[8%]"></div>
-        </div>
-        <!-- 循环遍历字段列表 -->
-        <div v-for="(input, idx) in form?.inputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[20%] flex-shrink-0">
-            <a-input v-model="input.name" size="mini" placeholder="请输入参数名" class="!px-2" />
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select
-              size="mini"
-              v-model="input.type"
-              class="px-2"
-              :options="[
-                { label: '引用', value: 'ref' },
-                { label: 'STRING', value: 'string' },
-                { label: 'INT', value: 'int' },
-                { label: 'FLOAT', value: 'float' },
-                { label: 'BOOLEAN', value: 'boolean' },
-                { label: 'LIST[STRING]', value: 'list[string]' },
-                { label: 'LIST[INT]', value: 'list[int]' },
-                { label: 'LIST[FLOAT]', value: 'list[float]' },
-                { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
-              ]"
-            />
-          </div>
-          <div class="w-[47%] flex-shrink-0 flex items-center gap-1">
-            <a-input-tag
-              v-if="input.type.startsWith('list')"
-              size="mini"
-              v-model="input.content"
-              :default-value="[]"
-              placeholder="请输入参数值，按回车结束"
-            />
-            <a-input
-              v-else-if="input.type !== 'ref'"
-              size="mini"
-              v-model="input.content"
-              placeholder="请输入参数值"
-            />
-            <a-select
-              v-else
-              placeholder="请选择引用变量"
-              size="mini"
-              tag-nowrap
-              v-model="input.ref"
-              :options="inputRefOptions"
-            />
-          </div>
-          <div class="w-[8%] text-right">
-            <icon-minus-circle
-              class="text-gray-500 hover:text-gray-700 cursor-pointer flex-shrink-0"
-              @click="() => removeFormInputField(idx)"
-            />
-          </div>
+        <div v-for="(input, idx) in form?.inputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.inputs[idx]"
+            :type-options="variableTypeOptions"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            @remove="removeFormInputField(idx)"
+          />
         </div>
         <!-- 空数据状态 -->
         <a-empty v-if="form?.inputs.length <= 0" class="my-4">该节点暂无输入数据</a-empty>
@@ -274,18 +244,39 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">代码</div>
-            <a-tooltip content="需要在后端执行的源代码，函数名为main，参数固定为params。">
+            <WorkflowHoverHint content="需要在后端执行的源代码，函数名为main，参数固定为params。">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
         <a-form-item field="code" hide-label hide-asterisk required>
-          <a-textarea
-            :auto-size="{ minRows: 5, maxRows: 10 }"
-            v-model="form.code"
-            placeholder="使用输入参数中的变量，构建函数功能。需要通过 return 一个对象来输出结果。"
-            class="!bg-gray-700 hover:!bg-gray-800 text-white rounded-lg"
-          />
+          <div class="code-preview">
+            <div class="code-preview__toolbar">
+              <div class="code-preview__file">
+                <span class="code-preview__python-mark">Py</span>
+                <span>main.py</span>
+                <span class="code-preview__readonly">只读预览</span>
+              </div>
+              <a-button
+                type="primary"
+                size="small"
+                class="code-preview__open-button"
+                @click.stop="codeEditorVisible = true"
+              >
+                <template #icon>
+                  <icon-fullscreen />
+                </template>
+                查看全部代码
+              </a-button>
+            </div>
+            <div class="code-preview__scroll" aria-label="代码只读预览">
+              <pre><code v-html="highlightedCode" /></pre>
+            </div>
+            <div class="code-preview__footer">
+              <span>Python</span>
+              <span>点击“查看全部代码”进入全屏编辑器</span>
+            </div>
+          </div>
         </a-form-item>
       </div>
       <a-divider class="my-4" />
@@ -296,11 +287,11 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输出参数</div>
-            <a-tooltip
+            <WorkflowHoverHint
               content="代码运行后的输出变量。此处的变量名、变量类型必须与代码中 return 结果一致。"
             >
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧新增字段按钮 -->
           <a-button
@@ -314,40 +305,15 @@ watch(
             </template>
           </a-button>
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[46%]">参数名</div>
-          <div class="w-[46%]">类型</div>
-          <div class="w-[8%]"></div>
-        </div>
-        <!-- 循环遍历字段列表 -->
-        <div v-for="(output, idx) in form?.outputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[46%] flex-shrink-0">
-            <a-input v-model="output.name" size="mini" placeholder="请输入参数名" class="!px-2" />
-          </div>
-          <div class="w-[46%] flex-shrink-0">
-            <a-select
-              size="mini"
-              v-model="output.type"
-              class="px-2"
-              :options="[
-                { label: 'STRING', value: 'string' },
-                { label: 'INT', value: 'int' },
-                { label: 'FLOAT', value: 'float' },
-                { label: 'BOOLEAN', value: 'boolean' },
-                { label: 'LIST[STRING]', value: 'list[string]' },
-                { label: 'LIST[INT]', value: 'list[int]' },
-                { label: 'LIST[FLOAT]', value: 'list[float]' },
-                { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
-              ]"
-            />
-          </div>
-          <div class="w-[8%] text-right">
-            <icon-minus-circle
-              class="text-gray-500 hover:text-gray-700 cursor-pointer flex-shrink-0"
-              @click="() => removeFormOutputField(idx)"
-            />
-          </div>
+        <div v-for="(output, idx) in form?.outputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.outputs[idx]"
+            :type-options="variableTypeOptions"
+            :editable-name="true"
+            :show-mode="false"
+            :show-value="false"
+            @remove="removeFormOutputField(idx)"
+          />
         </div>
         <!-- 空数据状态 -->
         <a-empty v-if="form?.outputs?.length <= 0" class="my-4">该节点暂无输出数据</a-empty>
@@ -365,6 +331,11 @@ watch(
         保存
       </a-button>
     </a-form>
+    <PythonCodeEditor
+      v-if="codeEditorVisible"
+      v-model:visible="codeEditorVisible"
+      v-model:code="form.code"
+    />
   </div>
 </template>
 
@@ -372,6 +343,140 @@ watch(
 #llm-node-info {
   .arco-select-option-content {
     font-size: 12px !important;
+  }
+
+  .code-preview {
+    overflow: hidden;
+    border: 1px solid #b8c4ff;
+    border-radius: 12px;
+    background: #101827;
+    box-shadow: 0 8px 24px rgb(35 49 94 / 10%);
+  }
+
+  .code-preview__toolbar,
+  .code-preview__footer,
+  .code-preview__file {
+    display: flex;
+    align-items: center;
+  }
+
+  .code-preview__toolbar {
+    min-height: 42px;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    border-bottom: 1px solid #273750;
+    background: #172235;
+  }
+
+  .code-preview__file {
+    min-width: 0;
+    gap: 8px;
+    color: #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .code-preview__python-mark {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 5px;
+    background: #3776ab;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .code-preview__readonly {
+    padding: 3px 6px;
+    border: 1px solid #3b506f;
+    border-radius: 4px;
+    color: #9fb5d2;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .code-preview__open-button {
+    flex-shrink: 0;
+    border-color: #6680ff !important;
+    background: #3155ff !important;
+    color: #fff !important;
+    font-weight: 700;
+  }
+
+  .code-preview__open-button:hover {
+    border-color: #9aaaff !important;
+    background: #4868ff !important;
+  }
+
+  .code-preview__scroll {
+    max-height: 300px;
+    overflow: auto;
+    padding: 14px 16px;
+    color: #d8dee9;
+  }
+
+  .code-preview pre {
+    margin: 0;
+    white-space: pre;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .code-preview code {
+    font-family: inherit;
+  }
+
+  .code-preview :deep(.hljs-keyword),
+  .code-preview :deep(.hljs-built_in) {
+    color: #c792ea;
+  }
+
+  .code-preview :deep(.hljs-title.function_),
+  .code-preview :deep(.hljs-title) {
+    color: #82aaff;
+  }
+
+  .code-preview :deep(.hljs-string) {
+    color: #c3e88d;
+  }
+
+  .code-preview :deep(.hljs-number) {
+    color: #f78c6c;
+  }
+
+  .code-preview :deep(.hljs-comment) {
+    color: #77849b;
+  }
+
+  .code-preview-empty {
+    color: #77849b;
+  }
+
+  .code-preview__footer {
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 12px;
+    border-top: 1px solid #273750;
+    color: #91a1ba;
+    font-size: 10px;
+  }
+
+  @media (max-width: 480px) {
+    .code-preview__toolbar {
+      align-items: flex-start;
+      flex-direction: column;
+      padding: 10px 12px;
+    }
+
+    .code-preview__footer span:last-child {
+      display: none;
+    }
   }
 }
 </style>

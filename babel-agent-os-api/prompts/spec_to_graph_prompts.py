@@ -192,11 +192,11 @@ MEMORY_PROMPT_CONTRACT = {
 
 NODE_CLASSIFICATION_RULES = [
     # "调用大模型/LLM" is an internal model node, not an external tool.  Keep
-    # this ahead of the generic ``调用`` tool rule so a natural-language Dify
+    # this ahead of the generic ``调用`` tool rule so a natural-language
     # description does not create an empty tool binding.
     ("llm", r"(大模型|语言模型|\bLLM\b|模型节点|调用模型)"),
-    # Structured extraction must win over the generic ``code`` rule: a Dify
-    # style Parameter Extractor is a first-class model node, not an opaque
+    # Structured extraction must win over the generic ``code`` rule: a
+    # structured parameter extractor is a first-class model node, not an opaque
     # JSON parsing script.
     ("parameter_extractor", r"(参数提取|提取字段|提取结构化|结构化(?:字段|JSON|对象|数组)|解析.*(?:JSON|对象|数组|字段)|生成\s*JSON|输出\s*JSON|抽取.*(?:字段|章节|列表))"),
     ("variable_assigner", r"(变量赋值|设置变量|初始化(?:变量|状态)|把.+命名为|保存.+(?:字段|结果))"),
@@ -205,8 +205,8 @@ NODE_CLASSIFICATION_RULES = [
     ("variable_aggregator", r"(变量聚合|聚合器|汇总(?:多路|分支)|合并(?:分支|结果)|择一(?:输出|结果))"),
     ("template_transform", r"(模板转换|套用模板|模板化|Jinja|格式模板)"),
     ("http_request", r"(HTTP(?:请求|接口|API)|网络请求|调用远程接口)"),
-    # Retrieval must win over the generic tool rule: a Dify Knowledge
-    # Retrieval node is a first-class graph node even when the description
+    # Retrieval must win over the generic tool rule: a knowledge retrieval
+    # node is a first-class graph node even when the description
     # also contains words such as "调用" or "查询".
     ("dataset_retrieval", r"(知识库|资料库|知识检索|召回|向量检索)"),
     ("document_extractor", r"(文档提取|文件解析|PDF|Word|上传文档)"),

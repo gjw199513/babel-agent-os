@@ -91,12 +91,28 @@ const isWorkflowActive = () => {
         <span v-if="!collapsed">{{ t('nav.promptManager') }}</span>
       </router-link>
       <router-link
+        to="/skills"
+        :title="t('nav.skillManager')"
+        :class="['sidebar-link', isActive(['/skills']) ? 'sidebar-link-active' : '']"
+      >
+        <icon-command :size="navIconSize" class="sidebar-nav-icon" />
+        <span v-if="!collapsed">{{ t('nav.skillManager') }}</span>
+      </router-link>
+      <router-link
         to="/space/datasets"
         :title="t('space.datasets')"
         :class="['sidebar-link', isActive(['/space/datasets']) ? 'sidebar-link-active' : '']"
       >
         <icon-storage :size="navIconSize" class="sidebar-nav-icon" />
         <span v-if="!collapsed">{{ t('space.datasets') }}</span>
+      </router-link>
+      <router-link
+        to="/space/data-assets"
+        :title="t('space.dataAssets')"
+        :class="['sidebar-link', isActive(['/space/data-assets']) ? 'sidebar-link-active' : '']"
+      >
+        <icon-storage :size="navIconSize" class="sidebar-nav-icon" />
+        <span v-if="!collapsed">{{ t('space.dataAssets') }}</span>
       </router-link>
       <router-link
         to="/space/tools"

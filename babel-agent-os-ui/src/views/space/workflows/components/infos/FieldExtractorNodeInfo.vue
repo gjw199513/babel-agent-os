@@ -1,6 +1,9 @@
 <template>
-  <div v-if="localVisible" id="field-extractor-node-info"
-    class="absolute top-0 right-0 bottom-0 w-[400px] border-l z-50 bg-white overflow-scroll scrollbar-w-none p-3">
+  <div
+    v-if="localVisible"
+    id="field-extractor-node-info"
+    class="absolute top-0 right-0 bottom-0 w-[400px] border-l z-50 bg-white overflow-scroll scrollbar-w-none p-3"
+  >
     <!-- 顶部标题信息 -->
     <div class="flex items-center justify-between gap-3 mb-2">
       <!-- 左侧标题 -->
@@ -8,18 +11,31 @@
         <a-avatar :size="30" shape="square" class="bg-teal-600 rounded-lg flex-shrink-0">
           <icon-filter />
         </a-avatar>
-        <a-input v-model="form.title" placeholder="请输入标题" class="!bg-white text-gray-700 font-semibold px-2" />
+        <a-input
+          v-model="form.title"
+          placeholder="请输入标题"
+          class="!bg-white text-gray-700 font-semibold px-2"
+        />
       </div>
       <!-- 右侧关闭按钮 -->
-      <a-button type="text" size="mini" class="!text-gray700 flex-shrink-0" @click="() => localVisible = false">
+      <a-button
+        type="text"
+        size="mini"
+        class="!text-gray700 flex-shrink-0"
+        @click="() => (localVisible = false)"
+      >
         <template #icon>
           <icon-close />
         </template>
       </a-button>
     </div>
     <!-- 描述信息 -->
-    <a-textarea :auto-size="{ minRows: 3, maxRows: 5 }" v-model="form.description"
-      class="rounded-lg text-gray-700 !text-xs" placeholder="输入描述..." />
+    <a-textarea
+      :auto-size="{ minRows: 3, maxRows: 5 }"
+      v-model="form.description"
+      class="rounded-lg text-gray-700 !text-xs"
+      placeholder="输入描述..."
+    />
     <!-- 分隔符 -->
     <a-divider class="my-2" />
 
@@ -32,16 +48,21 @@
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输入数据</div>
-            <a-tooltip content="选择要处理的数据，可以引用上游节点的输出">
+            <WorkflowHoverHint content="选择要处理的数据，可以引用上游节点的输出">
               <icon-question-circle class="text-gray-400" :size="14" />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧新增字段按钮 -->
-          <a-button type="text" size="mini" class="!text-gray-700" @click="() => addFormInputField()">
-            <template #icon>
-              <icon-plus />
-            </template>
-          </a-button>
+          <VariableBatchEditor
+            v-model:fields="form.inputs"
+            variant="reference-only"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            :field-template="{ name: '', type: 'ref', ref: '' }"
+          />
         </div>
 
         <!-- 字段标题 -->
@@ -53,25 +74,18 @@
         </div>
 
         <!-- 循环遍历字段列表 -->
-        <div v-for="(input, idx) in form.inputs" :key="idx" class="flex items-center gap-1 mb-2">
-          <div class="w-[20%] flex-shrink-0">
-            <a-input v-model="input.name" placeholder="变量名" size="mini" />
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select v-model="input.type" size="mini" disabled>
-              <a-option value="ref">引用</a-option>
-            </a-select>
-          </div>
-          <div class="w-[47%] flex-shrink-0">
-            <a-select v-model="input.ref" placeholder="选择引用" size="mini" tag-nowrap :options="inputRefOptions"
-              allow-search />
-          </div>
-          <div class="w-[8%] text-right">
-            <icon-minus-circle class="text-gray-500 hover:text-red-500 cursor-pointer flex-shrink-0"
-              :class="{ 'text-gray-300 pointer-events-none': !form.inputs || form.inputs.length <= 1 }"
-              @click="() => removeFormInputField(idx)" />
-          </div>
-        </div>
+        <template v-for="(input, idx) in form.inputs" :key="idx">
+          <CompactVariableRow
+            v-model="form.inputs[idx]"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            ref-field="ref"
+            :show-type="false"
+            :show-mode="false"
+            @remove="removeFormInputField(idx)"
+          />
+        </template>
 
         <!-- 空数据状态 -->
         <a-empty v-if="!form.inputs || form.inputs.length <= 0" class="my-4">
@@ -84,12 +98,18 @@
         <div class="flex items-center mb-2">
           <div class="w-[120px] flex items-center">
             <span class="text-gray-700 font-semibold mr-1">输入格式</span>
-            <a-tooltip content="选择要处理的数据格式">
+            <WorkflowHoverHint content="选择要处理的数据格式">
               <icon-question-circle class="text-gray-400" :size="14" />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
-          <a-select v-model="form.input_format" :options="formatTypeOptions" class="flex-1" placeholder="请选择输入格式"
-            size="mini" allow-clear />
+          <a-select
+            v-model="form.input_format"
+            :options="formatTypeOptions"
+            class="flex-1"
+            placeholder="请选择输入格式"
+            size="mini"
+            allow-clear
+          />
         </div>
       </div>
 
@@ -98,11 +118,17 @@
         <div class="flex items-center mb-2">
           <div class="w-[120px] flex items-center">
             <span class="text-gray-700 font-semibold mr-1">提取路径</span>
-            <a-tooltip :content="getPathHelp()">
+            <WorkflowHoverHint :content="getPathHelp()">
               <icon-question-circle class="text-gray-400" :size="14" />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
-          <a-input v-model="form.extraction_path" placeholder="请输入提取路径" class="flex-1" size="mini" allow-clear />
+          <a-input
+            v-model="form.extraction_path"
+            placeholder="请输入提取路径"
+            class="flex-1"
+            size="mini"
+            allow-clear
+          />
         </div>
       </div>
 
@@ -111,9 +137,9 @@
         <div class="flex items-center">
           <div class="w-[120px] flex items-center">
             <span class="text-gray-700 font-semibold mr-1">高级选项</span>
-            <a-tooltip content="设置提取失败时的默认值和数组处理方式">
+            <WorkflowHoverHint content="设置提取失败时的默认值和数组处理方式">
               <icon-question-circle class="text-gray-400" :size="14" />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <a-switch v-model="form.advanced_enabled" size="small" />
         </div>
@@ -126,11 +152,17 @@
           <div class="flex items-center mb-2">
             <div class="w-[120px] flex items-center">
               <span class="text-gray-700 font-semibold mr-1">默认值</span>
-              <a-tooltip content="当提取失败时返回的默认值">
+              <WorkflowHoverHint content="当提取失败时返回的默认值">
                 <icon-question-circle class="text-gray-400" :size="14" />
-              </a-tooltip>
+              </WorkflowHoverHint>
             </div>
-            <a-input v-model="form.default_value" placeholder="提取失败时返回的默认值" class="flex-1" size="mini" allow-clear />
+            <a-input
+              v-model="form.default_value"
+              placeholder="提取失败时返回的默认值"
+              class="flex-1"
+              size="mini"
+              allow-clear
+            />
           </div>
         </div>
 
@@ -139,11 +171,16 @@
           <div class="flex items-center mb-2">
             <div class="w-[120px] flex items-center">
               <span class="text-gray-700 font-semibold mr-1">数组处理</span>
-              <a-tooltip content="当提取结果为数组时，如何处理数组内容">
+              <WorkflowHoverHint content="当提取结果为数组时，如何处理数组内容">
                 <icon-question-circle class="text-gray-400" :size="14" />
-              </a-tooltip>
+              </WorkflowHoverHint>
             </div>
-            <a-select v-model="form.array_handling" :options="arrayHandlingOptions" class="flex-1" size="mini" />
+            <a-select
+              v-model="form.array_handling"
+              :options="arrayHandlingOptions"
+              class="flex-1"
+              size="mini"
+            />
           </div>
         </div>
 
@@ -152,11 +189,17 @@
           <div class="flex items-center mb-2">
             <div class="w-[120px] flex items-center">
               <span class="text-gray-700 font-semibold mr-1">连接分隔符</span>
-              <a-tooltip content="当数组处理方式为'连接为字符串'时使用的分隔符">
+              <WorkflowHoverHint content="当数组处理方式为'连接为字符串'时使用的分隔符">
                 <icon-question-circle class="text-gray-400" :size="14" />
-              </a-tooltip>
+              </WorkflowHoverHint>
             </div>
-            <a-input v-model="form.join_delimiter" placeholder="例如: ," class="flex-1" size="mini" allow-clear />
+            <a-input
+              v-model="form.join_delimiter"
+              placeholder="例如: ,"
+              class="flex-1"
+              size="mini"
+              allow-clear
+            />
           </div>
         </div>
       </div>
@@ -177,7 +220,14 @@
       </div>
 
       <!-- 提交按钮 -->
-      <a-button :loading="loading" type="primary" size="small" html-type="submit" long class="rounded-lg">
+      <a-button
+        :loading="loading"
+        type="primary"
+        size="small"
+        html-type="submit"
+        long
+        class="rounded-lg"
+      >
         保存
       </a-button>
     </a-form>
@@ -185,12 +235,15 @@
 </template>
 
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { Message, type ValidatedError } from '@arco-design/web-vue'
 import { getReferencedVariables } from '@/utils/helper'
-import { IconFilter, IconClose, IconPlus, IconMinusCircle, IconQuestionCircle } from '@arco-design/web-vue/es/icon'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
+import VariableBatchEditor from '@/components/VariableBatchEditor.vue'
+import { IconFilter, IconClose, IconQuestionCircle } from '@arco-design/web-vue/es/icon'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -218,13 +271,13 @@ const form = ref<Record<string, any>>({
   join_delimiter: ',',
   inputs: [{ name: 'input', type: 'ref', ref: '' }],
   node_type: 'field_extractor',
-  advanced_enabled: false
+  advanced_enabled: false,
 })
 
 // 使用计算属性创建本地的响应式变量，处理visible属性的双向绑定
 const localVisible = computed({
   get: () => props.visible,
-  set: (value) => emits('update:visible', value)
+  set: (value) => emits('update:visible', value),
 })
 
 // 格式类型选项
@@ -251,15 +304,6 @@ const inputRefOptions = computed(() => {
   }
   return getReferencedVariables(cloneDeep(nodes.value), cloneDeep(edges.value), props.node.id)
 })
-
-// 3.定义添加表单字段函数
-const addFormInputField = () => {
-  if (!form.value.inputs) {
-    form.value.inputs = []
-  }
-  form.value.inputs.push({ name: '', type: 'ref', ref: '' })
-  Message.success('新增输入字段成功')
-}
 
 // 4.定义移除表单字段函数
 const removeFormInputField = (idx: number) => {
@@ -298,7 +342,7 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
   if (errors) return
 
   // 保存当前高级选项的折叠状态
-  const currentAdvancedState = form.value.advanced_enabled;
+  const currentAdvancedState = form.value.advanced_enabled
 
   // 深度拷贝表单数据内容
   const cloneInputs = cloneDeep(form.value.inputs)
@@ -368,9 +412,9 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
   // 在下一个事件循环中恢复高级选项的状态
   setTimeout(() => {
     if (form.value) {
-      form.value.advanced_enabled = currentAdvancedState;
+      form.value.advanced_enabled = currentAdvancedState
     }
-  }, 0);
+  }, 0)
 }
 
 // 监听节点数据变化
@@ -403,10 +447,11 @@ watch(
     }
 
     // 保存当前高级选项状态
-    const currentAdvancedEnabled = form.value?.advanced_enabled;
+    const currentAdvancedEnabled = form.value?.advanced_enabled
 
     // 计算是否有高级选项值
-    const hasAdvancedOptions = cloneNodeData.default_value ||
+    const hasAdvancedOptions =
+      cloneNodeData.default_value ||
       (cloneNodeData.array_handling && cloneNodeData.array_handling !== 'all') ||
       cloneNodeData.join_delimiter
 
@@ -424,10 +469,11 @@ watch(
       inputs: mappedInputs,
       node_type: 'field_extractor',
       // 如果之前已设置，就保留原来的状态，否则根据是否有高级选项值来决定
-      advanced_enabled: currentAdvancedEnabled !== undefined ? currentAdvancedEnabled : hasAdvancedOptions
+      advanced_enabled:
+        currentAdvancedEnabled !== undefined ? currentAdvancedEnabled : hasAdvancedOptions,
     }
   },
-  { immediate: true, deep: true }
+  { immediate: true, deep: true },
 )
 </script>
 

@@ -136,7 +136,7 @@
                   size="small"
                   class="w-full mb-2"
                   :model-value="displayConfig.text_effects?.title || 'text-highlight'"
-                  @update:model-value="updateOutputTextEffect('title', $event)"
+                  @update:model-value="updateOutputTextEffect('title', String($event))"
                   placeholder="请选择标题文本效果"
                 >
                   <a-option value="3d-text">3D文本</a-option>
@@ -151,7 +151,7 @@
                   size="small"
                   class="w-full"
                   :model-value="displayConfig.text_effects?.generation || 'text-generate-effect'"
-                  @update:model-value="updateOutputTextEffect('generation', $event)"
+                  @update:model-value="updateOutputTextEffect('generation', String($event))"
                   placeholder="请选择生成内容文本效果"
                 >
                   <a-option value="3d-text">3D文本</a-option>

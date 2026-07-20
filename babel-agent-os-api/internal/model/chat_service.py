@@ -181,6 +181,7 @@ class ChatServiceConfig(db.Model):
     model_config = Column(JSONB, nullable=False, default=dict)  # 模型配置
     dialog_round = Column(Integer, nullable=False, default=0)  # 鞋带上下文轮数
     preset_prompt = Column(Text, nullable=False, default="")  # 预设prompt
+    agents_hash = Column(String(128), nullable=False, default="")  # AGENTS.md 内容指纹
     prompt_reference = Column(JSONB, nullable=False, default=dict)  # 复用的提示词引用
     tools = Column(JSONB, nullable=False, default=list)  # 对话式服务关联工具列表
     workflows = Column(JSONB, nullable=False, default=list)  # 对话式服务关联的工作流列表
@@ -196,6 +197,8 @@ class ChatServiceConfig(db.Model):
         default=lambda: {"enable": False},
     )  # 回答后生成建议问题
     review_config = Column(JSONB, nullable=False, default=dict)  # 审核配置
+    skill_reference_mode = Column(String(16), nullable=False, default="auto")
+    skill_references = Column(JSONB, nullable=False, default=list)
     updated_at = Column(
         DateTime,
         nullable=False,
@@ -227,6 +230,7 @@ class ChatServiceConfigVersion(db.Model):
     model_config = Column(JSONB, nullable=False, default=dict)  # 模型配置
     dialog_round = Column(Integer, nullable=False, default=0)  # 鞋带上下文轮数
     preset_prompt = Column(Text, nullable=False, default="")  # 人设与回复逻辑
+    agents_hash = Column(String(128), nullable=False, default="")  # AGENTS.md 内容指纹
     prompt_reference = Column(JSONB, nullable=False, default=dict)  # 复用的提示词引用
     tools = Column(JSONB, nullable=False, default=list)  # 对话式服务关联的工具列表
     workflows = Column(JSONB, nullable=False, default=list)  # 对话式服务关联的工作流列表
@@ -243,6 +247,8 @@ class ChatServiceConfigVersion(db.Model):
         default=lambda: {"enable": False},
     )  # 回答后生成建议问题
     review_config = Column(JSONB, nullable=False, default=dict)  # 审核配置
+    skill_reference_mode = Column(String(16), nullable=False, default="auto")
+    skill_references = Column(JSONB, nullable=False, default=list)
     version = Column(Integer, nullable=False, default=0)  # 发布版本号
     config_type = Column(String(255), nullable=False, default="")  # 配置类型
     updated_at = Column(
@@ -272,3 +278,31 @@ class ChatServiceDatasetJoin(db.Model):
         onupdate=datetime.now,
     )
     created_at = Column(DateTime, nullable=False, default=datetime.now)
+
+
+class ChatServiceSkill(db.Model):
+    """对话服务 Skill 的物理副本与来源绑定。"""
+
+    __tablename__ = "chat_service_skill"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_chat_service_skill_id"),
+        Index("chat_service_skill_chat_service_id_idx", "chat_service_id"),
+        Index("chat_service_skill_source_asset_id_idx", "source_asset_id"),
+    )
+
+    id = Column(UUID, nullable=False, default=uuid7)
+    chat_service_id = Column(UUID, nullable=False)
+    source_type = Column(String(16), nullable=False, default="local")
+    source_asset_id = Column(UUID, nullable=True)
+    source_asset_name = Column(String(255), nullable=False, default="")
+    original_name = Column(String(255), nullable=False, default="")
+    display_name = Column(String(255), nullable=False, default="")
+    description = Column(Text, nullable=False, default="")
+    storage_prefix = Column(String(512), nullable=False, default="")
+    source_package_hash = Column(String(128), nullable=False, default="")
+    local_package_hash = Column(String(128), nullable=False, default="")
+    source_status = Column(String(32), nullable=False, default="local_only")
+    enabled = Column(Integer, nullable=False, default=1)
+    static_scan_report = Column(JSONB, nullable=False, default=dict)
+    created_at = Column(DateTime, nullable=False, default=datetime.now)
+    updated_at = Column(DateTime, nullable=False, default=datetime.now, onupdate=datetime.now)

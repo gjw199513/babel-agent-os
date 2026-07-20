@@ -1,144 +1,230 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-@Time    : 2024/8/30 13:35
-@Author  : opensource@example.invalid
-@File    : embeddings_service.py
-"""
-import os
+"""LlamaIndex embedding and versioned cache service for knowledge-base RAG."""
+
+import hashlib
 import json
-import shutil
+import os
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, Optional
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 import tiktoken
 from flask import current_app, has_app_context
 from injector import inject
-from langchain_classic.embeddings import CacheBackedEmbeddings
-from langchain_classic.storage import LocalFileStore
-from langchain_community.storage import RedisStore
-from langchain_core.embeddings import Embeddings
-from langchain_core.stores import ByteStore
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_openai import OpenAIEmbeddings
-from pydantic import SecretStr
+from langchain_core.embeddings import Embeddings as LangChainEmbeddings
+from llama_index.core.embeddings import BaseEmbedding
+from llama_index.core.storage.kvstore.types import BaseKVStore
+from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+from llama_index.embeddings.openai import OpenAIEmbedding
+from pydantic import PrivateAttr
 
 from internal.extension.redis_extension import redis_client
 from internal.runtime import RedisProvider
 
 
-class LazyOpenAIEmbeddings(Embeddings):
-    """Create the provider client only when an embedding operation is used."""
+class _FileEmbeddingKVStore(BaseKVStore):
+    """Small persistent KV store used by LlamaIndex embedding caches."""
 
-    def __init__(self, model: str, api_key: str | None, base_url: str | None):
-        self._model = model
-        self._api_key = api_key
-        self._base_url = base_url
-        self._delegate: OpenAIEmbeddings | None = None
+    def __init__(self, root: Path):
+        self.root = root
+        self.root.mkdir(parents=True, exist_ok=True)
 
-    def _get_delegate(self) -> OpenAIEmbeddings:
-        if self._delegate is None:
-            if not self._api_key:
-                raise RuntimeError(
-                    "Embedding provider is not configured. Set OPENAI_API_KEY before using vector features."
-                )
-            self._delegate = OpenAIEmbeddings(
-                model=self._model,
-                api_key=SecretStr(self._api_key),
-                base_url=self._base_url,
-            )
-        return self._delegate
+    def _path(self, key: str, collection: str) -> Path:
+        content_hash = hashlib.sha256(key.encode()).hexdigest()
+        digest = hashlib.sha256(f"{collection}:{content_hash}".encode()).hexdigest()
+        return self.root / f"{digest}.json"
 
-    def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return self._get_delegate().embed_documents(texts)
+    def put(self, key: str, val: dict, collection: str = "embeddings") -> None:
+        path = self._path(key, collection)
+        temp_path = path.with_suffix(".tmp")
+        temp_path.write_text(json.dumps(val), encoding="utf-8")
+        temp_path.replace(path)
 
-    def embed_query(self, text: str) -> list[float]:
-        return self._get_delegate().embed_query(text)
+    async def aput(self, key: str, val: dict, collection: str = "embeddings") -> None:
+        self.put(key, val, collection)
 
+    def get(self, key: str, collection: str = "embeddings") -> Optional[dict]:
+        path = self._path(key, collection)
+        if not path.exists():
+            return None
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
 
-class LazyHuggingFaceEmbeddings(Embeddings):
-    """Load the local embedding model only when vector work is requested."""
+    async def aget(self, key: str, collection: str = "embeddings") -> Optional[dict]:
+        return self.get(key, collection)
 
-    def __init__(
-        self,
-        model_name: str,
-        cache_folder: str | None,
-        source: str = "huggingface",
-        trust_remote_code: bool = False,
-    ):
-        self._model_name = model_name
-        self._cache_folder = cache_folder
-        self._source = source
-        self._trust_remote_code = trust_remote_code
-        self._delegate: HuggingFaceEmbeddings | None = None
-
-    def _get_delegate(self) -> HuggingFaceEmbeddings:
-        if self._delegate is None:
+    def get_all(self, collection: str = "embeddings") -> dict[str, dict]:
+        values: dict[str, dict] = {}
+        for path in self.root.glob("*.json"):
             try:
-                model_name = self._model_name
-                cache_folder = self._cache_folder
-                bundled_model = _find_bundled_model(model_name)
-                if bundled_model:
-                    model_name = bundled_model
-                    cache_folder = None
-                elif self._source == "modelscope":
-                    model_name = _ensure_modelscope_model(model_name, cache_folder)
-                    cache_folder = None
-                kwargs: dict[str, object] = {
-                    "model_name": model_name,
-                    "model_kwargs": {"trust_remote_code": self._trust_remote_code},
-                    "encode_kwargs": {"normalize_embeddings": True},
-                }
-                if cache_folder:
-                    kwargs["cache_folder"] = cache_folder
-                self._delegate = HuggingFaceEmbeddings(**kwargs)
-            except Exception as exc:
-                raise RuntimeError(
-                    "Local embedding model could not be loaded. "
-                    f"Model: {self._model_name}. Check network access or set "
-                    "BABEL_AGENT_OS_EMBEDDING_PROVIDER=openai with OPENAI_API_KEY."
-                ) from exc
-        return self._delegate
+                values[path.stem] = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+        return values
+
+    async def aget_all(self, collection: str = "embeddings") -> dict[str, dict]:
+        return self.get_all(collection)
+
+    def delete(self, key: str, collection: str = "embeddings") -> bool:
+        path = self._path(key, collection)
+        if not path.exists():
+            return False
+        path.unlink()
+        return True
+
+    async def adelete(self, key: str, collection: str = "embeddings") -> bool:
+        return self.delete(key, collection)
+
+
+class _RedisEmbeddingKVStore(BaseKVStore):
+    """Redis-backed equivalent of the local embedding cache."""
+
+    def __init__(self, client, namespace: str):
+        self.client = client
+        self.namespace = namespace
+
+    def _key(self, key: str, collection: str) -> str:
+        content_hash = hashlib.sha256(key.encode()).hexdigest()
+        digest = hashlib.sha256(f"{collection}:{content_hash}".encode()).hexdigest()
+        return f"{self.namespace}:{digest}"
+
+    def put(self, key: str, val: dict, collection: str = "embeddings") -> None:
+        self.client.set(self._key(key, collection), json.dumps(val))
+
+    async def aput(self, key: str, val: dict, collection: str = "embeddings") -> None:
+        self.put(key, val, collection)
+
+    def get(self, key: str, collection: str = "embeddings") -> Optional[dict]:
+        value = self.client.get(self._key(key, collection))
+        if value is None:
+            return None
+        try:
+            return json.loads(value.decode() if isinstance(value, bytes) else value)
+        except (TypeError, ValueError):
+            return None
+
+    async def aget(self, key: str, collection: str = "embeddings") -> Optional[dict]:
+        return self.get(key, collection)
+
+    def get_all(self, collection: str = "embeddings") -> dict[str, dict]:
+        return {}
+
+    async def aget_all(self, collection: str = "embeddings") -> dict[str, dict]:
+        return self.get_all(collection)
+
+    def delete(self, key: str, collection: str = "embeddings") -> bool:
+        return bool(self.client.delete(self._key(key, collection)))
+
+    async def adelete(self, key: str, collection: str = "embeddings") -> bool:
+        return self.delete(key, collection)
+
+
+class DualEmbedding(BaseEmbedding):
+    """LlamaIndex embedding with the tiny duck-typed API used by FAISS."""
+
+    _delegate: BaseEmbedding = PrivateAttr()
+
+    def __init__(self, delegate: BaseEmbedding, model_name: str, embeddings_cache: BaseKVStore):
+        super().__init__(
+            model_name=model_name,
+            embed_batch_size=delegate.embed_batch_size,
+            embeddings_cache=embeddings_cache,
+        )
+        self._delegate = delegate
+
+    def _get_query_embedding(self, query: str) -> list[float]:
+        return self._delegate.get_query_embedding(query)
+
+    async def _aget_query_embedding(self, query: str) -> list[float]:
+        return await self._delegate.aget_query_embedding(query)
+
+    def _get_text_embedding(self, text: str) -> list[float]:
+        return self._delegate.get_text_embedding(text)
+
+    async def _aget_text_embedding(self, text: str) -> list[float]:
+        return await self._delegate.aget_text_embedding(text)
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return self._get_delegate().embed_documents(texts)
+        return self.get_text_embedding_batch(texts)
 
     def embed_query(self, text: str) -> list[float]:
-        return self._get_delegate().embed_query(text)
+        return self.get_query_embedding(text)
+
+
+class LegacyEmbeddingAdapter(LangChainEmbeddings):
+    """Compatibility boundary for the out-of-scope legacy FAISS store."""
+
+    def __init__(self, delegate: DualEmbedding):
+        self.delegate = delegate
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self.delegate.embed_documents(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        return self.delegate.embed_query(text)
+
+
+class LazyProviderEmbedding(BaseEmbedding):
+    """Keep local transformer loading lazy, as the previous RAG service did."""
+
+    _factory: Any = PrivateAttr()
+    _delegate: BaseEmbedding | None = PrivateAttr(default=None)
+
+    def __init__(self, factory, model_name: str):
+        super().__init__(model_name=model_name, embed_batch_size=10)
+        self._factory = factory
+
+    def _get_delegate(self) -> BaseEmbedding:
+        if self._delegate is None:
+            self._delegate = self._factory()
+        assert self._delegate is not None
+        return self._delegate
+
+    def _get_query_embedding(self, query: str) -> list[float]:
+        return self._get_delegate().get_query_embedding(query)
+
+    async def _aget_query_embedding(self, query: str) -> list[float]:
+        return await self._get_delegate().aget_query_embedding(query)
+
+    def _get_text_embedding(self, text: str) -> list[float]:
+        return self._get_delegate().get_text_embedding(text)
+
+    async def _aget_text_embedding(self, text: str) -> list[float]:
+        return await self._get_delegate().aget_text_embedding(text)
 
 
 @inject
 @dataclass
 class EmbeddingsService:
-    """文本嵌入模型服务"""
-    _store: ByteStore
-    _embeddings: Embeddings
-    _cache_backed_embeddings: CacheBackedEmbeddings
+    """Embedding provider facade shared by LlamaIndex RAG and legacy FAISS."""
+
+    _embeddings: DualEmbedding
+    _legacy_embeddings: LegacyEmbeddingAdapter
+    _store: BaseKVStore
+    _profile: dict[str, Any]
+    _embedding_dimension: int | None
+    _cache_path: Path | None
+    _cache_namespace: str | None
 
     def __init__(self):
-        """构造函数，初始化文本嵌入模型客户端、存储器、缓存客户端"""
-        redis_provider = _get_runtime_config_value("BABEL_AGENT_OS_REDIS_PROVIDER", RedisProvider.REDIS.value)
-        if redis_provider == RedisProvider.LOCAL.value:
-            cache_path = _get_runtime_config_value("BABEL_AGENT_OS_LOCAL_EMBEDDING_CACHE_DIR")
-            if not cache_path:
-                data_dir = _get_runtime_config_value("BABEL_AGENT_OS_LOCAL_DATA_DIR") or "./storage/local"
-                cache_path = Path(str(data_dir)) / "embedding_cache"
-            cache_dir = Path(cache_path)
-            cache_dir.mkdir(parents=True, exist_ok=True)
-            self._store = LocalFileStore(cache_dir)
-        else:
-            self._store = RedisStore(client=redis_client)
         provider = (os.getenv("BABEL_AGENT_OS_EMBEDDING_PROVIDER") or "").strip().lower()
         if not provider:
-            provider = "openai" if os.getenv("OPENAI_API_KEY") else "local"
+            # The bootstrap process provisions the local model for every
+            # installation.  Never switch to a remote provider implicitly
+            # merely because an API key happens to be present.
+            provider = "local"
 
         if provider in {"local", "huggingface", "nomic"}:
-            model_name = os.getenv(
+            model_id = os.getenv(
                 "BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL",
                 "nomic-ai/nomic-embed-text-v1.5",
             )
+            model_name = model_id
             cache_folder = os.getenv("BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL_CACHE_DIR") or None
             source = (os.getenv("BABEL_AGENT_OS_LOCAL_EMBEDDING_SOURCE") or "huggingface").strip().lower()
             if source not in {"huggingface", "modelscope"}:
@@ -146,46 +232,204 @@ class EmbeddingsService:
                     "Unsupported local embedding source. Use huggingface or modelscope in "
                     "BABEL_AGENT_OS_LOCAL_EMBEDDING_SOURCE."
                 )
-            self._embeddings = LazyHuggingFaceEmbeddings(
-                model_name,
-                cache_folder,
-                source=source,
-                trust_remote_code=False,
+            # Prefer an already complete local artifact, even when the source
+            # flag says ``huggingface``.  The project ships/keeps the local
+            # model cache outside the source tree; changing the adapter must
+            # not trigger a new download.
+            model_path = _find_bundled_model(model_name) or _find_existing_local_model(
+                model_name, cache_folder
             )
-        elif provider == "openai":
-            self._embeddings = LazyOpenAIEmbeddings(
-                model=os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-large"),
-                api_key=os.getenv("OPENAI_API_KEY"),
-                base_url=os.getenv("OPENAI_API_BASE"),
+            allow_download = _is_truthy_env("BABEL_AGENT_OS_EMBEDDING_ALLOW_DOWNLOAD")
+            if model_path:
+                model_name = model_path
+                cache_folder = None
+            elif allow_download and source == "modelscope":
+                model_name = _ensure_modelscope_model(model_name, cache_folder)
+                cache_folder = None
+            elif not allow_download:
+                raise RuntimeError(
+                    "本地 Embedding 模型未找到。请先运行启动初始化流程，或显式配置 "
+                    "BABEL_AGENT_OS_EMBEDDING_PROVIDER=ollama/openai。默认不会从 Hugging Face 自动下载。"
+                )
+            dimension_hint = _embedding_dimension_hint(model_name)
+            profile = {
+                "provider": provider,
+                "model": model_id,
+                "source": source,
+                "pipeline_version": "llamaindex-rag-v1",
+                "parser_profile": "file-extractor-v1",
+                "chunker_profile": "recursive-text-v1",
+                "embedding_dimension": dimension_hint,
+            }
+            delegate_factory = lambda: HuggingFaceEmbedding(
+                model_name=model_name,
+                cache_folder=cache_folder,
+                trust_remote_code=False,
+                normalize=True,
+            )
+        elif provider in {"openai", "openai-compatible", "openai_compatible", "ollama"}:
+            if provider == "ollama":
+                model_name = os.getenv(
+                    "BABEL_AGENT_OS_OLLAMA_EMBEDDING_MODEL",
+                    os.getenv("BABEL_AGENT_OS_EMBEDDING_MODEL", "nomic-embed-text"),
+                )
+                base_url = os.getenv(
+                    "BABEL_AGENT_OS_OLLAMA_EMBEDDING_BASE_URL",
+                    "http://127.0.0.1:11434/v1",
+                )
+                api_key = os.getenv("BABEL_AGENT_OS_OLLAMA_API_KEY", "ollama")
+            else:
+                model_name = os.getenv(
+                    "BABEL_AGENT_OS_EMBEDDING_MODEL",
+                    os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-large"),
+                )
+                base_url = os.getenv("BABEL_AGENT_OS_EMBEDDING_BASE_URL") or os.getenv(
+                    "OPENAI_API_BASE", ""
+                )
+                api_key = os.getenv("BABEL_AGENT_OS_EMBEDDING_API_KEY") or os.getenv(
+                    "OPENAI_API_KEY"
+                )
+            profile = {
+                "provider": provider,
+                "model": model_name,
+                "base_url": base_url,
+                "pipeline_version": "llamaindex-rag-v1",
+                "parser_profile": "file-extractor-v1",
+                "chunker_profile": "recursive-text-v1",
+                "embedding_dimension": _embedding_dimension_hint(model_name),
+            }
+            delegate_factory = lambda: OpenAIEmbedding(
+                model=model_name,
+                api_key=api_key,
+                api_base=base_url,
             )
         else:
             raise RuntimeError(
-                "Unsupported embedding provider. Use local or openai in "
+                "Unsupported embedding provider. Use local, ollama, openai or openai-compatible in "
                 "BABEL_AGENT_OS_EMBEDDING_PROVIDER."
             )
-        self._cache_backed_embeddings = CacheBackedEmbeddings.from_bytes_store(
-            self._embeddings,
-            self._store,
-            namespace="embeddings",
+
+        fingerprint = _profile_fingerprint(profile)
+        redis_provider = _get_runtime_config_value(
+            "BABEL_AGENT_OS_REDIS_PROVIDER", RedisProvider.REDIS.value
         )
+        if redis_provider == RedisProvider.LOCAL.value:
+            cache_path = _get_runtime_config_value("BABEL_AGENT_OS_LOCAL_EMBEDDING_CACHE_DIR")
+            if not cache_path:
+                data_dir = _get_runtime_config_value("BABEL_AGENT_OS_LOCAL_DATA_DIR") or "./storage/local"
+                cache_path = Path(str(data_dir)) / "embedding_cache"
+            self._cache_path = Path(str(cache_path))
+            self._cache_namespace = None
+            store: BaseKVStore = _FileEmbeddingKVStore(self._cache_path / "llamaindex" / fingerprint)
+        else:
+            self._cache_path = None
+            self._cache_namespace = f"babel:llamaindex:embedding:{fingerprint}"
+            store = _RedisEmbeddingKVStore(redis_client, self._cache_namespace)
+
+        delegate = LazyProviderEmbedding(delegate_factory, str(profile["model"]))
+
+        self._store = store
+        self._profile = {**profile, "fingerprint": fingerprint}
+        self._embedding_dimension = (
+            int(profile["embedding_dimension"])
+            if isinstance(profile.get("embedding_dimension"), int)
+            else None
+        )
+        self._embeddings = DualEmbedding(delegate, str(profile["model"]), store)
+        self._legacy_embeddings = LegacyEmbeddingAdapter(self._embeddings)
 
     @classmethod
     def calculate_token_count(cls, query: str) -> int:
-        """计算传入文本的token数"""
         encoding = tiktoken.encoding_for_model("gpt-3.5")
         return len(encoding.encode(query))
 
     @property
-    def store(self) -> ByteStore:
+    def store(self) -> BaseKVStore:
         return self._store
 
     @property
-    def embeddings(self) -> Embeddings:
+    def embeddings(self) -> LegacyEmbeddingAdapter:
+        return self._legacy_embeddings
+
+    @property
+    def llama_embeddings(self) -> DualEmbedding:
         return self._embeddings
 
     @property
-    def cache_backed_embeddings(self) -> CacheBackedEmbeddings:
-        return self._cache_backed_embeddings
+    def profile(self) -> dict[str, Any]:
+        return dict(self._profile)
+
+    @property
+    def fingerprint(self) -> str:
+        return str(self._profile["fingerprint"])
+
+    @property
+    def embedding_dimension(self) -> int | None:
+        return self._embedding_dimension
+
+    def record_dimension(self, dimension: int) -> None:
+        if dimension > 0:
+            self._embedding_dimension = dimension
+
+    def clear_cache(self) -> int:
+        """Clear embedding result caches without touching model artifacts."""
+        removed = 0
+        if self._cache_path is not None:
+            for path in (
+                self._cache_path / "llamaindex" / self.fingerprint,
+                self._cache_path,
+            ):
+                if not path.exists():
+                    continue
+                for entry in path.glob("*"):
+                    if entry.is_file():
+                        entry.unlink(missing_ok=True)
+                        removed += 1
+            # Legacy cache files are flat JSON blobs. Keep the directory itself.
+            for entry in self._cache_path.glob("*"):
+                if entry.is_file() and entry.suffix in {"", ".json"}:
+                    entry.unlink(missing_ok=True)
+                    removed += 1
+        elif self._cache_namespace:
+            try:
+                keys = list(redis_client.scan_iter(match=f"{self._cache_namespace}:*"))
+                if keys:
+                    removed = int(redis_client.delete(*keys))  # type: ignore[arg-type]
+            except Exception:
+                removed = 0
+        return removed
+
+
+def _profile_fingerprint(profile: dict[str, Any]) -> str:
+    payload = json.dumps(profile, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode()).hexdigest()[:16]
+
+
+def _embedding_dimension_hint(model_name: str) -> int | None:
+    configured = os.getenv("BABEL_AGENT_OS_EMBEDDING_DIMENSION")
+    if configured and configured.isdigit():
+        return int(configured)
+    known = {
+        "text-embedding-3-small": 1536,
+        "text-embedding-3-large": 3072,
+        "text-embedding-ada-002": 1536,
+    }
+    if model_name in known:
+        return known[model_name]
+    config_path = Path(model_name) / "config.json"
+    if config_path.is_file():
+        try:
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            for key in ("projection_dim", "hidden_size", "dim"):
+                if isinstance(config.get(key), int):
+                    return int(config[key])
+        except (OSError, ValueError):
+            pass
+    return None
+
+
+def _is_truthy_env(key: str) -> bool:
+    return (os.getenv(key) or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _get_runtime_config_value(key: str, default: str | None = None):
@@ -214,7 +458,6 @@ _MODELSCOPE_FILES = (
 
 
 def _find_bundled_model(model_id: str) -> str | None:
-    """Use a complete Git/LFS model checked into the project when present."""
     if "/" not in model_id:
         return None
     project_root = Path(__file__).resolve().parents[2]
@@ -241,8 +484,49 @@ def _find_bundled_model(model_id: str) -> str | None:
     return None
 
 
+def _find_existing_local_model(model_id: str, cache_folder: str | None) -> str | None:
+    """Locate a complete model already present in either local cache layout."""
+    if "/" not in model_id:
+        return None
+    project_root = Path(__file__).resolve().parents[2]
+    roots: list[Path] = []
+    if cache_folder:
+        configured = Path(cache_folder).expanduser()
+        roots.extend((configured, (project_root / configured).resolve()))
+    roots.append(project_root / "storage" / "local" / "embedding_models")
+    # The bootstrap-managed runtime cache is shared by all local users and is
+    # deliberately outside the source tree.  Include it even when the env
+    # file has not been loaded yet (for example during a CLI bootstrap).
+    roots.append(project_root.parent / ".runtime" / "models")
+    model_key = model_id.replace("/", "--")
+    for root in roots:
+        for candidate in (
+            root / "modelscope" / model_key,
+            root / "huggingface" / f"models--{model_key}",
+            root / f"models--{model_key}",
+        ):
+            if _is_complete_embedding_model(candidate):
+                return str(candidate)
+            snapshots = candidate / "snapshots"
+            if snapshots.is_dir():
+                for snapshot in sorted(path for path in snapshots.iterdir() if path.is_dir()):
+                    if _is_complete_embedding_model(snapshot):
+                        return str(snapshot)
+    return None
+
+
+def _is_complete_embedding_model(path: Path) -> bool:
+    return (
+        path.is_dir()
+        and (path / "config.json").is_file()
+        and (path / "modules.json").is_file()
+        and (path / "1_Pooling" / "config.json").is_file()
+        and (path / "model.safetensors").is_file()
+        and (path / "model.safetensors").stat().st_size > 1_000_000
+    )
+
+
 def _ensure_modelscope_model(model_id: str, cache_folder: str | None) -> str:
-    """Download the small set of runtime files needed by the local model."""
     root = Path(cache_folder or "./storage/local/embedding_models")
     model_dir = root / "modelscope" / model_id.replace("/", "--")
     marker = model_dir / ".complete"
@@ -255,35 +539,19 @@ def _ensure_modelscope_model(model_id: str, cache_folder: str | None) -> str:
     with urlopen(request, timeout=30) as response:
         payload = json.load(response)
     files = {item.get("Path") for item in payload.get("Data", {}).get("Files", [])}
-    # The repository API lists directories (for example `1_Pooling`) at the
-    # top level; nested files are still available through the file endpoint.
     missing = [name for name in _MODELSCOPE_FILES if "/" not in name and name not in files]
     if missing:
-        raise RuntimeError(f"ModelScope model is missing required files: {', '.join(missing)}")
+        raise RuntimeError(f"ModelScope model is missing required files: {missing}")
 
     for filename in _MODELSCOPE_FILES:
         target = model_dir / filename
-        if target.exists() and (filename != "model.safetensors" or target.stat().st_size > 1_000_000):
-            continue
         target.parent.mkdir(parents=True, exist_ok=True)
-        temporary = target.with_name(f".{target.name}.part")
         file_url = (
-            f"{_MODELSCOPE_ENDPOINT}/api/v1/models/{quote(model_id, safe='')}/repo"
-            f"?Revision=master&FilePath={quote(filename, safe='')}"
+            f"{_MODELSCOPE_ENDPOINT}/api/v1/models/{quote(model_id, safe='')}"
+            f"/repo?Revision=master&FilePath={quote(filename, safe='/')}"
         )
-        print(f"Downloading local embedding model file: {filename}", flush=True)
-        file_request = Request(file_url, headers={"User-Agent": "Babel-Agent-OS/1.0"})
-        with urlopen(file_request, timeout=120) as response, temporary.open("wb") as output:
-            total = int(response.headers.get("Content-Length", "0") or 0)
-            copied = 0
-            next_report = 10
-            while chunk := response.read(1024 * 1024):
-                output.write(chunk)
-                copied += len(chunk)
-                if total and copied * 100 // total >= next_report:
-                    print(f"  {next_report}%", flush=True)
-                    next_report += 10
-        temporary.replace(target)
-
-    marker.write_text("modelscope\n", encoding="utf-8")
+        request = Request(file_url, headers={"User-Agent": "Babel-Agent-OS/1.0"})
+        with urlopen(request, timeout=120) as response, target.open("wb") as output:
+            output.write(response.read())
+    marker.write_text("complete", encoding="utf-8")
     return str(model_dir)

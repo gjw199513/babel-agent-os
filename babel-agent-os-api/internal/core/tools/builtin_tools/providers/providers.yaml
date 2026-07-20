@@ -89,6 +89,13 @@
   background: "#FFF4D6"
   category: tool
   created_at: 1783852800
+- name: data_asset
+  label: 本地数据资产
+  description: 当前用户隔离的数据表查询与追加工具。
+  icon: icon.svg
+  background: "#E8F4FF"
+  category: tool
+  created_at: 1784200000
 #- name: spark
 #  label: 讯飞星火
 #  description: 讯飞星火AI工具服务
@@ -502,3 +509,35 @@
   background: "#111827"
   category: media
   created_at: 1783420800
+- name: github_verticals
+  label: GitHub项目工具包
+  description: 按上游项目隔离的单一职责工具包；每个项目包可独立理解、编排和对外提供服务。
+  icon: icon.svg
+  background: "#111827"
+  category: tool
+  created_at: 1784000000
+  source_kind: github
+  source_repo: https://github.com/microsoft/markitdown,https://github.com/yshavit/mdq,https://github.com/yamadashy/repomix,https://github.com/antvis/Infographic,https://github.com/NVIDIA/skillspector,https://github.com/run-llama/liteparse,https://github.com/firecrawl/firecrawl,https://github.com/antvis/mcp-server-chart,https://github.com/harehare/mq,https://github.com/linshenkx/prompt-optimizer,https://github.com/excalidraw/excalidraw-mcp,https://github.com/VibiumDev/vibium,https://github.com/bubkoo/html-to-image,https://github.com/axtonliu/smart-illustrator,https://github.com/CursorTouch/MacOS-MCP,https://github.com/D4Vinci/Scrapling,https://github.com/iamgio/quarkdown,https://github.com/krisk/Fuse,https://github.com/PDFMathTranslate/PDFMathTranslate,https://github.com/501351981/vue-office
+  source_commit: e144e0a2be95b34df17433bac904e635f2c5e551,a55d1f572c5c9fba058d968ef837337e0b69435b,0f2e7954f8f2973405391728b27b6c12fcfdf165,69eae2ee4bd856fa2af9a8ffbe7f5d173d76c6b7,8f534e2951e0b7d0b8fb8e84832cd3605f95c032,ac4b01151115033cabdb6507d561f23fdb3c988b,c9aa1419a8254c9b387571592ffa0d534b06cad4,33178096abfa58f245b456f5bacb18bc37f5cbaf,a32391b58ab8d31b9d60b3a04e83fcdb78ed1028,5abad022efb19b3d93626d2271145b22e22544af,157aa23ceb1976008aadc89eb05e3444060f09d6,016b001f56e33cb8af732c265c39f31a7708d284,ad4ff590fd39d6bc9ef574c45449f38e68e310c4,51408881fa41c6c7ba9afdfe9c4653a4b42d1f02,9066783c23984ca88de3f4094910b5ac246830da,2c647c6be6083097191db498fa51f8c3e9cc4b09,5f51f7edd4d6e68cd910a9bc55333f00b8b081dd,457fe762c6418357896d78311f7def8c937a64f8,44c4d5b332705797c1df17fadde2022e7c49f5de,d1bd508bfa99aebb9d33b303feb7c0969ee0bccc
+  source_note_id: 1907897260769075400,1902215837226512936,1902189123603694528,1902188670485148200,1914074370779734656,1912882738550091496,1902214113870906304,1908501119212242144,1912900545480422656,1902237410847711840,1902187896316727224,1902193320860463656,1902211147122225704,1902188075631600224,1913149978927488432,1912883912147392784,1902209502150222432,1907988825176871656,1902198617628828256,1908910970760237352
+  workflow_role: component
+- name: ai_quant
+  label: AI Quant 投研
+  description: 第18节 AI Quant CLI 的三表校验与报告汇编工具
+  icon: icon.svg
+  background: "#DBEAFE"
+  category: finance
+  created_at: 1784200000
+  source_kind: internal_case
+  source_note_id: agentic-ai-lesson18-ai-quant-cli
+  workflow_role: component
+- name: code_execution
+  label: Execution Agent 沙箱
+  description: 第16/17节代码 Agent 的隔离工作区与受控检查 Worker 协议
+  icon: icon.svg
+  background: "#FEF3C7"
+  category: code
+  created_at: 1784200001
+  source_kind: internal_case
+  source_note_id: agentic-ai-lesson16-17-execution-agent
+  workflow_role: agent_node

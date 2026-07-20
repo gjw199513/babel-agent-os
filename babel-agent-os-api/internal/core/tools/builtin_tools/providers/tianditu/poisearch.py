@@ -6,8 +6,6 @@
 @File    : poisearch.py
 """
 import json
-from typing import Any
-
 import requests
 from pydantic import BaseModel, Field
 from langchain_core.tools import BaseTool
@@ -23,7 +21,7 @@ class PoiSearchArgsSchema(BaseModel):
 @add_attribute("args_schema", PoiSearchArgsSchema)
 def poisearch(**kwargs) -> BaseTool:
     """返回天地图POI搜索工具"""
-    from langchain.tools.base import Tool
+    from langchain_core.tools import Tool
 
     def _run(keyword: str, baseAddress: str) -> str:
         """执行天地图POI搜索"""

@@ -17,7 +17,11 @@ from injector import inject
 from pydantic import SecretStr
 
 from internal.core.language_model import LanguageModelManager
-from internal.core.language_model.entities.model_entity import BaseLanguageModel, ModelFeature
+from internal.core.language_model.entities.model_entity import (
+    BaseLanguageModel,
+    ModelFeature,
+    SUPPORTED_CHAT_MODEL_PROVIDER_STYLES,
+)
 from internal.core.language_model.providers.anthropic.chat import Chat as AnthropicChatModel
 from internal.core.language_model.providers.gemini.chat import Chat as GeminiChatModel
 from internal.core.language_model.providers.ollama.chat import Chat as OllamaChatModel
@@ -122,7 +126,7 @@ class LanguageModelService(BaseService):
 
         # 5.检测icon是否存在
         if not os.path.exists(icon_path):
-            raise NotFoundException(f"该模型提供者_asset下未提供图标")
+            raise NotFoundException("该模型提供者_asset下未提供图标")
 
         # 6.读取icon的类型
         mimetype, _ = mimetypes.guess_type(icon_path)
@@ -139,51 +143,116 @@ class LanguageModelService(BaseService):
         if runtime_llm:
             return runtime_llm
 
-        try:
-            # 1.从model_config中提取出provider、model、parameters
-            provider_name = model_config.get("provider", "")
-            model_name = model_config.get("model", "")
-            parameters = model_config.get("parameters", {})
-
-            # 2.从模型管理器获取提供者、模型实体、模型类
-            provider = self.language_model_manager.get_provider(provider_name)
-            model_entity = provider.get_model_entity(model_name)
-            model_class = provider.get_model_class(model_entity.model_type)
-
-            # 3.实例化模型后并返回
-            return model_class(
-                **model_entity.attributes,
-                **parameters,
-                features=model_entity.features,
-                metadata=model_entity.metadata,
+        provider_name = str(model_config.get("provider", "")).strip().lower()
+        model_name = str(model_config.get("model", "")).strip()
+        parameters = model_config.get("parameters", {})
+        if provider_name not in SUPPORTED_CHAT_MODEL_PROVIDER_STYLES or not model_name:
+            raise NotFoundException(
+                "模型配置无效或模型不存在；请先在模型配置中选择 OpenAI、Anthropic、Gemini 或 Ollama 模型"
             )
-        except Exception as _:
-            return self.load_default_language_model()
+        provider = self.language_model_manager.get_provider(provider_name)
+        if not provider:
+            raise NotFoundException(f"模型提供商不存在: {provider_name}")
+        model_entity = provider.get_model_entity(model_name)
+        if not model_entity:
+            raise NotFoundException(f"模型不存在: {provider_name}/{model_name}")
+        model_class = provider.get_model_class(model_entity.model_type)
+        if not model_class:
+            raise NotFoundException(f"模型类不存在: {provider_name}/{model_name}")
+        return model_class(
+            **model_entity.attributes,
+            **(parameters if isinstance(parameters, dict) else {}),
+            features=model_entity.features,
+            metadata=model_entity.metadata,
+        )
+
+    def resolve_model_config_for_account(
+            self,
+            model_config: dict[str, Any] | None,
+            account_id: UUID,
+    ) -> dict[str, Any]:
+        """将可移植的模型配置绑定到目标账号当前的聊天模型配置。
+
+        内置对话服务、工作流和跨账号导入资产不能携带创建者本地的模型
+        provider/model 或 runtime_config_id。未指定有效配置时，使用目标账号
+        最近更新的聊天模型配置，并把实际模型信息作为派生展示字段返回。
+        """
+        origin = dict(model_config or {})
+        runtime_config_id = origin.get("runtime_config_id") or origin.get("config_id")
+        query = self.db.session.query(UserRuntimeConfig).filter(
+            UserRuntimeConfig.account_id == account_id,
+            UserRuntimeConfig.config_type == "chat_model",
+        )
+        if runtime_config_id:
+            try:
+                runtime_config = query.filter(
+                    UserRuntimeConfig.id == UUID(str(runtime_config_id)),
+                ).one_or_none()
+            except (TypeError, ValueError) as exc:
+                raise NotFoundException("模型运行配置ID格式错误") from exc
+            if not runtime_config:
+                raise NotFoundException("模型运行配置不存在或无权限访问")
+        else:
+            runtime_config = query.order_by(
+                UserRuntimeConfig.updated_at.desc(),
+                UserRuntimeConfig.created_at.desc(),
+            ).first()
+        if not runtime_config:
+            raise NotFoundException("请先配置聊天模型后再导入或运行该资产")
+
+        parameters = origin.get("parameters")
+        if not isinstance(parameters, dict):
+            parameters = {}
+        extra = cast(dict[str, Any], runtime_config.extra or {})
+        provider_style = _normalize_runtime_provider_style(extra.get("provider_style"))
+        if provider_style not in SUPPORTED_CHAT_MODEL_PROVIDER_STYLES:
+            raise NotFoundException(
+                "聊天模型仅支持 OpenAI、Anthropic、Gemini 和 Ollama"
+            )
+        return {
+            "runtime_config_id": str(runtime_config.id),
+            "account_id": str(account_id),
+            "display_name": runtime_config.display_name,
+            "model": runtime_config.model_name,
+            "provider_style": provider_style,
+            "parameters": parameters,
+        }
 
     def _load_user_runtime_language_model(self, model_config: dict[str, Any]) -> BaseLanguageModel | None:
         """根据用户运行配置加载聊天模型。"""
         runtime_config_id = model_config.get("runtime_config_id") or model_config.get("config_id")
-        if not runtime_config_id:
+        account_id = model_config.get("account_id")
+        if not runtime_config_id and not account_id:
             return None
 
         query = self.db.session.query(UserRuntimeConfig).filter(
-            UserRuntimeConfig.id == UUID(str(runtime_config_id)),
             UserRuntimeConfig.config_type == "chat_model",
         )
-        account_id = model_config.get("account_id")
+        if runtime_config_id:
+            try:
+                query = query.filter(UserRuntimeConfig.id == UUID(str(runtime_config_id)))
+            except (TypeError, ValueError) as exc:
+                raise NotFoundException("用户模型配置ID格式错误") from exc
         if account_id:
             query = query.filter(UserRuntimeConfig.account_id == UUID(str(account_id)))
-        runtime_config = query.one_or_none()
+        runtime_config = (
+            query.one_or_none()
+            if runtime_config_id
+            else query.order_by(
+                UserRuntimeConfig.updated_at.desc(),
+                UserRuntimeConfig.created_at.desc(),
+            ).first()
+        )
         if not runtime_config:
             raise NotFoundException("用户模型配置不存在")
 
         parameters = model_config.get("parameters", {}) or {}
         extra = cast(dict[str, Any], runtime_config.extra or {})
-        provider_style = str(extra.get("provider_style") or "openai").lower()
-        if provider_style == "llama":
-            provider_style = "ollama"
-        if provider_style not in {"openai", "openrouter", "ollama", "anthropic", "gemini"}:
-            raise NotFoundException("当前运行配置暂不支持该模型调用风格")
+        provider_style = _normalize_runtime_provider_style(extra.get("provider_style"))
+        if provider_style not in SUPPORTED_CHAT_MODEL_PROVIDER_STYLES:
+            raise NotFoundException(
+                "聊天模型仅支持 OpenAI、Anthropic、Gemini 和 Ollama"
+            )
 
         if provider_style == "ollama":
             return self._load_ollama_runtime_language_model(runtime_config, parameters)
@@ -193,24 +262,25 @@ class LanguageModelService(BaseService):
             return self._load_gemini_runtime_language_model(runtime_config, parameters)
 
         default_headers = extra.get("default_headers") or extra.get("extra_headers") or {}
-        if provider_style == "openrouter":
-            default_headers = {
-                "HTTP-Referer": default_headers.get("HTTP-Referer", "https://babel-agent-os.local/"),
-                "X-Title": default_headers.get("X-Title", "Babel Agent OS"),
-                **default_headers,
-            }
+        model_name = str(runtime_config.model_name or "")
+        api_key = str(runtime_config.api_key or "")
+        base_url = str(runtime_config.url or "")
 
         return OpenAIChatModel(
-            model=runtime_config.model_name,
-            api_key=runtime_config.api_key or None,
-            base_url=runtime_config.url or None,
+            model=model_name,
+            api_key=SecretStr(api_key) if api_key else None,
+            base_url=base_url or None,
             default_headers=default_headers or None,
             temperature=parameters.get("temperature", extra.get("temperature", 0.7)),
-            max_tokens=parameters.get("max_tokens", extra.get("max_tokens", 1024)),
-            features=_build_runtime_model_features(extra, runtime_config.model_name, provider_style),
+            max_completion_tokens=parameters.get(
+                "max_tokens",
+                extra.get("max_tokens", 1024),
+            ),
+            features=_build_runtime_model_features(extra, model_name, provider_style),
             metadata={
                 "runtime_config_id": str(runtime_config.id),
                 "provider_style": provider_style,
+                "pricing": extra.get("pricing") or {},
             },
         )
 
@@ -232,10 +302,15 @@ class LanguageModelService(BaseService):
             max_tokens_to_sample=parameters.get("max_tokens", extra.get("max_tokens", 1024)),
             timeout=extra.get("timeout"),
             stop=extra.get("stop"),
-            features=_build_runtime_model_features(extra, runtime_config.model_name, "anthropic"),
+            features=_build_runtime_model_features(
+                extra,
+                str(runtime_config.model_name or ""),
+                "anthropic",
+            ),
             metadata={
                 "runtime_config_id": str(runtime_config.id),
                 "provider_style": "anthropic",
+                "pricing": extra.get("pricing") or {},
             },
         )
 
@@ -256,10 +331,15 @@ class LanguageModelService(BaseService):
             temperature=parameters.get("temperature", extra.get("temperature", 0.7)),
             top_p=parameters.get("top_p", extra.get("top_p")),
             max_tokens=parameters.get("max_tokens", extra.get("max_tokens", 1024)),
-            features=_build_runtime_model_features(extra, runtime_config.model_name, "gemini"),
+            features=_build_runtime_model_features(
+                extra,
+                str(runtime_config.model_name or ""),
+                "gemini",
+            ),
             metadata={
                 "runtime_config_id": str(runtime_config.id),
                 "provider_style": "gemini",
+                "pricing": extra.get("pricing") or {},
             },
         )
 
@@ -283,32 +363,17 @@ class LanguageModelService(BaseService):
             temperature=parameters.get("temperature", extra.get("temperature", 0.7)),
             top_p=parameters.get("top_p", extra.get("top_p")),
             num_predict=parameters.get("num_predict", parameters.get("max_tokens", extra.get("max_tokens", 1024))),
-            features=_build_runtime_model_features(extra, runtime_config.model_name, "ollama"),
+            features=_build_runtime_model_features(
+                extra,
+                str(runtime_config.model_name or ""),
+                "ollama",
+            ),
             metadata={
                 "runtime_config_id": str(runtime_config.id),
                 "provider_style": "ollama",
+                "pricing": extra.get("pricing") or {},
             },
         )
-
-    def load_default_language_model(self) -> BaseLanguageModel:
-        """加载默认的大语言模型，在模型管理器中获取不到模型或者出错时使用默认模型进行兜底"""
-        # 1.获取openai服务提供者与模型类
-        provider = self.language_model_manager.get_provider("openai")
-        model_entity = provider.get_model_entity("gpt-4o-mini")
-        model_class = provider.get_model_class(model_entity.model_type)
-
-        # bug:原先写法使用的是LangChain封装的LLM类，需要替换成自定义封装的类，否则会识别到模型不存在features
-        # return ChatOpenAI(model="gpt-4o-mini", temperature=1, max_tokens=8192)
-
-        # 2.实例化模型并返回
-        return model_class(
-            **model_entity.attributes,
-            temperature=1,
-            max_tokens=8192,
-            features=model_entity.features,
-            metadata=model_entity.metadata,
-        )
-
 
 def _normalize_ollama_base_url(url: str | None) -> str:
     """将 OpenAI-compatible Ollama URL 归一为原生 Ollama 服务根地址。"""
@@ -322,6 +387,15 @@ def _normalize_ollama_base_url(url: str | None) -> str:
     return normalized
 
 
+def _normalize_runtime_provider_style(value: Any) -> str:
+    """Normalize provider aliases left by older runtime-config UI versions."""
+    normalized = str(value or "openai").strip().lower()
+    # Older UI versions persisted the Ollama option as ``llama``. Keep old
+    # user configurations runnable while the supported public provider set
+    # remains OpenAI, Anthropic, Gemini, and Ollama.
+    return "ollama" if normalized == "llama" else normalized
+
+
 def _build_runtime_model_features(
         extra: dict[str, Any],
         model_name: str = "",
@@ -330,8 +404,8 @@ def _build_runtime_model_features(
     features = [
         ModelFeature.AGENT_THOUGHT,
     ]
-    if extra.get("tool_call", True):
-        features.append(ModelFeature.TOOL_CALL)
+    # AgentOS Agent 统一使用原生 function/tool calling，旧 ReAct 兼容路径已移除。
+    features.append(ModelFeature.TOOL_CALL)
     if _runtime_model_supports_image_input(extra, model_name, provider_style):
         features.append(ModelFeature.IMAGE_INPUT)
     return features
@@ -365,7 +439,6 @@ def _runtime_model_supports_image_input(
         "claude-3",
         "claude-4",
         "gemini",
-        "moonshot-v1",
         "qwen-vl",
         "qwen2-vl",
         "qwen2.5-vl",

@@ -47,6 +47,8 @@ class AgentThought(BaseModel):
     # 工具相关的字段
     tool: str = ""  # 调用工具的名字
     tool_input: dict = Field(default_factory=dict)  # 工具的输入
+    # Skill 专用运行证据；只有 read_skill_file 成功返回非空内容才算 used。
+    skill_usage: dict = Field(default_factory=dict)
 
     # 消息相关的数据
     message: list[dict] = Field(default_factory=dict)  # 推理使用的消息列表
