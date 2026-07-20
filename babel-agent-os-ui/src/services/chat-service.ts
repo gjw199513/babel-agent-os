@@ -50,6 +50,31 @@ export const getDraftChatServiceConfig = (chat_service_id: string) => {
   return get<GetDraftChatServiceConfigResponse>(`/chat-services/${chat_service_id}/draft-chat-service-config`)
 }
 
+export const getAgentsMarkdown = (chat_service_id: string) =>
+  get<BaseResponse<{ filename: string; content: string }>>(`/chat-services/${chat_service_id}/agent-files/agents`)
+
+export const updateAgentsMarkdown = (chat_service_id: string, content: string) =>
+  post<BaseResponse<{ content: string; content_hash: string; requires_publish: boolean }>>(
+    `/chat-services/${chat_service_id}/agent-files/agents`,
+    { body: { content } },
+  )
+
+export const getMemoryMarkdown = (chat_service_id: string) =>
+  get<BaseResponse<{ filename: string; content: string; content_hash: string; version: number }>>(
+    `/chat-services/${chat_service_id}/agent-files/memory`,
+  )
+
+export const updateMemoryMarkdown = (chat_service_id: string, content: string) =>
+  post<BaseResponse<{ content: string; content_hash: string; version: number }>>(
+    `/chat-services/${chat_service_id}/agent-files/memory`,
+    { body: { content } },
+  )
+
+export const clearMemoryMarkdown = (chat_service_id: string) =>
+  post<BaseResponse<{ content: string; content_hash: string; version: number }>>(
+    `/chat-services/${chat_service_id}/agent-files/memory/clear`,
+  )
+
 // 更新特定对话式服务的草稿配置信息
 export const updateDraftChatServiceConfig = (chat_service_id: string, req: UpdateDraftChatServiceConfigRequest) => {
   return post<BaseResponse<any>>(`/chat-services/${chat_service_id}/draft-chat-service-config`, { body: req })
@@ -237,14 +262,17 @@ export const importChatServiceYaml = async (file: File) => {
       credentials: 'include',
     })
 
-    if (!response.ok) {
-      // 尝试解析详细错误信息
-      const errorData = await response.json()
-      console.error('导入失败:', errorData)
-      throw new Error(errorData.message || '导入失败')
+    // The backend keeps the project's business response envelope and may
+    // return HTTP 200 even when ``code`` is validate_error. Do not treat the
+    // HTTP transport status as import success; inspect the envelope as well.
+    const result = await response.json()
+    if (!response.ok || result.code !== 'success') {
+      console.error('导入失败:', result)
+      const detail = result.message || result.data?.file || '导入失败'
+      throw new Error(detail)
     }
 
-    return await response.json()
+    return result
   } catch (error) {
     console.error('导入出错:', error)
     throw error

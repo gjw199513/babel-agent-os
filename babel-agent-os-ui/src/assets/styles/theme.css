@@ -278,6 +278,22 @@ body {
   color: #ffffff !important;
 }
 
+/*
+ * Keep every icon inside an Arco button on the button's own type scale.
+ * This also protects the layout when a local SVG has hard-coded width/height
+ * attributes instead of Arco's standard 1em sizing contract.
+ */
+.arco-btn .arco-btn-icon {
+  line-height: 1;
+}
+
+.arco-btn .arco-btn-icon > svg,
+.arco-btn .arco-btn-icon > .arco-icon {
+  width: 1em !important;
+  height: 1em !important;
+  flex: 0 0 1em !important;
+}
+
 [data-theme] .arco-dropdown-option,
 [data-theme] .arco-select-dropdown .arco-select-option {
   background-color: transparent !important;

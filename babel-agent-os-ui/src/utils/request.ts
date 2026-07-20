@@ -3,6 +3,7 @@ import { apiPrefix, httpCode, QueueEvent } from '@/config'
 import { useCredentialStore } from '@/stores/credential'
 import router from '@/router'
 import { isInWhitelist } from '@/config/whitelist'
+import { normalizePaginatorParams } from '@/models/base'
 
 // 1.超时时间为100s
 const TIME_OUT = 100000
@@ -32,6 +33,11 @@ const baseFetch = <T>(url: string, fetchOptions: FetchOptionType): Promise<T> =>
     baseFetchOptions,
     fetchOptions,
   )
+  const requestHeaders = new Headers(baseFetchOptions.headers)
+  if (fetchOptions.headers) {
+    new Headers(fetchOptions.headers).forEach((value, key) => requestHeaders.set(key, value))
+  }
+  options.headers = requestHeaders
 
   const { credential, clear: clearCredential } = useCredentialStore()
   const access_token = credential.access_token
@@ -46,8 +52,9 @@ const baseFetch = <T>(url: string, fetchOptions: FetchOptionType): Promise<T> =>
   // 8.如果请求是GET方法，并且传递了params参数
   if (method === 'GET' && params) {
     const paramsArray: string[] = []
-    Object.keys(params).forEach((key) => {
-      paramsArray.push(`${key}=${encodeURIComponent(params[key])}`)
+    const normalizedParams = normalizePaginatorParams(params)
+    Object.keys(normalizedParams).forEach((key) => {
+      paramsArray.push(`${key}=${encodeURIComponent(normalizedParams[key])}`)
     })
     if (urlWithPrefix.search(/\?/) === -1) {
       urlWithPrefix += `?${paramsArray.join('&')}`
@@ -59,7 +66,10 @@ const baseFetch = <T>(url: string, fetchOptions: FetchOptionType): Promise<T> =>
   }
 
   // 9.处理post传递的数据
-  if (body) {
+  if (body instanceof FormData) {
+    options.body = body
+    options.headers.delete('Content-Type')
+  } else if (body) {
     options.body = JSON.stringify(body)
   }
 
@@ -229,6 +239,7 @@ const handleStream = (
       QueueEvent.stop,
       QueueEvent.error,
       QueueEvent.timeout,
+      'workflow_cancelled',
     ])
 
     const finish = () => {
@@ -246,52 +257,55 @@ const handleStream = (
 
     // 3.构建read函数用于去读取数据
     const read = () => {
-      reader.read().then((result: any) => {
-        if (settled) return
+      reader
+        .read()
+        .then((result: any) => {
+          if (settled) return
 
-        if (result.done) {
-          finish()
-          return
-        }
+          if (result.done) {
+            finish()
+            return
+          }
 
-        buffer += decoder.decode(result.value, { stream: true })
-        const lines = buffer.split('\n')
+          buffer += decoder.decode(result.value, { stream: true })
+          const lines = buffer.split('\n')
 
-        try {
-          lines.forEach((line) => {
-            line = line.trim()
-            if (line.startsWith('event:')) {
-              event = line.slice(6).trim()
-            } else if (line.startsWith('data:')) {
-              data = line.slice(5).trim()
-            }
+          try {
+            lines.forEach((line) => {
+              line = line.trim()
+              if (line.startsWith('event:')) {
+                event = line.slice(6).trim()
+              } else if (line.startsWith('data:')) {
+                data = line.slice(5).trim()
+              }
 
-            // 每个事件以空行结束，只有event和data同时存在，才表示一次流式事件的数据完整获取到了
-            if (line === '') {
-              if (event !== '' && data !== '') {
-                const eventData = JSON.parse(data)
-                onData({
-                  event: event,
-                  data: eventData,
-                })
-                const eventName = eventData?.event || event
-                event = ''
-                data = ''
-                if (terminalEvents.has(eventName)) {
-                  finish()
-                  return
+              // 每个事件以空行结束，只有event和data同时存在，才表示一次流式事件的数据完整获取到了
+              if (line === '') {
+                if (event !== '' && data !== '') {
+                  const eventData = JSON.parse(data)
+                  onData({
+                    event: event,
+                    data: eventData,
+                  })
+                  const eventName = eventData?.event || event
+                  event = ''
+                  data = ''
+                  if (terminalEvents.has(eventName)) {
+                    finish()
+                    return
+                  }
                 }
               }
-            }
-          })
-          buffer = lines.pop() || ''
-        } catch (e) {
-          fail(e)
-        }
+            })
+            buffer = lines.pop() || ''
+          } catch (e) {
+            fail(e)
+          }
 
-        if (settled) return
-        read()
-      }).catch(fail)
+          if (settled) return
+          read()
+        })
+        .catch(fail)
     }
 
     // 4.调用read函数去执行获取对应的数据
@@ -397,6 +411,10 @@ export const post = <T>(url: string, options = {}) => {
 
 export const put = <T>(url: string, options = {}) => {
   return request<T>(url, Object.assign({}, options, { method: 'PUT' }))
+}
+
+export const patch = <T>(url: string, options = {}) => {
+  return request<T>(url, Object.assign({}, options, { method: 'PATCH' }))
 }
 
 export const del = <T>(url: string, options = {}) => {

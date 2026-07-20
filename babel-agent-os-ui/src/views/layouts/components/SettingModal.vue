@@ -28,8 +28,11 @@ const { handleUpdateAvatar } = useUpdateAvatar()
 const { handleUpdateName } = useUpdateName()
 const { handleUpdatePassword } = useUpdatePassword()
 const { image_url, handleUploadImage } = useUploadImage()
+const currentAvatarFile = () => accountStore.account.avatar
+  ? [{ uid: '1', name: t('settings.avatarFile'), url: accountStore.account.avatar }]
+  : []
 const accountForm = ref({
-  fileList: [{ uid: '1', name: t('settings.avatarFile'), url: accountStore.account.avatar }],
+  fileList: currentAvatarFile(),
   name: accountStore.account.name,
   avatar: accountStore.account.avatar,
   password: '',
@@ -57,7 +60,7 @@ watch(
 
     // 无论是开启还是关闭模态窗，均赋初始值，可以确保首次加载的时候数据正确展示
     accountForm.value = {
-      fileList: [{ uid: '1', name: t('settings.avatarFile'), url: accountStore.account.avatar }],
+      fileList: currentAvatarFile(),
       name: accountStore.account.name,
       avatar: accountStore.account.avatar,
       password: '',
@@ -105,12 +108,7 @@ watch(
         <!-- 账号表单 -->
         <a-form :model="{}" layout="vertical">
           <a-form-item field="avatar">
-            <template #label>
-              <div class="flex items-center gap-1">
-                {{ t('settings.avatar') }}
-                <div class="text-red-700">*</div>
-              </div>
-            </template>
+            <template #label>{{ t('settings.avatar') }}</template>
             <a-upload
               v-model:file-list="accountForm.fileList"
               list-type="picture-card"
@@ -135,6 +133,14 @@ watch(
                   uploadTask()
 
                   return {}
+                }
+              "
+              :on-before-remove="
+                async () => {
+                  accountForm.avatar = ''
+                  await handleUpdateAvatar('')
+                  await updateAccount()
+                  return true
                 }
               "
             />

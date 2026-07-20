@@ -49,34 +49,40 @@ export {
   IconSpaceFull,
   IconHomeFull,
   IconHome,
-  IconSpace
+  IconSpace,
 }
 
 // 注册所有图标组件
 export default {
   install(app) {
+    // Arco 已经全局注册了 icon-delete、icon-file 等标准图标。
+    // 不要再用同名自定义组件覆盖它们：Arco 图标使用 1em 跟随按钮尺寸，
+    // 而旧自定义 SVG 多数默认为 24px，会把 mini 图标按钮撑得过大。
     app.component('icon-file-zip', IconFileZip)
-    app.component('icon-file-audio', IconFileAudio)
-    app.component('icon-video-camera', IconVideoCamera)
-    app.component('icon-file', IconFile)
-    app.component('icon-image', IconImage)
-    app.component('icon-code-block', IconCodeBlock)
-    app.component('icon-delete', IconDelete)
-    app.component('icon-upload', IconUpload)
-    app.component('icon-exclamation-circle', IconExclamationCircle)
     app.component('icon-flow-chart', IconFlowChart)
     app.component('icon-flow-chart-full', IconFlowChartFull)
     app.component('icon-merge', IconMerge)
-    app.component('icon-empty', IconEmpty)
     app.component('icon-chat-service-full', IconChatServiceFull)
     app.component('icon-tool-full', IconToolFull)
     app.component('icon-openapi-full', IconOpenApiFull)
     app.component('icon-openapi', IconOpenApi)
-    app.component('icon-tool', IconTool)
     app.component('icon-chat-service', IconChatService)
     app.component('icon-space-full', IconSpaceFull)
     app.component('icon-home-full', IconHomeFull)
-    app.component('icon-home', IconHome)
     app.component('icon-space', IconSpace)
-  }
+
+    // 仍保留旧自定义图标供特殊视觉场景显式使用，但必须通过
+    // babel-icon-* 命名空间调用，避免再与组件库同名。
+    app.component('babel-icon-file-audio', IconFileAudio)
+    app.component('babel-icon-video-camera', IconVideoCamera)
+    app.component('babel-icon-file', IconFile)
+    app.component('babel-icon-image', IconImage)
+    app.component('babel-icon-code-block', IconCodeBlock)
+    app.component('babel-icon-delete', IconDelete)
+    app.component('babel-icon-upload', IconUpload)
+    app.component('babel-icon-exclamation-circle', IconExclamationCircle)
+    app.component('babel-icon-empty', IconEmpty)
+    app.component('babel-icon-tool', IconTool)
+    app.component('babel-icon-home', IconHome)
+  },
 }

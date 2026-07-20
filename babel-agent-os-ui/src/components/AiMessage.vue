@@ -3,6 +3,7 @@ import { computed, type PropType } from 'vue'
 import MarkdownIt from 'markdown-it'
 import DotFlashing from '@/components/DotFlashing.vue'
 import AgentThought from './AgentThought.vue'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
 import 'github-markdown-css'
 
 // 1.定义自定义组件所需数据
@@ -36,20 +37,16 @@ const compiledMarkdown = computed(() => {
 </script>
 
 <template>
-  <div class="flex gap-2 group">
+  <div class="group flex w-full min-w-0 gap-2">
     <!-- 左侧图标 -->
-    <a-avatar
-      v-if="props.app?.icon"
+    <WorkbenchAssetVisual
+      :name="props.app?.name || '对话式服务'"
+      :image="props.app?.icon"
       :size="30"
-      shape="circle"
-      class="flex-shrink-0"
-      :image-url="props.app?.icon"
+      :square="false"
     />
-    <a-avatar v-else :size="30" shape="circle" class="flex-shrink-0 bg-blue-700">
-      <icon-chat-service />
-    </a-avatar>
     <!-- 右侧名称与消息 -->
-    <div class="flex-1 flex flex-col items-start gap-2">
+    <div class="flex w-full min-w-0 flex-1 flex-col items-start gap-2">
       <!-- 对话式服务名称 -->
       <div class="text-gray-700 font-bold">{{ props.app?.name }}</div>
       <!-- 推理步骤 -->
@@ -57,13 +54,13 @@ const compiledMarkdown = computed(() => {
       <!-- AI消息 -->
       <div
         v-if="props.loading && props.answer.trim() === ''"
-        :class="`${props.message_class} border border-gray-200 text-gray-700 px-4 py-3 rounded-2xl break-all`"
+        :class="`${props.message_class} ai-message__content border border-gray-200 text-gray-700 px-4 py-3 rounded-2xl break-all`"
       >
         <dot-flashing />
       </div>
       <div
         v-else
-        :class="`${props.message_class} markdown-body border border-gray-200 text-gray-700 px-4 py-3 rounded-2xl break-all`"
+        :class="`${props.message_class} ai-message__content markdown-body border border-gray-200 text-gray-700 px-4 py-3 rounded-2xl break-all`"
         v-html="compiledMarkdown"
       ></div>
       <!-- 消息展示与操作 -->
@@ -95,4 +92,30 @@ const compiledMarkdown = computed(() => {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.ai-message__content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-color: rgb(var(--gray-4)) transparent;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.ai-message__content::-webkit-scrollbar {
+  height: 8px;
+}
+
+.ai-message__content::-webkit-scrollbar-thumb {
+  background: rgb(var(--gray-4));
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+.ai-message__content::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(var(--gray-5));
+}
+</style>

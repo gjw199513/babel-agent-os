@@ -77,7 +77,7 @@ watch(
 </script>
 
 <template>
-  <div class="h-[calc(100vh-160px)] overflow-scroll scrollbar-w-none">
+  <div class="workbench-list-content scrollbar-w-none">
     <a-table
       hoverable
       :pagination="{

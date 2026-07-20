@@ -9,7 +9,6 @@ export const LocalCacheNamespace = {
   workflowCanvas: 'workflow-canvas',
   modelComparison: 'model-comparison',
   uiState: 'ui-state',
-  workbenchPins: 'workbench-pins',
 } as const
 
 export interface LocalCacheSetOptions {

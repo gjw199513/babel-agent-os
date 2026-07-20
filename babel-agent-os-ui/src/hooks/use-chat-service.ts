@@ -11,6 +11,7 @@ import {
   getChatServicesWithPage,
   getDebugConversationMessagesWithPage,
   getDebugConversationSummary,
+  getMemoryMarkdown,
   getDraftChatServiceConfig,
   getPublishedConfig,
   getPublishHistoriesWithPage,
@@ -35,15 +36,18 @@ export const useGetChatService = () => {
   // 1.定义hooks所需的基础数据
   const loading = ref(false)
   const app = ref<Record<string, any>>({})
+  let requestVersion = 0
 
   // 2.定义加载数据所需的函数
   const loadChatService = async (chat_service_id: string) => {
+    const version = ++requestVersion
+    app.value = {}
     try {
       loading.value = true
       const resp = await getChatService(chat_service_id)
-      app.value = resp.data
+      if (version === requestVersion) app.value = resp.data
     } finally {
-      loading.value = false
+      if (version === requestVersion) loading.value = false
     }
   }
 
@@ -344,6 +348,8 @@ export const useGetDraftChatServiceConfig = () => {
         workflows: data.workflows,
         speech_to_text: data.speech_to_text,
         text_to_speech: data.text_to_speech,
+        skill_reference_mode: data.skill_reference_mode || 'auto',
+        skill_references: data.skill_references || [],
       }
     } finally {
       loading.value = false
@@ -398,6 +404,23 @@ export const useGetDebugConversationSummary = () => {
   }
 
   return { loading, debug_conversation_summary, loadDebugConversationSummary }
+}
+
+export const useGetMemoryMarkdown = () => {
+  const loading = ref(false)
+  const memory_markdown = ref('')
+
+  const loadMemoryMarkdown = async (chat_service_id: string) => {
+    try {
+      loading.value = true
+      const resp = await getMemoryMarkdown(chat_service_id)
+      memory_markdown.value = resp.data?.content || ''
+    } finally {
+      loading.value = false
+    }
+  }
+
+  return { loading, memory_markdown, loadMemoryMarkdown }
 }
 
 export const useUpdateDebugConversationSummary = () => {

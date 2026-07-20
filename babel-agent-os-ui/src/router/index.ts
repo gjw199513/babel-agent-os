@@ -25,6 +25,11 @@ const router = createRouter({
           component: () => import('@/views/pages/HomeView.vue'),
         },
         {
+          path: 'home/projects/:project_id',
+          name: 'pages-home-project-detail',
+          component: () => import('@/views/pages/ProjectDetailView.vue'),
+        },
+        {
           path: 'mermaid-test',
           name: 'mermaid-test',
           component: () => import('@/components/MermaidTest.vue'),
@@ -82,6 +87,11 @@ const router = createRouter({
               path: 'datasets',
               name: 'space-datasets-list',
               component: () => import('@/views/space/datasets/ListView.vue'),
+            },
+            {
+              path: 'data-assets',
+              name: 'space-data-assets-list',
+              component: () => import('@/views/space/data-assets/ListView.vue'),
             },
             {
               path: 'structured-services',
@@ -151,6 +161,21 @@ const router = createRouter({
           name: 'prompts-list',
           component: () => import('@/views/prompts/ListView.vue'),
         },
+        {
+          path: 'prompts/:prompt_id',
+          name: 'prompts-detail',
+          component: () => import('@/views/prompts/ListView.vue'),
+        },
+        {
+          path: 'skills',
+          name: 'skills-list',
+          component: () => import('@/views/skills/ListView.vue'),
+        },
+        {
+          path: 'skills/:skill_id',
+          name: 'skills-detail',
+          component: () => import('@/views/skills/ListView.vue'),
+        },
       ],
     },
     {
@@ -202,6 +227,16 @@ const router = createRouter({
           path: 'space/agent-orchestration/:orchestration_id',
           name: 'space-agent-orchestration-detail',
           component: () => import('@/views/space/workflows/MultiAgentDetailView.vue'),
+        },
+        {
+          path: 'space/data-assets/:asset_id',
+          name: 'space-data-assets-detail',
+          component: () => import('@/views/space/data-assets/ListView.vue'),
+        },
+        {
+          path: 'space/assets/:asset_id',
+          name: 'space-assets-detail',
+          component: () => import('@/views/space/assets/DetailView.vue'),
         },
         {
           path: 'space/structured-services',

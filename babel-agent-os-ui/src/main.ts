@@ -13,6 +13,7 @@ import CustomIcons from '@/components/icons'
 import '@arco-design/web-vue/dist/arco.css'
 import '@/assets/styles/main.css'
 import '@/assets/styles/theme.css'
+import '@/assets/styles/workbench-list.css'
 import { i18n } from '@/i18n'
 
 // 初始化mermaid全局配置

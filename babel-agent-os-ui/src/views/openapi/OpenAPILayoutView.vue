@@ -2,6 +2,7 @@
 import { useRoute } from 'vue-router'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import WorkbenchListHeader from '@/components/workbench/WorkbenchListHeader.vue'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -9,25 +10,28 @@ const create_api_key = ref(false)
 </script>
 
 <template>
-  <!-- 调整边距+隐藏 -->
-  <div class="px-6 flex flex-col overflow-hidden h-full">
-    <div class="pt-6 sticky top-0 z-20 bg-gray-50">
-      <!-- 顶层标题+创建按钮 -->
-      <div class="flex items-center justify-between mb-6">
-        <!-- 左侧标题 -->
-        <div class="flex items-center gap-2">
-          <a-avatar :size="32" class="bg-blue-700">
-            <icon-user :size="18" />
-          </a-avatar>
-          <div class="flex items-center gap-2 text-lg font-medium text-gray-900">
-            {{ t('openapi.title') }}
-            <div class="text-xs text-gray-500">{{ t('openapi.subtitle') }}</div>
-          </div>
-        </div>
-      </div>
-      <!-- 导航按钮 -->
-      <div class="flex items-center justify-between mb-6">
-        <!-- 左侧导航 -->
+  <div class="workbench-list-layout">
+    <div class="workbench-list-layout__header">
+      <WorkbenchListHeader
+        :title="t('openapi.title')"
+        :description="t('openapi.subtitle')"
+        :eyebrow="t('nav.integrations')"
+        icon="icon-user"
+      >
+        <template #actions>
+          <a-button
+            v-if="route.path.startsWith('/openapi/api-keys')"
+            type="primary"
+            class="rounded-lg"
+            @click="create_api_key = true"
+          >
+            {{ t('openapi.addApiKey') }}
+          </a-button>
+        </template>
+      </WorkbenchListHeader>
+    </div>
+    <div class="workbench-list-layout__content">
+      <div class="workbench-list-toolbar">
         <div class="flex items-center gap-2">
           <router-link
             to="/openapi"
@@ -44,19 +48,9 @@ const create_api_key = ref(false)
             {{ t('openapi.apiKeys') }}
           </router-link>
         </div>
-        <!-- 右侧按钮 -->
-        <a-button
-          v-if="route.path.startsWith('/openapi/api-keys')"
-          type="primary"
-          class="rounded-lg"
-          @click="create_api_key = true"
-        >
-          {{ t('openapi.addApiKey') }}
-        </a-button>
       </div>
+      <router-view v-model:create_api_key="create_api_key" />
     </div>
-    <!-- 中间内容 -->
-    <router-view v-model:create_api_key="create_api_key" />
   </div>
 </template>
 

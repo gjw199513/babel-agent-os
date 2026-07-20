@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import moment from 'moment'
 import { Message, Modal, type FormInstance, type ValidatedError } from '@arco-design/web-vue'
 import type { Prompt, PromptReferenceUsage, PromptRequest, PromptStatus, PromptVersion } from '@/models/prompt'
 import { usePromptActions, usePromptDetail, usePrompts, useSavePrompt } from '@/hooks/use-prompt'
+import WorkbenchListToolbar from '@/components/workbench/WorkbenchListToolbar.vue'
+import WorkbenchAssetCard from '@/components/workbench/WorkbenchAssetCard.vue'
+import WorkbenchAddCard from '@/components/workbench/WorkbenchAddCard.vue'
+import WorkbenchListHeader from '@/components/workbench/WorkbenchListHeader.vue'
+import { openRouteInNewTab } from '@/utils/open-in-new-tab'
 
 type DiffStatus = 'added' | 'removed' | 'modified' | 'unchanged'
 
@@ -37,6 +42,8 @@ type DiffSectionRow = {
 const MAX_DIFF_VERSIONS = 4
 
 const router = useRouter()
+const route = useRoute()
+const isDetailRoute = computed(() => Boolean(route.params.prompt_id))
 const { t } = useI18n()
 const { loading, prompts, loadPrompts } = usePrompts()
 const { loading: detailLoading, prompt, versions, loadPrompt } = usePromptDetail()
@@ -45,7 +52,6 @@ const { loading: actionLoading, handleArchivePrompt, handleCommitVersion, handle
 
 const selectedPromptId = ref('')
 const searchWord = ref('')
-const statusFilter = ref('')
 const editorContent = ref('')
 const modalVisible = ref(false)
 const diffDrawerVisible = ref(false)
@@ -55,6 +61,15 @@ const editingPromptId = ref('')
 const tagsInput = ref('')
 const commitMessage = ref('')
 const selectedDiffVersionIds = ref<string[]>([])
+const selectedCategoryId = ref('')
+const toolbarRef = ref<InstanceType<typeof WorkbenchListToolbar>>()
+const categoryAssetIds = ref<string[] | null>(null)
+const visiblePrompts = computed(() => categoryAssetIds.value === null ? prompts.value : prompts.value.filter((item) => categoryAssetIds.value?.includes(item.id)))
+const setCategoryFilter = (assetIds: string[] | null) => { categoryAssetIds.value = assetIds }
+const openPromptInNewTab = (promptId: string) => openRouteInNewTab(router, {
+  name: 'prompts-detail',
+  params: { prompt_id: promptId },
+})
 
 const form = reactive<PromptRequest>({
   name: '',
@@ -70,13 +85,6 @@ const promptReferences = computed(() => currentPrompt.value?.references || [])
 const staleReferenceCount = computed(() =>
   promptReferences.value.filter((item) => item.is_latest_default === false).length,
 )
-const statusOptions = computed(() => [
-  { label: t('promptManager.statusAll'), value: '' },
-  { label: t('promptManager.statusDraft'), value: 'draft' },
-  { label: t('promptManager.statusPublished'), value: 'published' },
-  { label: t('promptManager.statusArchived'), value: 'archived' },
-])
-
 const statusLabel = (status: PromptStatus) => {
   if (status === 'published') return t('promptManager.statusPublished')
   if (status === 'archived') return t('promptManager.statusArchived')
@@ -91,14 +99,14 @@ const statusColor = (status: PromptStatus) => {
 
 const openReference = (reference: PromptReferenceUsage) => {
   if (reference.type === 'app') {
-    router.push({
+    openRouteInNewTab(router, {
       name: reference.scope === 'published' ? 'space-chat-services-published' : 'space-chat-services-detail',
       params: { chat_service_id: reference.id },
     })
     return
   }
   if (reference.type === 'workflow') {
-    router.push({
+    openRouteInNewTab(router, {
       name: 'space-workflows-detail',
       params: { workflow_id: reference.id },
       query: reference.node_id ? { node_id: reference.node_id } : undefined,
@@ -287,10 +295,14 @@ const openEditModal = (record: Prompt) => {
 const reloadPrompts = async () => {
   await loadPrompts({
     search_word: searchWord.value,
-    status: statusFilter.value,
   })
-  if (!selectedPromptId.value && prompts.value.length > 0) {
-    await selectPrompt(prompts.value[0].id)
+  if (isDetailRoute.value) {
+    await selectPrompt(String(route.params.prompt_id || ''))
+  } else {
+    selectedPromptId.value = ''
+    prompt.value = null
+    versions.value = []
+    editorContent.value = ''
   }
 }
 
@@ -316,7 +328,8 @@ const submitPrompt = async ({ errors }: { errors: Record<string, ValidatedError>
   Message.success(editingPromptId.value ? t('promptManager.updateSuccess') : t('promptManager.createSuccess'))
   modalVisible.value = false
   await reloadPrompts()
-  await selectPrompt(saved.id)
+  if (isDetailRoute.value) await selectPrompt(saved.id)
+  else openPromptInNewTab(saved.id)
 }
 
 const saveDraft = async () => {
@@ -382,70 +395,74 @@ const openDiffDrawer = async () => {
 onMounted(async () => {
   await reloadPrompts()
 })
+
+watch(
+  () => route.params.prompt_id,
+  async (promptId) => {
+    if (promptId) await reloadPrompts()
+  },
+)
 </script>
 
 <template>
-  <div class="prompt-manager-page flex h-full min-h-0 w-full bg-[#f6f7f9]">
-    <aside class="flex w-[372px] shrink-0 flex-col border-r border-gray-200 bg-[#fbfbfc]">
-      <div class="border-b border-gray-200 px-5 py-5">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-xl font-semibold text-gray-950">{{ t('promptManager.title') }}</div>
-            <div class="mt-1 text-xs text-gray-500">{{ t('promptManager.subtitle') }}</div>
-          </div>
+  <div :class="['prompt-manager-page flex h-full min-h-0 w-full', { 'workbench-list-page': !isDetailRoute, 'prompt-manager-page--detail': isDetailRoute }]">
+    <aside v-if="!isDetailRoute" class="prompt-library-panel flex min-w-0 flex-1 flex-col">
+      <WorkbenchListHeader
+        :title="t('promptManager.title')"
+        :description="t('promptManager.subtitle')"
+        :eyebrow="t('nav.assets')"
+        icon="icon-file"
+      >
+        <template #actions>
           <a-button type="primary" size="small" @click="openCreateModal">
             <template #icon>
               <icon-plus />
             </template>
             {{ t('common.create') }}
           </a-button>
-        </div>
-        <div class="mt-5 space-y-3">
-          <a-input-search
-            v-model="searchWord"
-            :placeholder="t('promptManager.searchPlaceholder')"
-            allow-clear
-            @press-enter="reloadPrompts"
-            @search="reloadPrompts"
-            @clear="reloadPrompts"
-          />
-          <a-radio-group v-model="statusFilter" type="button" size="small" @change="reloadPrompts">
-            <a-radio v-for="item in statusOptions" :key="item.value" :value="item.value">
-              {{ item.label }}
-            </a-radio>
-          </a-radio-group>
-        </div>
-      </div>
+        </template>
+      </WorkbenchListHeader>
+      <WorkbenchListToolbar
+        ref="toolbarRef"
+        v-model="selectedCategoryId"
+        :assets="prompts.map((item) => ({ id: item.id, name: item.name }))"
+        asset-type="prompt"
+        :search-value="searchWord"
+        :search-placeholder="t('promptManager.searchPlaceholder')"
+        :empty="visiblePrompts.length === 0"
+        @update:search-value="searchWord = $event"
+        @search="reloadPrompts"
+        @filter="setCategoryFilter"
+      />
 
-      <a-spin :loading="loading" class="min-h-0 flex-1 overflow-auto">
-        <button
-          v-for="item in prompts"
-          :key="item.id"
-          type="button"
-          class="block w-full border-b border-gray-100 px-5 py-4 text-left transition hover:bg-white"
-          :class="selectedPromptId === item.id ? 'bg-white shadow-[inset_3px_0_0_#2563eb]' : 'bg-[#fbfbfc]'"
-          @click="selectPrompt(item.id)"
-        >
-          <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0 truncate text-sm font-medium text-gray-900">{{ item.name }}</div>
-            <a-tag :color="statusColor(item.status)" size="small">{{ statusLabel(item.status) }}</a-tag>
-          </div>
-          <div class="mt-2 line-clamp-2 text-xs leading-5 text-gray-500">
-            {{ item.description || t('promptManager.noDescription') }}
-          </div>
-          <div class="mt-3 flex items-center justify-between text-xs text-gray-400">
-            <span class="flex items-center gap-3">
-              <span>{{ t('promptManager.versionCount', { count: item.version_count }) }}</span>
-              <span>引用 {{ item.reference_count || 0 }}</span>
-            </span>
-            <span>{{ moment(item.updated_at * 1000).format('MM-DD HH:mm') }}</span>
-          </div>
-        </button>
-        <a-empty v-if="!loading && prompts.length === 0" class="mt-12" :description="t('promptManager.empty')" />
+      <a-spin :loading="loading" class="workbench-list-content">
+        <div class="prompt-card-grid workbench-list-grid">
+          <WorkbenchAssetCard
+            v-for="item in visiblePrompts"
+            :key="item.id"
+            :name="item.name"
+            :description="item.description || t('promptManager.noDescription')"
+            :meta="`${t('promptManager.versionCount', { count: item.version_count })} · 引用 ${item.reference_count || 0}`"
+            :status="statusLabel(item.status)"
+            :status-color="statusColor(item.status)"
+            open-mode="new-tab"
+            @open="openPromptInNewTab(item.id)"
+          >
+            <template #footer>
+              <span>{{ moment(item.updated_at * 1000).format('MM-DD') }}</span>
+            </template>
+          </WorkbenchAssetCard>
+          <WorkbenchAddCard
+            v-if="selectedCategoryId"
+            title="添加 Prompt"
+            @click="toolbarRef?.openCategoryContentPicker()"
+          />
+        </div>
+        <a-empty v-if="!loading && visiblePrompts.length === 0 && !selectedCategoryId" class="mt-12" :description="t('promptManager.empty')" />
       </a-spin>
     </aside>
 
-    <main class="min-w-0 flex-1 overflow-hidden">
+    <main v-if="isDetailRoute" class="min-w-0 flex-1 overflow-hidden">
       <a-spin :loading="detailLoading" class="h-full w-full min-w-0">
         <div v-if="currentPrompt" class="flex h-full min-h-0 w-full min-w-0 flex-col">
           <div class="border-b border-gray-200 bg-white px-6 py-5">
@@ -638,7 +655,7 @@ onMounted(async () => {
       </a-form>
     </a-modal>
 
-    <a-drawer
+    <a-drawer v-if="isDetailRoute"
       v-model:visible="diffDrawerVisible"
       :title="t('promptManager.diff')"
       :width="diffDrawerWidth"
@@ -749,4 +766,69 @@ onMounted(async () => {
   height: 100%;
   min-width: 0;
 }
+
+.prompt-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.prompt-asset-card {
+  display: flex;
+  min-height: 184px;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--app-primary) 12%, var(--app-border));
+  border-radius: 14px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 4%);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.prompt-asset-card:hover,
+.prompt-asset-card--active {
+  border-color: color-mix(in srgb, var(--app-primary) 48%, var(--app-border));
+  box-shadow: 0 12px 24px rgb(15 23 42 / 9%);
+  transform: translateY(-1px);
+}
+
+.prompt-asset-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prompt-asset-card__name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prompt-asset-card__description {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--app-text-muted);
+  font-size: 12px;
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.prompt-asset-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: auto;
+  color: var(--app-text-subtle);
+  font-size: 11px;
+}
+
 </style>

@@ -22,6 +22,12 @@ export type GetConversationMessagesWithPageResponse = BasePaginatorResponse<{
     observation: string
     tool: string
     tool_input: Record<string, any>
+    skill_usage?: {
+      status: string
+      skill_id: string
+      skill_name: string
+      path: string
+    }
     latency: number
     created_at: number
   }[]

@@ -1,83 +1,173 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { Message } from '@arco-design/web-vue'
 import { getUserRuntimeConfigs } from '@/services/runtime'
 import BrandLogo from '@/assets/images/brand/babel-agent-os-logo.png'
-import { getWorkbenchPins, type WorkbenchPin, type WorkbenchPinType, unpinWorkbenchItem } from '@/utils/workbench-pins'
+import {
+  createWorkbenchProject,
+  deleteWorkbenchFavorite,
+  getWorkbenchFavorites,
+  getWorkbenchProjects,
+  replaceWorkbenchProjectAssets,
+  searchWorkbenchAssets,
+  setWorkbenchFavorite,
+} from '@/services/workbench'
+import type { WorkbenchAsset, WorkbenchProject } from '@/models/workbench'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
+import WorkbenchProjectColorPicker from '@/components/workbench/WorkbenchProjectColorPicker.vue'
+import { WORKBENCH_PROJECT_COLOR_PRESETS } from '@/components/workbench/project-color-presets'
+import { openRouteInNewTab } from '@/utils/open-in-new-tab'
 
 const router = useRouter()
 const loading = ref(true)
 const hasChatModel = ref(true)
-const pins = ref<WorkbenchPin[]>([])
+const projects = ref<WorkbenchProject[]>([])
+const favorites = ref<WorkbenchAsset[]>([])
+const projectManagerVisible = ref(false)
+const createProjectVisible = ref(false)
+const createFavoriteVisible = ref(false)
+const drawerLoading = ref(false)
+const favoriteSaving = ref(false)
+const activeProject = ref<WorkbenchProject | null>(null)
+const assetResults = ref<WorkbenchAsset[]>([])
+const favoriteSearch = ref('')
+const favoriteType = ref('')
+const selectedFavoriteKey = ref('')
+const assetSearch = ref('')
+const assetType = ref('')
+const selectedRefs = ref<Set<string>>(new Set())
+const createForm = reactive({ name: '', description: '', color: '#4F46E5' })
 
-const pinTypeMeta: Record<WorkbenchPinType, { label: string; icon: string; className: string }> = {
-  chat_service: { label: '对话式服务', icon: 'icon-message', className: 'pin-card--blue' },
-  structured_service: { label: '结构化服务', icon: 'icon-chat-service', className: 'pin-card--green' },
-  workflow: { label: '工作流', icon: 'icon-branch', className: 'pin-card--indigo' },
-}
-
-const quickStarts = [
-  {
-    title: '创建对话式服务',
-    description: '面向多轮对话、专用 Agent、渠道发布和业务服务入口。',
-    route: '/space/chat-services?create_type=app',
-    icon: 'icon-message',
-  },
-  {
-    title: '创建结构化服务',
-    description: '面向表单、参数、文件和固定输入输出的结构化任务。',
-    route: '/space/structured-services?create_type=assistant',
-    icon: 'icon-chat-service',
-  },
-  {
-    title: '创建工作流',
-    description: '把模型、工具、知识库和业务步骤编排成可复用流程。',
-    route: '/space/workflows?create_type=workflow',
-    icon: 'icon-branch',
-  },
-  {
-    title: 'Spec to Graph',
-    description: '从需求文档生成工作流草稿，后续再进入画布细化。',
-    route: '/space/workflows?create_type=code_project',
-    icon: 'icon-mind-mapping',
-  },
+const assetTypes = [
+  { value: '', label: '全部类型' },
+  { value: 'chat_service', label: '对话式服务' },
+  { value: 'structured_service', label: '结构化服务' },
+  { value: 'workflow', label: '工作流' },
+  { value: 'multi_agent', label: '多 Agent' },
+  { value: 'prompt', label: 'Prompt' },
+  { value: 'skill', label: 'Skill' },
+  { value: 'dataset', label: '知识库' },
+  { value: 'data_asset', label: '数据资产' },
+  { value: 'tool_provider', label: '工具提供者' },
+  { value: 'solution_asset', label: '解决方案资产' },
 ]
 
-const groupedPins = computed(() => {
-  const groups = [
-    { type: 'chat_service' as const, title: '常用对话式服务', items: [] as WorkbenchPin[] },
-    { type: 'structured_service' as const, title: '常用结构化服务', items: [] as WorkbenchPin[] },
-    { type: 'workflow' as const, title: '常用工作流', items: [] as WorkbenchPin[] },
-  ]
-  groups.forEach((group) => {
-    group.items = pins.value.filter((pin) => pin.type === group.type)
-  })
-  return groups.filter((group) => group.items.length > 0)
-})
-
-const loadPins = async () => {
-  pins.value = await getWorkbenchPins()
-}
+const favoriteKeys = computed(() => new Set(favorites.value.map((asset) => `${asset.asset_type}:${asset.asset_id}`)))
+const selectedFavorite = computed(() => assetResults.value.find((asset) => `${asset.asset_type}:${asset.asset_id}` === selectedFavoriteKey.value))
+const projectAssetKeys = computed(() => selectedRefs.value)
 
 const loadWorkbenchData = async () => {
   loading.value = true
   try {
-    const [runtimeResp] = await Promise.allSettled([getUserRuntimeConfigs('chat_model'), loadPins()])
-    if (runtimeResp.status === 'fulfilled') {
-      hasChatModel.value = runtimeResp.value.data.length > 0
-    }
+    const [runtimeResp, projectResp, favoriteResp] = await Promise.all([
+      getUserRuntimeConfigs('chat_model'),
+      getWorkbenchProjects(),
+      getWorkbenchFavorites(),
+    ])
+    hasChatModel.value = runtimeResp.data.length > 0
+    projects.value = projectResp.data || []
+    favorites.value = favoriteResp.data || []
   } finally {
     loading.value = false
   }
 }
 
-const navigateTo = (route: string) => {
-  router.push(route)
+const navigateTo = (route: string) => router.push(route)
+const openFavorite = (href: string) => openRouteInNewTab(router, href)
+
+const openProject = (project: WorkbenchProject) => {
+  router.push({ name: 'pages-home-project-detail', params: { project_id: project.id } })
 }
 
-const handleUnpin = async (pin: WorkbenchPin) => {
-  await unpinWorkbenchItem(pin.type, pin.id)
-  await loadPins()
+const openManager = async (project: WorkbenchProject) => {
+  activeProject.value = project
+  selectedRefs.value = new Set((project.assets || []).map((asset) => `${asset.asset_type}:${asset.asset_id}`))
+  assetSearch.value = ''
+  assetType.value = ''
+  projectManagerVisible.value = true
+  await loadAssetResults()
+}
+
+const loadAssetResults = async () => {
+  drawerLoading.value = true
+  try {
+    assetResults.value = (await searchWorkbenchAssets({
+      search_word: projectManagerVisible.value ? assetSearch.value : favoriteSearch.value,
+      asset_type: projectManagerVisible.value ? assetType.value : favoriteType.value,
+      limit: 200,
+    })).data || []
+  } finally {
+    drawerLoading.value = false
+  }
+}
+
+const openFavoriteCreator = async () => {
+  favoriteSearch.value = ''
+  favoriteType.value = ''
+  selectedFavoriteKey.value = ''
+  createFavoriteVisible.value = true
+  await loadAssetResults()
+}
+
+const isFavorite = (asset: WorkbenchAsset) => favoriteKeys.value.has(`${asset.asset_type}:${asset.asset_id}`)
+
+const selectFavorite = (asset: WorkbenchAsset) => {
+  if (!isFavorite(asset)) selectedFavoriteKey.value = `${asset.asset_type}:${asset.asset_id}`
+}
+
+const saveFavorite = async () => {
+  if (!selectedFavorite.value) return
+  favoriteSaving.value = true
+  try {
+    await setWorkbenchFavorite(selectedFavorite.value.asset_type, selectedFavorite.value.asset_id, true)
+    favorites.value = (await getWorkbenchFavorites()).data || []
+    createFavoriteVisible.value = false
+    Message.success('已添加到收藏')
+  } finally {
+    favoriteSaving.value = false
+  }
+}
+
+const removeFavorite = async (asset: WorkbenchAsset) => {
+  await deleteWorkbenchFavorite(asset.asset_type, asset.asset_id)
+  favorites.value = favorites.value.filter((item) => `${item.asset_type}:${item.asset_id}` !== `${asset.asset_type}:${asset.asset_id}`)
+  Message.success('已取消收藏')
+}
+
+const toggleAsset = (asset: WorkbenchAsset) => {
+  const next = new Set(selectedRefs.value)
+  const key = `${asset.asset_type}:${asset.asset_id}`
+  if (next.has(key)) next.delete(key)
+  else next.add(key)
+  selectedRefs.value = next
+}
+
+const saveProjectAssets = async () => {
+  if (!activeProject.value) return
+  const assets = [...selectedRefs.value].map((key, index) => {
+    const [asset_type, asset_id] = key.split(':')
+    return { asset_type, asset_id, sort_order: index }
+  })
+  await replaceWorkbenchProjectAssets(activeProject.value.id, assets)
+  Message.success('项目资产已更新')
+  projectManagerVisible.value = false
+  await loadWorkbenchData()
+}
+
+const createProject = async () => {
+  const name = createForm.name.trim()
+  if (!name) {
+    Message.warning('请输入项目名称')
+    return
+  }
+  const response = await createWorkbenchProject({ name, description: createForm.description.trim(), color: createForm.color })
+  projects.value = [response.data, ...projects.value]
+  createProjectVisible.value = false
+  createForm.name = ''
+  createForm.description = ''
+  createForm.color = '#4F46E5'
+  Message.success('项目已创建')
 }
 
 onMounted(loadWorkbenchData)
@@ -86,361 +176,123 @@ onMounted(loadWorkbenchData)
 <template>
   <main class="workbench-page">
     <section class="workbench-hero">
-      <img class="brand-mark" :src="BrandLogo" alt="Babel Agent OS" />
+      <div class="hero-brand"><img class="brand-mark" :src="BrandLogo" alt="Babel Agent OS" /><span>BABEL AGENT OS</span></div>
       <div class="hero-copy">
-        <p class="hero-kicker">Babel Agent OS</p>
-        <h1>巴别塔 Agent OS 工作台</h1>
+        <p class="hero-kicker">PERSONAL WORKBENCH</p>
+        <h1>把常用工作，放在手边</h1>
+        <span>项目负责组织，收藏负责直达。</span>
       </div>
       <div class="hero-actions">
-        <a-button type="primary" size="large" @click="navigateTo('/space/chat-services?create_type=app')">
-          <template #icon><icon-plus /></template>
-          创建对话式服务
+        <a-button type="primary" size="large" @click="createProjectVisible = true">
+          <template #icon><icon-plus /></template>新建项目
         </a-button>
-        <a-button size="large" @click="navigateTo('/space/workflows?create_type=code_project')">
-          <template #icon><icon-branch /></template>
-          Spec to Graph
+        <a-button size="large" @click="openFavoriteCreator">
+          <template #icon><icon-star /></template>新建收藏
         </a-button>
       </div>
     </section>
 
     <section v-if="!hasChatModel" class="setup-alert">
       <div class="setup-alert__icon"><icon-exclamation-circle /></div>
-      <div>
-        <h2>需要先配置聊天模型</h2>
-        <p>对话式服务、工作流和多 Agent 能力都依赖模型运行配置。建议先添加一个聊天模型。</p>
-      </div>
+      <div><h2>还没有聊天模型</h2><p>先配置运行环境，再使用对话服务、工作流和多 Agent。</p></div>
       <a-button type="primary" @click="navigateTo('/runtime-configs')">去配置</a-button>
     </section>
 
-    <section v-if="pins.length > 0" class="workbench-section">
+    <section class="workbench-section projects-section">
       <div class="section-heading">
-        <div>
-          <p>PINNED OBJECTS</p>
-          <h2>常用对象</h2>
-        </div>
+        <div><p class="section-kicker">01 / PROJECTS</p><h2>我的项目</h2></div>
+        <button type="button" class="section-action" @click="createProjectVisible = true"><icon-plus /> 新建项目</button>
       </div>
-
-      <div v-for="group in groupedPins" :key="group.type" class="pin-group">
-        <h3>{{ group.title }}</h3>
-        <div class="pin-grid">
-          <article
-            v-for="pin in group.items"
-            :key="`${pin.type}:${pin.id}`"
-            :class="['pin-card', pinTypeMeta[pin.type].className]"
-            @click="navigateTo(pin.href)"
-          >
-            <div class="pin-card__top">
-              <div class="pin-card__identity">
-                <a-avatar v-if="pin.icon" :size="40" shape="square" :image-url="pin.icon" />
-                <div v-else class="pin-card__icon"><component :is="pinTypeMeta[pin.type].icon" /></div>
-                <div class="min-w-0">
-                  <div class="pin-card__type">{{ pinTypeMeta[pin.type].label }}</div>
-                  <h4>{{ pin.name }}</h4>
-                </div>
-              </div>
-              <a-button type="text" shape="circle" @click.stop="handleUnpin(pin)">
-                <template #icon><icon-star-fill /></template>
-              </a-button>
-            </div>
-            <p>{{ pin.description || '暂无描述' }}</p>
-            <div class="pin-card__meta">{{ pin.meta || pin.status || '已钉到工作台' }}</div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section v-else class="empty-workbench">
-      <a-empty
-        :loading="loading"
-        description="还没有钉选常用对象。去服务或工作流列表，把真正常用的对象钉到首页。"
-      />
-      <div class="quick-grid">
-        <button
-          v-for="item in quickStarts"
-          :key="item.title"
-          type="button"
-          class="quick-card"
-          @click="navigateTo(item.route)"
+      <div v-if="projects.length" class="project-scroller">
+        <article
+          v-for="project in projects"
+          :key="project.id"
+          class="project-card"
+          :style="{ '--project-accent': project.color }"
+          @click="openProject(project)"
         >
-          <span><component :is="item.icon" /></span>
-          <strong>{{ item.title }}</strong>
-          <small>{{ item.description }}</small>
-        </button>
+          <div class="project-card__line" />
+          <div class="project-card__top">
+            <WorkbenchAssetVisual :name="project.name" :size="42" :style="{ '--asset-visual-from': project.color, '--asset-visual-to': project.color }" />
+            <span class="project-card__count">{{ project.asset_count }} 项资产</span>
+          </div>
+          <h3>{{ project.name }}</h3>
+          <p>{{ project.description || '还没有说明，点击进入项目开始整理。' }}</p>
+          <button type="button" class="project-card__manage" @click.stop="openManager(project)">管理资产 <icon-right /></button>
+        </article>
+      </div>
+      <div v-else class="empty-projects">
+        <div class="empty-projects__mark"><icon-folder /></div>
+        <div><strong>还没有项目</strong><span>先建立一个项目，把相关资源放在一起。</span></div>
+        <a-button type="primary" @click="createProjectVisible = true">创建第一个项目</a-button>
       </div>
     </section>
+
+    <section class="workbench-section favorites-section">
+      <div class="section-heading">
+        <div><p class="section-kicker">02 / FAVORITES</p><h2>我的收藏 <em>{{ favorites.length }}</em></h2></div>
+        <button type="button" class="section-action" @click="openFavoriteCreator"><icon-plus /> 新建收藏</button>
+      </div>
+      <div v-if="favorites.length" class="favorite-grid">
+        <article v-for="asset in favorites" :key="`${asset.asset_type}:${asset.asset_id}`" class="favorite-card" @click="openFavorite(asset.href)">
+          <WorkbenchAssetVisual :name="asset.name" :image="asset.icon" :size="42" />
+          <div class="favorite-card__body"><strong>{{ asset.name }}</strong><span>{{ asset.type_label }}</span><p>{{ asset.description || '直接打开这个常用资源' }}</p></div>
+          <button type="button" class="favorite-card__remove" title="取消收藏" @click.stop="removeFavorite(asset)"><icon-close /></button>
+          <icon-right class="favorite-card__arrow" />
+        </article>
+      </div>
+      <div v-else class="empty-favorites" @click="openFavoriteCreator">
+        <div class="empty-favorites__icon"><icon-star /></div><strong>还没有收藏</strong><span>把对话服务、资产、提示词或任何常用功能放到这里。</span><a-button type="outline">添加第一个收藏</a-button>
+      </div>
+    </section>
+
+    <a-drawer v-model:visible="projectManagerVisible" title="管理项目资产" :width="500" unmount-on-close>
+      <div class="drawer-toolbar"><a-input v-model="assetSearch" allow-clear placeholder="搜索项目资产" @press-enter="loadAssetResults" /><a-select v-model="assetType" :options="assetTypes" style="width: 140px" @change="loadAssetResults" /></div>
+      <a-spin :loading="drawerLoading" class="asset-search-list">
+        <a-empty v-if="!assetResults.length" description="没有找到资产" />
+        <label v-for="asset in assetResults" v-else :key="`${asset.asset_type}:${asset.asset_id}`" class="asset-search-row">
+          <a-checkbox :model-value="projectAssetKeys.has(`${asset.asset_type}:${asset.asset_id}`)" @change="toggleAsset(asset)" />
+          <WorkbenchAssetVisual :name="asset.name" :image="asset.icon" :size="30" /><span><strong>{{ asset.name }}</strong><small>{{ asset.type_label }}</small></span>
+        </label>
+      </a-spin>
+      <template #footer><a-button @click="projectManagerVisible = false">取消</a-button><a-button type="primary" @click="saveProjectAssets">保存项目</a-button></template>
+    </a-drawer>
+
+    <a-drawer v-model:visible="createFavoriteVisible" title="新建收藏" :width="560" unmount-on-close>
+      <div class="favorite-drawer-intro"><div class="favorite-drawer-intro__icon"><icon-star /></div><div><strong>选择一个常用资源</strong><span>支持对话服务、资产、提示词、工具和其他工作台资源。</span></div></div>
+      <div class="drawer-toolbar favorite-toolbar"><a-input v-model="favoriteSearch" allow-clear placeholder="搜索名称或描述" @press-enter="loadAssetResults" /><a-select v-model="favoriteType" :options="assetTypes" style="width: 150px" @change="loadAssetResults" /></div>
+      <a-spin :loading="drawerLoading" class="asset-search-list favorite-picker-list">
+        <a-empty v-if="!assetResults.length" description="没有找到可收藏的资源" />
+        <button v-for="asset in assetResults" v-else :key="`${asset.asset_type}:${asset.asset_id}`" type="button" class="favorite-picker-row" :class="{ 'is-selected': selectedFavoriteKey === `${asset.asset_type}:${asset.asset_id}`, 'is-favorited': isFavorite(asset) }" :disabled="isFavorite(asset)" @click="selectFavorite(asset)">
+          <WorkbenchAssetVisual :name="asset.name" :image="asset.icon" :size="34" /><span><strong>{{ asset.name }}</strong><small>{{ asset.type_label }} · {{ asset.description || '暂无描述' }}</small></span><icon-check v-if="isFavorite(asset)" /><icon-right v-else />
+        </button>
+      </a-spin>
+      <template #footer><a-button @click="createFavoriteVisible = false">取消</a-button><a-button type="primary" :disabled="!selectedFavorite" :loading="favoriteSaving" @click="saveFavorite">收藏到首页</a-button></template>
+    </a-drawer>
+
+    <a-modal v-model:visible="createProjectVisible" title="新建项目" @before-ok="createProject">
+      <a-form :model="createForm" layout="vertical">
+        <a-form-item field="name" label="项目名称" required><a-input v-model="createForm.name" placeholder="例如：客服自动化" /></a-form-item>
+        <a-form-item field="description" label="项目说明"><a-textarea v-model="createForm.description" :max-length="2000" show-word-limit placeholder="可选" /></a-form-item>
+        <a-form-item field="color" label="项目颜色"><WorkbenchProjectColorPicker v-model="createForm.color" :presets="WORKBENCH_PROJECT_COLOR_PRESETS" /></a-form-item>
+      </a-form>
+    </a-modal>
   </main>
 </template>
 
 <style scoped>
-.workbench-page {
-  height: 100%;
-  min-height: 100vh;
-  overflow: auto;
-  padding: 28px;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--app-primary) 8%, transparent), transparent 34%),
-    radial-gradient(circle at 86% 8%, color-mix(in srgb, #c4914b 18%, transparent), transparent 28%),
-    var(--app-bg);
-  color: var(--app-text);
-}
-
-.workbench-hero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 24px;
-  min-height: 220px;
-  padding: 32px;
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--app-surface) 88%, transparent), color-mix(in srgb, var(--app-primary) 7%, var(--app-surface))),
-    var(--app-surface);
-}
-
-.brand-mark {
-  width: 104px;
-  height: 104px;
-  border: 1px solid var(--app-border-strong);
-  border-radius: 8px;
-  object-fit: cover;
-  background: var(--app-surface-elevated);
-}
-
-.hero-copy {
-  max-width: 760px;
-}
-
-.hero-kicker,
-.section-heading p {
-  margin: 0 0 8px;
-  color: var(--app-primary);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
-
-.hero-copy h1 {
-  margin: 0;
-  font-size: 34px;
-  line-height: 1.18;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-.setup-alert {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  margin-top: 16px;
-  padding: 18px 20px;
-  border: 1px solid color-mix(in srgb, var(--app-warning) 44%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--app-warning) 10%, var(--app-surface));
-}
-
-.setup-alert__icon {
-  display: flex;
-  width: 36px;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--app-warning) 16%, transparent);
-  color: var(--app-warning);
-  font-size: 20px;
-}
-
-.setup-alert h2 {
-  margin: 0 0 4px;
-  font-size: 16px;
-}
-
-.setup-alert p {
-  margin: 0;
-  color: var(--app-text-muted);
-}
-
-.workbench-section,
-.empty-workbench {
-  margin-top: 28px;
-}
-
-.section-heading {
-  margin-bottom: 16px;
-}
-
-.section-heading h2 {
-  margin: 0;
-  font-size: 20px;
-}
-
-.pin-group {
-  margin-top: 20px;
-}
-
-.pin-group h3 {
-  margin: 0 0 10px;
-  color: var(--app-text-muted);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.pin-grid,
-.quick-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-}
-
-.pin-card,
-.quick-card {
-  min-height: 176px;
-  padding: 18px;
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
-  background: var(--app-surface);
-  color: var(--app-text);
-  cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.pin-card:hover,
-.quick-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--app-border-strong);
-  box-shadow: 0 16px 34px rgba(17, 17, 17, 0.08);
-}
-
-.pin-card__top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.pin-card__identity {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 12px;
-}
-
-.pin-card__icon,
-.quick-card span {
-  display: flex;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  background: var(--pin-soft);
-  color: var(--pin-color);
-  font-size: 20px;
-}
-
-.pin-card__type {
-  color: var(--pin-color);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.pin-card h4 {
-  overflow: hidden;
-  margin: 2px 0 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 17px;
-}
-
-.pin-card p {
-  display: -webkit-box;
-  overflow: hidden;
-  min-height: 44px;
-  margin: 16px 0 0;
-  color: var(--app-text-muted);
-  font-size: 13px;
-  line-height: 1.65;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.pin-card__meta {
-  margin-top: 16px;
-  color: var(--app-text-subtle);
-  font-size: 12px;
-}
-
-.pin-card--blue {
-  --pin-color: #1e40af;
-  --pin-soft: rgba(30, 64, 175, 0.1);
-}
-
-.pin-card--green {
-  --pin-color: #047857;
-  --pin-soft: rgba(4, 120, 87, 0.1);
-}
-
-.pin-card--indigo {
-  --pin-color: #4338ca;
-  --pin-soft: rgba(67, 56, 202, 0.1);
-}
-
-.empty-workbench {
-  padding: 28px;
-  border: 1px dashed var(--app-border-strong);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--app-surface) 74%, transparent);
-}
-
-.quick-grid {
-  margin-top: 20px;
-}
-
-.quick-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-}
-
-.quick-card span {
-  --pin-color: var(--app-primary);
-  --pin-soft: var(--app-primary-soft);
-}
-
-.quick-card strong {
-  margin-top: 14px;
-  font-size: 16px;
-}
-
-.quick-card small {
-  margin-top: 8px;
-  color: var(--app-text-muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-@media (max-width: 900px) {
-  .workbench-page {
-    padding: 16px;
-  }
-
-  .workbench-hero,
-  .setup-alert {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-actions {
-    justify-content: flex-start;
-  }
-}
+.workbench-page { min-height: 100%; overflow: auto; padding: 24px 32px 56px; background: radial-gradient(circle at 78% -8%, color-mix(in srgb, var(--app-primary) 12%, transparent), transparent 30%), var(--app-bg); color: var(--app-text); }
+.workbench-hero { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; min-height: 148px; padding: 24px 28px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--app-primary) 25%, var(--app-border)); border-radius: 20px; background: linear-gradient(112deg, var(--app-surface) 0%, color-mix(in srgb, var(--app-primary) 4%, var(--app-surface)) 100%); box-shadow: 0 18px 42px color-mix(in srgb, var(--app-primary) 8%, transparent); }
+.workbench-hero::after { position: absolute; right: -50px; bottom: -100px; width: 300px; height: 220px; border: 1px solid color-mix(in srgb, var(--app-primary) 18%, transparent); border-radius: 50%; content: ''; transform: rotate(-14deg); pointer-events: none; }
+.hero-brand { display: grid; justify-items: center; gap: 8px; width: 88px; color: var(--app-primary); font-size: 9px; font-weight: 800; letter-spacing: .14em; }
+.brand-mark { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; box-shadow: 0 8px 20px rgb(0 0 0 / 8%); }
+.hero-copy, .hero-actions { position: relative; z-index: 1; }.hero-kicker, .section-kicker { margin: 0 0 7px; color: var(--app-primary); font-size: 11px; font-weight: 850; letter-spacing: .16em; }.hero-copy h1 { margin: 0 0 7px; font-family: 'Avenir Next', 'PingFang SC', sans-serif; font-size: 29px; font-weight: 760; letter-spacing: -.04em; }.hero-copy span { color: var(--app-text-muted); font-size: 14px; }.hero-actions { display: flex; gap: 10px; }.hero-actions :deep(.arco-btn) { min-width: 128px; border-radius: 10px; }
+.setup-alert { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; margin-top: 16px; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--app-warning) 44%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--app-warning) 10%, var(--app-surface)); }.setup-alert h2 { margin: 0 0 4px; font-size: 15px; }.setup-alert p { margin: 0; color: var(--app-text-muted); }.setup-alert__icon { color: var(--app-warning); font-size: 20px; }
+.workbench-section { margin-top: 32px; }.section-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 14px; }.section-heading h2 { margin: 0; font-family: 'Avenir Next', 'PingFang SC', sans-serif; font-size: 24px; letter-spacing: -.035em; }.section-heading h2 em { margin-left: 6px; color: var(--app-text-subtle); font-size: 13px; font-style: normal; font-weight: 500; }.section-action { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--app-primary); font-size: 13px; cursor: pointer; }.section-action:hover { color: color-mix(in srgb, var(--app-primary) 76%, black); }
+.project-scroller { display: flex; gap: 14px; overflow-x: auto; padding: 2px 3px 14px; scroll-snap-type: x proximity; scrollbar-width: thin; }.project-card { position: relative; flex: 0 0 clamp(250px, 28vw, 330px); min-height: 184px; padding: 19px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--project-accent, var(--app-primary)) 24%, var(--app-border)); border-radius: 16px; background: var(--app-surface); cursor: pointer; scroll-snap-align: start; transition: .18s ease; }.project-card:hover { border-color: var(--project-accent, var(--app-primary)); box-shadow: 0 12px 30px color-mix(in srgb, var(--project-accent, var(--app-primary)) 14%, transparent); transform: translateY(-2px); }.project-card__line { position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--project-accent, var(--app-primary)); }.project-card__top { display: flex; align-items: center; justify-content: space-between; }.project-card__count { color: var(--app-text-subtle); font-size: 11px; }.project-card h3 { margin: 17px 0 6px; font-size: 18px; }.project-card p { display: -webkit-box; min-height: 38px; margin: 0; overflow: hidden; color: var(--app-text-muted); font-size: 13px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }.project-card__manage { display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 0; border: 0; background: transparent; color: var(--app-primary); font-size: 12px; cursor: pointer; }.project-card__manage:hover { text-decoration: underline; }
+.empty-projects, .empty-favorites { display: grid; justify-items: center; gap: 9px; padding: 34px 24px; border: 1px dashed color-mix(in srgb, var(--app-primary) 30%, var(--app-border)); border-radius: 16px; background: color-mix(in srgb, var(--app-surface) 74%, transparent); text-align: center; }.empty-projects { grid-template-columns: auto 1fr auto; align-items: center; justify-items: start; text-align: left; }.empty-projects__mark, .empty-favorites__icon { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--app-primary) 10%, var(--app-surface)); color: var(--app-primary); font-size: 21px; }.empty-projects div:nth-child(2) { display: grid; gap: 4px; }.empty-projects span, .empty-favorites span { color: var(--app-text-muted); font-size: 13px; }
+.favorite-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }.favorite-card { position: relative; display: flex; min-width: 0; align-items: center; gap: 12px; min-height: 108px; padding: 16px 38px 16px 16px; border: 1px solid var(--app-border); border-radius: 15px; background: var(--app-surface); cursor: pointer; transition: .18s ease; }.favorite-card:hover { border-color: var(--app-primary); box-shadow: 0 10px 24px color-mix(in srgb, var(--app-primary) 9%, transparent); transform: translateY(-1px); }.favorite-card__body { display: grid; min-width: 0; gap: 4px; }.favorite-card__body strong, .favorite-card__body span, .favorite-card__body p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.favorite-card__body span { color: var(--app-primary); font-size: 11px; }.favorite-card__body p { margin: 0; color: var(--app-text-muted); font-size: 12px; }.favorite-card__arrow { position: absolute; right: 13px; color: var(--app-text-subtle); }.favorite-card__remove { position: absolute; top: 10px; right: 9px; display: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--app-bg); color: var(--app-text-muted); cursor: pointer; }.favorite-card:hover .favorite-card__remove { display: grid; place-items: center; }.favorite-card:hover .favorite-card__arrow { display: none; }.favorite-card__remove:hover { color: var(--app-danger, #ef4444); }.empty-favorites { min-height: 180px; cursor: pointer; }.empty-favorites strong { font-size: 15px; }.empty-favorites .arco-btn { margin-top: 5px; border-radius: 8px; }
+.drawer-toolbar { display: flex; gap: 8px; margin-bottom: 14px; }.drawer-toolbar .arco-input-wrapper { flex: 1; }.asset-search-list { display: block; min-height: 160px; }.asset-search-row, .favorite-picker-row { display: flex; width: 100%; align-items: center; gap: 10px; padding: 11px 4px; border: 0; border-bottom: 1px solid var(--app-border); background: transparent; color: inherit; text-align: left; }.asset-search-row { cursor: pointer; }.asset-search-row span:last-child, .favorite-picker-row span { display: grid; min-width: 0; flex: 1; gap: 3px; }.asset-search-row small, .favorite-picker-row small { overflow: hidden; color: var(--app-text-muted); text-overflow: ellipsis; white-space: nowrap; }.favorite-drawer-intro { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 14px; border-radius: 12px; background: color-mix(in srgb, var(--app-primary) 7%, var(--app-surface)); }.favorite-drawer-intro__icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: var(--app-primary); color: white; }.favorite-drawer-intro div:last-child { display: grid; gap: 3px; }.favorite-drawer-intro span { color: var(--app-text-muted); font-size: 12px; }.favorite-picker-row { border: 1px solid transparent; border-radius: 10px; cursor: pointer; }.favorite-picker-row:hover, .favorite-picker-row.is-selected { border-color: color-mix(in srgb, var(--app-primary) 34%, var(--app-border)); background: color-mix(in srgb, var(--app-primary) 7%, var(--app-surface)); }.favorite-picker-row.is-favorited { color: var(--app-text-subtle); cursor: not-allowed; }.favorite-picker-row.is-favorited > :last-child { color: var(--app-success, #16a34a); }.favorite-toolbar { margin-bottom: 10px; }
+@media (max-width: 900px) { .workbench-page { padding: 16px 16px 40px; }.workbench-hero { grid-template-columns: auto 1fr; gap: 16px; }.hero-actions { grid-column: 1 / -1; }.hero-actions :deep(.arco-btn) { flex: 1; }.empty-projects { grid-template-columns: auto 1fr; }.empty-projects > .arco-btn { grid-column: 2; }.favorite-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 580px) { .workbench-hero { grid-template-columns: 1fr; }.hero-brand { width: auto; grid-template-columns: auto auto; justify-content: start; }.hero-actions { grid-column: auto; }.favorite-grid { grid-template-columns: 1fr; }.empty-projects { grid-template-columns: 1fr; justify-items: center; text-align: center; }.empty-projects > .arco-btn { grid-column: auto; }.empty-projects div:nth-child(2) { text-align: center; } }
 </style>

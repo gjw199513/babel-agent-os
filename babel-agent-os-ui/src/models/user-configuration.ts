@@ -28,3 +28,23 @@ export type UserConfigurationTemplate = {
 }
 
 export type GetUserConfigurationTemplatesResponse = BaseResponse<UserConfigurationTemplate[]>
+
+export type UserConfigurationProfile = {
+  id: string
+  namespace: string
+  template_id: string
+  template_version: number
+  display_name: string
+  enabled: boolean
+  values: Record<string, unknown>
+}
+
+export type UserConfigurationProfileRequest = {
+  namespace?: string
+  display_name: string
+  enabled?: boolean
+  values: Record<string, unknown>
+}
+
+export type GetUserConfigurationProfilesResponse = BaseResponse<UserConfigurationProfile[]>
+export type UserConfigurationProfileResponse = BaseResponse<UserConfigurationProfile>

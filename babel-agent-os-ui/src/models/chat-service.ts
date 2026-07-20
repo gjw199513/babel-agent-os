@@ -75,10 +75,18 @@ export type GetDraftChatServiceConfigResponse = BaseResponse<{
   }
   dialog_round: number
   preset_prompt: string
+  agents_markdown?: string
   prompt_reference: PromptReference
   tools: {
     type: string
-    provider: { id: string; name: string; label: string; icon: string; description: string }
+    provider: {
+      id: string
+      name: string
+      label: string
+      icon: string
+      description: string
+      source_type?: 'api' | 'mcp' | 'cli'
+    }
     tool: {
       id: string
       name: string
@@ -87,7 +95,7 @@ export type GetDraftChatServiceConfigResponse = BaseResponse<{
       params: Record<string, any>
     }
   }[]
-  workflows: { id: string; name: string; icon: string; description: string }[]
+  workflows: { id: string; name: string; tool_call_name?: string; icon: string; description: string }[]
   datasets: { id: string; name: string; icon: string; description: string }[]
   retrieval_config: { retrieval_strategy: string; k: number; score: number }
   long_term_memory: { enable: boolean }
@@ -102,6 +110,8 @@ export type GetDraftChatServiceConfigResponse = BaseResponse<{
     inputs_config: { enable: boolean; preset_response: string }
     outputs_config: { enable: boolean }
   }
+  skill_reference_mode: 'auto' | 'explicit'
+  skill_references: string[]
   updated_at: number
   created_at: number
 }>
@@ -133,6 +143,8 @@ export type UpdateDraftChatServiceConfigRequest = {
     inputs_config: { enable: boolean; preset_response: string }
     outputs_config: { enable: boolean }
   }
+  skill_reference_mode?: 'auto' | 'explicit'
+  skill_references?: string[]
 }
 
 // 获取对话式服务的调试会话消息列表响应结构
@@ -152,6 +164,11 @@ export type GetDebugConversationMessagesWithPageResponse = BasePaginatorResponse
     observation: string
     tool: string
     tool_input: Record<string, any>
+    skill_usage?: {
+      status: 'used' | 'error' | 'empty'
+      skill_id?: string
+      path?: string
+    }
     latency: number
     created_at: number
   }[]
