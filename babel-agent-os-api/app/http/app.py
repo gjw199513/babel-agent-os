@@ -19,6 +19,13 @@
 #     grpc.experimental.gevent.init_gevent()
 
 import dotenv
+
+# Load the project-local .env before importing application modules.  Some
+# optional AI libraries read cache-related environment variables during their
+# own import, so loading it later can send model downloads to a user-global
+# cache instead of this project's .runtime directory.
+dotenv.load_dotenv()
+
 from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_weaviate import FlaskWeaviate
@@ -34,10 +41,7 @@ from internal.server import Http
 from pkg.sqlalchemy import SQLAlchemy
 from .module import injector
 
-# 1.将env加载到环境变量中
-dotenv.load_dotenv()
-
-# 2.构建Babel Agent OS项目配置
+# 1.构建Babel Agent OS项目配置
 conf = Config()
 
 app = Http(

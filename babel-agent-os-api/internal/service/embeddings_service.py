@@ -225,7 +225,16 @@ class EmbeddingsService:
                 "nomic-ai/nomic-embed-text-v1.5",
             )
             model_name = model_id
-            cache_folder = os.getenv("BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL_CACHE_DIR") or None
+            # The cache belongs to the installation, rather than to a user
+            # profile or the current working directory.  A relative value in
+            # .env is resolved from the API project root so launching Flask
+            # from a different directory cannot redirect a 500 MB+ model into
+            # a global/default cache.
+            cache_folder = str(
+                _resolve_project_model_cache_dir(
+                    os.getenv("BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL_CACHE_DIR")
+                )
+            )
             source = (os.getenv("BABEL_AGENT_OS_LOCAL_EMBEDDING_SOURCE") or "huggingface").strip().lower()
             if source not in {"huggingface", "modelscope"}:
                 raise RuntimeError(
@@ -484,6 +493,18 @@ def _find_bundled_model(model_id: str) -> str | None:
     return None
 
 
+def _resolve_project_model_cache_dir(cache_folder: str | None) -> Path:
+    """Resolve the local model cache independently of the launch directory."""
+    project_root = Path(__file__).resolve().parents[2]
+    if not cache_folder:
+        return project_root.parent / ".runtime" / "models"
+
+    configured = Path(cache_folder).expanduser()
+    if configured.is_absolute():
+        return configured
+    return (project_root / configured).resolve()
+
+
 def _find_existing_local_model(model_id: str, cache_folder: str | None) -> str | None:
     """Locate a complete model already present in either local cache layout."""
     if "/" not in model_id:
@@ -491,13 +512,23 @@ def _find_existing_local_model(model_id: str, cache_folder: str | None) -> str |
     project_root = Path(__file__).resolve().parents[2]
     roots: list[Path] = []
     if cache_folder:
-        configured = Path(cache_folder).expanduser()
-        roots.extend((configured, (project_root / configured).resolve()))
+        roots.append(_resolve_project_model_cache_dir(cache_folder))
     roots.append(project_root / "storage" / "local" / "embedding_models")
     # The bootstrap-managed runtime cache is shared by all local users and is
     # deliberately outside the source tree.  Include it even when the env
     # file has not been loaded yet (for example during a CLI bootstrap).
-    roots.append(project_root.parent / ".runtime" / "models")
+    roots.append(_resolve_project_model_cache_dir(None))
+    # A model downloaded by HuggingFace is normally stored in the user's hub
+    # cache, not in the project runtime cache.  Treat that cache as a local
+    # artifact too: starting the application must not fail or re-download a
+    # model that is already complete on disk.
+    hf_home = Path(os.getenv("HF_HOME") or (Path.home() / ".cache" / "huggingface")).expanduser()
+    hf_hub_cache = (
+        os.getenv("HF_HUB_CACHE")
+        or os.getenv("HUGGINGFACE_HUB_CACHE")
+        or (hf_home / "hub")
+    )
+    roots.append(Path(hf_hub_cache).expanduser())
     model_key = model_id.replace("/", "--")
     for root in roots:
         for candidate in (
