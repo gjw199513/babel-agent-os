@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 from uuid import uuid4
 
-from internal.model import Prompt, PromptVersion
+from internal.model import Prompt, PromptVersion, UserRuntimeConfig
 from pkg.response import HttpCode
 
 
@@ -82,7 +82,7 @@ def test_prompt_management_api_lifecycle(db, client):
     assert archive_resp.json["code"] == HttpCode.SUCCESS
 
 
-def test_prompt_reference_from_chat_service_and_workflow(db, client):
+def test_prompt_reference_from_chat_service_and_workflow(db, test_account, client):
     name = f"pytest reusable prompt {uuid4().hex[:8]}"
     prompt_resp = client.post("/prompts", json={
         "name": name,
@@ -121,6 +121,19 @@ def test_prompt_reference_from_chat_service_and_workflow(db, client):
     assert draft_config["prompt_reference"]["prompt_id"] == prompt_id
     assert draft_config["prompt_reference"]["version_id"] == version_id
 
+    runtime_config = UserRuntimeConfig(
+        account_id=test_account.id,
+        config_type="chat_model",
+        display_name=f"pytest prompt workflow model {uuid4().hex[:8]}",
+        url="https://api.example.com/v1",
+        api_key="sk-pytest-secret-key",
+        model_name="pytest-prompt-workflow-model",
+        extra={"provider_style": "openai"},
+    )
+    db.session.add(runtime_config)
+    db.session.flush()
+    runtime_config_id = str(runtime_config.id)
+
     workflow_resp = client.post("/workflows", json={
         "name": f"pytest workflow {uuid4().hex[:6]}",
         "tool_call_name": f"pytest_workflow_{uuid4().hex[:6]}",
@@ -130,8 +143,8 @@ def test_prompt_reference_from_chat_service_and_workflow(db, client):
     assert workflow_resp.status_code == 200
     workflow_id = workflow_resp.json["data"]["id"]
     llm_node_id = str(uuid4())
-    graph = {
-        "nodes": [{
+    graph = client.get(f"/workflows/{workflow_id}/draft-graph").json["data"]
+    graph["nodes"].append({
             "id": llm_node_id,
             "node_type": "llm",
             "title": "复用提示词节点",
@@ -143,7 +156,7 @@ def test_prompt_reference_from_chat_service_and_workflow(db, client):
                 "prompt_id": prompt_id,
             },
             "model_config": {
-                "runtime_config_id": "",
+                "runtime_config_id": runtime_config_id,
                 "parameters": {
                     "max_tokens": 1024,
                     "temperature": 0.7,
@@ -152,15 +165,17 @@ def test_prompt_reference_from_chat_service_and_workflow(db, client):
             "output_parser": "none",
             "inputs": [],
             "outputs": [{"name": "output", "type": "string", "value": {"type": "generated"}}],
-        }],
-        "edges": [],
-    }
+        })
     update_graph_resp = client.post(f"/workflows/{workflow_id}/draft-graph", json=graph)
     assert update_graph_resp.status_code == 200
+    assert update_graph_resp.json["code"] == HttpCode.SUCCESS
 
     draft_graph_resp = client.get(f"/workflows/{workflow_id}/draft-graph")
     assert draft_graph_resp.status_code == 200
-    llm_node = draft_graph_resp.json["data"]["nodes"][0]
+    llm_node = next(
+        node for node in draft_graph_resp.json["data"]["nodes"]
+        if node["node_type"] == "llm"
+    )
     assert llm_node["prompt"] == "# 角色\n你是可复用助手"
     assert llm_node["prompt_reference"]["version_id"] == version_id
 
