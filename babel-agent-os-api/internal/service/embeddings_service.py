@@ -248,7 +248,10 @@ class EmbeddingsService:
             model_path = _find_bundled_model(model_name) or _find_existing_local_model(
                 model_name, cache_folder
             )
-            allow_download = _is_truthy_env("BABEL_AGENT_OS_EMBEDDING_ALLOW_DOWNLOAD")
+            allow_download = _is_truthy_value(
+                os.getenv("BABEL_AGENT_OS_EMBEDDING_ALLOW_DOWNLOAD")
+                or _get_runtime_config_value("BABEL_AGENT_OS_EMBEDDING_ALLOW_DOWNLOAD", "True")
+            )
             if model_path:
                 model_name = model_path
                 cache_folder = None
@@ -438,7 +441,11 @@ def _embedding_dimension_hint(model_name: str) -> int | None:
 
 
 def _is_truthy_env(key: str) -> bool:
-    return (os.getenv(key) or "").strip().lower() in {"1", "true", "yes", "on"}
+    return _is_truthy_value(os.getenv(key))
+
+
+def _is_truthy_value(value: object) -> bool:
+    return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _get_runtime_config_value(key: str, default: str | None = None):
@@ -586,3 +593,60 @@ def _ensure_modelscope_model(model_id: str, cache_folder: str | None) -> str:
             output.write(response.read())
     marker.write_text("complete", encoding="utf-8")
     return str(model_dir)
+
+
+def ensure_local_embedding_model(
+    model_id: str | None = None,
+    source: str | None = None,
+    cache_folder: str | None = None,
+) -> str:
+    """Ensure the configured local embedding model is available in project runtime.
+
+    Bootstrap and platform-specific start scripts call this function before
+    Flask is started.  Keeping the download here makes the Windows, macOS and
+    Linux paths use the same cache layout and mirror selection logic.
+    """
+    model_id = (
+        model_id
+        or os.getenv("BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL")
+        or "nomic-ai/nomic-embed-text-v1.5"
+    ).strip()
+    source = (
+        source
+        or os.getenv("BABEL_AGENT_OS_LOCAL_EMBEDDING_SOURCE")
+        or "huggingface"
+    ).strip().lower()
+    if source not in {"huggingface", "modelscope"}:
+        raise RuntimeError("Unsupported local embedding source. Use huggingface or modelscope.")
+
+    cache_root = _resolve_project_model_cache_dir(
+        cache_folder or os.getenv("BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL_CACHE_DIR")
+    )
+    existing = _find_bundled_model(model_id) or _find_existing_local_model(
+        model_id, str(cache_root)
+    )
+    if existing:
+        return existing
+
+    if source == "modelscope":
+        return _ensure_modelscope_model(model_id, str(cache_root))
+
+    # Hugging Face Hub honors HF_ENDPOINT (including hf-mirror.com) and keeps
+    # the snapshot under the caller-provided project runtime cache.
+    try:
+        from huggingface_hub import snapshot_download
+
+        snapshot_download(repo_id=model_id, cache_dir=str(cache_root))
+    except Exception as exc:  # noqa: BLE001 - preserve an actionable startup error
+        endpoint = os.getenv("HF_ENDPOINT") or "https://huggingface.co"
+        raise RuntimeError(
+            f"Could not download local embedding model {model_id} from {endpoint}. "
+            "Check network/mirror settings or provide a complete project-local model cache."
+        ) from exc
+
+    existing = _find_existing_local_model(model_id, str(cache_root))
+    if not existing:
+        raise RuntimeError(
+            f"Downloaded embedding model {model_id}, but its snapshot is incomplete in {cache_root}."
+        )
+    return existing

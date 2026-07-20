@@ -3,6 +3,7 @@ from pathlib import Path
 from internal.service.embeddings_service import (
     _find_existing_local_model,
     _resolve_project_model_cache_dir,
+    ensure_local_embedding_model,
 )
 
 
@@ -55,3 +56,13 @@ def test_relative_model_cache_is_resolved_from_api_project_not_working_directory
     assert cache_dir.name == "models"
     assert cache_dir.parent.name == ".runtime"
     assert cache_dir.parent.parent.name == "babel-agent-os"
+
+
+def test_prepare_reuses_a_complete_project_local_model(tmp_path: Path):
+    model_id = "example-org/local-embed"
+    model_path = tmp_path / "models--example-org--local-embed" / "snapshots" / "revision"
+    _write_complete_embedding_model(model_path)
+
+    assert ensure_local_embedding_model(
+        model_id, source="huggingface", cache_folder=str(tmp_path)
+    ) == str(model_path)

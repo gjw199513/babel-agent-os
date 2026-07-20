@@ -12,4 +12,9 @@ if (-not (Test-Path (Join-Path $ApiDir '.venv\Scripts\python.exe'))) {
     throw 'API environment is not ready. Run the root bootstrap script first.'
 }
 
+& $UvPath run --no-sync --project $ApiDir python (Join-Path $ApiDir 'scripts\prepare_embedding_model.py')
+if ($LASTEXITCODE -ne 0) {
+    throw 'Local embedding model preparation failed. Check the network/mirror settings and .runtime directory.'
+}
+
 & $UvPath run --no-sync --project $ApiDir flask --app app.http.app run --host $BindHost --port $Port --debug

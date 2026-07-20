@@ -282,6 +282,7 @@ prepare_environment() {
     ensure_env_line "$API_DIR/.env" BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL nomic-ai/nomic-embed-text-v1.5
   fi
   ensure_env_line "$API_DIR/.env" BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL_CACHE_DIR ../.runtime/models
+  set_env_line "$API_DIR/.env" BABEL_AGENT_OS_EMBEDDING_ALLOW_DOWNLOAD true
   set_env_line "$API_DIR/.env" TRANSFORMERS_OFFLINE 0
   if [[ ! -f "$UI_DIR/.env.local" ]]; then
     printf '%s\n' \

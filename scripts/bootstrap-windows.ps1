@@ -392,6 +392,7 @@ function Prepare-Environment([string]$Uv, [string]$Npm) {
         Ensure-EnvLine $apiEnv 'BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL' 'nomic-ai/nomic-embed-text-v1.5'
     }
     Ensure-EnvLine $apiEnv 'BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL_CACHE_DIR' '../.runtime/models'
+    Set-EnvLine $apiEnv 'BABEL_AGENT_OS_EMBEDDING_ALLOW_DOWNLOAD' 'true'
     Set-EnvLine $apiEnv 'TRANSFORMERS_OFFLINE' '0'
     $uiEnv = Join-Path $UiDir '.env.local'
     if (-not (Test-Path $uiEnv)) {

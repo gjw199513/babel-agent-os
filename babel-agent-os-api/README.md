@@ -70,7 +70,11 @@ Provider selections use profile-specific variables such as:
 - `BABEL_AGENT_OS_LOCAL_REDIS_PROVIDER`
 - `BABEL_AGENT_OS_LOCAL_AGENT_EVENT_PROVIDER`
 
-Local runtime data defaults to `storage/local/`. The local embedding model defaults to `nomic-ai/nomic-embed-text-v1.5` and is loaded on first use of vector features.
+Local runtime data defaults to `storage/local/`. The local embedding model defaults to
+`nomic-ai/nomic-embed-text-v1.5` and is prepared under the repository's sibling
+`.runtime/models/` directory. `start-local.sh` and `start-local.ps1` verify and prepare
+the model before Flask starts, using `HF_ENDPOINT` or ModelScope when configured.
+The model cache is installation-local and is intentionally not committed to Git.
 
 ## Configuration
 

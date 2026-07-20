@@ -18,5 +18,6 @@ else
 fi
 
 cd "$API_DIR"
+"$UV_BIN" run --no-sync --project "$API_DIR" python scripts/prepare_embedding_model.py
 exec "$UV_BIN" run --no-sync --project "$API_DIR" flask --app app.http.app run \
   --host "$HOST" --port "$PORT" --debug

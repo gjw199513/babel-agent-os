@@ -46,7 +46,9 @@ DEFAULT_CONFIG = {
     "BABEL_AGENT_OS_EMBEDDING_PROVIDER": "local",
     "BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL": "nomic-ai/nomic-embed-text-v1.5",
     "BABEL_AGENT_OS_LOCAL_EMBEDDING_MODEL_CACHE_DIR": "",
-    "BABEL_AGENT_OS_EMBEDDING_ALLOW_DOWNLOAD": "False",
+    # Local bootstrap keeps the model under the project runtime directory.
+    # This must remain enabled for a fresh Windows/macOS/Linux checkout.
+    "BABEL_AGENT_OS_EMBEDDING_ALLOW_DOWNLOAD": "True",
     "BABEL_AGENT_OS_EMBEDDING_MODEL": "",
     "BABEL_AGENT_OS_EMBEDDING_BASE_URL": "",
     "BABEL_AGENT_OS_EMBEDDING_API_KEY": "",
