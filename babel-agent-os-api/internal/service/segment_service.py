@@ -12,12 +12,12 @@ from datetime import datetime
 from uuid import UUID
 
 from injector import inject
-from langchain_core.documents import Document as LCDocument
 from sqlalchemy import asc, func
 
 from internal.entity.cache_entity import LOCK_EXPIRE_TIME, LOCK_SEGMENT_UPDATE_ENABLED
 from internal.entity.dataset_entity import DocumentStatus, SegmentStatus
 from internal.exception import NotFoundException, FailException, ValidateErrorException
+from internal.core.rag.entities import KnowledgeNode
 from internal.lib.helper import generate_text_hash
 from internal.model import Document, Segment, Account
 from internal.runtime.state_store import RuntimeStateStore
@@ -106,9 +106,10 @@ class SegmentService(BaseService):
             )
 
             # 8.往向量数据库中新增数据
-            self.vector_database_service.vector_store.add_documents(
-                [LCDocument(
-                    page_content=req.content.data,
+            self.vector_database_service.add_nodes([
+                KnowledgeNode(
+                    node_id=str(segment.node_id),
+                    text=req.content.data,
                     metadata={
                         "account_id": str(document.account_id),
                         "dataset_id": str(document.dataset_id),
@@ -118,9 +119,8 @@ class SegmentService(BaseService):
                         "document_enabled": document.enabled,
                         "segment_enabled": True,
                     }
-                )],
-                ids=[str(segment.node_id)],
-            )
+                )
+            ])
 
             # 9.重新计算片段的字符总数以及token总数
             document_character_count, document_token_count = self.db.session.query(
@@ -211,7 +211,19 @@ class SegmentService(BaseService):
                 )
 
                 # 9.更新向量数据库对应记录
-                self.vector_database_service.update_segment_content(segment.node_id, req.content.data)
+                self.vector_database_service.update_segment_content(
+                    segment.node_id,
+                    req.content.data,
+                    {
+                        "account_id": str(segment.account_id),
+                        "dataset_id": str(segment.dataset_id),
+                        "document_id": str(segment.document_id),
+                        "segment_id": str(segment.id),
+                        "node_id": str(segment.node_id),
+                        "document_enabled": bool(segment.document.enabled),
+                        "segment_enabled": bool(segment.enabled),
+                    },
+                )
         except Exception as e:
             logging.exception(
                 "更新文档片段记录失败, segment_id: %(segment_id)s, 错误信息: %(error)s",

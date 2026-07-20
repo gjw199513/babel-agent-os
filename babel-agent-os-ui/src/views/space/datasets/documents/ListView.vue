@@ -10,17 +10,22 @@ import {
 } from '@/hooks/use-dataset'
 import UpdateDocumentNameModal from '@/views/space/datasets/documents/components/UpdateDocumentNameModal.vue'
 import HitTestingModal from '@/views/space/datasets/documents/components/HitTestingModal.vue'
+import RagFlowTestingModal from '@/views/space/datasets/documents/components/RagFlowTestingModal.vue'
+import { useI18n } from 'vue-i18n'
+import WorkbenchListHeader from '@/components/workbench/WorkbenchListHeader.vue'
 
 // 1.定义页面所需数据
 const route = useRoute()
 const router = useRouter()
 const hitModalVisible = ref(false)
+const ragFlowModalVisible = ref(false)
 const updateDocumentNameModalVisible = ref(false)
 const updateDocumentID = ref('')
 const { dataset, loadDataset } = useGetDataset()
 const { loading, documents, paginator, loadDocuments } = useGetDocumentsWithPage()
 const { handleDelete } = useDeleteDocument()
 const { handleUpdate: handleUpdateEnabled } = useUpdateDocumentEnabled()
+const { t } = useI18n()
 const req = computed(() => {
   return {
     current_page: Number(route.query?.current_page ?? 1),
@@ -41,9 +46,9 @@ const handleSearchDocuments = (value: string) => {
 
 // 2.监听路由query变化，当query发生变化时触发loadDocuments函数
 watch(
-  () => route.query,
+  () => [route.params.dataset_id, route.query],
   () => {
-    // 2.1 当搜索词发生变化时重新出发loadDocuments函数
+    loadDataset(String(route.params?.dataset_id))
     loadDocuments(String(route.params?.dataset_id), req.value)
   },
 )
@@ -55,57 +60,26 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="p-6">
-    <!-- 顶部知识库详情 -->
-    <div class="flex items-center w-full gap-2 mb-6">
-      <!-- 左侧回退按钮 -->
-      <router-link :to="{ name: 'space-datasets-list' }">
-        <a-button size="mini" type="text" class="!text-gray-700">
-          <template #icon>
-            <icon-left />
-          </template>
-        </a-button>
-      </router-link>
-      <!-- 右侧知识库信息 -->
-      <div class="flex items-center gap-3">
-        <!-- 知识库的图标 -->
-        <a-avatar :size="40" shape="square" class="rounded-lg" :image-url="dataset.icon" />
-        <!-- 知识库信息 -->
-        <div class="flex flex-col justify-between h-[40px]">
-          <a-skeleton-line v-if="!dataset?.name" :widths="[100]" />
-          <div v-else class="text-gray-700">知识库 / {{ dataset.name }}</div>
-          <div v-if="!dataset?.name" class="flex items-center gap-2">
-            <a-skeleton-line :widths="[60]" :line-height="18" />
-            <a-skeleton-line :widths="[60]" :line-height="18" />
-            <a-skeleton-line :widths="[60]" :line-height="18" />
-          </div>
-          <div v-else class="flex items-center gap-2">
-            <a-tag size="small" class="rounded h-[18px] leading-[18px] bg-gray-200 text-gray-500">
-              {{ dataset.document_count }} 文档
-            </a-tag>
-            <a-tag size="small" class="rounded h-[18px] leading-[18px] bg-gray-200 text-gray-500">
-              {{ dataset.hit_count }} 命中
-            </a-tag>
-            <a-tag size="small" class="rounded h-[18px] leading-[18px] bg-gray-200 text-gray-500">
-              {{ dataset.related_app_count }} 关联对话式服务
-            </a-tag>
-          </div>
-        </div>
-      </div>
-    </div>
+  <div class="workbench-list-page document-list-page">
+    <WorkbenchListHeader
+      :title="dataset?.name ? `${dataset.name} 的文档` : '知识库文档'"
+      eyebrow="知识库"
+      icon="icon-storage"
+    />
+    <a-alert
+      v-if="dataset.embedding_reindex_required"
+      type="warning"
+      class="mb-5"
+      :title="t('space.ragEmbeddingWarning')"
+    />
     <!-- 中间检索以及召回测试 -->
-    <div class="flex items-center justify-between mb-6">
-      <!-- 左侧搜索框 -->
-      <a-input-search
-        :default-value="route.query?.search_word || ''"
-        placeholder="请输入关键词搜索文档"
-        class="w-[240px] bg-white rounded-lg border-gray-200"
-        @press-enter="(event: KeyboardEvent) => handleSearchDocuments((event.target as HTMLInputElement).value)"
-        @search="handleSearchDocuments"
-      />
-      <!-- 右侧按钮 -->
+    <div class="workbench-list-toolbar">
+      <!-- 左侧操作 -->
       <a-space :size="12">
         <a-button class="rounded-lg" @click="hitModalVisible = true">召回测试</a-button>
+        <a-button class="rounded-lg" @click="ragFlowModalVisible = true">
+          {{ t('space.ragFlowTest') }}
+        </a-button>
         <router-link
           :to="{
             name: 'space-datasets-documents-create',
@@ -115,9 +89,17 @@ onMounted(() => {
           <a-button type="primary" class="rounded-lg">添加文件</a-button>
         </router-link>
       </a-space>
+      <!-- 右侧搜索 -->
+      <a-input-search
+        :default-value="route.query?.search_word || ''"
+        placeholder="请输入关键词搜索文档"
+        class="workbench-list-search workbench-list-filter__search"
+        @press-enter="(event: KeyboardEvent) => handleSearchDocuments((event.target as HTMLInputElement).value)"
+        @search="handleSearchDocuments"
+      />
     </div>
     <!-- 底部表格 -->
-    <div class="">
+    <div class="workbench-list-content">
       <!-- 表格内容 -->
       <a-table
         hoverable
@@ -303,6 +285,10 @@ onMounted(() => {
     <!-- 召回测试模态窗 -->
     <hit-testing-modal
       v-model:visible="hitModalVisible"
+      :dataset_id="route.params?.dataset_id as string"
+    />
+    <rag-flow-testing-modal
+      v-model:visible="ragFlowModalVisible"
       :dataset_id="route.params?.dataset_id as string"
     />
   </div>

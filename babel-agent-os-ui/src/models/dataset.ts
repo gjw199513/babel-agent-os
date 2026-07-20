@@ -37,6 +37,7 @@ export type GetDatasetResponse = BaseResponse<{
   hit_count: number
   related_app_count: number
   character_count: number
+  embedding_reindex_required: boolean
   updated_at: number
   created_at: number
 }>
@@ -100,6 +101,7 @@ export type HitResponse = BaseResponse<
     }
     dataset_id: string
     score: number
+    content: string
     position: number
     keywords: string[]
     character_count: number

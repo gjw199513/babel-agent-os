@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import moment from 'moment'
 import type { ValidatedError } from '@arco-design/web-vue'
@@ -11,9 +11,14 @@ import {
   useGetDatasetsWithPage,
 } from '@/hooks/use-dataset'
 import { useUploadImage } from '@/hooks/use-upload-file'
+import WorkbenchListToolbar from '@/components/workbench/WorkbenchListToolbar.vue'
+import { openRouteInNewTab } from '@/utils/open-in-new-tab'
+import WorkbenchAssetCard from '@/components/workbench/WorkbenchAssetCard.vue'
+import WorkbenchAddCard from '@/components/workbench/WorkbenchAddCard.vue'
 
 // 1.定义页面所需数据
 const route = useRoute()
+const router = useRouter()
 const { t } = useI18n()
 const props = defineProps({
   createType: { type: String, default: '' },
@@ -34,6 +39,15 @@ const {
 const { handleDelete } = useDeleteDataset()
 const search_word = computed(() => {
   return String(route.query?.search_word ?? '')
+})
+const selectedCategoryId = ref('')
+const toolbarRef = ref<InstanceType<typeof WorkbenchListToolbar>>()
+const categoryAssetIds = ref<string[] | null>(null)
+const visibleDatasets = computed(() => categoryAssetIds.value === null ? datasets.value : datasets.value.filter((item) => categoryAssetIds.value?.includes(item.id)))
+const setCategoryFilter = (assetIds: string[] | null) => { categoryAssetIds.value = assetIds }
+const openDatasetInNewTab = (datasetId: string) => openRouteInNewTab(router, {
+  name: 'space-datasets-documents-list',
+  params: { dataset_id: datasetId },
 })
 
 // 2.定义滚动数据分页处理器
@@ -57,7 +71,9 @@ const handleUpdate = (dataset_id: string) => {
 
     // 2.更新表单数据
     formRef.value?.resetFields()
-    form.value.fileList = [{ uid: '1', name: t('space.datasetIcon'), url: dataset.value.icon }]
+    form.value.fileList = dataset.value.icon
+      ? [{ uid: '1', name: t('space.datasetIcon'), url: dataset.value.icon }]
+      : []
     form.value.icon = dataset.value.icon
     form.value.name = dataset.value.name
     form.value.description = dataset.value.description
@@ -104,38 +120,33 @@ onMounted(() => {
 <template>
   <a-spin
     :loading="loading"
-    class="block h-full w-full scrollbar-w-none overflow-scroll"
+    class="workbench-list-content scrollbar-w-none"
     @scroll="handleScroll"
   >
+    <WorkbenchListToolbar
+      ref="toolbarRef"
+      v-model="selectedCategoryId"
+      asset-type="dataset"
+      :assets="datasets.map((item) => ({ id: item.id, name: item.name }))"
+      route-search
+      :empty="visibleDatasets.length === 0"
+      @filter="setCategoryFilter"
+    />
     <!-- 底部知识库列表 -->
-    <a-row :gutter="[20, 20]" class="flex-1">
+    <a-row class="workbench-list-grid flex-1" :gutter="[20, 20]">
       <!-- 有数据的UI状态 -->
-      <a-col v-for="dataset in datasets" :key="dataset.id" :span="6">
-        <a-card hoverable class="cursor-pointer rounded-lg">
-          <!-- 顶部知识库名称 -->
-          <div class="flex items-center gap-3 mb-3">
-            <!-- 左侧图标 -->
-            <a-avatar :size="40" shape="square" :image-url="dataset.icon" />
-            <!-- 右侧知识库信息 -->
-            <div class="flex flex-1 justify-between">
-              <div class="flex flex-col">
-                <router-link
-                  :to="{
-                    name: 'space-datasets-documents-list',
-                    params: { dataset_id: dataset.id },
-                  }"
-                  class="text-base text-gray-900 font-bold"
-                  >{{ dataset.name }}
-                </router-link>
-                <div class="text-xs text-gray-500 line-clamp-1">
-                  {{ dataset.document_count }} {{ t('space.documents') }} ·
-                  {{ Math.round(dataset.character_count / 1000) }} {{ t('space.thousandChars') }} ·
-                  {{ dataset.related_app_count }} {{ t('space.relatedChatServices') }}
-                </div>
-              </div>
-              <!-- 操作按钮 -->
+      <a-col v-for="dataset in visibleDatasets" :key="dataset.id" :span="6">
+        <WorkbenchAssetCard
+          :name="dataset.name"
+          :image="dataset.icon"
+          :description="dataset.description"
+          :meta="`${dataset.document_count} ${t('space.documents')} · ${Math.round(dataset.character_count / 1000)} ${t('space.thousandChars')} · ${dataset.related_app_count} ${t('space.relatedChatServices')}`"
+          open-mode="new-tab"
+          @open="openDatasetInNewTab(dataset.id)"
+        >
+          <template #actions>
               <a-dropdown position="br">
-                <a-button type="text" size="small" class="rounded-lg !text-gray-700">
+                <a-button type="text" size="small" class="rounded-lg !text-gray-700" @click.stop>
                   <template #icon>
                     <icon-more />
                   </template>
@@ -150,14 +161,8 @@ onMounted(() => {
                   </a-doption>
                 </template>
               </a-dropdown>
-            </div>
-          </div>
-          <!-- 知识库的描述信息 -->
-          <div class="leading-[18px] text-gray-500 h-[72px] line-clamp-4 mb-2 break-all">
-            {{ dataset.description }}
-          </div>
-          <!-- 知识库的归属者信息 -->
-          <div class="flex items-center gap-1.5">
+          </template>
+          <template #footer>
             <a-avatar :size="18" class="bg-blue-700">
               <icon-user />
             </a-avatar>
@@ -165,11 +170,14 @@ onMounted(() => {
               {{ t('space.ownerName') }} · {{ t('space.recentEdit') }}
               {{ moment(dataset.created_at * 1000).format('MM-DD HH:mm') }}
             </div>
-          </div>
-        </a-card>
+          </template>
+        </WorkbenchAssetCard>
+      </a-col>
+      <a-col v-if="selectedCategoryId" :span="6">
+        <WorkbenchAddCard title="添加知识库" @click="toolbarRef?.openCategoryContentPicker()" />
       </a-col>
       <!-- 没数据的UI状态 -->
-      <a-col v-if="datasets.length === 0" :span="24">
+      <a-col v-if="visibleDatasets.length === 0 && !selectedCategoryId" :span="24">
         <a-empty
           :description="t('space.emptyDatasets')"
           class="h-[400px] flex flex-col items-center justify-center"
@@ -177,9 +185,9 @@ onMounted(() => {
       </a-col>
     </a-row>
     <!-- 加载器 -->
-    <a-row v-if="paginator.total_page >= 2">
+    <a-row v-if="paginator.total_page >= 2 && (loading || paginator.current_page > paginator.total_page)">
       <!-- 加载数据中 -->
-      <a-col v-if="paginator.current_page <= paginator.total_page" :span="24" align="center">
+      <a-col v-if="loading" :span="24" align="center">
         <a-space class="my-4">
           <a-spin />
           <div class="text-gray-400">{{ t('common.loading') }}</div>
@@ -216,7 +224,6 @@ onMounted(() => {
           <a-form-item
             field="fileList"
             hide-label
-            :rules="[{ required: true, message: t('space.datasetIconRequired') }]"
           >
             <a-upload
               :limit="1"

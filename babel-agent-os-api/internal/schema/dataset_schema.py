@@ -24,9 +24,9 @@ class CreateDatasetReq(FlaskForm):
         Length(max=100, message="知识库名称长度不能超过100字符"),
     ])
     icon = StringField("icon", validators=[
-        DataRequired("知识库图标不能为空"),
+        Optional(),
         URL("知识库图标必须是图片URL地址"),
-    ])
+    ], default="")
     description = StringField("description", default="", validators=[
         Optional(),
         Length(max=2000, message="知识库描述长度不能超过2000字符")
@@ -43,6 +43,7 @@ class GetDatasetResp(Schema):
     hit_count = fields.Integer(dump_default=0)
     related_app_count = fields.Integer(dump_default=0)
     character_count = fields.Integer(dump_default=0)
+    embedding_reindex_required = fields.Boolean(dump_default=False)
     updated_at = fields.Integer(dump_default=0)
     created_at = fields.Integer(dump_default=0)
 
@@ -57,6 +58,7 @@ class GetDatasetResp(Schema):
             "hit_count": data.hit_count,
             "related_app_count": data.related_app_count,
             "character_count": data.character_count,
+            "embedding_reindex_required": bool(data.embedding_reindex_required),
             "updated_at": int(data.updated_at.timestamp()),
             "created_at": int(data.created_at.timestamp()),
         }
@@ -69,9 +71,9 @@ class UpdateDatasetReq(FlaskForm):
         Length(max=100, message="知识库名称长度不能超过100字符"),
     ])
     icon = StringField("icon", validators=[
-        DataRequired("知识库图标不能为空"),
+        Optional(),
         URL("知识库图标必须是图片URL地址"),
-    ])
+    ], default="")
     description = StringField("description", default="", validators=[
         Optional(),
         Length(max=2000, message="知识库描述长度不能超过2000字符")
@@ -94,6 +96,7 @@ class GetDatasetsWithPageResp(Schema):
     document_count = fields.Integer(dump_default=0)
     related_app_count = fields.Integer(dump_default=0)
     character_count = fields.Integer(dump_default=0)
+    embedding_reindex_required = fields.Boolean(dump_default=False)
     updated_at = fields.Integer(dump_default=0)
     created_at = fields.Integer(dump_default=0)
 
@@ -107,6 +110,7 @@ class GetDatasetsWithPageResp(Schema):
             "document_count": data.document_count,
             "related_app_count": data.related_app_count,
             "character_count": data.character_count,
+            "embedding_reindex_required": bool(data.embedding_reindex_required),
             "updated_at": int(data.updated_at.timestamp()),
             "created_at": int(data.created_at.timestamp()),
         }
