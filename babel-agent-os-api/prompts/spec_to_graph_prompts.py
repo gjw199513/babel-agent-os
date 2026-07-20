@@ -191,10 +191,27 @@ MEMORY_PROMPT_CONTRACT = {
 }
 
 NODE_CLASSIFICATION_RULES = [
-    ("code", r"(代码|脚本|计算|转换|转成|改成|清洗|解析|格式化)"),
+    # "调用大模型/LLM" is an internal model node, not an external tool.  Keep
+    # this ahead of the generic ``调用`` tool rule so a natural-language
+    # description does not create an empty tool binding.
+    ("llm", r"(大模型|语言模型|\bLLM\b|模型节点|调用模型)"),
+    # Structured extraction must win over the generic ``code`` rule: a
+    # structured parameter extractor is a first-class model node, not an opaque
+    # JSON parsing script.
+    ("parameter_extractor", r"(参数提取|提取字段|提取结构化|结构化(?:字段|JSON|对象|数组)|解析.*(?:JSON|对象|数组|字段)|生成\s*JSON|输出\s*JSON|抽取.*(?:字段|章节|列表))"),
+    ("variable_assigner", r"(变量赋值|设置变量|初始化(?:变量|状态)|把.+命名为|保存.+(?:字段|结果))"),
+    ("question_classifier", r"(意图识别|问题分类|分类器|按(?:意图|类型|类别)分流)"),
+    ("ifelse", r"(条件分支|IF/?ELSE|如果.+(?:否则|不满足)|判断是否|条件判断|分流|路由|是否为空.+(?:分支|路径))"),
+    ("variable_aggregator", r"(变量聚合|聚合器|汇总(?:多路|分支)|合并(?:分支|结果)|择一(?:输出|结果))"),
+    ("template_transform", r"(模板转换|套用模板|模板化|Jinja|格式模板)"),
+    ("http_request", r"(HTTP(?:请求|接口|API)|网络请求|调用远程接口)"),
+    # Retrieval must win over the generic tool rule: a knowledge retrieval
+    # node is a first-class graph node even when the description
+    # also contains words such as "调用" or "查询".
+    ("dataset_retrieval", r"(知识库|资料库|知识检索|召回|向量检索)"),
+    ("document_extractor", r"(文档提取|文件解析|PDF|Word|上传文档)"),
+    ("code", r"(代码|脚本|计算|转换|转成|改成|清洗|解析|格式化|拆分|去重)"),
     ("tool", r"(工具|调用|API|搜索|发送|采集|爬取)"),
-    ("dataset_retrieval", r"(知识库|检索|召回|资料库)"),
-    ("document_extractor", r"(文档|文件|PDF|Word|上传|提取)"),
 ]
 
 NODE_PLACEHOLDER_COPY = {
@@ -213,6 +230,26 @@ NODE_PLACEHOLDER_COPY = {
     "document_extractor": {
         "todo": ["配置文件输入"],
         "annotation": "文档提取占位：需要配置文件输入，用于 {step}",
+    },
+    "question_classifier": {
+        "todo": [],
+        "annotation": "使用意图识别节点将输入分流到不同业务分支。",
+    },
+    "ifelse": {
+        "todo": [],
+        "annotation": "使用条件分支节点按已声明条件选择执行路径。",
+    },
+    "variable_aggregator": {
+        "todo": [],
+        "annotation": "使用变量聚合器汇总多路分支输出。",
+    },
+    "template_transform": {
+        "todo": [],
+        "annotation": "使用模板转换节点把上游结构化结果渲染成稳定文本。",
+    },
+    "http_request": {
+        "todo": [],
+        "annotation": "使用 HTTP 请求节点调用已声明的远程接口。",
     },
 }
 

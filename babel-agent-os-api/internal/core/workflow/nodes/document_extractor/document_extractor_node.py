@@ -15,7 +15,6 @@ import ast
 from pydantic import ConfigDict
 from langchain_core.runnables import RunnableConfig
 
-from internal.core.file_extractor import FileExtractor
 from internal.core.workflow.entities.node_entity import NodeResult, NodeStatus
 from internal.core.workflow.entities.workflow_entity import WorkflowState
 from internal.core.workflow.nodes.base_node import BaseNode
@@ -267,6 +266,9 @@ class DocumentExtractorNode(BaseNode):
         # 1. 创建临时目录
         with tempfile.TemporaryDirectory() as temp_dir:
             try:
+                # 延迟导入，避免工作流节点注册阶段与 internal.service 的应用级导入互相循环。
+                from internal.core.file_extractor import FileExtractor
+
                 # 2. 构建临时文件路径
                 file_path = os.path.join(temp_dir, os.path.basename(file_key))
 

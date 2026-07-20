@@ -87,6 +87,8 @@ class WorkflowConfig(BaseModel):
             ToolNodeData,
             # 新增意图识别类型数据与当前项目扩展节点
             QuestionClassifierNodeData,
+            ParameterExtractorNodeData,
+            VariableAssignerNodeData,
             IterationNodeData,
             IterationContainerNodeData,
             IterationStartNodeData,
@@ -96,7 +98,6 @@ class WorkflowConfig(BaseModel):
             LoopContainerNodeData,
             LoopStartNodeData,
             LoopEndNodeData,
-            HumanInLoopNodeData,
             VariableAggregatorNodeData,
             DocumentExtractorNodeData,
             FieldExtractorNodeData,
@@ -113,6 +114,8 @@ class WorkflowConfig(BaseModel):
             NodeType.HTTP_REQUEST: HttpRequestNodeData,
             # 新增意图识别类与当前项目扩展节点
             NodeType.QUESTION_CLASSIFIER: QuestionClassifierNodeData,
+            NodeType.PARAMETER_EXTRACTOR: ParameterExtractorNodeData,
+            NodeType.VARIABLE_ASSIGNER: VariableAssignerNodeData,
             NodeType.ITERATION: IterationNodeData,
             NodeType.ITERATION_CONTAINER: IterationContainerNodeData,
             NodeType.ITERATION_START: IterationStartNodeData,
@@ -122,7 +125,6 @@ class WorkflowConfig(BaseModel):
             NodeType.LOOP_CONTAINER: LoopContainerNodeData,
             NodeType.LOOP_START: LoopStartNodeData,
             NodeType.LOOP_END: LoopEndNodeData,
-            NodeType.HUMAN_IN_LOOP: HumanInLoopNodeData,
             NodeType.VARIABLE_AGGREGATOR: VariableAggregatorNodeData,
             NodeType.DOCUMENT_EXTRACTOR: DocumentExtractorNodeData,
             NodeType.FIELD_EXTRACTOR: FieldExtractorNodeData,
@@ -222,9 +224,9 @@ class WorkflowConfig(BaseModel):
                 raise ValidateErrorException("循环体或迭代体子节点必须归属于对应容器")
             if node_data.node_type in {
                 NodeType.START, NodeType.END, NodeType.LOOP, NodeType.LOOP_CONTAINER,
-                NodeType.ITERATION, NodeType.ITERATION_CONTAINER, NodeType.HUMAN_IN_LOOP,
+                NodeType.ITERATION, NodeType.ITERATION_CONTAINER,
             }:
-                raise ValidateErrorException("循环体内不能嵌套开始/结束、循环、迭代或人工确认节点")
+                raise ValidateErrorException("循环体内不能嵌套开始/结束、循环或迭代节点")
             if parent.node_type == NodeType.LOOP_CONTAINER and node_data.node_type in {
                 NodeType.ITERATION_START, NodeType.ITERATION_END,
             }:
@@ -246,14 +248,6 @@ class WorkflowConfig(BaseModel):
                 root_edges[edge_id] = edge_data
             else:
                 body_edges_by_parent[source_parent][edge_id] = edge_data
-
-        # 人在回路节点只允许一条放行路径。未确认时运行时会转到结束节点，
-        # 这样不会因为多条边而意外执行多个具有副作用的节点。
-        for node_data in root_nodes.values():
-            if node_data.node_type == NodeType.HUMAN_IN_LOOP:
-                outgoing = [edge for edge in root_edges.values() if edge.source == node_data.id]
-                if len(outgoing) != 1:
-                    raise ValidateErrorException("人在回路节点必须且只能连接一个后续节点")
 
         cls._validate_subgraph(
             root_nodes, root_edges, NodeType.START, NodeType.END, "工作流",
@@ -483,5 +477,3 @@ class WorkflowState(TypedDict):
     inputs: Annotated[dict[str, Any], _process_dict]  # 工作流的最初始输入，也就是工具输入
     outputs: Annotated[dict[str, Any], _process_dict]  # 工作流的最终输出结果，也就是工具输出
     node_results: Annotated[list[NodeResult], _process_node_results]  # 各节点的运行结果
-    human_pending: Annotated[dict[str, Any], _process_dict]  # 等待人工确认的安全闸门
-    human_decision: Annotated[dict[str, Any], _process_dict]  # 已提交的人工决定，用于路由取消分支

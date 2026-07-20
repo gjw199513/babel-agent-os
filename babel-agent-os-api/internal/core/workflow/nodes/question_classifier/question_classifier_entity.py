@@ -5,10 +5,13 @@
 @Author  : opensource@example.invalid
 @File    : question_classifier_entity.py
 """
+from typing import Any
+
 from pydantic import BaseModel, Field, field_validator
 
 from internal.core.workflow.entities.node_entity import BaseNodeData
 from internal.core.workflow.entities.variable_entity import VariableEntity
+from internal.entity.chat_service_entity import DEFAULT_CHAT_SERVICE_CONFIG
 from internal.exception import FailException
 
 # 问题分类器系统预设prompt
@@ -47,6 +50,10 @@ class QuestionClassifierNodeData(BaseNodeData):
     inputs: list[VariableEntity] = Field(default_factory=list)  # 输入变量信息
     outputs: list[VariableEntity] = Field(default_factory=lambda: [])
     classes: list[ClassConfig] = Field(default_factory=list)
+    language_model_config: dict[str, Any] = Field(
+        alias="model_config",
+        default_factory=lambda: DEFAULT_CHAT_SERVICE_CONFIG["model_config"],
+    )
 
     @field_validator("inputs")
     @classmethod

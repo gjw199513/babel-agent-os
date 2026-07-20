@@ -23,6 +23,8 @@ class NodeType(str, Enum):
     TEMPLATE_TRANSFORM = "template_transform"
     # 新增意图识别分类节点
     QUESTION_CLASSIFIER = "question_classifier"
+    PARAMETER_EXTRACTOR = "parameter_extractor"
+    VARIABLE_ASSIGNER = "variable_assigner"
     # 新增条件分支节点
     IFELSE = "ifelse"
     # 新增迭代节点
@@ -39,8 +41,6 @@ class NodeType(str, Enum):
     ITERATION_CONTAINER = "iteration_container"
     ITERATION_START = "iteration_start"
     ITERATION_END = "iteration_end"
-    # 人在回路：在执行具有副作用的后续节点前等待明确确认
-    HUMAN_IN_LOOP = "human_in_loop"
     # 新增变量聚合节点
     VARIABLE_AGGREGATOR = "variable_aggregator"
     # 新增文档提取器节点
@@ -74,7 +74,6 @@ class NodeStatus(str, Enum):
     RUNNING = "running"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
-    WAITING = "waiting"
 
 
 class NodeResult(BaseModel):

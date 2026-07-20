@@ -23,8 +23,9 @@ from .loop import LoopNode, LoopNodeData
 from .loop_container import LoopContainerNode, LoopContainerNodeData
 from .loop_start import LoopStartNode, LoopStartNodeData
 from .loop_end import LoopEndNode, LoopEndNodeData
-from .human_in_loop import HumanInLoopNode, HumanInLoopNodeData
 from .question_classifier import QuestionClassifierNode, QuestionClassifierNodeData
+from .parameter_extractor import ParameterConfig, ParameterExtractorNode, ParameterExtractorNodeData
+from .variable_assigner import VariableAssignerNode, VariableAssignerNodeData
 from .start.start_node import StartNode, StartNodeData
 from .template_transform.template_transform_node import TemplateTransformNode, TemplateTransformNodeData
 from .tool.tool_node import ToolNode, ToolNodeData
@@ -41,6 +42,8 @@ __all__ = [
     "HttpRequestNode", "HttpRequestNodeData",
     "EndNode", "EndNodeData",
     "QuestionClassifierNode", "QuestionClassifierNodeData",
+    "ParameterConfig", "ParameterExtractorNode", "ParameterExtractorNodeData",
+    "VariableAssignerNode", "VariableAssignerNodeData",
     # 新增迭代节点
     "IterationNode", "IterationNodeData",
     "IterationContainerNode", "IterationContainerNodeData",
@@ -53,7 +56,6 @@ __all__ = [
     "LoopContainerNode", "LoopContainerNodeData",
     "LoopStartNode", "LoopStartNodeData",
     "LoopEndNode", "LoopEndNodeData",
-    "HumanInLoopNode", "HumanInLoopNodeData",
     # 新增变量聚合器节点
     "VariableAggregatorNode", "VariableAggregatorNodeData",
     # 新增文档提取器节点
