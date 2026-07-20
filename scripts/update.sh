@@ -31,6 +31,19 @@ fail() {
   exit 1
 }
 
+sync_local_database_schema() {
+  local python_bin="$ROOT_DIR/babel-agent-os-api/.venv/bin/python"
+  if [[ ! -x "$python_bin" ]]; then
+    echo "Local API environment is not installed yet; database schema will be synchronized on first startup."
+    return 0
+  fi
+  echo "Synchronizing the local SQLite schema..."
+  (
+    cd "$ROOT_DIR/babel-agent-os-api"
+    "$python_bin" -c "from app.http.app import app; print('Local SQLite schema is ready.')"
+  )
+}
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --check) MODE="check" ;;
@@ -138,6 +151,7 @@ fi
 
 git -C "$ROOT_DIR" merge --ff-only "$TARGET"
 echo "Updated to $(git -C "$ROOT_DIR" rev-parse --short HEAD)."
+sync_local_database_schema
 if [[ -f "$ROOT_DIR/VERSION" ]]; then
   echo "Product version: $(tr -d '[:space:]' < "$ROOT_DIR/VERSION")"
 fi

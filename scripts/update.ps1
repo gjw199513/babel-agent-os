@@ -35,6 +35,22 @@ function Test-GitAncestor([string]$Ancestor, [string]$Descendant) {
     return $LASTEXITCODE -eq 0
 }
 
+function Sync-LocalDatabaseSchema {
+    $venvPython = Join-Path $RootDir 'babel-agent-os-api\.venv\Scripts\python.exe'
+    if (-not (Test-Path $venvPython)) {
+        Write-Host 'Local API environment is not installed yet; database schema will be synchronized on first startup.'
+        return
+    }
+    Write-Host 'Synchronizing the local SQLite schema...'
+    Push-Location (Join-Path $RootDir 'babel-agent-os-api')
+    try {
+        & $venvPython -c "from app.http.app import app; print('Local SQLite schema is ready.')"
+        if ($LASTEXITCODE -ne 0) { throw 'Local SQLite schema synchronization failed.' }
+    } finally {
+        Pop-Location
+    }
+}
+
 if ($Tag -and $Branch) {
     Stop-Update 'use either -Branch or -Tag, not both.'
 }
@@ -129,6 +145,7 @@ if (-not $Apply) {
 
 Invoke-Git @('merge', '--ff-only', $target)
 Write-Host "Updated to $(Get-GitOutput @('rev-parse', '--short', 'HEAD'))."
+Sync-LocalDatabaseSchema
 $versionFile = Join-Path $RootDir 'VERSION'
 if (Test-Path $versionFile) {
     Write-Host "Product version: $((Get-Content -Raw $versionFile).Trim())"

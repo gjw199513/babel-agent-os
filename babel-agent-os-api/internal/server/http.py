@@ -8,6 +8,8 @@
 
 import logging
 import os
+import json as json_module
+from datetime import date, datetime
 from pathlib import Path
 
 from flask import Flask, send_from_directory
@@ -32,6 +34,109 @@ from internal.router import Router
 from internal.runtime import DatabaseProvider, StorageProvider, VectorProvider
 from pkg.response import Response, json, HttpCode
 from pkg.sqlalchemy import SQLAlchemy
+
+
+def _sqlite_literal(value) -> str:
+    if value is None:
+        return "NULL"
+    if isinstance(value, bool):
+        return "1" if value else "0"
+    if isinstance(value, (int, float)):
+        return str(value)
+    if isinstance(value, (dict, list)):
+        value = json_module.dumps(value, ensure_ascii=False)
+    if isinstance(value, datetime):
+        value = value.isoformat(sep=" ")
+    elif isinstance(value, date):
+        value = value.isoformat()
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def _sqlite_missing_column_default(column) -> str | None:
+    """Return a SQLite-safe backfill value for an additive model column."""
+    default = column.default
+    if default is not None:
+        value = default.arg
+        if value is dict:
+            return "'{}'"
+        if value is list:
+            return "'[]'"
+        if callable(value):
+            try:
+                value = value()
+            except TypeError:
+                value = None
+        if value is not None:
+            return _sqlite_literal(value)
+
+    try:
+        python_type = column.type.python_type
+    except (AttributeError, NotImplementedError):
+        python_type = None
+    if python_type is bool:
+        return "0"
+    if python_type in {int, float}:
+        return "0"
+    if python_type in {dict, list}:
+        return "'{}'" if python_type is dict else "'[]'"
+    if python_type is str:
+        return "''"
+    if python_type in {date, datetime}:
+        return "'1970-01-01 00:00:00'"
+    return None
+
+
+def sync_local_sqlite_schema(db: SQLAlchemy, metadata=None) -> list[str]:
+    """Safely reconcile additive local SQLite schema changes on every start.
+
+    ``create_all`` creates missing tables but never alters old ones.  This
+    synchronizer fills that gap for additive columns and indexes only.  A
+    rename, type change, removed column, or new uniqueness constraint still
+    needs an explicit reviewed Alembic migration because SQLite must rebuild a
+    table for those operations.
+    """
+    metadata = metadata or db.Model.metadata
+    inspector = inspect(db.engine)
+    existing_tables = set(inspector.get_table_names())
+    changed: list[str] = []
+    quote = db.engine.dialect.identifier_preparer.quote
+
+    for table in metadata.sorted_tables:
+        if table.name not in existing_tables:
+            continue
+        existing_columns = {
+            column["name"] for column in inspector.get_columns(table.name)
+        }
+        for column in table.columns:
+            if column.name in existing_columns:
+                continue
+            if column.unique:
+                raise RuntimeError(
+                    "Local SQLite schema sync cannot add a unique column "
+                    f"({table.name}.{column.name}) safely. Add an Alembic migration."
+                )
+            default = _sqlite_missing_column_default(column)
+            if not column.nullable and default is None:
+                raise RuntimeError(
+                    "Local SQLite schema sync needs an explicit migration for "
+                    f"non-null column {table.name}.{column.name} without a safe default."
+                )
+            definition = f"{quote(column.name)} {column.type.compile(dialect=db.engine.dialect)}"
+            if not column.nullable:
+                definition += " NOT NULL"
+            if default is not None:
+                definition += f" DEFAULT {default}"
+            db.session.execute(
+                text(f"ALTER TABLE {quote(table.name)} ADD COLUMN {definition}")
+            )
+            changed.append(f"{table.name}.{column.name}")
+        for index in table.indexes:
+            index.create(bind=db.engine, checkfirst=True)
+
+    if changed:
+        db.session.commit()
+        logging.info("Local SQLite schema synchronized: %s", ", ".join(changed))
+    return changed
 
 
 class Http(Flask):
@@ -176,6 +281,26 @@ class Http(Flask):
                         )
                     )
                     db.session.commit()
+            # Dataset embedding metadata was added after the first public
+            # local SQLite schema. ``create_all`` cannot alter an existing
+            # table, so upgrade old user databases before any dataset query
+            # can select these ORM fields.
+            if "dataset" in inspect(db.engine).get_table_names():
+                dataset_columns = {
+                    column["name"] for column in inspect(db.engine).get_columns("dataset")
+                }
+                dataset_additions = {
+                    "embedding_fingerprint": "VARCHAR(128) NOT NULL DEFAULT ''",
+                    "embedding_reindex_required": "BOOLEAN NOT NULL DEFAULT 0",
+                    "index_manifest": "JSON NOT NULL DEFAULT '{}'",
+                }
+                for column, sql_type in dataset_additions.items():
+                    if column not in dataset_columns:
+                        db.session.execute(
+                            text(f"ALTER TABLE dataset ADD COLUMN {column} {sql_type}")
+                        )
+                if any(column not in dataset_columns for column in dataset_additions):
+                    db.session.commit()
             # 兼容已有本地 SQLite：Skill 引用策略列随模型升级时补齐。
             for table, additions in {
                 "chat_service_config": {
@@ -210,6 +335,10 @@ class Http(Flask):
                         db.session.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}"))
                         db.session.execute(text(f"UPDATE {table} SET {column} = ''"))
                 db.session.commit()
+            # Run after targeted historical data backfills.  Future additive
+            # model columns and indexes are reconciled on every local start,
+            # including launches from the update helper or an IDE.
+            sync_local_sqlite_schema(db)
 
     def _register_local_storage_route(self) -> None:
         if (
