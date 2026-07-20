@@ -10,18 +10,19 @@ into a second configuration field.
 
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import os
 import re
 import shutil
 import threading
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable, Protocol
 from uuid import UUID
 
+from filelock import FileLock
 from flask import current_app
 from injector import inject
 from langchain_core.tools import StructuredTool
@@ -50,6 +51,19 @@ _SECRET_PATTERN = re.compile(
 _MEMORY_MARKER = re.compile(r"<!--\s*memory:([a-zA-Z0-9_.:-]{1,120})\s*-->")
 _LOCKS: dict[str, threading.RLock] = {}
 _LOCKS_GUARD = threading.Lock()
+
+
+@contextmanager
+def _exclusive_file_lock(path: Path):
+    """Acquire a process-wide lock for a memory file on every supported OS.
+
+    ``fcntl`` is Unix-only and importing it at module load time prevents the
+    Flask application from starting on Windows.  ``filelock`` maps the native
+    locking APIs on both Windows and Unix without requiring platform-specific
+    imports in application code.
+    """
+    with FileLock(str(path), timeout=60):
+        yield
 
 
 def _root() -> Path:
@@ -254,19 +268,16 @@ class MarkdownMemoryBackend:
         with lock:
             path.parent.mkdir(parents=True, exist_ok=True)
             lock_path = path.with_name(".MEMORY.md.lock")
-            with lock_path.open("a+") as lock_file:
-                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+            with _exclusive_file_lock(lock_path):
                 current = self.load(chat_service_id)
                 updated, applied = self._apply(current, normalized)
                 if updated == current:
-                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
                     return {"status": "no-op", **self.status(chat_service_id), "operations": applied}
                 backup_dir = path.parent / ".memory-backups"
                 backup_dir.mkdir(exist_ok=True)
                 backup = backup_dir / f"MEMORY-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.md"
                 backup.write_text(current, encoding="utf-8")
                 _atomic_write(path, updated)
-                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
             row = self._metadata(chat_service_id)
             row.content_hash = _hash(updated)
             row.version += 1
