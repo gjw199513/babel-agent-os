@@ -6,7 +6,7 @@
 @File    : language_model_manager.py
 """
 import os.path
-from typing import Any, Optional, Type
+from typing import Optional, Type
 
 import yaml
 from injector import inject, singleton

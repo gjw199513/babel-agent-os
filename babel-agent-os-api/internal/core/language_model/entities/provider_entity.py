@@ -6,7 +6,7 @@
 @File    : provider_entity.py
 """
 import os.path
-from typing import Union, Type, Any, Optional
+from typing import Optional, Type, Union
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
