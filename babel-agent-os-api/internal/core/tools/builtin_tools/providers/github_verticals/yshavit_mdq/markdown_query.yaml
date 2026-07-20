@@ -1,0 +1,13 @@
+name: markdown_query
+label: GitHub·Markdown结构查询
+description: 使用 mdq 的窄化核心能力，从 Markdown 中查询结构化元素。
+source_kind: github
+source_repo: https://github.com/yshavit/mdq
+source_commit: a55d1f572c5c9fba058d968ef837337e0b69435b
+source_note_id: "1902215837226512936"
+source_code_paths:
+  - src/query/mod.rs
+  - src/select/mod.rs
+  - src/md_elem/tree.rs
+  - src/run/run_main.rs
+workflow_role: node

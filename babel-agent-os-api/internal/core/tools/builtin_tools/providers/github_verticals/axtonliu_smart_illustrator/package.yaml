@@ -1,0 +1,7 @@
+id: axtonliu_smart_illustrator
+label: Smart Illustrator 工具包
+project: axtonliu/smart-illustrator
+description: 插图任务规划能力包。
+purpose: 从文章标题结构生成插图或 Mermaid 任务计划，不直接生成图片。
+service_surface: workflow_tool
+tool_name: illustration_plan

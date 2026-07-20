@@ -1,0 +1,9 @@
+name: office_preview
+label: GitHub·Office文件预览
+description: 识别Office/PDF文件并提取轻量预览文本。
+source_kind: github
+source_repo: https://github.com/501351981/vue-office
+source_commit: d1bd508bfa99aebb9d33b303feb7c0969ee0bccc
+source_note_id: "1908910970760237352"
+source_code_paths: [core/packages/js-docx, core/packages/js-excel, core/packages/js-pdf, core/packages/vue-pdf]
+workflow_role: node

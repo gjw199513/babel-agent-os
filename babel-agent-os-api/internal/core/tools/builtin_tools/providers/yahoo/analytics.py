@@ -6,8 +6,6 @@
 @File    : analytics.py
 """
 from datetime import datetime
-from typing import Any
-
 from pydantic import BaseModel, Field
 from langchain_core.tools import BaseTool
 
@@ -23,7 +21,7 @@ class AnalyticsArgsSchema(BaseModel):
 @add_attribute("args_schema", AnalyticsArgsSchema)
 def analytics(**kwargs) -> BaseTool:
     """返回雅虎财经分析工具"""
-    from langchain.tools.base import Tool
+    from langchain_core.tools import Tool
 
     def _run(symbol: str, start_date: str = "", end_date: str = "") -> str:
         """执行雅虎财经分析"""

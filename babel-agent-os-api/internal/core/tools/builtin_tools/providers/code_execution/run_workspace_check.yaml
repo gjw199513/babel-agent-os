@@ -1,0 +1,4 @@
+name: run_workspace_check
+label: 运行受控代码检查
+description: 只允许 compile/pytest/unittest/diff_check 白名单检查。
+params: []

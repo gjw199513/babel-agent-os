@@ -1,0 +1,7 @@
+id: krisk_fuse
+label: Fuse.js 工具包
+project: krisk/Fuse
+description: 小规模目录模糊搜索能力包。
+purpose: 按相关度对工具或项目名称进行模糊搜索。
+service_surface: workflow_tool
+tool_name: fuzzy_search

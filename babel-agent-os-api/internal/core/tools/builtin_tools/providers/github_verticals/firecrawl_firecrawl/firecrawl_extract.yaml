@@ -1,0 +1,9 @@
+name: firecrawl_extract
+label: GitHub·网页转Markdown
+description: 把一个网页URL提取为供Agent使用的Markdown内容。
+source_kind: github
+source_repo: https://github.com/firecrawl/firecrawl
+source_commit: c9aa1419a8254c9b387571592ffa0d534b06cad4
+source_note_id: "1902214113870906304"
+source_code_paths: [apps/api/src/index.ts, apps/go-html-to-md-service/converter.go, apps/python-sdk/firecrawl/client.py]
+workflow_role: node

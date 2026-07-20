@@ -1,0 +1,9 @@
+name: mq_transform
+label: GitHub·Markdown结构处理
+description: 查询Markdown标题、链接、任务项或代码块。
+source_kind: github
+source_repo: https://github.com/harehare/mq
+source_commit: a32391b58ab8d31b9d60b3a04e83fcdb78ed1028
+source_note_id: "1912900545480422656"
+source_code_paths: [crates/mq-markdown, packages/mq-nodejs]
+workflow_role: node

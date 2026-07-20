@@ -1,0 +1,9 @@
+name: prompt_optimize
+label: GitHub·提示词优化
+description: 将原始提示词整理为目标、输入、约束和输出格式明确的版本。
+source_kind: github
+source_repo: https://github.com/linshenkx/prompt-optimizer
+source_commit: 5abad022efb19b3d93626d2271145b22e22544af
+source_note_id: "1902237410847711840"
+source_code_paths: [packages/core/src/index.ts, packages/mcp-server/src/index.ts]
+workflow_role: node

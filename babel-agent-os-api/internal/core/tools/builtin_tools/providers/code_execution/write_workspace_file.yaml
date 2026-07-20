@@ -1,0 +1,4 @@
+name: write_workspace_file
+label: 写入工作区文件
+description: 写入隔离工作区并返回 unified diff；不具备提交/推送权限。
+params: []

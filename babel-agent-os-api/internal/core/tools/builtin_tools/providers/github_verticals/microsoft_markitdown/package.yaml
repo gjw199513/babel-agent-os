@@ -1,0 +1,7 @@
+id: microsoft_markitdown
+label: Microsoft MarkItDown 工具包
+project: microsoft/markitdown
+description: 文档转 Markdown 的单一能力包。
+purpose: 把本地文档转换为可检索、可继续处理的 Markdown 文本。
+service_surface: workflow_tool
+tool_name: markitdown_convert

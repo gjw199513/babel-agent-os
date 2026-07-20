@@ -1,0 +1,9 @@
+name: scrapling_extract
+label: GitHub·HTML选择器提取
+description: 从HTML中按CSS选择器提取文本或属性。
+source_kind: github
+source_repo: https://github.com/D4Vinci/Scrapling
+source_commit: 2c647c6be6083097191db498fa51f8c3e9cc4b09
+source_note_id: "1912883912147392784"
+source_code_paths: [scrapling/parser.py, scrapling/core/mixins.py, scrapling/engines/__init__.py]
+workflow_role: node

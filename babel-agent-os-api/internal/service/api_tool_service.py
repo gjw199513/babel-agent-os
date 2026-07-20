@@ -86,6 +86,8 @@ class ApiToolService(BaseService):
                     ApiTool,
                     account_id=account.id,
                     provider_id=api_tool_provider.id,
+                    source_type="api",
+                    tool_key=method_item.get("operationId"),
                     name=method_item.get("operationId"),
                     description=method_item.get("description"),
                     url=f"{openapi_schema.server}{path}",
@@ -103,7 +105,7 @@ class ApiToolService(BaseService):
         paginator = Paginator(db=self.db, req=req)
 
         # 2.构建筛选器
-        filters = [ApiToolProvider.account_id == account.id]
+        filters = [ApiToolProvider.account_id == account.id, ApiToolProvider.source_type == "api"]
         if req.search_word.data:
             filters.append(ApiToolProvider.name.ilike(f"%{req.search_word.data}%"))
 
@@ -154,6 +156,7 @@ class ApiToolService(BaseService):
         api_tool_provider = self.create(
             ApiToolProvider,
             account_id=account.id,
+            source_type="api",
             name=req.name.data,
             icon=req.icon.data,
             description=openapi_schema.description,
@@ -168,6 +171,8 @@ class ApiToolService(BaseService):
                     ApiTool,
                     account_id=account.id,
                     provider_id=api_tool_provider.id,
+                    source_type="api",
+                    tool_key=method_item.get("operationId"),
                     name=method_item.get("operationId"),
                     description=method_item.get("description"),
                     url=f"{openapi_schema.server}{path}",

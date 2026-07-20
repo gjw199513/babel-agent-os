@@ -50,7 +50,7 @@ class TwilioAPIWrapper(BaseModel):
 @add_attribute("args_schema", SendMessageArgsSchema)
 def send_message(**kwargs) -> BaseTool:
     """返回Twilio发送消息工具"""
-    from langchain.tools.base import Tool
+    from langchain_core.tools import Tool
 
     def _run(message: str, to_number: str) -> str:
         """执行Twilio消息发送"""

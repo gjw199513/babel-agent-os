@@ -1,0 +1,7 @@
+id: antvis_infographic
+label: AntV Infographic 工具包
+project: antvis/Infographic
+description: 信息图 SVG 渲染的单一能力包。
+purpose: 将受限的信息图列表语法渲染为可嵌入 SVG。
+service_surface: workflow_tool
+tool_name: infographic_render

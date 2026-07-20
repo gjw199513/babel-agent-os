@@ -1,0 +1,7 @@
+id: vibium
+label: Vibium 网页检查工具包
+project: VibiumDev/vibium
+description: 上线页面冒烟检查能力包。
+purpose: 检查公开网页的 HTTP 状态、标题和关键文本是否存在。
+service_surface: workflow_tool
+tool_name: vibium_browser_check

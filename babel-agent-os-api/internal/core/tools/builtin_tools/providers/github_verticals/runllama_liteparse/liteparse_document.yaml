@@ -1,0 +1,9 @@
+name: liteparse_document
+label: GitHub·文档结构解析
+description: 将一个本地PDF或文本文件解析成按页/段落组织的结构化块。
+source_kind: github
+source_repo: https://github.com/run-llama/liteparse
+source_commit: ac4b01151115033cabdb6507d561f23fdb3c988b
+source_note_id: "1912882738550091496"
+source_code_paths: [crates/liteparse/src/parser.rs, crates/liteparse/src/extract.rs, crates/liteparse/src/render.rs]
+workflow_role: component

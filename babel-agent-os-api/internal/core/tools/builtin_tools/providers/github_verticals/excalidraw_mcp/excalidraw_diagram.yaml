@@ -1,0 +1,9 @@
+name: excalidraw_diagram
+label: GitHub·Excalidraw图形
+description: 将节点和连线转换为最小Excalidraw图形文档JSON。
+source_kind: github
+source_repo: https://github.com/excalidraw/excalidraw-mcp
+source_commit: 157aa23ceb1976008aadc89eb05e3444060f09d6
+source_note_id: "1902187896316727224"
+source_code_paths: [api/mcp.ts, src/mcp-app.tsx, src/server.ts]
+workflow_role: node

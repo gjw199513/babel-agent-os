@@ -1,0 +1,7 @@
+id: harehare_mq
+label: harehare/mq 工具包
+project: harehare/mq
+description: Markdown 结构处理能力包。
+purpose: 提取 Markdown 标题、链接、任务项或代码块。
+service_surface: workflow_tool
+tool_name: mq_transform

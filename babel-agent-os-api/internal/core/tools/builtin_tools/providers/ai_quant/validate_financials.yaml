@@ -1,0 +1,4 @@
+name: validate_financials
+label: 三表勾稽校验
+description: 校验 AI Quant 结构化财务数据的资产负债恒等式和结论证据绑定。
+params: []

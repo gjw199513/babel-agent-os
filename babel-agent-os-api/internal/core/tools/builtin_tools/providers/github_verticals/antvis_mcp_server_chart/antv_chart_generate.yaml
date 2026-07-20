@@ -1,0 +1,9 @@
+name: antv_chart_generate
+label: GitHub·单图表生成
+description: 根据label/value数据生成一个可嵌入的SVG图表。
+source_kind: github
+source_repo: https://github.com/antvis/mcp-server-chart
+source_commit: 33178096abfa58f245b456f5bacb18bc37f5cbaf
+source_note_id: "1908501119212242144"
+source_code_paths: [src/index.ts, src/sdk.ts, src/server.ts, src/charts/base.ts]
+workflow_role: node

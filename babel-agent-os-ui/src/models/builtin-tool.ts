@@ -18,7 +18,23 @@ export type GetBuiltinToolsResponse = BaseResponse<
     description: string
     label: string
     name: string
-    tools: Array<any>
+    source_kind?: string
+    source_repo?: string
+    tools: Array<{
+      name: string
+      label: string
+      description: string
+      package_id?: string
+      package_label?: string
+      package_description?: string
+      package_purpose?: string
+      package_service_surface?: string
+      source_repo?: string
+      source_commit?: string
+      source_note_id?: string
+      workflow_role?: string
+      [key: string]: any
+    }>
   }>
 >
 
@@ -51,4 +67,9 @@ export type GetBuiltinToolResponse = BaseResponse<{
     description: string
   }[]
   created_at: number
+  package_id?: string
+  package_label?: string
+  package_description?: string
+  package_purpose?: string
+  package_service_surface?: string
 }>

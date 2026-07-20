@@ -1,0 +1,7 @@
+id: cursortouch_macos_mcp
+label: MacOS MCP 工具包
+project: CursorTouch/MacOS-MCP
+description: macOS 动作预演能力包。
+purpose: 生成受限、可审计且默认不执行系统操作的动作计划。
+service_surface: workflow_tool
+tool_name: macos_action_plan

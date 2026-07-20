@@ -1,0 +1,4 @@
+name: read_workspace_file
+label: 读取工作区文件
+description: 只读读取隔离工作区内的相对路径。
+params: []

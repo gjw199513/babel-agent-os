@@ -1,0 +1,13 @@
+name: infographic_render
+label: GitHub·信息图SVG渲染
+description: 使用 AntV Infographic 的声明式渲染思路，将列表信息图语法输出为 SVG。
+source_kind: github
+source_repo: https://github.com/antvis/Infographic
+source_commit: 69eae2ee4bd856fa2af9a8ffbe7f5d173d76c6b7
+source_note_id: "1902188670485148200"
+source_code_paths:
+  - src/syntax/parser.ts
+  - src/syntax/mapper.ts
+  - src/renderer/renderer.ts
+  - src/runtime/Infographic.tsx
+workflow_role: node

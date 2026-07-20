@@ -1,0 +1,9 @@
+name: macos_action_plan
+label: GitHub·macOS动作计划
+description: 生成受限且可审计的macOS动作计划，默认不执行系统操作。
+source_kind: github
+source_repo: https://github.com/CursorTouch/MacOS-MCP
+source_commit: 9066783c23984ca88de3f4094910b5ac246830da
+source_note_id: "1913149978927488432"
+source_code_paths: [src/macos_mcp/permissions.py, src/macos_mcp/tree/service.py, src/macos_mcp/__main__.py]
+workflow_role: component

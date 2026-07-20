@@ -1,0 +1,7 @@
+id: vue_office
+label: Vue Office 工具包
+project: 501351981/vue-office
+description: Office/PDF 轻量预览能力包。
+purpose: 识别 Office/PDF 文件并提取可供前端或 Agent 查看的一小段文本。
+service_surface: workflow_tool
+tool_name: office_preview

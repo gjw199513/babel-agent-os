@@ -1,0 +1,7 @@
+id: runllama_liteparse
+label: LlamaIndex LiteParse 工具包
+project: run-llama/liteparse
+description: 文档结构解析能力包。
+purpose: 将 PDF、Markdown 或纯文本拆成按页或段落组织的文本块。
+service_surface: workflow_tool
+tool_name: liteparse_document

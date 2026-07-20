@@ -59,7 +59,7 @@ class FeishuAPI:
 
         headers = {
             "Content-Type": content_type,
-            "user-agent": "Dify",
+            "user-agent": "Babel-Agent-OS",
         }
 
         if require_token:

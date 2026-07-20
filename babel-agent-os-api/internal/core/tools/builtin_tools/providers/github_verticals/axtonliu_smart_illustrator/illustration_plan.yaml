@@ -1,0 +1,9 @@
+name: illustration_plan
+label: GitHub·插图任务规划
+description: 从文章标题结构生成单一插图任务计划，不直接调用生图服务。
+source_kind: github
+source_repo: https://github.com/axtonliu/smart-illustrator
+source_commit: 51408881fa41c6c7ba9afdfe9c4653a4b42d1f02
+source_note_id: "1902188075631600224"
+source_code_paths: [scripts/generate-image.ts, scripts/mermaid-export.ts, prompts/README.md]
+workflow_role: node

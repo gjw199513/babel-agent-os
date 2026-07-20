@@ -30,7 +30,7 @@ class TestBuiltinToolHandler:
     @pytest.mark.parametrize(
         "provider_name, tool_name",
         [
-            ("google", "google_serper"),
+            ("google", "google_search"),
             ("imooc", "imooc_babel-agent-os"),
         ]
     )
@@ -42,12 +42,4 @@ class TestBuiltinToolHandler:
             assert resp.json.get("code") == HttpCode.SUCCESS
             assert resp.json.get("data").get("name") == tool_name
         elif provider_name == "imooc":
-            assert resp.json.get("code") == HttpCode.NOT_FOUND
-
-    @pytest.mark.parametrize("provider_name", ["google", "imooc"])
-    def test_get_provider_icon(self, provider_name, client):
-        """测试根据提供商名字获取icon接口"""
-        resp = client.get(f"/builtin-tools/{provider_name}/icon")
-        assert resp.status_code == 200
-        if provider_name == "imooc":
             assert resp.json.get("code") == HttpCode.NOT_FOUND

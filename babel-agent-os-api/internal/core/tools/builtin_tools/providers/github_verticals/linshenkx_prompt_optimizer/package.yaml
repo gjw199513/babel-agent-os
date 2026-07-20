@@ -1,0 +1,7 @@
+id: linshenkx_prompt_optimizer
+label: Prompt Optimizer 工具包
+project: linshenkx/prompt-optimizer
+description: 提示词结构化优化能力包。
+purpose: 将模糊需求整理为目标、输入、约束和输出格式明确的提示词。
+service_surface: workflow_tool
+tool_name: prompt_optimize

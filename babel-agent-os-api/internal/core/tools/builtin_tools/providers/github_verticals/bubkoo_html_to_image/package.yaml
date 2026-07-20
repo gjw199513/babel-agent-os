@@ -1,0 +1,7 @@
+id: bubkoo_html_to_image
+label: html-to-image 工具包
+project: bubkoo/html-to-image
+description: HTML 卡片截图能力包。
+purpose: 使用浏览器运行时将 HTML 片段渲染为 PNG data URL。
+service_surface: workflow_tool
+tool_name: html_to_image

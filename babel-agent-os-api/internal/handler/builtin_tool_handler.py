@@ -5,10 +5,8 @@
 @Author  : Open Source Contributors
 @File    : builtin_tool_handler.py
 """
-import io
 from dataclasses import dataclass
 
-from flask import send_file
 from flask_login import login_required
 from injector import inject
 
@@ -33,11 +31,6 @@ class BuiltinToolHandler:
         """根据传递的提供商名字+工具名字获取指定工具的信息"""
         builtin_tool = self.builtin_tool_service.get_provider_tool(provider_name, tool_name)
         return success_json(builtin_tool)
-
-    def get_provider_icon(self, provider_name: str):
-        """根据传递的提供商获取icon图标流信息"""
-        icon, mimetype = self.builtin_tool_service.get_provider_icon(provider_name)
-        return send_file(io.BytesIO(icon), mimetype)
 
     @login_required
     def get_categories(self):

@@ -1,0 +1,9 @@
+name: pdf_translate
+label: GitHub·PDF翻译
+description: 提取PDF页面文本并调用显式翻译端点返回翻译结果。
+source_kind: github
+source_repo: https://github.com/PDFMathTranslate/PDFMathTranslate
+source_commit: 44c4d5b332705797c1df17fadde2022e7c49f5de
+source_note_id: "1902198617628828256"
+source_code_paths: [pdf2zh/pdfinterp.py, pdf2zh/backend.py, pdf2zh/config.py]
+workflow_role: component
