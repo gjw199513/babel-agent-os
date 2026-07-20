@@ -12,10 +12,9 @@ from typing import Generator
 from flask import current_app
 from injector import inject
 
-from internal.core.agent.agents import FunctionCallAgent, ReACTAgent
+from internal.core.agent.agents import AgentRuntime
 from internal.core.agent.entities.agent_entity import AgentConfig
 from internal.core.agent.entities.queue_entity import QueueEvent, queue_event_name
-from internal.core.memory import TokenBufferMemory
 from internal.entity.chat_service_entity import ChatServiceStatus
 from internal.entity.conversation_entity import InvokeFrom, MessageStatus
 from internal.entity.dataset_entity import RetrievalSource
@@ -30,7 +29,8 @@ from .base_service import BaseService
 from .conversation_service import ConversationService
 from .language_model_service import LanguageModelService
 from .retrieval_service import RetrievalService
-from ..core.language_model.entities.model_entity import ModelFeature
+from .chat_service_skill_service import ChatServiceSkillService
+from .chat_service_memory_service import ChatServiceMemoryService
 
 
 @inject
@@ -43,6 +43,8 @@ class OpenAPIService(BaseService):
     chat_service_config_service: ChatServiceConfigService
     conversation_service: ConversationService
     language_model_service: LanguageModelService
+    chat_service_skill_service: ChatServiceSkillService
+    chat_service_memory_service: ChatServiceMemoryService
 
     def chat(self, req: OpenAPIChatReq, account: Account):
         """根据传递的请求+账号信息发起聊天对话，返回数据为块内容或者生成器"""
@@ -99,17 +101,10 @@ class OpenAPIService(BaseService):
         })
 
         # 9.从语言模型中根据模型配置获取模型实例
-        llm = self.language_model_service.load_language_model(chat_service_config.get("model_config", {}))
-
-        # 10.实例化TokenBufferMemory用于提取短期记忆
-        token_buffer_memory = TokenBufferMemory(
-            db=self.db,
-            conversation=conversation,
-            model_instance=llm,
+        model_config = self.language_model_service.resolve_model_config_for_account(
+            chat_service_config.get("model_config", {}), app.account_id,
         )
-        history = token_buffer_memory.get_history_prompt_messages(
-            message_limit=chat_service_config["dialog_round"],
-        )
+        llm = self.language_model_service.load_language_model(model_config)
 
         # 11.将草稿配置中的tools转换成LangChain工具
         tools = self.chat_service_config_service.get_langchain_tools_by_tools_config(chat_service_config["tools"])
@@ -133,15 +128,40 @@ class OpenAPIService(BaseService):
             )
             tools.extend(workflow_tools)
 
-        # 14.根据LLM是否支持tool_call决定使用不同的Agent
-        agent_class = FunctionCallAgent if ModelFeature.TOOL_CALL in llm.features else ReACTAgent
-        agent = agent_class(
+        skill_index, skill_tools = self.chat_service_skill_service.runtime_context(
+            app.id,
+            chat_service_config.get("skill_reference_mode", "auto"),
+            chat_service_config.get("skill_references") or [],
+            require_published=True,
+        )
+        tools.extend(skill_tools)
+
+        agents_markdown, memory_markdown, memory_tools, memory_backend = self.chat_service_memory_service.runtime_context(
+            app.id,
+            account,
+            enabled=chat_service_config["long_term_memory"]["enable"],
+            require_published=True,
+            resource_tools=chat_service_config.get("tools") or [],
+            resource_workflows=chat_service_config.get("workflows") or [],
+            resource_skill_index=skill_index,
+        )
+        tools.extend(memory_tools)
+
+        # 14.统一使用 LangChain create_agent 的原生 Function Calling 路径。
+        agent = AgentRuntime(
             llm=llm,
             agent_config=AgentConfig(
                 user_id=account.id,
                 invoke_from=InvokeFrom.DEBUGGER,
-                preset_prompt=chat_service_config["preset_prompt"],
+                thread_id=str(conversation.id),
+                preset_prompt="",
+                agents_markdown=agents_markdown,
+                memory_protocol=self.chat_service_memory_service.memory_protocol(
+                    bool(chat_service_config["long_term_memory"]["enable"])
+                ),
+                memory_backend=memory_backend,
                 enable_long_term_memory=chat_service_config["long_term_memory"]["enable"],
+                skill_index=skill_index,
                 tools=tools,
                 review_config=chat_service_config["review_config"],
             ),
@@ -150,8 +170,7 @@ class OpenAPIService(BaseService):
         # 15.定义智能体状态基础数据
         agent_state = {
             "messages": [llm.convert_to_human_message(req.query.data, req.image_urls.data)],
-            "history": history,
-            "long_term_memory": conversation.summary,
+            "long_term_memory": memory_markdown,
         }
 
         # 16.根据stream类型差异执行不同的代码
@@ -176,6 +195,15 @@ class OpenAPIService(BaseService):
                                 agent_thoughts_dict[event_id] = agent_thoughts_dict[event_id].model_copy(update={
                                     "thought": agent_thoughts_dict[event_id].thought + agent_thought.thought,
                                     "answer": agent_thoughts_dict[event_id].answer + agent_thought.answer,
+                                    "message": agent_thought.message or agent_thoughts_dict[event_id].message,
+                                    "message_token_count": agent_thought.message_token_count,
+                                    "message_unit_price": agent_thought.message_unit_price,
+                                    "message_price_unit": agent_thought.message_price_unit,
+                                    "answer_token_count": agent_thought.answer_token_count,
+                                    "answer_unit_price": agent_thought.answer_unit_price,
+                                    "answer_price_unit": agent_thought.answer_price_unit,
+                                    "total_token_count": agent_thought.total_token_count,
+                                    "total_price": agent_thought.total_price,
                                     "latency": agent_thought.latency,
                                 })
                         else:
@@ -183,7 +211,8 @@ class OpenAPIService(BaseService):
                             agent_thoughts_dict[event_id] = agent_thought
                     data = {
                         **agent_thought.model_dump(include={
-                            "event", "thought", "observation", "tool", "tool_input", "answer", "latency",
+                            "event", "thought", "observation", "tool", "tool_input", "skill_usage", "answer", "latency",
+                            "message_token_count", "answer_token_count", "total_token_count", "total_price",
                         }),
                         "id": event_id,
                         "end_user_id": str(end_user.id),
@@ -225,7 +254,8 @@ class OpenAPIService(BaseService):
             "query": req.query.data,
             "image_urls": req.image_urls.data,
             "answer": agent_result.answer,
-            "total_token_count": 0,
+            "total_token_count": agent_result.total_token_count,
+            "total_price": agent_result.total_price,
             "latency": agent_result.latency,
             "agent_thoughts": [{
                 "id": str(agent_thought.id),

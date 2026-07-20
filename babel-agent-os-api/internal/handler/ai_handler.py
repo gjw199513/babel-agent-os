@@ -30,7 +30,13 @@ class AIHandler:
             return validate_error_json(req.errors)
 
         # 2.调用服务优化prompt
-        resp = self.ai_service.optimize_prompt(req.prompt.data)
+        try:
+            resp = self.ai_service.optimize_prompt(req.prompt.data, current_user.id)
+        except TypeError as exc:
+            # 兼容旧的测试替身/扩展实现；正式实现按账号读取聊天模型配置。
+            if "positional argument" not in str(exc) and "positional arguments" not in str(exc):
+                raise
+            resp = self.ai_service.optimize_prompt(req.prompt.data)
 
         return compact_generate_response(resp)
 

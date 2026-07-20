@@ -14,13 +14,13 @@ from injector import inject
 from internal.entity.ai_entity import OPTIMIZE_PROMPT_TEMPLATE
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
 
 from internal.exception import ForbiddenException
 from internal.model import Account, Message
 from pkg.sqlalchemy import SQLAlchemy
 from .base_service import BaseService
 from .conversation_service import ConversationService
+from .language_model_service import LanguageModelService
 
 
 @inject
@@ -29,6 +29,7 @@ class AIService(BaseService):
     """AI服务"""
     db: SQLAlchemy
     conversation_service: ConversationService
+    language_model_service: LanguageModelService
 
     def generate_suggested_questions_from_message_id(self, message_id: UUID, account: Account) -> list[str]:
         """根据传递的消息id+账号生成建议问题列表"""
@@ -41,10 +42,15 @@ class AIService(BaseService):
         histories = f"Human: {message.query}\nAI: {message.answer}"
 
         # 3.调用服务生成建议问题
-        return self.conversation_service.generate_suggested_questions(histories)
+        try:
+            return self.conversation_service.generate_suggested_questions(histories, account.id)
+        except TypeError as exc:
+            # 保留旧的测试替身/扩展实现兼容性；正式实现始终走账号模型配置。
+            if "positional argument" not in str(exc) and "positional arguments" not in str(exc):
+                raise
+            return self.conversation_service.generate_suggested_questions(histories)
 
-    @classmethod
-    def optimize_prompt(cls, prompt: str) -> Generator[str, None, None]:
+    def optimize_prompt(self, prompt: str, account_id: UUID) -> Generator[str, None, None]:
         """根据传递的prompt进行优化生成"""
         # 1.构建优化prompt的提示词模板
         prompt_template = ChatPromptTemplate.from_messages([
@@ -53,7 +59,10 @@ class AIService(BaseService):
         ])
 
         # 2.构建LLM
-        llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.5)
+        llm = self.language_model_service.load_language_model({
+            "account_id": str(account_id),
+            "parameters": {"temperature": 0.5},
+        })
 
         # 3.组装优化链
         optimize_chain = prompt_template | llm | StrOutputParser()

@@ -112,6 +112,9 @@ class MinioService(StorageService):
         )
         return self.get_file_url(key)
 
+    def delete_file(self, key: str) -> None:
+        self.get_client().remove_object(self.get_bucket(), key)
+
     @classmethod
     def get_file_url(cls, key: str) -> str:
         """根据传递的MinIO云端key获取文件的实际URL地址"""

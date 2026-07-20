@@ -124,6 +124,54 @@ class UserConfigurationService(BaseService):
             raise ForbiddenException("用户配置不存在或无权限")
         return profile
 
+    def resolve_profile_values(
+            self,
+            profile_id: UUID | str,
+            account_id: UUID,
+            namespace: str = "",
+    ) -> dict[str, Any]:
+        """Resolve one named profile into execution-only credential values.
+
+        The caller must provide the owning account. Sensitive values are
+        decrypted here, at the execution boundary, and are never serialized
+        back into workflow or frontend configuration.
+        """
+        try:
+            profile_uuid = UUID(str(profile_id))
+        except (TypeError, ValueError) as exc:
+            raise ValidateErrorException("插件配置档案 ID 无效") from exc
+        profile = self.db.session.query(UserConfigurationProfile).filter(
+            UserConfigurationProfile.id == profile_uuid,
+            UserConfigurationProfile.account_id == account_id,
+            UserConfigurationProfile.enabled.is_(True),
+        ).one_or_none()
+        if profile is None:
+            raise ForbiddenException("插件配置档案不存在或无权限")
+        template = self.db.session.get(ConfigurationTemplate, profile.template_id)
+        if template is None or (namespace and template.namespace != namespace):
+            raise ValidateErrorException("插件配置档案与当前插件不匹配")
+        values = {
+            item.field_key: item
+            for item in self.db.session.query(UserConfigurationValue).filter(
+                UserConfigurationValue.profile_id == profile.id,
+                UserConfigurationValue.account_id == account_id,
+            ).all()
+        }
+        resolved: dict[str, Any] = {}
+        missing: list[str] = []
+        for field in self.list_fields(template.id):
+            row = values.get(field.field_key)
+            if row is not None:
+                value = self._decrypt(row.encrypted_value) if row.sensitive else dict(row.value or {}).get("value", "")
+            else:
+                value = dict(field.default_value or {}).get("value", "")
+            if field.required and (value is None or value == ""):
+                missing.append(field.display_name)
+            resolved[field.field_key] = value
+        if missing:
+            raise ValidateErrorException(f"插件配置档案缺少必填项：{', '.join(missing)}")
+        return resolved
+
     def create_profile(
             self,
             account: Account,
@@ -224,7 +272,7 @@ class UserConfigurationService(BaseService):
 
     def get_local_files_base_directory(self) -> Path:
         """Read the hidden system setting; regular user profiles never override it."""
-        template = self.ensure_local_files_template()
+        self.ensure_local_files_template()
         system_value = self.db.session.query(SystemConfigurationValue).filter(
             SystemConfigurationValue.namespace == LOCAL_FILES_NAMESPACE,
             SystemConfigurationValue.config_key == "base_directory",

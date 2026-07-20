@@ -42,7 +42,15 @@ def validate_error_json(errors: dict = None):
     """数据验证错误响应"""
     first_key = next(iter(errors))
     if first_key is not None:
-        msg = errors.get(first_key)[0]
+        value = errors.get(first_key)
+        # Handler callers historically pass both marshmallow-style lists and
+        # plain strings. Indexing a string here only returned its first
+        # character (for example, ``"导"``), which made import failures look
+        # like an unrelated or empty error in the frontend.
+        if isinstance(value, (list, tuple)):
+            msg = str(value[0]) if value else ""
+        else:
+            msg = str(value or "")
     else:
         msg = ""
     return json(Response(code=HttpCode.VALIDATE_ERROR, message=msg, data=errors))

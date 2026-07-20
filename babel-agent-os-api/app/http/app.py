@@ -23,6 +23,10 @@ from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_weaviate import FlaskWeaviate
 
+from .startup_warnings import configure_startup_warnings
+
+configure_startup_warnings()
+
 from config import Config
 from internal.middleware import Middleware
 from internal.router import Router

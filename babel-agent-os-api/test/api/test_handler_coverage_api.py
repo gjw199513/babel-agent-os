@@ -27,9 +27,11 @@ EXPECTED_HANDLERS = {
     "BuiltinToolHandler",
     "BuiltinWorkflowHandler",
     "ChatServiceHandler",
+    "ChatServiceSkillHandler",
     "CodeFirstProjectHandler",
     "ConversationHandler",
     "DatasetHandler",
+    "DataAssetHandler",
     "DocumentHandler",
     "FileArtifactHandler",
     "LanguageModelHandler",
@@ -40,6 +42,7 @@ EXPECTED_HANDLERS = {
     "PromptHandler",
     "RuntimeHandler",
     "SegmentHandler",
+    "SkillHandler",
     "SpecToGraphHandler",
     "StructuredServiceHandler",
     "UploadFileHandler",
@@ -127,6 +130,7 @@ def test_every_handler_has_a_real_interface_request(app, client, test_account, l
         ("BuiltinToolHandler", client.get("/builtin-tools/categories")),
         ("BuiltinWorkflowHandler", client.get("/builtin-workflows/categories")),
         ("ChatServiceHandler", client.get("/chat-services")),
+        ("ChatServiceSkillHandler", client.get(f"/chat-services/{uuid4()}/skills")),
         ("CodeFirstProjectHandler", client.get(f"/agentos/code-projects/{uuid4()}")),
         (
             "ConversationHandler",
@@ -136,6 +140,7 @@ def test_every_handler_has_a_real_interface_request(app, client, test_account, l
             ),
         ),
         ("DatasetHandler", client.get("/datasets")),
+        ("DataAssetHandler", client.get("/data-assets")),
         (
             "DocumentHandler",
             client.get(
@@ -157,6 +162,7 @@ def test_every_handler_has_a_real_interface_request(app, client, test_account, l
                 query_string={"current_page": 1, "page_size": 20},
             ),
         ),
+        ("SkillHandler", client.get("/skills")),
         ("SpecToGraphHandler", client.get("/agentos/solution-assets")),
         ("StructuredServiceHandler", client.get("/structured-services")),
         ("UploadFileHandler", client.get("/upload-files/check-image-text")),

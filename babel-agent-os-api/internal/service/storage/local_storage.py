@@ -78,6 +78,9 @@ class LocalStorageService(StorageService):
         shutil.copyfile(local_file_path, target_path)
         return self.get_file_url(key)
 
+    def delete_file(self, key: str) -> None:
+        self._path_for_key(key).unlink(missing_ok=True)
+
     @classmethod
     def get_file_url(cls, key: str) -> str:
         try:
