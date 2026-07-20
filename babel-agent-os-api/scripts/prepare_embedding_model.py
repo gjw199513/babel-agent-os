@@ -2,14 +2,21 @@
 """Prepare the local embedding model in the repository runtime directory."""
 
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-from internal.service.embeddings_service import ensure_local_embedding_model
-
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+# When PowerShell invokes this file by absolute path, Python puts only the
+# ``scripts`` directory on ``sys.path``. Add the API project root explicitly so
+# imports such as ``internal.service`` work from any caller's working folder.
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from internal.service.embeddings_service import ensure_local_embedding_model  # noqa: E402
+
+
 load_dotenv(PROJECT_ROOT / ".env")
 
 
