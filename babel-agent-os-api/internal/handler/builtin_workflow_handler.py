@@ -6,6 +6,7 @@
 @File    : builtin_workflow_handler.py
 """
 from dataclasses import dataclass
+from typing import cast
 
 from flask_login import login_required, current_user
 from injector import inject
@@ -15,6 +16,7 @@ from internal.schema.builtin_workflow_schema import (
     AddBuiltinWorkflowToSpaceReq,
 )
 from internal.service.builtin_workflow_service import BuiltinWorkflowService
+from internal.model import Account
 from pkg.response import success_json, validate_error_json
 
 
@@ -29,7 +31,7 @@ class BuiltinWorkflowHandler:
         """获取内置工作流分类列表"""
         categories = self.builtin_workflow_service.get_categories()
         resp = GetBuiltinWorkflowCategoriesRespSchema()
-        return success_json({"data": [{"category": c.category, "name": c.name} for c in categories]})
+        return success_json([{"category": c.category, "name": c.name} for c in categories])
 
     @login_required
     def get_builtin_workflows(self):
@@ -45,7 +47,13 @@ class BuiltinWorkflowHandler:
                 "name": wf.name,
                 "icon": wf.icon,
                 "description": wf.description,
-                "created_at": wf.created_at
+                "created_at": wf.created_at,
+                "source_kind": wf.source_kind,
+                "source_repo": wf.source_repo,
+                "source_commit": wf.source_commit,
+                "source_note_id": wf.source_note_id,
+                "workflow_role": wf.workflow_role,
+                "github_tool_id": wf.github_tool_id,
             })
 
         # 直接返回数组，不要嵌套额外的data层
@@ -60,7 +68,9 @@ class BuiltinWorkflowHandler:
             return validate_error_json(req.errors)
 
         # 2.添加内置工作流到工作区
-        workflow = self.builtin_workflow_service.add_builtin_workflow_to_space(req.builtin_workflow_id.data,
-                                                                               current_user)
+        workflow = self.builtin_workflow_service.add_builtin_workflow_to_space(
+            req.builtin_workflow_id.data or "",
+            cast(Account, current_user),
+        )
 
         return success_json({"id": workflow.id})

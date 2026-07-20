@@ -247,6 +247,12 @@ class WorkflowHandler:
         return success_json(self.workflow_service.get_workflow_run_trace_detail(workflow_id, trace_id, current_user))
 
     @login_required
+    def cancel_workflow_run(self, workflow_id: UUID, trace_id: UUID):
+        """中断指定的 Workflow 运行。"""
+        trace = self.workflow_service.cancel_workflow_run(workflow_id, trace_id, current_user)
+        return success_json(trace)
+
+    @login_required
     def update_draft_graph(self, workflow_id: UUID):
         """根据传递的工作流id+请求信息更新工作流草稿图配置"""
         # 1.提取草稿图接口请求json数据
@@ -337,15 +343,6 @@ class WorkflowHandler:
         # 2.调用服务调试指定的API接口
         response = self.workflow_service.debug_workflow(workflow_id, inputs, current_user)
 
-        return compact_generate_response(response)
-
-    @login_required
-    def resolve_workflow_human_decision(self, workflow_id: UUID, trace_id: UUID):
-        """Submit an approve/cancel decision for a waiting Workflow run."""
-        payload = request.get_json(force=True, silent=True) or {}
-        response = self.workflow_service.resolve_workflow_human_decision(
-            workflow_id, trace_id, payload, current_user
-        )
         return compact_generate_response(response)
 
     @login_required

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useVueFlow } from '@vue-flow/core'
@@ -6,6 +7,8 @@ import { cloneDeep } from 'lodash'
 import { getReferencedVariables } from '@/utils/helper'
 import { useGetWorkflowsWithPage } from '@/hooks/use-workflow'
 import { Message, type ValidatedError } from '@arco-design/web-vue'
+import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -38,6 +41,12 @@ const workflows = computed(() => {
 const inputRefOptions = computed(() => {
   return getReferencedVariables(cloneDeep(nodes.value), cloneDeep(edges.value), props.node.id)
 })
+const variableTypeOptions = [
+  { label: 'LIST[STRING]', value: 'list[string]' },
+  { label: 'LIST[INT]', value: 'list[int]' },
+  { label: 'LIST[FLOAT]', value: 'list[float]' },
+  { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
+]
 
 // 3.定义滚动数据分页处理器
 const handleScroll = async (event: UIEvent) => {
@@ -222,54 +231,25 @@ onMounted(() => {
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输入数据</div>
-            <a-tooltip
+            <WorkflowHoverHint
               content="传递给迭代器的数据，参数类型必须是列表型数据，支持列表型string/int/float/bool数据。"
             >
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[20%]">参数名</div>
-          <div class="w-[25%]">类型</div>
-          <div class="w-[55%]">值</div>
-        </div>
-        <!-- 循环遍历字段列表 -->
-        <div v-for="(input, idx) in form?.inputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[20%] flex-shrink-0">
-            <div class="text-xs text-gray-500">{{ input.name }}</div>
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select
-              size="mini"
-              v-model="input.type"
-              class="px-2"
-              :options="[
-                { label: '引用', value: 'ref' },
-                { label: 'LIST[STRING]', value: 'list[string]' },
-                { label: 'LIST[INT]', value: 'list[int]' },
-                { label: 'LIST[FLOAT]', value: 'list[float]' },
-                { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
-              ]"
-            />
-          </div>
-          <div class="w-[55%] flex-shrink-0 flex items-center gap-1">
-            <a-input
-              v-if="input.type !== 'ref'"
-              size="mini"
-              v-model="input.content"
-              placeholder="请输入参数值"
-            />
-            <a-select
-              v-else
-              placeholder="请选择引用变量"
-              size="mini"
-              tag-nowrap
-              v-model="input.ref"
-              :options="inputRefOptions"
-            />
-          </div>
+        <div v-for="(input, idx) in form?.inputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.inputs[idx]"
+            :type-options="variableTypeOptions"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            :editable-name="false"
+            :show-delete="false"
+          />
         </div>
       </div>
       <a-divider class="my-4" />
@@ -280,9 +260,9 @@ onMounted(() => {
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">迭代工作流</div>
-            <a-tooltip content="绑定需要迭代的工作流，最多可以绑定一个工作流进行迭代。">
+            <WorkflowHoverHint content="绑定需要迭代的工作流，最多可以绑定一个工作流进行迭代。">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧绑定工作流按钮 -->
           <a-button
@@ -305,12 +285,7 @@ onMounted(() => {
             <!-- 左侧工作流信息 -->
             <div class="flex items-center gap-2">
               <!-- 图标 -->
-              <a-avatar
-                :size="36"
-                shape="square"
-                class="rounded flex-shrink-0"
-                :image-url="workflow.icon"
-              />
+              <WorkbenchAssetVisual :name="workflow.name" :image="workflow.icon" :size="36" />
               <!-- 名称与描述信息 -->
               <div class="flex flex-col flex-1 gap-1 h-9">
                 <div class="text-gray-700 font-bold leading-[18px] line-clamp-1 break-all">
@@ -405,12 +380,7 @@ onMounted(() => {
               :class="`flex items-center gap-2 border px-3 py-2 rounded-lg cursor-pointer hover:bg-blue-50 hover:border-blue-700 ${form.workflows.some((activateWorkflow: any) => activateWorkflow.id === workflow.id) ? 'bg-blue-50 border-blue-700' : ''}`"
               @click="() => handleSelectWorkflow(idx)"
             >
-              <a-avatar
-                :size="24"
-                shape="square"
-                class="flex-shrink-0 rounded"
-                :image-url="workflow.icon"
-              />
+              <WorkbenchAssetVisual :name="workflow.name" :image="workflow.icon" :size="24" />
               <div class="line-clamp-1 text-gray-500 flex-1">{{ workflow.name }}</div>
             </div>
             <!-- 无数据UI状态 -->
@@ -421,13 +391,14 @@ onMounted(() => {
             />
           </div>
           <!-- 加载器 -->
-          <a-row v-if="paginator.total_page >= 2">
+          <a-row
+            v-if="
+              paginator.total_page >= 2 &&
+              (getWorkflowsWithPageLoading || paginator.current_page > paginator.total_page)
+            "
+          >
             <!-- 加载数据中 -->
-            <a-col
-              v-if="paginator.current_page <= paginator.total_page"
-              :span="24"
-              class="!text-center"
-            >
+            <a-col v-if="getWorkflowsWithPageLoading" :span="24" class="!text-center">
               <a-space class="my-4">
                 <a-spin />
                 <div class="text-gray-400">加载中</div>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Message } from '@arco-design/web-vue'
 import { Canvas, FabricImage, Rect, Textbox } from 'fabric/es'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
 
 type ComposerPreset = 'portrait' | 'square' | 'landscape'
 type ComposerRole = 'text' | 'image' | 'shape'
@@ -61,7 +63,13 @@ const zoomStyle = computed(() => ({
 
 const createId = () => `el_${Math.random().toString(36).slice(2, 9)}`
 const serializeCanvas = (canvas: Canvas) => {
-  return (canvas as any).toJSON(['composerId', 'composerName', 'composerRole', 'bindingRef', 'fallback'])
+  return (canvas as any).toJSON([
+    'composerId',
+    'composerName',
+    'composerRole',
+    'bindingRef',
+    'fallback',
+  ])
 }
 
 const applyInteractiveControls = (object: any) => {
@@ -98,10 +106,7 @@ const applyInteractiveControls = (object: any) => {
   })
 }
 
-const registerObject = (
-  object: any,
-  element: ComposerElement,
-) => {
+const registerObject = (object: any, element: ComposerElement) => {
   object.set({
     composerId: element.id,
     composerName: element.name,
@@ -187,7 +192,9 @@ const applyCanvasSize = () => {
 const objectToElement = (object: any): ComposerElement => ({
   id: object.composerId || createId(),
   name: object.composerName || object.name || 'element',
-  role: object.composerRole || (object.type === 'image' ? 'image' : object.type === 'textbox' ? 'text' : 'shape'),
+  role:
+    object.composerRole ||
+    (object.type === 'image' ? 'image' : object.type === 'textbox' ? 'text' : 'shape'),
   bindingRef: object.bindingRef || '',
   fallback: object.fallback || object.text || '',
 })
@@ -277,7 +284,12 @@ const addSmartTemplate = () => {
   })
   const heroElement = { id: createId(), name: 'top_block', role: 'shape' as const, fallback: '' }
   const titleElement = { id: createId(), name: 'title', role: 'text' as const, fallback: '文本' }
-  const subtitleElement = { id: createId(), name: 'book_keyword', role: 'text' as const, fallback: '文本' }
+  const subtitleElement = {
+    id: createId(),
+    name: 'book_keyword',
+    role: 'text' as const,
+    fallback: '文本',
+  }
   const imageElement = { id: createId(), name: 'img', role: 'image' as const, fallback: '' }
   const footElement = { id: createId(), name: 'bottom_block', role: 'shape' as const, fallback: '' }
   const titleObject = new Textbox('文本', {
@@ -324,7 +336,9 @@ const setPreset = (preset: ComposerPreset) => {
   captureHistory()
 }
 
-const addText = (name = `text_${elements.value.filter((element) => element.role === 'text').length + 1}`) => {
+const addText = (
+  name = `text_${elements.value.filter((element) => element.role === 'text').length + 1}`,
+) => {
   const element = { id: createId(), name, role: 'text' as const, fallback: '文本' }
   const text = new Textbox('文本', {
     left: 80,
@@ -340,7 +354,12 @@ const addText = (name = `text_${elements.value.filter((element) => element.role 
 }
 
 const addRectangle = () => {
-  const element = { id: createId(), name: `shape_${elements.value.length + 1}`, role: 'shape' as const, fallback: '' }
+  const element = {
+    id: createId(),
+    name: `shape_${elements.value.length + 1}`,
+    role: 'shape' as const,
+    fallback: '',
+  }
   const rect = new Rect({
     left: 96,
     top: 260,
@@ -370,8 +389,17 @@ const addImageFile = async (file: File) => {
   const image = await FabricImage.fromURL(url)
   const maxWidth = artboardWidth.value * 0.82
   const maxHeight = artboardHeight.value * 0.42
-  const scale = Math.min(maxWidth / (image.width || maxWidth), maxHeight / (image.height || maxHeight), 1)
-  const element = { id: createId(), name: `img_${elements.value.filter((item) => item.role === 'image').length + 1}`, role: 'image' as const, fallback: url }
+  const scale = Math.min(
+    maxWidth / (image.width || maxWidth),
+    maxHeight / (image.height || maxHeight),
+    1,
+  )
+  const element = {
+    id: createId(),
+    name: `img_${elements.value.filter((item) => item.role === 'image').length + 1}`,
+    role: 'image' as const,
+    fallback: url,
+  }
   image.set({
     left: (artboardWidth.value - (image.width || maxWidth) * scale) / 2,
     top: artboardHeight.value * 0.34,
@@ -404,6 +432,17 @@ const updateSelectedElement = (patch: Partial<ComposerElement>) => {
   syncObjectMetadata(selectedElement.value)
   captureHistory()
 }
+
+const selectedBindingRow = computed<Record<string, any>>({
+  get: () => ({
+    name: selectedElement.value?.name || '',
+    type: 'string',
+    valueType: 'ref',
+    content: '',
+    ref: selectedElement.value?.bindingRef || '',
+  }),
+  set: (value) => updateSelectedElement({ bindingRef: String(value.ref || '') }),
+})
 
 const selectElement = (element: ComposerElement) => {
   const canvas = fabricCanvas.value
@@ -532,16 +571,22 @@ onBeforeUnmount(() => {
             </a-avatar>
             <div class="min-w-0">
               <div class="font-semibold truncate">{{ title }}</div>
-              <div class="text-[12px] text-gray-500">绑定 {{ boundCount }} 个参数，输出 data 图片</div>
+              <div class="text-[12px] text-gray-500">
+                绑定 {{ boundCount }} 个参数，输出 data 图片
+              </div>
             </div>
           </div>
           <a-space>
-            <a-tooltip content="撤销">
-              <a-button :disabled="historyIndex <= 0" @click="undo"><template #icon><icon-undo /></template></a-button>
-            </a-tooltip>
-            <a-tooltip content="重做">
-              <a-button :disabled="historyIndex >= history.length - 1" @click="redo"><template #icon><icon-redo /></template></a-button>
-            </a-tooltip>
+            <WorkflowHoverHint content="撤销">
+              <a-button :disabled="historyIndex <= 0" @click="undo"
+                ><template #icon><icon-undo /></template
+              ></a-button>
+            </WorkflowHoverHint>
+            <WorkflowHoverHint content="重做">
+              <a-button :disabled="historyIndex >= history.length - 1" @click="redo"
+                ><template #icon><icon-redo /></template
+              ></a-button>
+            </WorkflowHoverHint>
             <a-divider direction="vertical" />
             <a-button :disabled="!hasSelection" @click="duplicateSelected">
               <template #icon><icon-copy /></template>
@@ -593,7 +638,11 @@ onBeforeUnmount(() => {
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-medium">{{ element.name }}</span>
                 <span class="block truncate text-[11px] text-gray-500">
-                  {{ element.bindingRef ? `引用 ${element.bindingRef.split('/')[1]}` : '未绑定，使用默认值' }}
+                  {{
+                    element.bindingRef
+                      ? `引用 ${element.bindingRef.split('/')[1]}`
+                      : '未绑定，使用默认值'
+                  }}
                 </span>
               </span>
             </button>
@@ -608,13 +657,18 @@ onBeforeUnmount(() => {
               placeholder="元素名"
               @update:model-value="(value) => updateSelectedElement({ name: String(value) })"
             />
-            <a-select
-              :model-value="selectedElement.bindingRef"
-              :options="props.variableOptions"
-              allow-clear
-              allow-search
-              placeholder="选择上游变量"
-              @change="(value) => updateSelectedElement({ bindingRef: String(value || '') })"
+            <CompactVariableRow
+              v-model="selectedBindingRow"
+              variant="reference-only"
+              :reference-options="props.variableOptions"
+              :show-type="false"
+              :show-mode="false"
+              :show-delete="false"
+              name-field="name"
+              mode-field="valueType"
+              type-field="type"
+              literal-field="content"
+              ref-field="ref"
             />
             <a-input
               :model-value="selectedElement.fallback"
@@ -662,19 +716,37 @@ onBeforeUnmount(() => {
         <div class="panel-section">
           <div class="section-label">快速添加</div>
           <div class="quick-actions">
-            <a-button @click="addText('title')"><template #icon><icon-font-colors /></template>标题</a-button>
-            <a-button @click="addText()"><template #icon><icon-font-colors /></template>文本</a-button>
-            <a-button @click="fileInputEl?.click()"><template #icon><icon-image /></template>图片</a-button>
-            <a-button @click="addRectangle"><template #icon><icon-border /></template>色块</a-button>
+            <a-button @click="addText('title')"
+              ><template #icon><icon-font-colors /></template>标题</a-button
+            >
+            <a-button @click="addText()"
+              ><template #icon><icon-font-colors /></template>文本</a-button
+            >
+            <a-button @click="fileInputEl?.click()"
+              ><template #icon><icon-image /></template>图片</a-button
+            >
+            <a-button @click="addRectangle"
+              ><template #icon><icon-border /></template>色块</a-button
+            >
           </div>
-          <input ref="fileInputEl" class="hidden-input" type="file" accept="image/*" @change="onImageInputChange" />
+          <input
+            ref="fileInputEl"
+            class="hidden-input"
+            type="file"
+            accept="image/*"
+            @change="onImageInputChange"
+          />
         </div>
 
         <div class="panel-section">
           <div class="section-label">画布</div>
           <a-space direction="vertical" fill>
             <a-input v-model="title" placeholder="画板名称" />
-            <a-radio-group type="button" default-value="portrait" @change="(value) => setPreset(value as ComposerPreset)">
+            <a-radio-group
+              type="button"
+              default-value="portrait"
+              @change="(value) => setPreset(value as ComposerPreset)"
+            >
               <a-radio value="portrait">竖版</a-radio>
               <a-radio value="square">方图</a-radio>
               <a-radio value="landscape">横版</a-radio>
@@ -697,7 +769,9 @@ onBeforeUnmount(() => {
                 background: artboardBackground,
               }"
             />
-            <div class="text-xs text-gray-500">运行后输出 <span class="font-semibold text-gray-700">data</span> 图片</div>
+            <div class="text-xs text-gray-500">
+              运行后输出 <span class="font-semibold text-gray-700">data</span> 图片
+            </div>
           </div>
           <a-button long @click="exportPng">
             <template #icon><icon-download /></template>
@@ -808,8 +882,7 @@ onBeforeUnmount(() => {
   padding: 28px;
   background:
     linear-gradient(to right, rgba(93, 99, 239, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(93, 99, 239, 0.08) 1px, transparent 1px),
-    #f5f6fb;
+    linear-gradient(to bottom, rgba(93, 99, 239, 0.08) 1px, transparent 1px), #f5f6fb;
   background-size: 24px 24px;
 }
 
@@ -854,7 +927,10 @@ onBeforeUnmount(() => {
   background: #fff;
   color: #374151;
   text-align: left;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
 .element-item:hover,

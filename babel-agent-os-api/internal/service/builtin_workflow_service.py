@@ -8,46 +8,22 @@
 import json
 from dataclasses import dataclass
 from datetime import datetime
-from typing import List
+from typing import Any, List, cast
+from uuid import UUID
 
 from injector import inject
 
 from internal.core.builtin_chat_services.entities.category_entity import CategoryEntity
+from ..core.builtin_workflows.builtin_workflow_manager import BuiltinWorkflowManager
+from ..core.builtin_workflows.entities.builtin_workflow_entity import BuiltinWorkflowEntity
 from internal.exception import NotFoundException
 from internal.model.workflow import Workflow
+from internal.service.language_model_service import LanguageModelService
 from pkg.sqlalchemy import SQLAlchemy
 from .base_service import BaseService
 from ..model import Account
 
-try:
-    from ..core.builtin_workflows.builtin_workflow_manager import BuiltinWorkflowManager
-    from ..core.builtin_workflows.entities.builtin_workflow_entity import BuiltinWorkflowEntity
-except ModuleNotFoundError as exc:
-    # The public distribution intentionally omits built-in workflow templates.
-    # Keep the service importable so the rest of the API can start without them.
-    if not (exc.name or "").startswith("internal.core.builtin_workflows"):
-        raise
-
-    class BuiltinWorkflowManager:
-        """No-op manager used when workflow templates are not distributed."""
-
-        def get_categories(self):
-            return []
-
-        def get_builtin_workflows(self):
-            return []
-
-        def get_builtin_workflow(self, builtin_workflow_id):
-            return None
-
-    class BuiltinWorkflowEntity:
-        """Type placeholder for the optional workflow package."""
-
-        pass
-
-    BUILTIN_WORKFLOWS_AVAILABLE = False
-else:
-    BUILTIN_WORKFLOWS_AVAILABLE = True
+BUILTIN_WORKFLOWS_AVAILABLE = True
 
 
 @inject
@@ -56,6 +32,7 @@ class BuiltinWorkflowService(BaseService):
     """内置工作流服务"""
     db: SQLAlchemy
     builtin_workflow_manager: BuiltinWorkflowManager
+    language_model_service: LanguageModelService
 
     def _ensure_available(self):
         if not BUILTIN_WORKFLOWS_AVAILABLE:
@@ -111,6 +88,8 @@ class BuiltinWorkflowService(BaseService):
                 # 默认空图
                 draft_graph = {"nodes": [], "edges": []}
 
+            draft_graph = self._bind_model_configs(draft_graph, cast(UUID, account.id))
+
             # 确保draft_graph是一个有效的JSON对象
             try:
                 json.dumps(draft_graph)
@@ -118,7 +97,7 @@ class BuiltinWorkflowService(BaseService):
                 print("draft_graph不是有效的JSON对象，使用空对象替代")
                 draft_graph = {"nodes": [], "edges": []}
 
-            workflow = Workflow(
+            workflow = cast(Any, Workflow)(
                 account_id=account.id,
                 name=workflow_entity.name,
                 tool_call_name=tool_call_name,
@@ -137,3 +116,29 @@ class BuiltinWorkflowService(BaseService):
             self.db.session.flush()
 
         return workflow
+
+    def _bind_model_configs(self, value: Any, account_id: UUID) -> Any:
+        """把内置工作流中的模型声明绑定到目标账号当前配置。"""
+        if isinstance(value, list):
+            return [self._bind_model_configs(item, account_id) for item in value]
+        if not isinstance(value, dict):
+            return value
+
+        result = {
+            key: self._bind_model_configs(item, account_id)
+            for key, item in value.items()
+        }
+        node_type = str(result.get("node_type") or "")
+        if node_type in {"llm", "question_classifier", "parameter_extractor"}:
+            config_key = "language_model_config" if "language_model_config" in result else "model_config"
+            source_config = result.get(config_key)
+            portable_model_config = {
+                "parameters": source_config.get("parameters", {})
+                if isinstance(source_config, dict)
+                else {},
+            }
+            result[config_key] = self.language_model_service.resolve_model_config_for_account(
+                portable_model_config,
+                account_id,
+            )
+        return result

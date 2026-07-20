@@ -71,8 +71,12 @@ const debugResult = computed(() => nodeDebugResults.value[props.id])
     >
       <icon-plus :size="12" class="pointer-events-none" />
     </handle>
-    <workflow-node-debug-result :node-id="props.id" :result="debugResult" />
-</div>
+    <workflow-node-debug-result
+      :node-id="props.id"
+      :result="debugResult"
+      :output-fields="props.data?.outputs || []"
+    />
+  </div>
 </template>
 
 <style scoped>

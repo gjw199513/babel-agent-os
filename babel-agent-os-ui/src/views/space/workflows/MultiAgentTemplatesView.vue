@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import moment from 'moment/moment'
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAccountStore } from '@/stores/account'
 import { useRoute, useRouter } from 'vue-router'
 import { Message, Modal } from '@arco-design/web-vue'
 import { deleteMultiAgentOrchestration, getMultiAgentOrchestrations } from '@/services/workflow'
 import type { MultiAgentOrchestration } from '@/models/workflow'
+import WorkbenchAssetCard from '@/components/workbench/WorkbenchAssetCard.vue'
+import WorkbenchListToolbar from '@/components/workbench/WorkbenchListToolbar.vue'
+import WorkbenchAddCard from '@/components/workbench/WorkbenchAddCard.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -14,6 +17,9 @@ const router = useRouter()
 const accountStore = useAccountStore()
 const loading = ref(false)
 const orchestrations = ref<MultiAgentOrchestration[]>([])
+const selectedCategoryId = ref('')
+const toolbarRef = ref<InstanceType<typeof WorkbenchListToolbar>>()
+const categoryAssetIds = ref<string[] | null>(null)
 const paginator = ref({
   current_page: 1,
   page_size: 20,
@@ -25,6 +31,15 @@ const modeMeta: Record<string, { label: string; iconClass: string }> = {
   workflow: { label: '流水线', iconClass: 'bg-blue-600' },
   supervisor: { label: '主管调度', iconClass: 'bg-emerald-600' },
   hierarchical: { label: '分层协作', iconClass: 'bg-violet-600' },
+}
+
+const visibleOrchestrations = computed(() => {
+  if (categoryAssetIds.value === null) return orchestrations.value
+  return orchestrations.value.filter((item) => categoryAssetIds.value?.includes(item.id))
+})
+
+const setCategoryFilter = (assetIds: string[] | null) => {
+  categoryAssetIds.value = assetIds
 }
 
 const loadOrchestrations = async (search_word = '', init = false) => {
@@ -69,11 +84,12 @@ const handleScroll = async (event: UIEvent) => {
   }
 }
 
-const openOrchestration = async (orchestration: MultiAgentOrchestration) => {
-  await router.push({
+const openOrchestrationInNewTab = (orchestration: MultiAgentOrchestration) => {
+  const { href } = router.resolve({
     name: 'space-agent-orchestration-detail',
     params: { orchestration_id: orchestration.id },
   })
+  window.open(href, '_blank', 'noopener,noreferrer')
 }
 
 const handleDeleteOrchestration = (orchestration: MultiAgentOrchestration) => {
@@ -105,36 +121,28 @@ watch(
     class="block h-full w-full scrollbar-w-none overflow-scroll"
     @scroll="handleScroll"
   >
-    <a-row :gutter="[20, 20]" class="flex-1">
-      <a-col v-for="orchestration in orchestrations" :key="orchestration.id" :span="6">
-        <a-card
-          hoverable
-          class="cursor-pointer rounded-lg"
-          @click="() => openOrchestration(orchestration)"
+    <WorkbenchListToolbar
+      ref="toolbarRef"
+      v-model="selectedCategoryId"
+      asset-type="multi_agent"
+      :assets="orchestrations.map((item) => ({ id: item.id, name: item.name }))"
+      route-search
+      :empty="visibleOrchestrations.length === 0"
+      @filter="setCategoryFilter"
+    />
+    <a-row class="workbench-list-grid flex-1" :gutter="[20, 20]">
+      <a-col v-for="orchestration in visibleOrchestrations" :key="orchestration.id" :span="6">
+        <WorkbenchAssetCard
+          :name="orchestration.name"
+          :image="orchestration.icon"
+          :description="orchestration.description"
+          :meta="`${modeMeta[orchestration.mode]?.label || orchestration.mode} · ${orchestration.agent_count} 个 Agent`"
+          :status="orchestration.status === 'published' ? '已发布' : '草稿'"
+          :status-color="orchestration.status === 'published' ? 'green' : 'blue'"
+          open-mode="new-tab"
+          @open="openOrchestrationInNewTab(orchestration)"
         >
-          <div class="flex items-center gap-3 mb-3">
-            <a-avatar
-              :size="40"
-              shape="square"
-              :image-url="orchestration.icon"
-              :class="modeMeta[orchestration.mode]?.iconClass || 'bg-gray-700'"
-            >
-              <icon-mind-mapping :size="24" />
-            </a-avatar>
-            <div class="flex flex-1 justify-between">
-              <div class="flex min-w-0 flex-col">
-                <div class="text-base text-gray-900 font-bold line-clamp-1">
-                  {{ orchestration.name }}
-                  <icon-check-circle-fill
-                    v-if="orchestration.status === 'published'"
-                    class="text-green-700"
-                  />
-                </div>
-                <div class="text-xs text-gray-500 line-clamp-1">
-                  {{ modeMeta[orchestration.mode]?.label || orchestration.mode }} ·
-                  {{ orchestration.agent_count }} 个 Agent
-                </div>
-              </div>
+          <template #actions>
               <a-dropdown position="br">
                 <a-button type="text" size="small" class="rounded-lg !text-gray-700" @click.stop>
                   <template #icon>
@@ -150,12 +158,8 @@ watch(
                   </a-doption>
                 </template>
               </a-dropdown>
-            </div>
-          </div>
-          <div class="leading-[18px] text-gray-500 h-[72px] line-clamp-4 mb-2 break-all">
-            {{ orchestration.description }}
-          </div>
-          <div class="flex items-center gap-1.5">
+          </template>
+          <template #footer>
             <a-avatar :size="18" class="bg-blue-700">
               <icon-user />
             </a-avatar>
@@ -163,11 +167,15 @@ watch(
               {{ accountStore.account.name }} · {{ t('space.recentEdit') }}
               {{ moment(orchestration.updated_at * 1000).format('MM-DD HH:mm') }}
             </div>
-          </div>
-        </a-card>
+          </template>
+        </WorkbenchAssetCard>
       </a-col>
 
-      <a-col v-if="orchestrations.length === 0" :span="24">
+      <a-col v-if="selectedCategoryId" :span="6">
+        <WorkbenchAddCard title="添加多 Agent 编排" @click="toolbarRef?.openCategoryContentPicker()" />
+      </a-col>
+
+      <a-col v-if="visibleOrchestrations.length === 0 && !selectedCategoryId" :span="24">
         <a-empty
           description="没有可用的多 Agent 编排"
           class="h-[400px] flex flex-col items-center justify-center"
@@ -188,8 +196,8 @@ watch(
       </a-col>
     </a-row>
 
-    <a-row v-if="paginator.total_page >= 2">
-      <a-col v-if="paginator.current_page <= paginator.total_page" :span="24" align="center">
+    <a-row v-if="paginator.total_page >= 2 && (loading || paginator.current_page > paginator.total_page)">
+      <a-col v-if="loading" :span="24" align="center">
         <a-space class="my-4">
           <a-spin />
           <div class="text-gray-400">{{ t('common.loading') }}</div>

@@ -1,10 +1,15 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { Message, type ValidatedError } from '@arco-design/web-vue'
 import { getReferencedVariables } from '@/utils/helper'
 import ModelConfig from './components/ModelConfig.vue'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
+import VariableBatchEditor from '@/components/VariableBatchEditor.vue'
+import VariableReferenceTextarea from '@/components/VariableReferenceTextarea.vue'
+import { createWorkflowInputReferenceOptions } from '@/utils/workflow-reference-options'
 import { usePrompts } from '@/hooks/use-prompt'
 import { getPromptVersions } from '@/services/prompt'
 
@@ -39,6 +44,19 @@ const promptOptions = computed(() =>
 const inputRefOptions = computed(() => {
   return getReferencedVariables(cloneDeep(nodes.value), cloneDeep(edges.value), props.node.id)
 })
+const promptReferenceOptions = computed(() =>
+  createWorkflowInputReferenceOptions(form.value.inputs || []),
+)
+const variableTypeOptions = [
+  { label: 'STRING', value: 'string' },
+  { label: 'INT', value: 'int' },
+  { label: 'FLOAT', value: 'float' },
+  { label: 'BOOLEAN', value: 'boolean' },
+  { label: 'LIST[STRING]', value: 'list[string]' },
+  { label: 'LIST[INT]', value: 'list[int]' },
+  { label: 'LIST[FLOAT]', value: 'list[float]' },
+  { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
+]
 
 // 输出解析器选项
 const outputParserOptions = [
@@ -53,15 +71,10 @@ const outputParserOptions = [
 const outputParserTips = {
   json: '提示：请确保在提示词中要求模型以JSON格式输出内容，系统将自动进行解析。',
   xml: '提示：请确保在提示词中要求模型以XML格式输出内容，系统将自动进行解析。',
-  comma_separated_list: '提示：请确保在提示词中要求模型以逗号分隔的列表形式输出内容，系统将自动进行解析。',
-  markdown_list: '提示：请确保在提示词中要求模型以Markdown列表格式输出内容（使用-或*符号），系统将自动进行解析。',
-}
-
-// 3.定义添加表单输入字段函数
-const addFormInputField = () => {
-  // 3.1[功能升级] 内容默认设置为null避免字段类型切换错误
-  form.value?.inputs.push({ name: '', type: 'string', content: null, ref: '' })
-  Message.success('新增输入字段成功')
+  comma_separated_list:
+    '提示：请确保在提示词中要求模型以逗号分隔的列表形式输出内容，系统将自动进行解析。',
+  markdown_list:
+    '提示：请确保在提示词中要求模型以Markdown列表格式输出内容（使用-或*符号），系统将自动进行解析。',
 }
 
 // 3.定义移除表单输入字段函数
@@ -107,7 +120,11 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
     title: form.value.title,
     description: form.value.description,
     prompt: form.value.prompt,
-    prompt_reference: form.value.prompt_reference || { enabled: false, prompt_id: '', version_id: '' },
+    prompt_reference: form.value.prompt_reference || {
+      enabled: false,
+      prompt_id: '',
+      version_id: '',
+    },
     model_config: form.value.model_config,
     output_parser: form.value.output_parser,
     inputs: cloneInputs.map((input: any) => {
@@ -144,7 +161,11 @@ watch(
       title: newNode.data.title,
       description: newNode.data.description,
       prompt: newNode.data.prompt,
-      prompt_reference: newNode.data.prompt_reference || { enabled: false, prompt_id: '', version_id: '' },
+      prompt_reference: newNode.data.prompt_reference || {
+        enabled: false,
+        prompt_id: '',
+        version_id: '',
+      },
       model_config: newNode.data.language_model_config,
       output_parser: newNode.data.output_parser || 'none',
       inputs: cloneInputs.map((input: any) => {
@@ -234,9 +255,9 @@ onMounted(async () => {
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">语言模型配置</div>
-            <a-tooltip content="选择不同的大语言模型作为节点的底座模型">
+            <WorkflowHoverHint content="选择不同的大语言模型作为节点的底座模型">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧选择模型 -->
           <model-config v-model:model_config="form.model_config" />
@@ -250,83 +271,34 @@ onMounted(async () => {
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输入数据</div>
-            <a-tooltip
+            <WorkflowHoverHint
               content="输入给大模型的参数，可在下方提示词中引用。所有输入参数会被转为string输入。"
             >
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
           <!-- 右侧新增字段按钮 -->
-          <a-button
-            type="text"
-            size="mini"
-            class="!text-gray-700"
-            @click="() => addFormInputField()"
-          >
-            <template #icon>
-              <icon-plus />
-            </template>
-          </a-button>
+          <VariableBatchEditor
+            v-model:fields="form.inputs"
+            :type-options="variableTypeOptions"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+          />
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[20%]">参数名</div>
-          <div class="w-[25%]">类型</div>
-          <div class="w-[47%]">值</div>
-          <div class="w-[8%]"></div>
-        </div>
-        <!-- 循环遍历字段列表 -->
-        <div v-for="(input, idx) in form?.inputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[20%] flex-shrink-0">
-            <a-input v-model="input.name" size="mini" placeholder="请输入参数名" class="!px-2" />
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select
-              size="mini"
-              v-model="input.type"
-              class="px-2"
-              :options="[
-                { label: '引用', value: 'ref' },
-                { label: 'STRING', value: 'string' },
-                { label: 'INT', value: 'int' },
-                { label: 'FLOAT', value: 'float' },
-                { label: 'BOOLEAN', value: 'boolean' },
-                { label: 'LIST[STRING]', value: 'list[string]' },
-                { label: 'LIST[INT]', value: 'list[int]' },
-                { label: 'LIST[FLOAT]', value: 'list[float]' },
-                { label: 'LIST[BOOLEAN]', value: 'list[boolean]' },
-              ]"
-            />
-          </div>
-          <div class="w-[47%] flex-shrink-0 flex items-center gap-1">
-            <a-input-tag
-              v-if="input.type.startsWith('list')"
-              size="mini"
-              v-model="input.content"
-              :default-value="[]"
-              placeholder="请输入参数值，按回车结束"
-            />
-            <a-input
-              v-else-if="input.type !== 'ref'"
-              size="mini"
-              v-model="input.content"
-              placeholder="请输入参数值"
-            />
-            <a-select
-              v-else
-              placeholder="请选择引用变量"
-              size="mini"
-              tag-nowrap
-              v-model="input.ref"
-              :options="inputRefOptions"
-            />
-          </div>
-          <div class="w-[8%] text-right">
-            <icon-minus-circle
-              class="text-gray-500 hover:text-gray-700 cursor-pointer flex-shrink-0"
-              @click="() => removeFormInputField(idx)"
-            />
-          </div>
+        <div v-for="(input, idx) in form?.inputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.inputs[idx]"
+            :type-options="variableTypeOptions"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            @remove="removeFormInputField(idx)"
+          />
         </div>
         <!-- 空数据状态 -->
         <a-empty v-if="form?.inputs.length <= 0" class="my-4">该节点暂无输入数据</a-empty>
@@ -339,11 +311,11 @@ onMounted(async () => {
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">提示词</div>
-            <a-tooltip
+            <WorkflowHoverHint
               content="作为人类消息传递给大语言模型，可以使用{{参数名}}插入引用/创建的变量。"
             >
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
         <div class="rounded-lg border border-gray-200 bg-gray-50 p-3">
@@ -365,22 +337,34 @@ onMounted(async () => {
               :options="promptOptions"
             />
             <a-button size="small" type="primary" @click="applyPromptReference">引用</a-button>
-            <a-button v-if="form.prompt_reference?.enabled" size="small" @click="clearPromptReference">
+            <a-button
+              v-if="form.prompt_reference?.enabled"
+              size="small"
+              @click="clearPromptReference"
+            >
               取消
             </a-button>
           </div>
         </div>
         <!-- 输出格式提示 -->
-        <div v-if="form.output_parser && form.output_parser !== 'none'" class="mb-2 p-2 bg-amber-50 border-l-4 border-amber-500 text-amber-700 text-xs">
+        <div
+          v-if="form.output_parser && form.output_parser !== 'none'"
+          class="mb-2 p-2 bg-amber-50 border-l-4 border-amber-500 text-amber-700 text-xs"
+        >
           {{ outputParserTips[form.output_parser] }}
         </div>
         <!-- 提示词输入框 -->
-        <a-form-item field="prompt" hide-label hide-asterisk required>
-          <a-textarea
-            :auto-size="{ minRows: 5, maxRows: 10 }"
+        <a-form-item
+          field="prompt"
+          hide-label
+          hide-asterisk
+          required
+          class="variable-reference-form-item"
+        >
+          <VariableReferenceTextarea
             v-model="form.prompt"
+            :reference-options="promptReferenceOptions"
             placeholder="编写大模型的提示词，使大模型实现对应的功能。通过插入{{参数名}}可以引用对应的参数值。"
-            class="rounded-lg"
           />
         </a-form-item>
       </div>
@@ -392,9 +376,11 @@ onMounted(async () => {
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输出格式</div>
-            <a-tooltip content="选择输出格式解析器，可以将大模型的输出解析为结构化的数据格式，方便后续处理">
+            <WorkflowHoverHint
+              content="选择输出格式解析器，可以将大模型的输出解析为结构化的数据格式，方便后续处理"
+            >
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
         <!-- 输出格式解析器下拉框 -->

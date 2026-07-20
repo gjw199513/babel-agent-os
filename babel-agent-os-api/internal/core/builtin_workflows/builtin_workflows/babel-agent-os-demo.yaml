@@ -47,8 +47,6 @@ nodes:
     description: 调用配置的大语言模型处理输入。
     output_parser: none
     language_model_config:
-      model: deepseek-chat
-      provider: deepseek
       parameters:
         top_p: 0.85
         max_tokens: 2048

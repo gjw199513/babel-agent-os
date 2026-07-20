@@ -196,22 +196,14 @@ export const debugWorkflow = (
   workflow_id: string,
   inputs: Record<string, any>,
   onData: (event_response: Record<string, any>) => void,
+  signal?: AbortSignal,
 ) => {
-  return ssePost(`/workflows/${workflow_id}/debug`, { body: inputs }, onData)
+  return ssePost(`/workflows/${workflow_id}/debug`, { body: inputs, signal }, onData)
 }
 
-// 提交 Workflow 人工确认节点的批准/取消决定，并恢复该运行轨迹。
-export const resolveWorkflowHumanDecision = (
-  workflow_id: string,
-  trace_id: string,
-  node_id: string,
-  approved: boolean,
-  onData: (event_response: Record<string, any>) => void,
-) => {
-  return ssePost(
-    `/workflows/${workflow_id}/run-traces/${trace_id}/human-decision`,
-    { body: { node_id, approved } },
-    onData,
+export const cancelWorkflowRun = (workflow_id: string, trace_id: string) => {
+  return post<BaseResponse<{ status: string }>>(
+    `/workflows/${workflow_id}/run-traces/${trace_id}/cancel`,
   )
 }
 

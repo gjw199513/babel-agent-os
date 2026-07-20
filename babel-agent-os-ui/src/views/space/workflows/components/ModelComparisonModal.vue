@@ -42,6 +42,8 @@ const histories = ref<WorkflowModelComparison[]>([])
 const fullscreen = ref(false)
 const hydratedDraft = ref(false)
 const pinnedComparisonIds = ref<string[]>([])
+// 该表单仅用于承载布局，字段值由组件自己的 refs 管理；Arco Form 仍要求提供 model。
+const formModel = {}
 
 const chatConfigs = computed(() => configs.value.filter((config) => config.config_type === 'chat_model'))
 const llmNodes = computed(() => {
@@ -352,7 +354,7 @@ onMounted(() => {
       </div>
 
       <div class="model-comparison__config">
-        <a-form layout="vertical">
+        <a-form :model="formModel" layout="vertical">
           <div class="model-comparison__grid">
             <a-form-item label="LLM 节点">
               <a-select v-model:model-value="selectedNodeId" placeholder="选择一个 LLM 节点">

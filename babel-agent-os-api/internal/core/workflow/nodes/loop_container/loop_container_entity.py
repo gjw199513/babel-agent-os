@@ -48,8 +48,10 @@ class LoopContainerNodeData(BaseNodeData):
     body_steps: list[LoopBodyStep] = Field(default_factory=list, max_length=20)
     selection_mode: Literal["all", "first", "last", "max_score", "min_score"] = "all"
     score_path: str = "score"
-    canvas_width: int = Field(default=920, ge=560, le=2400)
-    canvas_height: int = Field(default=360, ge=240, le=1600)
+    # 自适应布局可能在循环体内横向排布多个节点；画布尺寸是展示信息，
+    # 不能因为超过旧的 2400px 防护值而让整个运行图丢失容器节点。
+    canvas_width: int = Field(default=920, ge=560, le=4800)
+    canvas_height: int = Field(default=360, ge=240, le=3200)
     # 概览卡与独立循环体画布的相对布局属于画布信息，而非运行时依赖。
     # None 兼容历史草稿：前端会以概览卡下方作为初始位置。
     body_position: BaseNodeData.Position | None = None

@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { type ValidatedError } from '@arco-design/web-vue'
 import { getReferencedVariables } from '@/utils/helper'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -24,20 +26,24 @@ const form = ref<Record<string, any>>({})
 // 2.定义节点可引用的变量选项
 const inputRefOptions = computed(() => {
   // 过滤出可能的文件类型变量（包括'file'和'list[file]'类型）
-  const options = getReferencedVariables(cloneDeep(nodes.value), cloneDeep(edges.value), props.node.id)
+  const options = getReferencedVariables(
+    cloneDeep(nodes.value),
+    cloneDeep(edges.value),
+    props.node.id,
+  )
 
   // 构建文件类型的选项组
-  const fileOptions = options.map(group => {
+  const fileOptions = options.map((group) => {
     // 创建新的选项组
     const newGroup = { ...group }
     // 过滤选项，增强提示
-    newGroup.options = group.options.map(option => {
+    newGroup.options = group.options.map((option) => {
       const parts = option.value.split('/')
       const nodeId = parts[0]
       const varName = parts[1]
 
       // 查找原始节点和变量
-      const sourceNode = nodes.value.find(n => n.id === nodeId)
+      const sourceNode = nodes.value.find((n) => n.id === nodeId)
       if (sourceNode) {
         const variable = sourceNode.data?.inputs?.find((v: any) => v.name === varName)
         if (variable && (variable.type === 'file' || variable.type === 'list[file]')) {
@@ -46,7 +52,7 @@ const inputRefOptions = computed(() => {
             ...option,
             label: `${option.label} (${variable.type === 'file' ? '单文件' : '多文件'})`,
             isFileType: true,
-            fileType: variable.type
+            fileType: variable.type,
           }
         }
       }
@@ -225,48 +231,23 @@ watch(
           <!-- 左侧标题 -->
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输入数据</div>
-            <a-tooltip content="选择要处理的文件来源，可以引用开始节点上传的文件">
+            <WorkflowHoverHint content="选择要处理的文件来源，可以引用开始节点上传的文件">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
-        <!-- 字段名 -->
-        <div class="flex items-center gap-1 text-xs text-gray-500 mb-2">
-          <div class="w-[20%]">参数名</div>
-          <div class="w-[25%]">类型</div>
-          <div class="w-[55%]">值</div>
-        </div>
-        <!-- 循环遍历字段列表 -->
-        <div v-for="(input, idx) in form?.inputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[20%] flex-shrink-0">
-            <div class="text-xs text-gray-500">{{ input.name }}</div>
-          </div>
-          <div class="w-[25%] flex-shrink-0">
-            <a-select
-              size="mini"
-              v-model="input.type"
-              class="px-2"
-              :options="[{ label: '引用', value: 'ref' }]"
-              disabled
-            />
-          </div>
-          <div class="w-[55%] flex-shrink-0 flex items-center gap-1">
-            <a-input
-              v-if="input.type !== 'ref'"
-              size="mini"
-              v-model="input.content"
-              placeholder="请输入参数值"
-            />
-            <a-select
-              v-else
-              placeholder="请选择引用变量"
-              size="mini"
-              tag-nowrap
-              v-model="input.ref"
-              :options="inputRefOptions"
-              allow-clear
-            />
-          </div>
+        <div v-for="(input, idx) in form?.inputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.inputs[idx]"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            ref-field="ref"
+            :editable-name="false"
+            :show-type="false"
+            :show-mode="false"
+            :show-delete="false"
+          />
         </div>
 
         <!-- 文件处理模式提示 -->

@@ -31,7 +31,10 @@ describe('LoopContainerNode', () => {
           'a-avatar': { template: '<span><slot /></span>' },
           'icon-loop': true,
           'workflow-node-debug-result': true,
-          Handle: { template: '<i class="vue-flow__handle" />' },
+          Handle: {
+            props: ['id', 'position', 'style'],
+            template: '<i class="vue-flow__handle" :data-handle-id="id" :data-position="position" :style="style" />',
+          },
         },
       },
     })
@@ -55,13 +58,25 @@ describe('LoopContainerNode', () => {
         stubs: {
           'a-avatar': { template: '<span><slot /></span>' },
           'icon-loop': true,
-          Handle: { template: '<i class="vue-flow__handle" />' },
+          Handle: {
+            props: ['id', 'position', 'style'],
+            template: '<i class="vue-flow__handle" :data-handle-id="id" :data-position="position" :style="style" />',
+          },
         },
       },
     })
 
     expect(wrapper.find('.container-body').text()).toContain('循环体')
-    expect(wrapper.find('.container-body').text()).toContain('局部子画布')
+    expect(wrapper.find('.container-body').text()).not.toContain('自动适配')
+    expect(wrapper.find('.container-body').text()).not.toContain('循环上下文')
     expect(wrapper.findAll('.vue-flow__handle')).toHaveLength(3)
+    expect(wrapper.find('[data-handle-id="body-entry"]').attributes('data-position')).toBe('right')
+    expect(wrapper.find('[data-handle-id="body-exit"]').attributes('data-position')).toBe('left')
+    expect(wrapper.find('[data-handle-id="body-entry"]').attributes('style')).toContain('left: 0px')
+    expect(wrapper.find('[data-handle-id="body-entry"]').attributes('style')).toContain('right: auto')
+    expect(wrapper.find('[data-handle-id="body-entry"]').attributes('style')).toContain('transform: translate(-50%, -50%)')
+    expect(wrapper.find('[data-handle-id="body-exit"]').attributes('style')).toContain('right: 0px')
+    expect(wrapper.find('[data-handle-id="body-exit"]').attributes('style')).toContain('left: auto')
+    expect(wrapper.find('[data-handle-id="body-exit"]').attributes('style')).toContain('transform: translate(50%, -50%)')
   })
 })

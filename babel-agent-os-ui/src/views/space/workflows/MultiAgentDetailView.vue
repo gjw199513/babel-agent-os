@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import moment from 'moment/moment'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
 import { MiniMap } from '@vue-flow/minimap'
 import { MarkerType, VueFlow, type Connection, type Edge, type Node } from '@vue-flow/core'
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { Message, Modal } from '@arco-design/web-vue'
@@ -88,8 +89,9 @@ const versionHistoryVisible = ref(false)
 const versionHistoryInitialId = ref('')
 const recentVersions = ref<MultiAgentGraphVersion[]>([])
 const vueFlowRef = ref<any>(null)
-const flowNodes = ref<Node[]>([])
-const flowEdges = ref<Edge[]>([])
+// Vue Flow 的递归泛型在深度响应式代理下会触发 TypeScript 过度实例化；画布数组只通过整体替换同步。
+const flowNodes = shallowRef<Node[]>([])
+const flowEdges = shallowRef<Edge[]>([])
 type WorkflowHistoryEntry = {
   graph: Record<string, any>
   selectedNodeId: string
@@ -717,7 +719,7 @@ function insertAgentOnEdge(edgeId: string) {
   const graph = orchestration.value.draft_graph
   graph.edges = syncFlowToGraph().edges
   const edge = (graph.edges || []).find((item: Record<string, any>) => String(item.id) === edgeId)
-    || flowEdges.value.find((item) => String(item.id) === edgeId)
+    || (flowEdges.value as unknown as Array<Record<string, any>>).find((item) => String(item.id) === edgeId)
   if (!edge) return
   const sourceNode = (graph.nodes || []).find((node: Record<string, any>) => String(node.id) === String(edge.source))
   const targetNode = (graph.nodes || []).find((node: Record<string, any>) => String(node.id) === String(edge.target))
@@ -771,7 +773,10 @@ const refreshFlow = () => {
 
 const syncFlowToGraph = () => {
   if (!orchestration.value?.draft_graph) return { nodes: [], edges: [] }
-  const positionById = new Map(flowNodes.value.map((node) => [node.id, node.position]))
+  const positionById = new Map<string, { x: number; y: number }>()
+  for (const flowNode of flowNodes.value) {
+    positionById.set(String(flowNode.id), flowNode.position)
+  }
   const originalEdges = orchestration.value.draft_graph.edges || []
   const originalEdgeById = new Map(
     originalEdges.map((edge: Record<string, any>) => [String(edge.id), edge]),
@@ -779,6 +784,11 @@ const syncFlowToGraph = () => {
   const nodeById = new Map(
     (orchestration.value.draft_graph.nodes || []).map((node: Record<string, any>) => [String(node.id), node]),
   )
+  const editableEdges = flowEdges.value as unknown as Array<{
+    id?: string
+    source?: string
+    target?: string
+  }>
   return {
     ...orchestration.value.draft_graph,
     nodes: (orchestration.value.draft_graph.nodes || []).map((node: Record<string, any>) => ({
@@ -787,7 +797,7 @@ const syncFlowToGraph = () => {
     })),
     edges: currentMode.value === 'supervisor'
       ? originalEdges
-      : flowEdges.value.map((edge) => {
+      : editableEdges.map((edge) => {
         const originalEdge = originalEdgeById.get(String(edge.id))
         return {
           ...(originalEdge || {}),
@@ -971,7 +981,7 @@ const onConnect = (connection: Connection) => {
     }
     recordWorkflowHistory()
   }
-  flowEdges.value.push(makeFlowEdge(makeGraphEdge(source, target)))
+  flowEdges.value = [...flowEdges.value, makeFlowEdge(makeGraphEdge(source, target))]
   if (currentMode.value === 'workflow') void autoLayoutWorkflow(false)
 }
 
@@ -1474,9 +1484,6 @@ watch(() => route.params.orchestration_id, loadOrchestration)
     <div v-if="orchestration" class="flex h-screen w-screen flex-col overflow-hidden bg-[#f7f8fb]">
       <div class="flex h-16 shrink-0 items-center justify-between border-b border-gray-200 bg-white px-5">
         <div class="flex min-w-0 items-center gap-3">
-          <a-button type="text" class="rounded-lg" @click="router.push({ name: 'space-workflows-multi-agent' })">
-            <template #icon><icon-left /></template>
-          </a-button>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <div class="truncate text-lg font-semibold text-gray-900">{{ orchestration.name }}</div>
@@ -1601,7 +1608,7 @@ watch(() => route.params.orchestration_id, loadOrchestration)
                           </span>
                         </button>
                         <div v-if="node.node_type === 'agent'" class="workflow-node-list__actions">
-                          <a-tooltip :content="t('multiAgent.workflowAddParallelAgent')">
+                          <WorkflowHoverHint :content="t('multiAgent.workflowAddParallelAgent')">
                             <a-button
                               size="mini"
                               type="text"
@@ -1612,8 +1619,8 @@ watch(() => route.params.orchestration_id, loadOrchestration)
                               <template #icon><icon-branch /></template>
                               {{ t('multiAgent.workflowParallelAction') }}
                             </a-button>
-                          </a-tooltip>
-                          <a-tooltip :content="t('multiAgent.workflowRemoveNode')">
+                          </WorkflowHoverHint>
+                          <WorkflowHoverHint :content="t('multiAgent.workflowRemoveNode')">
                             <a-button
                               size="mini"
                               type="text"
@@ -1624,7 +1631,7 @@ watch(() => route.params.orchestration_id, loadOrchestration)
                             >
                               <template #icon><icon-delete /></template>
                             </a-button>
-                          </a-tooltip>
+                          </WorkflowHoverHint>
                         </div>
                       </div>
                     </div>
@@ -1750,12 +1757,12 @@ watch(() => route.params.orchestration_id, loadOrchestration)
             <span>{{ t('multiAgent.workflowConnectTip') }}</span>
           </div>
           <div v-if="currentMode === 'workflow' && workflowStage === 'design'" class="workflow-canvas-tools">
-            <a-tooltip :content="t('multiAgent.workflowUndoShortcut')">
+            <WorkflowHoverHint :content="t('multiAgent.workflowUndoShortcut')">
               <a-button size="small" :disabled="!canUndoWorkflow" @click="undoWorkflow">
                 <template #icon><icon-undo /></template>
                 {{ t('multiAgent.workflowUndo') }}
               </a-button>
-            </a-tooltip>
+            </WorkflowHoverHint>
             <span class="workflow-canvas-tools__divider" />
             <a-button size="small" @click="organizeWorkflow">
               <template #icon><icon-apps /></template>

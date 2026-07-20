@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import type { WorkflowNodeDebugResult } from '../../hooks/use-workflow-debug-results'
 import { useWorkflowDebugResults } from '../../hooks/use-workflow-debug-results'
+import WorkflowOutputRenderer from '../WorkflowOutputRenderer.vue'
 
 const props = defineProps<{
   nodeId: string
   result?: WorkflowNodeDebugResult | null
+  outputFields?: Record<string, any>[]
 }>()
 
 const route = useRoute()
@@ -96,9 +99,7 @@ const onPinHistory = async (recordId: string) => {
   <div
     class="nodrag nowheel flex items-center justify-between gap-2 rounded-lg border p-2 text-xs"
     :class="
-      isPinned
-        ? 'border-blue-300 bg-blue-50 shadow-sm shadow-blue-100'
-        : 'border-gray-200 bg-white'
+      isPinned ? 'border-blue-300 bg-blue-50 shadow-sm shadow-blue-100' : 'border-gray-200 bg-white'
     "
   >
     <div class="flex items-center gap-1 text-gray-600">
@@ -108,21 +109,21 @@ const onPinHistory = async (recordId: string) => {
       <a-tag v-if="isPinned" size="small" color="arcoblue">已盯住</a-tag>
     </div>
     <div class="flex items-center gap-1">
-      <a-tooltip content="复用最近一次工作流调试输入，运行到当前节点后停止">
+      <WorkflowHoverHint content="复用最近一次工作流调试输入，运行到当前节点后停止">
         <a-button size="mini" type="text" :loading="isRunning" @click.stop="onRunToHere">
           <template #icon>
             <icon-play-arrow />
           </template>
         </a-button>
-      </a-tooltip>
-      <a-tooltip content="查看节点调试历史">
+      </WorkflowHoverHint>
+      <WorkflowHoverHint content="查看节点调试历史">
         <a-button size="mini" type="text" @click.stop="onOpenHistories">
           <template #icon>
             <icon-history />
           </template>
         </a-button>
-      </a-tooltip>
-      <a-tooltip :content="isPinned ? '取消盯住节点结果' : '盯住最近节点结果'">
+      </WorkflowHoverHint>
+      <WorkflowHoverHint :content="isPinned ? '取消盯住节点结果' : '盯住最近节点结果'">
         <a-button
           size="mini"
           :type="isPinned ? 'primary' : 'text'"
@@ -133,7 +134,7 @@ const onPinHistory = async (recordId: string) => {
             <icon-pushpin />
           </template>
         </a-button>
-      </a-tooltip>
+      </WorkflowHoverHint>
     </div>
   </div>
   <div
@@ -153,9 +154,17 @@ const onPinHistory = async (recordId: string) => {
       </div>
       <div v-if="latencyText" class="text-gray-500">{{ latencyText }}</div>
     </div>
+    <WorkflowOutputRenderer
+      v-if="props.outputFields?.length"
+      :outputs="effectiveResult.outputs || {}"
+      :fields="props.outputFields"
+      compact
+    />
     <pre
+      v-else
       class="max-h-[120px] overflow-y-auto whitespace-pre-wrap break-words rounded bg-white/80 p-2 leading-5 text-gray-700"
-    >{{ displayValue }}</pre>
+      >{{ displayValue }}</pre
+    >
   </div>
   <a-modal v-model:visible="historyVisible" title="节点调试历史" :footer="false" width="720px">
     <div class="flex max-h-[560px] flex-col gap-3 overflow-y-auto">
@@ -170,14 +179,23 @@ const onPinHistory = async (recordId: string) => {
             <a-tag :color="history.status === 'failed' ? 'red' : 'green'" size="small">
               {{ history.status === 'failed' ? '失败' : '成功' }}
             </a-tag>
-            <span class="text-gray-500">{{ new Date(history.created_at * 1000).toLocaleString() }}</span>
+            <span class="text-gray-500">{{
+              new Date(history.created_at * 1000).toLocaleString()
+            }}</span>
             <span class="text-gray-500">{{ Number(history.latency || 0).toFixed(2) }}s</span>
           </div>
           <a-button size="mini" type="outline" @click="onPinHistory(history.id)">
             盯住此结果
           </a-button>
         </div>
-        <pre class="max-h-[180px] overflow-y-auto whitespace-pre-wrap break-words rounded bg-gray-50 p-2 text-gray-700">{{ formatValue(history.error ? { error: history.error, outputs: history.outputs } : history.outputs) }}</pre>
+        <pre
+          class="max-h-[180px] overflow-y-auto whitespace-pre-wrap break-words rounded bg-gray-50 p-2 text-gray-700"
+          >{{
+            formatValue(
+              history.error ? { error: history.error, outputs: history.outputs } : history.outputs,
+            )
+          }}</pre
+        >
       </div>
     </div>
   </a-modal>

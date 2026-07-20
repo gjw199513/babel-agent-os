@@ -14,6 +14,12 @@ export interface BuiltinWorkflow {
   icon: string
   description: string
   created_at: number
+  source_kind?: string
+  source_repo?: string
+  source_commit?: string
+  source_note_id?: string
+  workflow_role?: string
+  github_tool_id?: string
 }
 
 export interface BuiltinWorkflowDetail extends BuiltinWorkflow {

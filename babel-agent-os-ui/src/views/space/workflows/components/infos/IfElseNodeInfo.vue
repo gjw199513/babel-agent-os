@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { v4 as uuidv4 } from 'uuid'
 import { getReferencedVariables } from '@/utils/helper'
 import { Message, type ValidatedError } from '@arco-design/web-vue'
+import CompactVariableRow from '@/components/CompactVariableRow.vue'
+import VariableBatchEditor from '@/components/VariableBatchEditor.vue'
 
 // 定义条件配置类型
 interface ConditionConfig {
@@ -58,15 +61,6 @@ const { nodes, edges } = useVueFlow()
 const inputRefOptions = computed(() => {
   return getReferencedVariables(cloneDeep(nodes.value), cloneDeep(edges.value), props.node.id)
 })
-
-// Function to add a new input field
-const addInput = () => {
-  if (!form.value.inputs) {
-    form.value.inputs = [] // Initialize if undefined
-  }
-  form.value.inputs.push({ name: '', type: 'ref', ref: '' }) // Default to reference type
-  Message.success('新增输入字段成功')
-}
 
 // Function to remove an input field by index
 const removeInput = (idx: number) => {
@@ -248,7 +242,7 @@ const getConditionOperators = (variableName: string) => {
     { label: '不是', value: 'is_not' },
     { label: '为空', value: 'is_empty' },
     { label: '不为空', value: 'is_not_empty' },
-  ];
+  ]
 
   const NUMBER_OPERATORS = [
     { label: '等于 (=)', value: '==' },
@@ -259,44 +253,44 @@ const getConditionOperators = (variableName: string) => {
     { label: '小于等于 (<=)', value: '<=' },
     { label: '为空', value: 'is_empty' },
     { label: '不为空', value: 'is_not_empty' },
-  ];
+  ]
 
   const BOOLEAN_OPERATORS = [
     { label: '是', value: 'is' },
     { label: '不是', value: 'is_not' },
     { label: '为空', value: 'is_empty' },
     { label: '不为空', value: 'is_not_empty' },
-  ];
+  ]
 
   if (!variableName) {
-    return STRING_OPERATORS; // 默认返回字符串操作符
+    return STRING_OPERATORS // 默认返回字符串操作符
   }
 
   // 查找选中的变量
-  const selectedInput = form.value?.inputs?.find(input => input.name === variableName);
+  const selectedInput = form.value?.inputs?.find((input) => input.name === variableName)
   if (!selectedInput) {
-    return STRING_OPERATORS; // 默认返回字符串操作符
+    return STRING_OPERATORS // 默认返回字符串操作符
   }
 
   // 确定变量类型
-  let varType = '';
+  let varType = ''
 
   if (selectedInput.type === 'ref' && selectedInput.ref) {
     // 如果是引用类型，从引用的变量获取类型
     const refOption = inputRefOptions.value
-      .flatMap(group => group.options)
-      .find(opt => opt.value === selectedInput.ref);
+      .flatMap((group) => group.options)
+      .find((opt) => opt.value === selectedInput.ref)
 
-    varType = refOption?.type?.toLowerCase() || '';
+    varType = refOption?.type?.toLowerCase() || ''
   } else {
     // 直接使用变量自身类型
-    varType = selectedInput.type.toLowerCase();
+    varType = selectedInput.type.toLowerCase()
   }
 
   // 处理列表类型，提取元素类型
   if (varType.startsWith('list[')) {
-    const elementType = varType.substring(5, varType.length - 1);
-    varType = elementType; // 使用列表元素类型来确定操作符
+    const elementType = varType.substring(5, varType.length - 1)
+    varType = elementType // 使用列表元素类型来确定操作符
   }
 
   // 更精确地检测数字类型
@@ -309,23 +303,19 @@ const getConditionOperators = (variableName: string) => {
     varType.includes('float') ||
     varType.includes('number')
   ) {
-    return NUMBER_OPERATORS;
-  } else if (
-    varType === 'bool' ||
-    varType === 'boolean' ||
-    varType.includes('bool')
-  ) {
-    return BOOLEAN_OPERATORS;
+    return NUMBER_OPERATORS
+  } else if (varType === 'bool' || varType === 'boolean' || varType.includes('bool')) {
+    return BOOLEAN_OPERATORS
   }
 
   // 当无法确定类型或类型为字符串时使用字符串操作符
-  return STRING_OPERATORS;
-};
+  return STRING_OPERATORS
+}
 
 // 确定是否显示条件值输入框
 const showConditionValueInput = (operatorType: string) => {
-  return !['is_empty', 'is_not_empty'].includes(operatorType);
-};
+  return !['is_empty', 'is_not_empty'].includes(operatorType)
+}
 
 // 9.定义表单提交函数
 const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | undefined }) => {
@@ -386,8 +376,12 @@ watch(
     if (newNode.data.classes && Array.isArray(newNode.data.classes)) {
       classes = cloneDeep(newNode.data.classes)
       classes.forEach((cond: ConditionConfig) => {
-        if (!cond.branch_type) { cond.branch_type = 'if' } // Default branch type
-        if (!cond.source_handle_id) { cond.source_handle_id = uuidv4() } // Ensure handle id exists
+        if (!cond.branch_type) {
+          cond.branch_type = 'if'
+        } // Default branch type
+        if (!cond.source_handle_id) {
+          cond.source_handle_id = uuidv4()
+        } // Ensure handle id exists
       })
     }
     // Note: Removed logic for handling old data formats (conditions, elifConditions)
@@ -406,28 +400,37 @@ watch(
 
     // 初始化elifGroupIdCounter
     const maxGroupIndex = classes.reduce((max, cond) => {
-      if (cond.branch_type === 'elif' && cond.group_index !== undefined) { return Math.max(max, cond.group_index); }
-      return max;
-    }, -1);
-    elifGroupIdCounter = maxGroupIndex + 1;
+      if (cond.branch_type === 'elif' && cond.group_index !== undefined) {
+        return Math.max(max, cond.group_index)
+      }
+      return max
+    }, -1)
+    elifGroupIdCounter = maxGroupIndex + 1
 
     // Ensure else_source_handle_id exists
-    if (!else_source_handle_id) { else_source_handle_id = uuidv4(); }
+    if (!else_source_handle_id) {
+      else_source_handle_id = uuidv4()
+    }
 
     // --- Process Inputs ---
     const processedInputs = cloneNodeInputs.map((input: any): InputVariable => {
-        const ref = input.value?.type === 'ref' ? `${input.value.content?.ref_node_id}/${input.value.content?.ref_var_name}` : '';
-        let refExists = false;
-        if (input.value?.type === 'ref') {
-          refExists = inputRefOptions.value.some(group => group.options.some(opt => opt.value === ref));
-        }
-        return {
-          name: input.name || '',
-          type: input.value?.type === 'literal' ? (input.type || 'string') : 'ref',
-          content: input.value?.type === 'literal' ? input.value.content : undefined,
-          ref: input.value?.type === 'ref' && refExists ? ref : undefined,
-        };
-      });
+      const ref =
+        input.value?.type === 'ref'
+          ? `${input.value.content?.ref_node_id}/${input.value.content?.ref_var_name}`
+          : ''
+      let refExists = false
+      if (input.value?.type === 'ref') {
+        refExists = inputRefOptions.value.some((group) =>
+          group.options.some((opt) => opt.value === ref),
+        )
+      }
+      return {
+        name: input.name || '',
+        type: input.value?.type === 'literal' ? input.type || 'string' : 'ref',
+        content: input.value?.type === 'literal' ? input.value.content : undefined,
+        ref: input.value?.type === 'ref' && refExists ? ref : undefined,
+      }
+    })
     // --- End Process Inputs ---
 
     form.value = {
@@ -438,7 +441,9 @@ watch(
       inputs: processedInputs,
       classes: classes,
       else_source_handle_id: else_source_handle_id,
-      outputs: newNode.data.outputs || [{ name: 'result', type: 'string', value: { type: 'generated', content: '' } }],
+      outputs: newNode.data.outputs || [
+        { name: 'result', type: 'string', value: { type: 'generated', content: '' } },
+      ],
     }
   },
   { immediate: true, deep: true },
@@ -452,20 +457,24 @@ onMounted(() => {
 })
 
 // 监听条件变量名称变化，自动设置合适的条件类型
-watch(() => form.value?.classes, (newClasses) => {
-  if (!newClasses) return;
+watch(
+  () => form.value?.classes,
+  (newClasses) => {
+    if (!newClasses) return
 
-  newClasses.forEach(condition => {
-    if (condition.variable_name) {
-      const operators = getConditionOperators(condition.variable_name);
-      // 如果当前条件类型不在新的操作符列表中，则重置为第一个合法的条件类型
-      const validOperator = operators.find(op => op.value === condition.condition_type);
-      if (!validOperator && operators.length > 0) {
-        condition.condition_type = operators[0].value;
+    newClasses.forEach((condition) => {
+      if (condition.variable_name) {
+        const operators = getConditionOperators(condition.variable_name)
+        // 如果当前条件类型不在新的操作符列表中，则重置为第一个合法的条件类型
+        const validOperator = operators.find((op) => op.value === condition.condition_type)
+        if (!validOperator && operators.length > 0) {
+          condition.condition_type = operators[0].value
+        }
       }
-    }
-  });
-}, { deep: true });
+    })
+  },
+  { deep: true },
+)
 </script>
 
 <template>
@@ -516,62 +525,32 @@ watch(() => form.value?.classes, (newClasses) => {
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">输入数据</div>
-            <a-tooltip content="节点执行所需的外部输入或对其他节点输出的引用。">
+            <WorkflowHoverHint content="节点执行所需的外部输入或对其他节点输出的引用。">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
-          <a-button type="text" size="mini" class="!text-gray-700" @click="addInput">
-            <template #icon>
-              <icon-plus />
-            </template>
-          </a-button>
+          <VariableBatchEditor
+            v-model:fields="form.inputs"
+            variant="reference-only"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            ref-field="ref"
+            :field-template="{ name: '', type: 'ref', ref: '' }"
+          />
         </div>
 
-        <!-- 表头 (可选) -->
-        <div
-          v-if="form.inputs && form.inputs.length > 0"
-          class="flex items-center gap-1 text-xs text-gray-500 mb-1"
-        >
-          <div class="w-[30%]">参数名</div>
-          <div class="w-[30%]">类型</div>
-          <div class="w-[32%]">值/引用</div>
-          <div class="w-[8%] text-right"></div>
-        </div>
-
-        <!-- 输入行循环 -->
-        <div v-for="(input, idx) in form.inputs" :key="idx" class="flex items-center gap-1">
-          <div class="w-[30%] flex-shrink-0">
-            <a-input v-model="input.name" size="mini" placeholder="参数名" class="!px-2" />
-          </div>
-          <div class="w-[30%] flex-shrink-0">
-            <a-select
-              size="mini"
-              v-model="input.type"
-              class="px-2"
-              :options="[{ label: '引用', value: 'ref' }]"
-            />
-            <!-- Simplified type - IfElse likely only needs references -->
-            <!-- Add other types if needed: { label: 'STRING', value: 'string' } etc. -->
-          </div>
-          <div class="w-[32%] flex-shrink-0">
-            <a-select
-              v-if="input.type === 'ref'"
-              placeholder="选择引用变量"
-              size="mini"
-              tag-nowrap
-              v-model="input.ref"
-              :options="inputRefOptions"
-              allow-search
-            />
-            <!-- Add input for literal values if needed -->
-            <!-- <a-input v-else size="mini" v-model="input.content" placeholder="值" /> -->
-          </div>
-          <div class="w-[8%] text-right">
-            <icon-minus-circle
-              class="text-gray-500 hover:text-gray-700 cursor-pointer flex-shrink-0"
-              @click="() => removeInput(idx)"
-            />
-          </div>
+        <div v-for="(input, idx) in form.inputs" :key="idx" class="border-b border-gray-100">
+          <CompactVariableRow
+            v-model="form.inputs[idx]"
+            :reference-options="inputRefOptions"
+            mode-field="type"
+            type-field="type"
+            ref-field="ref"
+            :show-type="false"
+            :show-mode="false"
+            @remove="removeInput(idx)"
+          />
         </div>
 
         <!-- 空数据状态 -->
@@ -588,9 +567,11 @@ watch(() => form.value?.classes, (newClasses) => {
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">IF条件</div>
-            <a-tooltip content="设置条件以控制工作流路径，满足条件时执行IF分支，否则执行ELSE分支。">
+            <WorkflowHoverHint
+              content="设置条件以控制工作流路径，满足条件时执行IF分支，否则执行ELSE分支。"
+            >
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
 
@@ -621,13 +602,15 @@ watch(() => form.value?.classes, (newClasses) => {
               v-model="condition.variable_name"
               placeholder="选择变量"
               style="width: 120px"
-              @change="() => {
-                // 重置条件类型为选定变量类型的默认操作符
-                const operators = getConditionOperators(condition.variable_name);
-                if (operators && operators.length > 0) {
-                  condition.condition_type = operators[0].value;
+              @change="
+                () => {
+                  // 重置条件类型为选定变量类型的默认操作符
+                  const operators = getConditionOperators(condition.variable_name)
+                  if (operators && operators.length > 0) {
+                    condition.condition_type = operators[0].value
+                  }
                 }
-              }"
+              "
             >
               <a-option v-for="inputVar in form.inputs" :key="inputVar.name" :value="inputVar.name">
                 {{ inputVar.name }}
@@ -688,9 +671,9 @@ watch(() => form.value?.classes, (newClasses) => {
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 text-gray-700 font-semibold">
             <div class="">ELIF条件</div>
-            <a-tooltip content="当IF条件不满足但ELIF条件满足时执行对应分支">
+            <WorkflowHoverHint content="当IF条件不满足但ELIF条件满足时执行对应分支">
               <icon-question-circle />
-            </a-tooltip>
+            </WorkflowHoverHint>
           </div>
         </div>
 
@@ -743,13 +726,15 @@ watch(() => form.value?.classes, (newClasses) => {
                 v-model="condition.variable_name"
                 placeholder="选择变量"
                 style="width: 120px"
-                @change="() => {
-                  // 重置条件类型为选定变量类型的默认操作符
-                  const operators = getConditionOperators(condition.variable_name);
-                  if (operators && operators.length > 0) {
-                    condition.condition_type = operators[0].value;
+                @change="
+                  () => {
+                    // 重置条件类型为选定变量类型的默认操作符
+                    const operators = getConditionOperators(condition.variable_name)
+                    if (operators && operators.length > 0) {
+                      condition.condition_type = operators[0].value
+                    }
                   }
-                }"
+                "
               >
                 <a-option
                   v-for="inputVar in form.inputs"

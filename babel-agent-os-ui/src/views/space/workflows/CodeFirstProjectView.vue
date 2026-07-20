@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 import { computed, onMounted, ref } from 'vue'
 import { Message, Modal } from '@arco-design/web-vue'
 import { useI18n } from 'vue-i18n'
@@ -245,7 +246,7 @@ const downloadArtifact = () => {
 }
 
 const openAsset = async () => {
-  if (assetId.value) await router.push({ name: 'space-assets-list', query: { asset_id: assetId.value } })
+  if (assetId.value) await router.push({ name: 'space-assets-detail', params: { asset_id: assetId.value } })
 }
 
 const confirmWorkflow = () => {
@@ -255,7 +256,7 @@ const confirmWorkflow = () => {
     content: '将当前已验证的代码保存为一个可继续编辑的 Workflow。',
     onOk: async () => {
       const response = await confirmCodeFirstProject(project.value!.project_id, projectName.value.trim())
-      await router.push({ name: 'space-assets-list', query: { asset_id: response.data.asset_id } })
+      await router.push({ name: 'space-assets-detail', params: { asset_id: response.data.asset_id } })
     },
   })
 }
@@ -342,7 +343,7 @@ onMounted(async () => {
             <div class="chat-header">
               <div><span class="section-label">需求对话</span><p>{{ isClarifying ? '回答当前问题，随时可以用自己的话补充。' : '完整访谈已保存，可随时回看。' }}</p></div>
               <div v-if="isClarifying" class="interview-meta">
-                <a-tooltip :content="interviewRuntimeDetail"><span :class="['runtime-chip', { 'runtime-chip--fallback': project.clarification.mode === 'rule_based_fallback' }]"><i aria-hidden="true" />{{ interviewRuntimeLabel }}</span></a-tooltip>
+                <WorkflowHoverHint :content="interviewRuntimeDetail"><span :class="['runtime-chip', { 'runtime-chip--fallback': project.clarification.mode === 'rule_based_fallback' }]"><i aria-hidden="true" />{{ interviewRuntimeLabel }}</span></WorkflowHoverHint>
                 <span class="round">已完成 {{ clarificationProgress }}</span>
               </div>
             </div>
