@@ -16,6 +16,12 @@ import '@/assets/styles/theme.css'
 import '@/assets/styles/workbench-list.css'
 import { i18n } from '@/i18n'
 
+const appTitle = import.meta.env.VITE_TITLE || '巴别塔Babel Agent OS'
+const appDescription = import.meta.env.VITE_DESCRIPTION || 'Ai/Agent应用开发平台'
+
+document.title = `${appTitle}-${appDescription}`
+document.querySelector('meta[name="description"]')?.setAttribute('content', appDescription)
+
 // 初始化mermaid全局配置
 mermaid.initialize({
   startOnLoad: true,
