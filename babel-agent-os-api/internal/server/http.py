@@ -54,6 +54,12 @@ def _sqlite_literal(value) -> str:
 
 def _sqlite_missing_column_default(column) -> str | None:
     """Return a SQLite-safe backfill value for an additive model column."""
+    if column.server_default is not None:
+        rendered = getattr(column.server_default, "arg", column.server_default)
+        if isinstance(rendered, str):
+            return _sqlite_literal(rendered) if rendered not in {"{}", "[]"} else f"'{rendered}'"
+        if rendered is not None:
+            return _sqlite_literal(rendered)
     default = column.default
     if default is not None:
         value = default.arg

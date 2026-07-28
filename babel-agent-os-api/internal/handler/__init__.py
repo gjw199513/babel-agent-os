@@ -43,6 +43,7 @@ from .chat_service_skill_handler import ChatServiceSkillHandler
 from .workbench_handler import WorkbenchHandler
 from .tool_handler import ToolHandler
 from .cli_handler import CLIHandler
+from .official_package_handler import OfficialPackageHandler
 
 __all__ = [
     "ChatServiceHandler",
@@ -82,4 +83,5 @@ __all__ = [
     "WorkbenchHandler",
     "ToolHandler",
     "CLIHandler",
+    "OfficialPackageHandler",
 ]

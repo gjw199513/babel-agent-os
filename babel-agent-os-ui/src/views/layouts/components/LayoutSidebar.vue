@@ -161,6 +161,14 @@ const isWorkflowActive = () => {
         <icon-settings :size="navIconSize" class="sidebar-nav-icon" />
         <span v-if="!collapsed">{{ t('nav.modelRuntime') }}</span>
       </router-link>
+      <router-link
+        to="/packages/redeem"
+        :title="t('officialPackages.title')"
+        :class="['sidebar-link', isActive(['/packages/redeem']) ? 'sidebar-link-active' : '']"
+      >
+        <icon-file-zip :size="navIconSize" class="sidebar-nav-icon" />
+        <span v-if="!collapsed">{{ t('officialPackages.title') }}</span>
+      </router-link>
     </div>
 
     <div class="sidebar-section">

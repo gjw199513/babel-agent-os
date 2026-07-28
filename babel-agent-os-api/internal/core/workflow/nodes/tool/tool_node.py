@@ -84,6 +84,8 @@ class ToolNode(BaseNode):
                 raise NotFoundException("该协议工具不存在、已失效或已禁用，请核实后重试")
 
             provider = tool_record.provider
+            from internal.service import OfficialResourceExecutionBroker
+            injector.get(OfficialResourceExecutionBroker).authorize_provider(provider, account_id)
             if provider.source_type == "api":
                 from internal.core.tools.api_tools.providers import ApiProviderManager
                 api_provider_manager = injector.get(ApiProviderManager)

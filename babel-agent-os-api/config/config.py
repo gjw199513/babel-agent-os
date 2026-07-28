@@ -150,6 +150,15 @@ class Config:
         self.BABEL_AGENT_OS_LOCAL_ACCOUNT_FILE = str(_resolve_project_path(local_account_file))
         self.BABEL_AGENT_OS_QDRANT_PATH = str(_resolve_project_path(qdrant_path))
         self.BABEL_AGENT_OS_LOCAL_FILES_DIR = str(_resolve_project_path(local_files_dir))
+        package_root = os.getenv("BABEL_AGENT_OS_PACKAGE_ROOT") or str(Path(self.BABEL_AGENT_OS_LOCAL_DATA_DIR) / "packages")
+        self.BABEL_AGENT_OS_PACKAGE_ROOT = str(_resolve_project_path(package_root))
+        runtime_root = os.getenv("BABEL_AGENT_OS_RUNTIME_ROOT") or str(Path(self.BABEL_AGENT_OS_LOCAL_DATA_DIR) / "runtime")
+        self.BABEL_AGENT_OS_RUNTIME_ROOT = str(_resolve_project_path(runtime_root))
+        self.BABEL_AGENT_OS_ENTITLEMENT_API_URL = os.getenv("BABEL_AGENT_OS_ENTITLEMENT_API_URL") or ""
+        self.BABEL_AGENT_OS_ENTITLEMENT_CHALLENGE_API_URL = os.getenv("BABEL_AGENT_OS_ENTITLEMENT_CHALLENGE_API_URL") or ""
+        self.BABEL_AGENT_OS_OFFICIAL_SIGNING_PUBLIC_KEYS = os.getenv("BABEL_AGENT_OS_OFFICIAL_SIGNING_PUBLIC_KEYS") or ""
+        self.BABEL_AGENT_OS_OFFICIAL_SIGNING_PUBLIC_KEY = os.getenv("BABEL_AGENT_OS_OFFICIAL_SIGNING_PUBLIC_KEY") or ""
+        self.BABEL_AGENT_OS_OFFICIAL_SIGNING_KEY_ID = os.getenv("BABEL_AGENT_OS_OFFICIAL_SIGNING_KEY_ID") or "primary"
         self.BABEL_AGENT_OS_LOCAL_EMBEDDING_CACHE_DIR = str(_resolve_project_path(local_embedding_cache_dir))
         # 关闭wtf的csrf保护
         self.WTF_CSRF_ENABLED = _get_bool_env("WTF_CSRF_ENABLED")

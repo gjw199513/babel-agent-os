@@ -51,6 +51,13 @@ from .workbench import (
     WorkbenchProject,
     WorkbenchProjectAsset,
 )
+from .official_package import (
+    InstalledPackage,
+    InstalledPackageComponent,
+    InstalledPackageDependency,
+    PackageInstallJob,
+    PackageProjectionBinding,
+)
 
 __all__ = [
     "ChatService", "ChatServiceDatasetJoin", "ChatServiceConfig", "ChatServiceConfigVersion", "ChatServiceSkill", "ChatServiceMemoryMetadata",
@@ -74,4 +81,5 @@ __all__ = [
     "UserDataAsset", "UserDataAssetAudit",
     "WorkbenchProject", "WorkbenchProjectAsset", "WorkbenchFavorite",
     "WorkbenchCategory", "WorkbenchCategoryAsset",
+    "InstalledPackage", "InstalledPackageComponent", "InstalledPackageDependency", "PackageInstallJob", "PackageProjectionBinding",
 ]

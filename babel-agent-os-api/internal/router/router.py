@@ -50,6 +50,7 @@ from internal.handler import (
     WorkbenchHandler,
     ToolHandler,
     CLIHandler,
+    OfficialPackageHandler,
 )
 from internal.core.agentic_projects.http import register_agentic_project_routes
 
@@ -96,6 +97,7 @@ class Router:
     workbench_handler: WorkbenchHandler
     tool_handler: ToolHandler
     cli_handler: CLIHandler
+    official_package_handler: OfficialPackageHandler
 
     def register_router(self, app: Flask):
         """注册路由"""
@@ -219,6 +221,12 @@ class Router:
         bp.add_url_rule("/tools/items/<uuid:tool_id>", endpoint="tool_get", view_func=self.tool_handler.get_tool)
         bp.add_url_rule("/cli-tools/discover", endpoint="cli_discover", view_func=self.cli_handler.discover)
         bp.add_url_rule("/cli-tools/<uuid:provider_id>/run", methods=["POST"], endpoint="cli_run", view_func=self.cli_handler.run)
+        bp.add_url_rule("/packages/import", methods=["POST"], endpoint="package_import", view_func=self.official_package_handler.import_package)
+        bp.add_url_rule("/packages/redeem", methods=["POST"], endpoint="package_redeem", view_func=self.official_package_handler.redeem)
+        bp.add_url_rule("/packages/recover", methods=["POST"], endpoint="package_recover", view_func=self.official_package_handler.recover)
+        bp.add_url_rule("/packages/installed", endpoint="package_installed", view_func=self.official_package_handler.list_installed)
+        bp.add_url_rule("/packages/<uuid:package_install_id>/components", endpoint="package_components", view_func=self.official_package_handler.components)
+        bp.add_url_rule("/packages/<uuid:package_install_id>/authorize", methods=["POST"], endpoint="package_authorize", view_func=self.official_package_handler.authorize)
         bp.add_url_rule("/chat-services/<uuid:chat_service_id>/cli-policy", endpoint="cli_policy_get", view_func=self.cli_handler.get_policy)
         bp.add_url_rule("/chat-services/<uuid:chat_service_id>/cli-policy", methods=["POST"], endpoint="cli_policy_update", view_func=self.cli_handler.update_policy)
         bp.add_url_rule("/chat-services/<uuid:chat_service_id>/cli-policy/select-folders", methods=["POST"], endpoint="cli_policy_select_folders", view_func=self.cli_handler.choose_policy_folders)

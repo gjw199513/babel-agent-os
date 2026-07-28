@@ -61,6 +61,9 @@ from .structured_service_service import StructuredServiceService
 from .data_asset_service import DataAssetService
 from .workbench_service import WorkbenchService
 from .tool_service import ToolService
+from .official_package_service import OfficialPackageService
+from .official_package_identity_service import InstallationIdentityService
+from .official_resource_execution_broker import OfficialResourceExecutionBroker
 from internal.task.dispatcher import TaskDispatcher
 
 __all__ = [
@@ -118,4 +121,7 @@ __all__ = [
     "DataAssetService",
     "WorkbenchService",
     "ToolService",
+    "OfficialPackageService",
+    "InstallationIdentityService",
+    "OfficialResourceExecutionBroker",
 ]

@@ -10,7 +10,6 @@ import re
 from typing import Any, Union
 from uuid import UUID
 
-from flask import request
 from injector import inject
 from langchain_core.tools import BaseTool
 
@@ -35,6 +34,7 @@ from internal.model import (
 )
 from pkg.sqlalchemy import SQLAlchemy
 from .base_service import BaseService
+from .official_resource_execution_broker import OfficialResourceExecutionBroker
 from ..core.workflow.entities.workflow_entity import WorkflowConfig
 from ..entity.chat_service_entity import DEFAULT_CHAT_SERVICE_CONFIG
 from ..entity.workflow_entity import WorkflowStatus
@@ -63,6 +63,7 @@ class ChatServiceConfigService(BaseService):
     api_provider_manager: ApiProviderManager
     mcp_provider_manager: McpProviderManager
     builtin_provider_manager: BuiltinProviderManager
+    execution_broker: OfficialResourceExecutionBroker
 
     def get_draft_chat_service_config(self, app: ChatService) -> dict[str, Any]:
         """根据传递的应用获取该对话式服务的草稿配置"""
@@ -167,6 +168,7 @@ class ChatServiceConfigService(BaseService):
                 provider = protocol_tool.provider
                 if not provider or provider.status != "active":
                     continue
+                self.execution_broker.authorize_provider(provider, protocol_tool.account_id)
                 if provider.source_type == "api":
                     tools.append(self.api_provider_manager.get_tool(ToolEntity(
                         id=str(protocol_tool.id),

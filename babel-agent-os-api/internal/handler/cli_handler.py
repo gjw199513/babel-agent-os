@@ -11,8 +11,8 @@ from injector import inject
 
 from internal.cli.cli_runtime import CLIRuntime, choose_local_directories, discover_clis
 from internal.exception import NotFoundException
-from internal.model import ChatService, Tool, ToolProvider
-from internal.service import ToolService
+from internal.model import ChatService
+from internal.service import OfficialResourceExecutionBroker, ToolService
 from pkg.response import success_json
 
 
@@ -21,6 +21,7 @@ from pkg.response import success_json
 class CLIHandler:
     tool_service: ToolService
     cli_runtime: CLIRuntime
+    execution_broker: OfficialResourceExecutionBroker
 
     @login_required
     def discover(self):
@@ -51,6 +52,7 @@ class CLIHandler:
         tool = next((item for item in provider.tools if item.tool_key == tool_key), None)
         if tool is None:
             raise NotFoundException("该 CLI operation 不存在")
+        self.execution_broker.authorize_provider(provider, current_user.id)
         chat_service_id = payload.get("chat_service_id")
         if not chat_service_id:
             raise NotFoundException("必须指定 chat_service_id")
