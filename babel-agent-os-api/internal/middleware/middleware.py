@@ -7,6 +7,7 @@
 """
 from dataclasses import dataclass
 from typing import Optional
+from uuid import UUID
 
 from flask import Request
 from injector import inject
@@ -14,6 +15,28 @@ from injector import inject
 from internal.exception import UnauthorizedException
 from internal.model import Account
 from internal.service import JwtService, AccountService, ApiKeyService
+
+
+@dataclass(frozen=True)
+class WebChatVisitor:
+    """公开 Web Chat 使用的浏览器访客身份。"""
+
+    id: UUID
+
+    @property
+    def is_authenticated(self) -> bool:
+        return True
+
+    @property
+    def is_active(self) -> bool:
+        return True
+
+    @property
+    def is_anonymous(self) -> bool:
+        return False
+
+    def get_id(self) -> str:
+        return str(self.id)
 
 
 @inject
@@ -28,6 +51,10 @@ class Middleware:
         """登录管理器的请求加载器"""
         # 1.单独为babel-agent-os路由蓝图创建请求加载器
         if request.blueprint == "babel-agent-os":
+            visitor_id = self._get_web_chat_visitor_id(request)
+            if visitor_id:
+                return WebChatVisitor(visitor_id)
+
             # 2.校验获取access_token
             access_token = self._validate_credential(request)
 
@@ -55,6 +82,30 @@ class Middleware:
             return api_key_record.account
         else:
             return None
+
+    @staticmethod
+    def _get_web_chat_visitor_id(request: Request) -> UUID | None:
+        """读取公开 Web Chat 与其通用会话接口使用的访客 UUID。"""
+        path = request.path
+        is_public_web_chat = path.startswith("/web-chat-services/")
+        is_public_conversation = path.startswith("/conversations/")
+        is_public_upload = path.startswith("/upload-files/")
+        is_public_suggested_questions = path == "/ai/suggested-questions"
+        if not (
+            is_public_web_chat
+            or is_public_conversation
+            or is_public_upload
+            or is_public_suggested_questions
+        ):
+            return None
+
+        raw_visitor_id = request.headers.get("X-Web-Chat-Visitor-Id", "").strip()
+        if not raw_visitor_id:
+            return None
+        try:
+            return UUID(raw_visitor_id)
+        except ValueError as error:
+            raise UnauthorizedException("公开会话访客标识无效，请刷新页面后重试") from error
 
     @classmethod
     def _validate_credential(cls, request: Request) -> str:

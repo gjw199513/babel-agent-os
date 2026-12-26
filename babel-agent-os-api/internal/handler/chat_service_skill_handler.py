@@ -96,3 +96,4 @@ class ChatServiceSkillHandler:
     def sync(self, chat_service_id: UUID, binding_id: UUID):
         row = self.chat_service_skill_service.sync(chat_service_id, binding_id, current_user)
         return success_json(ChatServiceSkillResp().dump(row))
+

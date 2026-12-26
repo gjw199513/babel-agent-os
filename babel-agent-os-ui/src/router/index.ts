@@ -157,6 +157,11 @@ const router = createRouter({
           component: () => import('@/views/runtime-configs/ListView.vue'),
         },
         {
+          path: 'packages/redeem',
+          name: 'official-packages-redeem',
+          component: () => import('@/views/official-packages/RedeemView.vue'),
+        },
+        {
           path: 'prompts',
           name: 'prompts-list',
           component: () => import('@/views/prompts/ListView.vue'),
@@ -326,6 +331,7 @@ router.beforeEach(async (to) => {
     ![
       'auth-login',
       'auth-authorize',
+      'web-chat-services-index',
       ...(runtimeStore.canRegister ? ['auth-register'] : []),
     ].includes(to.name as string)
   ) {

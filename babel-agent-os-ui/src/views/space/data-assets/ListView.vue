@@ -138,7 +138,10 @@ const submitEditor = async () => {
   try {
     if (editorMode.value === 'add') {
       const name = editorFieldName.value.trim()
-      if (!name) return
+      if (!name) {
+        Message.warning(t('dataAssets.fieldNameRequired'))
+        return
+      }
       await addDataAssetField(activeId.value, {
         name,
         type: editorFieldType.value,

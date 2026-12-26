@@ -16,7 +16,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
 from internal.exception import ForbiddenException
-from internal.model import Account, Message
+from internal.model import Account, ChatService, Message
 from pkg.sqlalchemy import SQLAlchemy
 from .base_service import BaseService
 from .conversation_service import ConversationService
@@ -41,9 +41,15 @@ class AIService(BaseService):
         # 2.构建对话历史列表
         histories = f"Human: {message.query}\nAI: {message.answer}"
 
-        # 3.调用服务生成建议问题
+        # 3.公开 Web Chat 的访客 UUID 只用于消息归属，模型配置仍按服务所有者读取。
+        model_account_id = account.id
+        owner = self.get(ChatService, message.chat_service_id)
+        if owner and owner.account_id != account.id:
+            model_account_id = owner.account_id
+
+        # 4.调用服务生成建议问题
         try:
-            return self.conversation_service.generate_suggested_questions(histories, account.id)
+            return self.conversation_service.generate_suggested_questions(histories, model_account_id)
         except TypeError as exc:
             # 保留旧的测试替身/扩展实现兼容性；正式实现始终走账号模型配置。
             if "positional argument" not in str(exc) and "positional arguments" not in str(exc):

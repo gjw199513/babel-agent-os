@@ -5,11 +5,43 @@ import { useRoute } from 'vue-router'
 import { ref, computed, watch } from 'vue'
 import { Message } from '@arco-design/web-vue'
 import { useGetStructuredService } from '@/hooks/use-structured-service'
+import { cancelPublishStructuredService, publishStructuredService } from '@/services/structured-service'
 
 const route = useRoute()
 const publishHistoryDrawerVisible = ref(false)
-const { loading, assistant, fetchStructuredService } = useGetStructuredService()
+const publishing = ref(false)
+const { loading, assistant, fetchStructuredService, refreshStructuredService } = useGetStructuredService()
 const structuredServiceId = computed(() => String(route.params?.structured_service_id || ''))
+
+const handlePublish = async () => {
+  if (!structuredServiceId.value || publishing.value) return
+  publishing.value = true
+  try {
+    await publishStructuredService(structuredServiceId.value)
+    await refreshStructuredService(structuredServiceId.value)
+    Message.success('发布结构化服务成功')
+  } catch (error) {
+    console.error('发布结构化服务失败', error)
+    Message.error('发布结构化服务失败')
+  } finally {
+    publishing.value = false
+  }
+}
+
+const handleCancelPublish = async () => {
+  if (!structuredServiceId.value || publishing.value || assistant.value?.status === 'draft') return
+  publishing.value = true
+  try {
+    await cancelPublishStructuredService(structuredServiceId.value)
+    await refreshStructuredService(structuredServiceId.value)
+    Message.success('已取消发布结构化服务')
+  } catch (error) {
+    console.error('取消发布结构化服务失败', error)
+    Message.error('取消发布结构化服务失败')
+  } finally {
+    publishing.value = false
+  }
+}
 
 // 处理导出结构化服务YAML
 const handleExportStructuredServiceYaml = async () => {
@@ -99,17 +131,17 @@ watch(structuredServiceId, loadCurrentService, { immediate: true })
             </template>
           </a-button>
           <a-button-group>
-            <a-button :disabled="loading" type="primary" class="!rounded-tl-lg !rounded-bl-lg">
+            <a-button :loading="publishing" :disabled="loading || publishing" type="primary" class="!rounded-tl-lg !rounded-bl-lg" @click="handlePublish">
               更新发布
             </a-button>
             <a-dropdown position="br">
-              <a-button :disabled="loading" type="primary" class="!rounded-tr-lg !rounded-br-lg !w-5">
+              <a-button :disabled="loading || publishing" type="primary" class="!rounded-tr-lg !rounded-br-lg !w-5">
                 <template #icon>
                   <icon-down />
                 </template>
               </a-button>
               <template #content>
-                <a-doption :disabled="assistant?.status === 'draft'" class="!text-red-700">
+                <a-doption :disabled="assistant?.status === 'draft'" class="!text-red-700" @click="handleCancelPublish">
                   取消发布
                 </a-doption>
                 <a-doption @click="handleExportStructuredServiceYaml">

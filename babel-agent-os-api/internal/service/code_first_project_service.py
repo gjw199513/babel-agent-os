@@ -290,6 +290,13 @@ class CodeFirstProjectService:
         if not self._state(task).get("asset_id"):
             with self.db.auto_commit():
                 self._ensure_project_asset(task, account, stage="asset_backfilled")
+        # A newly created code-first project is intentionally still in the
+        # clarification interview.  Do not run the legacy system-acceptance
+        # migration before the interview has produced a workspace; that
+        # migration is potentially expensive and used to make the detail page
+        # time out immediately after project creation.
+        if str(task.status) == "clarifying":
+            return self._dump_project(task, account, include_files=True)
         validation = self._state(task).get("system_validation")
         if not isinstance(validation, dict) or validation.get("contract_version") != SYSTEM_ACCEPTANCE_CONTRACT_VERSION:
             self._backfill_system_validation(task, account)

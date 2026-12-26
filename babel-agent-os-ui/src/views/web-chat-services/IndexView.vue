@@ -457,6 +457,17 @@ onMounted(async () => {
   // 16.1 提取WebChatService凭证标识
   const token = String(route.params?.token)
 
+  // 公开 Web Chat 不依赖后台登录；为当前浏览器生成稳定但不可预测的访客
+  // UUID，让会话、重命名、置顶和删除都只作用于本浏览器。
+  if (!localStorage.getItem('babel-web-chat-visitor-id')) {
+    localStorage.setItem(
+      'babel-web-chat-visitor-id',
+      typeof crypto?.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    )
+  }
+
   // 16.2 异步加载数据
   try {
     await Promise.all([loadWebChatService(token), loadWebChatServiceConversations(token)])

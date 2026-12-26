@@ -19,6 +19,23 @@ const baseFetchOptions = {
   redirect: 'follow',
 }
 
+const getPublicWebChatVisitorId = () => {
+  if (typeof window === 'undefined' || !window.location.pathname.startsWith('/web-chat-services/')) {
+    return ''
+  }
+  return window.localStorage.getItem('babel-web-chat-visitor-id') || ''
+}
+
+const shouldAttachPublicWebChatVisitor = (url: string) => {
+  if (typeof window === 'undefined' || !window.location.pathname.startsWith('/web-chat-services/')) {
+    return false
+  }
+  return url.startsWith('/web-chat-services/')
+    || url.startsWith('/conversations/')
+    || url.startsWith('/upload-files/')
+    || url === '/ai/suggested-questions'
+}
+
 // 3.fetch参数类型
 type FetchOptionType = Omit<RequestInit, 'body'> & {
   params?: Record<string, any>
@@ -36,6 +53,10 @@ const baseFetch = <T>(url: string, fetchOptions: FetchOptionType): Promise<T> =>
   const requestHeaders = new Headers(baseFetchOptions.headers)
   if (fetchOptions.headers) {
     new Headers(fetchOptions.headers).forEach((value, key) => requestHeaders.set(key, value))
+  }
+  const visitorId = getPublicWebChatVisitorId()
+  if (visitorId && shouldAttachPublicWebChatVisitor(url)) {
+    requestHeaders.set('X-Web-Chat-Visitor-Id', visitorId)
   }
   options.headers = requestHeaders
 
@@ -163,6 +184,10 @@ export const ssePost = async (
   const { credential, clear: clearCredential } = useCredentialStore()
   const access_token = credential.access_token
   if (access_token) options.headers.set('Authorization', `Bearer ${access_token}`)
+  const visitorId = getPublicWebChatVisitorId()
+  if (visitorId && shouldAttachPublicWebChatVisitor(url)) {
+    options.headers.set('X-Web-Chat-Visitor-Id', visitorId)
+  }
 
   // 5.2 组装请求URL
   const urlWithPrefix = `${apiPrefix}${url.startsWith('/') ? url : `/${url}`}`
@@ -332,6 +357,10 @@ export const upload = <T>(url: string, options: any = {}): Promise<T> => {
   const { credential, clear: clearCredential } = useCredentialStore()
   const access_token = credential.access_token
   if (access_token) options.headers['Authorization'] = `Bearer ${access_token}`
+  const visitorId = getPublicWebChatVisitorId()
+  if (visitorId && shouldAttachPublicWebChatVisitor(url)) {
+    options.headers['X-Web-Chat-Visitor-Id'] = visitorId
+  }
 
   // 3.构建promise并使用xhr完成文件上传
   return new Promise((resolve, reject) => {

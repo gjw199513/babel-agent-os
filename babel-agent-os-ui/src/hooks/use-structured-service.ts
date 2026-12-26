@@ -127,7 +127,13 @@ export const useGetStructuredService = () => {
     return requestPromise
   }
 
-  return { loading, assistant, error, fetchStructuredService }
+  const refreshStructuredService = async (id: string) => {
+    const safeId = String(id || '')
+    requestCache.delete(safeId)
+    return fetchStructuredService(safeId)
+  }
+
+  return { loading, assistant, error, fetchStructuredService, refreshStructuredService }
 }
 
 // 创建结构化服务

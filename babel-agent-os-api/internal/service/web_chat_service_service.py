@@ -161,9 +161,12 @@ class WebChatServiceService(BaseService):
             require_published=True,
         )
         tools.extend(skill_tools)
+        # 公开访客不是本地 Account，服务工作区和已发布资源仍必须按服务所有者
+        # 解析；访客 UUID 只用于会话、消息和运行时线程隔离。
+        owner_account = self.get(Account, app.account_id)
         agents_markdown, memory_markdown, memory_tools, memory_backend = self.chat_service_memory_service.runtime_context(
             app.id,
-            account,
+            owner_account,
             enabled=chat_service_config["long_term_memory"]["enable"],
             require_published=True,
             resource_tools=chat_service_config.get("tools") or [],
@@ -250,6 +253,7 @@ class WebChatServiceService(BaseService):
             conversation_id=conversation.id,
             message_id=message.id,
             agent_thoughts=[agent_thought for agent_thought in agent_thoughts.values()],
+            conversation_name_account_id=app.account_id,
         )
 
     def stop_web_chat_service_chat(self, token: str, task_id: UUID, account: Account):

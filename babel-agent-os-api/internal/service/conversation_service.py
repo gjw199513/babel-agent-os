@@ -133,6 +133,7 @@ class ConversationService(BaseService):
             conversation_id: UUID,
             message_id: UUID,
             agent_thoughts: list[AgentThought],
+            conversation_name_account_id: UUID | None = None,
     ):
         """存储智能体推理步骤消息"""
         # 1.定义变量存储推理位置及总耗时
@@ -222,6 +223,7 @@ class ConversationService(BaseService):
                             "flask_app": current_app._get_current_object(),
                             "conversation_id": conversation.id,
                             "query": message.query,
+                            "account_id": conversation_name_account_id or account_id,
                         }
                     ).start()
 
@@ -238,7 +240,8 @@ class ConversationService(BaseService):
             self,
             flask_app: Flask,
             conversation_id: UUID,
-            query: str
+            query: str,
+            account_id: UUID | None = None,
     ) -> None:
         """生成会话名字并更新"""
         with flask_app.app_context():
@@ -246,7 +249,7 @@ class ConversationService(BaseService):
             conversation = self.get(Conversation, conversation_id)
 
             # 2.计算获取新会话名字
-            new_conversation_name = self.generate_conversation_name(query, conversation.created_by)
+            new_conversation_name = self.generate_conversation_name(query, account_id or conversation.created_by)
 
             # 3.调用更新服务更新会话名称
             self.update(
