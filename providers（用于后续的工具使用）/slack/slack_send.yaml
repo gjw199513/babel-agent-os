@@ -1,0 +1,4 @@
+name: slack_send
+label: Slack发送消息
+description: 一个用于向Slack频道发送消息的工具。
+params: []

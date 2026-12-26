@@ -23,7 +23,7 @@ def test_search_record_with_empty_values():
 
     # 模拟LangSmith输入，全部使用空值
     input_data = {
-        'app_token': 'https://hwpzh7iqau.feishu.cn/base/W1gFbxsSoaZhxJsnMincHLPBnoc?table=tblvDANYEkSkNdUI&view=vewOLmbCW5',
+        'app_token': 'https://hwpzh7iqau.feishu.cn/base/bascnTestAppToken?table=tblvDANYEkSkNdUI&view=vewOLmbCW5',
         'table_id': '',
         'table_name': '',
         'view_id': '',
@@ -170,7 +170,7 @@ def test_read_records_with_empty_values():
 
     # 模拟LangSmith输入
     input_data = {
-        'app_token': 'https://hwpzh7iqau.feishu.cn/base/W1gFbxsSoaZhxJsnMincHLPBnoc?table=tblvDANYEkSkNdUI&view=vewOLmbCW5',
+        'app_token': 'https://hwpzh7iqau.feishu.cn/base/bascnTestAppToken?table=tblvDANYEkSkNdUI&view=vewOLmbCW5',
         'table_id': '',
         'table_name': '',
         'record_ids': '',

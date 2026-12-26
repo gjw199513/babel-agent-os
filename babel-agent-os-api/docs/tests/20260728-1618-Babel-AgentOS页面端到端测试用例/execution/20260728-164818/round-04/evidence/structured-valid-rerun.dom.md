@@ -1,0 +1,43 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/published
+- 捕获时间: 2026-07-28T10:48:24.849Z
+
+- generic: E2
+- generic: E2E-R03-结构化服务-工作流提交
+- text: 个人空间
+- text: 已发布
+- generic: 已自动保存 17:54:05
+- link "编排":
+  - /url: /space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3
+- link "发布配置":
+  - /url: /space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/published
+- link "统计分析":
+  - /url: /space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/analysis
+- button:
+- button "更新发布"
+- button:
+- heading "E2E-R03-结构化服务-工作流提交" [level=1]
+- paragraph: 浏览器端到端回归结构化表单，绑定 E2E-R03 工作流并保留提交记录。
+- generic: 回归测试输入文本 *
+- textbox "请输入回归测试输入文本": E2E-R04-SS-VALID
+- button "重置"
+- button "提交" [active]
+- complementary:
+  - heading "执行结果" [level=2]
+  - generic: 0.49s
+  - button "复制JSON"
+  - code: "{}"
+  - heading "历史记录" [level=2]
+  - button "刷新"
+  - list:
+    - generic: 成功
+    - generic: 2026-07-28 18:48:18
+    - strong: 0.49s
+    - generic: 成功
+    - generic: 2026-07-28 18:00:47
+    - strong: 0.29s
+    - generic: 成功
+    - generic: 2026-07-28 18:00:35
+    - strong: 0.43s
+- document

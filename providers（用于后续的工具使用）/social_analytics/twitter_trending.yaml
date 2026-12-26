@@ -1,0 +1,19 @@
+name: twitter_trending
+label: Twitter热搜
+description: 获取Twitter/X平台的热门话题和趋势，支持不同地区的热搜数据。
+params:
+  - name: bearer_token
+    label: Bearer令牌
+    type: string
+    required: true
+    placeholder: 请输入您的Twitter API Bearer Token
+  - name: api_key
+    label: API密钥
+    type: string
+    required: false
+    placeholder: 请输入您的Twitter API Key
+  - name: api_secret
+    label: API密钥秘钥
+    type: string
+    required: false
+    placeholder: 请输入您的Twitter API Secret

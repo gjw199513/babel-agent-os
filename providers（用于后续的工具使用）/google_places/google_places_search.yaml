@@ -1,0 +1,4 @@
+name: google_places_search
+label: Google Places搜索
+description: A tool for querying detailed information about a location, including ratings and reviews.
+params: []

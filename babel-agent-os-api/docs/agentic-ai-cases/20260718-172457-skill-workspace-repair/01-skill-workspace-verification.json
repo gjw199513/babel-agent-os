@@ -1,0 +1,43 @@
+{
+  "run_id": "20260718-172457",
+  "reason": "Skill metadata existed without a physical SKILL.md workspace or version.",
+  "checks": [
+    {
+      "case_name": "小红书图文自动发布",
+      "skill_id": "019f72e3-5c3e-7658-8c1b-8274e2fd1b0e",
+      "workspace_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/storage/local/files/skills/部分-TODO-小红书图文自动发布-外部生态-Skill",
+      "working_tree_status": "synced",
+      "file_paths": [
+        "SKILL.md"
+      ],
+      "file_count": 1,
+      "version_count": 1,
+      "passed": true
+    },
+    {
+      "case_name": "财务票据自动化",
+      "skill_id": "019f72e3-5cd8-7811-abf7-00ae1199ac08",
+      "workspace_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/storage/local/files/skills/部分-TODO-财务票据自动化-外部生态-Skill",
+      "working_tree_status": "synced",
+      "file_paths": [
+        "SKILL.md"
+      ],
+      "file_count": 1,
+      "version_count": 1,
+      "passed": true
+    },
+    {
+      "case_name": "多平台智能早报",
+      "skill_id": "019f72e3-5d04-7bb8-8d10-84e629c8761e",
+      "workspace_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/storage/local/files/skills/部分-TODO-多平台智能早报-外部生态-Skill",
+      "working_tree_status": "synced",
+      "file_paths": [
+        "SKILL.md"
+      ],
+      "file_count": 1,
+      "version_count": 1,
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

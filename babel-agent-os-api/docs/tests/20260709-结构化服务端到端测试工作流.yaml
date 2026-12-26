@@ -1,0 +1,1267 @@
+id: structured-service-e2e-local
+name: 结构化服务端到端测试工作流
+tool_call_name: structured_service_e2e_local
+description: 用于本地验证结构化服务的字段映射、表单渲染、对象子属性、列表输入、代码节点处理、结果渲染、历史记录和统计链路。Start 覆盖当前工作流可见字段类型，Code 生成完整样例内容，End 输出给结构化服务渲染。
+nodes:
+  - id: 11111111-1111-4111-8111-111111111111
+    node_type: start
+    title: 开始
+    description: 结构化服务表单输入。这里覆盖 Workflow 当前能看到的主要输入类型，用于检查结构化服务表单是否能一一渲染。
+    position:
+      x: 0
+      y: 0
+    inputs:
+      - name: topic
+        description: 需求主题
+        required: true
+        type: string
+        value:
+          type: literal
+          content: AgentOS 结构化服务交付页
+        meta:
+          ui:
+            componentType: text
+            placeholder: 例如：生成一份咨询项目交付方案
+
+      - name: brief
+        description: 需求说明
+        required: true
+        type: text
+        value:
+          type: literal
+          content: |
+            我们希望把一个 AI 工作流包装成可交付给客户使用的结构化服务页面。
+            页面需要用表单收集输入，用多种输出组件展示结果，并记录每次运行数据。
+        meta:
+          ui:
+            componentType: textarea
+            minRows: 4
+            maxRows: 8
+
+      - name: service_level
+        description: 服务等级
+        required: true
+        type: string
+        value:
+          type: literal
+          content: pro
+        meta:
+          ui:
+            componentType: select
+            options:
+              - standard
+              - pro
+              - enterprise
+
+      - name: priority
+        description: 优先级
+        required: true
+        type: int
+        value:
+          type: literal
+          content: 3
+        meta:
+          ui:
+            componentType: number
+            min: 1
+            max: 5
+            step: 1
+            precision: 0
+
+      - name: budget
+        description: 预算金额
+        required: false
+        type: float
+        value:
+          type: literal
+          content: 2000.5
+        meta:
+          ui:
+            componentType: number
+            min: 0
+            step: 100
+            precision: 2
+
+      - name: urgent
+        description: 是否加急
+        required: true
+        type: boolean
+        value:
+          type: literal
+          content: true
+        meta:
+          ui:
+            componentType: select
+            options:
+              - true
+              - false
+
+      - name: delivery_date
+        description: 期望交付日期
+        required: false
+        type: date
+        value:
+          type: literal
+          content: "2026-07-15"
+        meta:
+          ui:
+            componentType: date
+            dateFormat: YYYY-MM-DD
+
+      - name: kickoff_time
+        description: 启动会议时间
+        required: false
+        type: datetime
+        value:
+          type: literal
+          content: "2026-07-10 10:30:00"
+        meta:
+          ui:
+            componentType: datetime
+            dateFormat: YYYY-MM-DD HH:mm:ss
+
+      - name: tags
+        description: 标签列表
+        required: false
+        type: list[string]
+        value:
+          type: literal
+          content:
+            - 表单服务
+            - 工作流封装
+            - 结果渲染
+        meta:
+          ui:
+            componentType: input-tag
+
+      - name: target_metrics
+        description: 目标指标数值
+        required: false
+        type: list[float]
+        value:
+          type: literal
+          content:
+            - 92.5
+            - 87.0
+            - 76.25
+        meta:
+          ui:
+            componentType: input-tag
+            inputType: float
+            precision: 2
+
+      - name: review_rounds
+        description: 评审轮次
+        required: false
+        type: list[int]
+        value:
+          type: literal
+          content:
+            - 1
+            - 2
+            - 3
+        meta:
+          ui:
+            componentType: input-tag
+            inputType: int
+
+      - name: feature_flags
+        description: 功能开关列表
+        required: false
+        type: list[boolean]
+        value:
+          type: literal
+          content:
+            - true
+            - false
+            - true
+        meta:
+          ui:
+            componentType: multiselect
+            multiple: true
+            options:
+              - true
+              - false
+
+      - name: channels
+        description: 交付渠道
+        required: true
+        type: list[string]
+        value:
+          type: literal
+          content:
+            - 在线文档
+            - 飞书
+        meta:
+          ui:
+            componentType: multiselect
+            multiple: true
+            options:
+              - 在线文档
+              - 邮件
+              - 飞书
+              - 企业微信
+              - 本地文件
+
+      - name: source_file
+        description: 参考文档
+        required: false
+        type: file
+        value:
+          type: literal
+          content:
+            name: 结构化服务需求说明.pdf
+            type: application/pdf
+            url: https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf
+        meta:
+          ui:
+            componentType: upload
+            fileTypes: .pdf,.doc,.docx,.txt,.md
+
+      - name: attachments
+        description: 附件列表
+        required: false
+        type: list[file]
+        value:
+          type: literal
+          content:
+            - name: 输出渲染样例.pdf
+              type: application/pdf
+              url: https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf
+            - name: 协作会议图片.jpg
+              type: image/jpeg
+              url: https://upload.wikimedia.org/wikipedia/commons/3/3f/Fronalpstock_big.jpg
+        meta:
+          ui:
+            componentType: upload
+            multiple: true
+            fileTypes: .pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg
+
+      - name: customer
+        description: 客户信息
+        required: true
+        type: object
+        value:
+          type: literal
+          content:
+            company_name: 巴别塔咨询
+            industry:
+              - 咨询
+              - 软件
+            company_size: 51-200人
+            contact_email: ops@example.com
+            profile:
+              region: 华东
+              maturity: 成长期
+        properties:
+          company_name:
+            name: company_name
+            description: 公司名称
+            required: true
+            type: string
+            value:
+              type: literal
+              content: 巴别塔咨询
+          industry:
+            name: industry
+            description: 所属行业
+            required: true
+            type: list[string]
+            value:
+              type: literal
+              content:
+                - 咨询
+                - 软件
+            meta:
+              ui:
+                componentType: multiselect
+                multiple: true
+                options:
+                  - 咨询
+                  - 教育
+                  - 金融
+                  - 制造
+                  - 医疗
+                  - 软件
+          company_size:
+            name: company_size
+            description: 公司规模
+            required: false
+            type: string
+            value:
+              type: literal
+              content: 51-200人
+            meta:
+              ui:
+                componentType: select
+                options:
+                  - 1-10人
+                  - 11-50人
+                  - 51-200人
+                  - 201-1000人
+                  - 1000人以上
+          contact_email:
+            name: contact_email
+            description: 联系邮箱
+            required: false
+            type: string
+            value:
+              type: literal
+              content: ops@example.com
+          profile:
+            name: profile
+            description: 客户画像
+            required: false
+            type: object
+            value:
+              type: literal
+              content:
+                region: 华东
+                maturity: 成长期
+            properties:
+              region:
+                name: region
+                description: 所在区域
+                required: false
+                type: string
+                value:
+                  type: literal
+                  content: 华东
+                meta:
+                  ui:
+                    componentType: select
+                    options:
+                      - 华北
+                      - 华东
+                      - 华南
+                      - 西南
+                      - 海外
+              maturity:
+                name: maturity
+                description: 数字化成熟度
+                required: false
+                type: string
+                value:
+                  type: literal
+                  content: 成长期
+                meta:
+                  ui:
+                    componentType: select
+                    options:
+                      - 初级
+                      - 成长期
+                      - 成熟
+                      - 领先
+
+      - name: settings_map
+        description: Map 配置
+        required: false
+        type: map
+        value:
+          type: literal
+          content:
+            theme: dark-consulting
+            showBranding: true
+            maxRunsPerDay: 20
+            renderer:
+              markdown: true
+              html: true
+              document: true
+        meta:
+          ui:
+            componentType: textarea
+            minRows: 4
+            maxRows: 8
+
+      - name: metadata_json
+        description: 扩展 JSON
+        required: false
+        type: json
+        value:
+          type: literal
+          content:
+            source: local-e2e
+            version: 1
+            owner: delivery-team
+            checks:
+              - form
+              - workflow
+              - renderer
+        meta:
+          ui:
+            componentType: textarea
+            minRows: 4
+            maxRows: 8
+
+  - id: 22222222-2222-4222-8222-222222222222
+    node_type: code
+    title: 生成结构化测试结果
+    description: 读取 Start 输入，生成 Markdown、HTML、JSON、Code、Image URL、Document URL 等结构化服务输出样例。
+    position:
+      x: 620
+      y: 0
+    code: |
+      def main(params):
+          topic = params.get("topic") or "AgentOS 结构化服务交付页"
+          brief = params.get("brief") or "把工作流包装成可交付的结构化表单服务。"
+          service_level = params.get("service_level") or "pro"
+          priority = params.get("priority") or 3
+          budget = params.get("budget") or 2000.5
+          urgent = params.get("urgent")
+          if urgent is None:
+              urgent = True
+          delivery_date = params.get("delivery_date") or "2026-07-15"
+          kickoff_time = params.get("kickoff_time") or "2026-07-10 10:30:00"
+          tags = params.get("tags") or ["表单服务", "工作流封装", "结果渲染"]
+          target_metrics = params.get("target_metrics") or [92.5, 87.0, 76.25]
+          review_rounds = params.get("review_rounds") or [1, 2, 3]
+          feature_flags = params.get("feature_flags") or [True, False, True]
+          channels = params.get("channels") or ["在线文档", "飞书"]
+          source_file = params.get("source_file") or {
+              "name": "结构化服务需求说明.pdf",
+              "type": "application/pdf",
+              "url": "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
+          }
+          attachments = params.get("attachments") or [
+              {
+                  "name": "输出渲染样例.pdf",
+                  "type": "application/pdf",
+                  "url": "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
+              },
+              {
+                  "name": "协作会议图片.jpg",
+                  "type": "image/jpeg",
+                  "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Fronalpstock_big.jpg",
+              },
+          ]
+          customer = params.get("customer") or {
+              "company_name": "巴别塔咨询",
+              "industry": ["咨询", "软件"],
+              "company_size": "51-200人",
+              "contact_email": "ops@example.com",
+              "profile": {"region": "华东", "maturity": "成长期"},
+          }
+          settings_map = params.get("settings_map") or {
+              "theme": "dark-consulting",
+              "showBranding": True,
+              "maxRunsPerDay": 20,
+              "renderer": {"markdown": True, "html": True, "document": True},
+          }
+          metadata_json = params.get("metadata_json") or {
+              "source": "local-e2e",
+              "version": 1,
+              "owner": "delivery-team",
+              "checks": ["form", "workflow", "renderer"],
+          }
+          company_name = customer.get("company_name") or "巴别塔咨询"
+          industry = customer.get("industry") or ["咨询", "软件"]
+          industry_text = "、".join([str(item) for item in industry])
+          channels_text = "、".join([str(item) for item in channels])
+          metrics_text = " / ".join([str(item) for item in target_metrics])
+          report_markdown = f"""# 输出渲染验收
+
+      | 项目 | 值 |
+      | --- | --- |
+      | 客户 | {company_name} |
+      | 渠道 | {channels_text} |
+      | 指标 | {metrics_text} |
+
+      - Markdown 应直接渲染标题、表格和列表。
+      - 文档、图片、HTML、Mermaid 应使用对应组件展示。
+      """
+          html_result = f"""<!doctype html>
+      <html>
+        <head>
+          <style>
+            body {{ margin: 0; font-family: system-ui; color: #172033; }}
+            .panel {{ padding: 18px; border: 1px solid #d8e2ff; border-radius: 10px; background: #f8fbff; }}
+            .kpi {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }}
+            .kpi div {{ padding: 10px; border-radius: 8px; background: white; border: 1px solid #e6ecff; }}
+          </style>
+        </head>
+        <body>
+          <section class="panel">
+            <h2>{topic}</h2>
+            <p>{company_name} / {industry_text} / {channels_text}</p>
+            <div class="kpi">
+              <div><strong>等级</strong><br>{service_level}</div>
+              <div><strong>优先级</strong><br>{priority}</div>
+              <div><strong>预算</strong><br>{budget}</div>
+            </div>
+          </section>
+        </body>
+      </html>"""
+          code_result = """function renderStructuredServiceResult(result) {
+        const title = result.topic || '结构化服务结果';
+        const customer = result.customer?.company_name || '未知客户';
+        return `${title} - ${customer}`;
+      }"""
+          mermaid_result = f"""flowchart LR
+        A[提交表单] --> B[执行工作流]
+        B --> C{{输出类型}}
+        C --> D[Markdown]
+        C --> E[HTML iframe]
+        C --> F[图片/文档预览]
+        F --> G[{company_name}]
+      """
+          document_files = [
+              {
+                  "name": "PDF预览样例.pdf",
+                  "type": "application/pdf",
+                  "url": "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
+              },
+              {
+                  "name": "Markdown预览样例.md",
+                  "type": "text/markdown",
+                  "url": "https://raw.githubusercontent.com/markdown-it/markdown-it/master/README.md",
+              },
+          ]
+          video_file = {
+              "name": "视频预览样例.mp4",
+              "type": "video/mp4",
+              "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+          }
+          structured_summary = {
+              "title": topic,
+              "customer": customer,
+              "service_level": service_level,
+              "priority": priority,
+              "budget": budget,
+              "urgent": urgent,
+              "delivery_date": delivery_date,
+              "kickoff_time": kickoff_time,
+              "tags": tags,
+              "target_metrics": target_metrics,
+              "review_rounds": review_rounds,
+              "feature_flags": feature_flags,
+              "channels": channels,
+              "settings": settings_map,
+              "metadata": metadata_json,
+              "assets": {
+                  "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Fronalpstock_big.jpg",
+                  "document_url": "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
+                  "video_url": video_file["url"],
+              },
+          }
+          return {
+              "topic": topic,
+              "brief": brief,
+              "service_level": service_level,
+              "priority": priority,
+              "budget": budget,
+              "urgent": urgent,
+              "delivery_date": delivery_date,
+              "kickoff_time": kickoff_time,
+              "tags": tags,
+              "target_metrics": target_metrics,
+              "review_rounds": review_rounds,
+              "feature_flags": feature_flags,
+              "channels": channels,
+              "source_file": source_file,
+              "attachments": attachments,
+              "customer": customer,
+              "settings_map": settings_map,
+              "metadata_json": metadata_json,
+              "structured_summary": structured_summary,
+              "report_markdown": report_markdown,
+              "html_result": html_result,
+              "code_result": code_result,
+              "mermaid_result": mermaid_result,
+              "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Fronalpstock_big.jpg",
+              "document_url": "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
+              "document_files": document_files,
+              "video_file": video_file,
+              "plain_text_result": f"{topic} 已生成。客户：{company_name}。",
+          }
+    inputs:
+      - name: topic
+        description: 需求主题
+        required: true
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: topic
+      - name: brief
+        description: 需求说明
+        required: true
+        type: text
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: brief
+      - name: service_level
+        description: 服务等级
+        required: true
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: service_level
+      - name: priority
+        description: 优先级
+        required: true
+        type: int
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: priority
+      - name: budget
+        description: 预算金额
+        required: false
+        type: float
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: budget
+      - name: urgent
+        description: 是否加急
+        required: true
+        type: boolean
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: urgent
+      - name: delivery_date
+        description: 期望交付日期
+        required: false
+        type: date
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: delivery_date
+      - name: kickoff_time
+        description: 启动会议时间
+        required: false
+        type: datetime
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: kickoff_time
+      - name: tags
+        description: 标签列表
+        required: false
+        type: list[string]
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: tags
+      - name: target_metrics
+        description: 目标指标数值
+        required: false
+        type: list[float]
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: target_metrics
+      - name: review_rounds
+        description: 评审轮次
+        required: false
+        type: list[int]
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: review_rounds
+      - name: feature_flags
+        description: 功能开关列表
+        required: false
+        type: list[boolean]
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: feature_flags
+      - name: channels
+        description: 交付渠道
+        required: true
+        type: list[string]
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: channels
+      - name: source_file
+        description: 参考文档
+        required: false
+        type: file
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: source_file
+      - name: attachments
+        description: 附件列表
+        required: false
+        type: list[file]
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: attachments
+      - name: customer
+        description: 客户信息
+        required: true
+        type: object
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: customer
+      - name: settings_map
+        description: Map 配置
+        required: false
+        type: map
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: settings_map
+      - name: metadata_json
+        description: 扩展 JSON
+        required: false
+        type: json
+        value:
+          type: ref
+          content:
+            ref_node_id: 11111111-1111-4111-8111-111111111111
+            ref_var_name: metadata_json
+    outputs:
+      - name: topic
+        description: 需求主题
+        required: true
+        type: string
+        value:
+          type: generated
+          content: ""
+      - name: brief
+        description: 需求说明
+        required: true
+        type: text
+        value:
+          type: generated
+          content: ""
+      - name: service_level
+        description: 服务等级
+        required: true
+        type: string
+        value:
+          type: generated
+          content: ""
+      - name: priority
+        description: 优先级
+        required: true
+        type: int
+        value:
+          type: generated
+          content: 0
+      - name: budget
+        description: 预算金额
+        required: false
+        type: float
+        value:
+          type: generated
+          content: 0
+      - name: urgent
+        description: 是否加急
+        required: true
+        type: boolean
+        value:
+          type: generated
+          content: false
+      - name: delivery_date
+        description: 期望交付日期
+        required: false
+        type: date
+        value:
+          type: generated
+          content: ""
+      - name: kickoff_time
+        description: 启动会议时间
+        required: false
+        type: datetime
+        value:
+          type: generated
+          content: ""
+      - name: tags
+        description: 标签列表
+        required: false
+        type: list[string]
+        value:
+          type: generated
+          content: []
+      - name: target_metrics
+        description: 目标指标数值
+        required: false
+        type: list[float]
+        value:
+          type: generated
+          content: []
+      - name: review_rounds
+        description: 评审轮次
+        required: false
+        type: list[int]
+        value:
+          type: generated
+          content: []
+      - name: feature_flags
+        description: 功能开关列表
+        required: false
+        type: list[boolean]
+        value:
+          type: generated
+          content: []
+      - name: channels
+        description: 交付渠道
+        required: true
+        type: list[string]
+        value:
+          type: generated
+          content: []
+      - name: source_file
+        description: 参考文档
+        required: false
+        type: file
+        value:
+          type: generated
+          content: {}
+      - name: attachments
+        description: 附件列表
+        required: false
+        type: list[file]
+        value:
+          type: generated
+          content: []
+      - name: customer
+        description: 客户信息
+        required: true
+        type: object
+        value:
+          type: generated
+          content: {}
+      - name: settings_map
+        description: Map 配置
+        required: false
+        type: map
+        value:
+          type: generated
+          content: {}
+      - name: metadata_json
+        description: 扩展 JSON
+        required: false
+        type: json
+        value:
+          type: generated
+          content: {}
+      - name: structured_summary
+        description: 结构化摘要 JSON
+        required: true
+        type: json
+        value:
+          type: generated
+          content: {}
+      - name: plain_text_result
+        description: 纯文本结果
+        required: true
+        type: text
+        value:
+          type: generated
+          content: ""
+      - name: report_markdown
+        description: Markdown 报告
+        required: true
+        type: text
+        value:
+          type: generated
+          content: ""
+        meta:
+          ui:
+            displayFormat: markdown
+      - name: html_result
+        description: HTML 报告
+        required: true
+        type: text
+        value:
+          type: generated
+          content: ""
+        meta:
+          ui:
+            displayFormat: html
+      - name: code_result
+        description: JavaScript 代码
+        required: true
+        type: text
+        value:
+          type: generated
+          content: ""
+        meta:
+          ui:
+            displayFormat: code
+            code_language: javascript
+      - name: mermaid_result
+        description: Mermaid 流程图
+        required: true
+        type: text
+        value:
+          type: generated
+          content: ""
+        meta:
+          ui:
+            displayFormat: mermaid
+      - name: image_url
+        description: 图片地址
+        required: true
+        type: string
+        value:
+          type: generated
+          content: ""
+        meta:
+          ui:
+            displayFormat: image
+      - name: document_url
+        description: 文档地址
+        required: true
+        type: string
+        value:
+          type: generated
+          content: ""
+        meta:
+          ui:
+            displayFormat: document
+      - name: video_file
+        description: 视频文件
+        required: true
+        type: file
+        value:
+          type: generated
+          content: {}
+        meta:
+          ui:
+            displayFormat: video
+      - name: document_files
+        description: 文档列表
+        required: true
+        type: list[file]
+        value:
+          type: generated
+          content: []
+        meta:
+          ui:
+            displayFormat: document
+
+  - id: 33333333-3333-4333-8333-333333333333
+    node_type: end
+    title: 结束
+    description: 结构化服务输出。这里引用 Code 节点生成的完整结果，用于检查结构化服务输出渲染。
+    position:
+      x: 1240
+      y: 0
+    outputs:
+      - name: topic
+        description: 需求主题
+        required: true
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: topic
+      - name: brief
+        description: 需求说明
+        required: true
+        type: text
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: brief
+      - name: service_level
+        description: 服务等级
+        required: true
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: service_level
+      - name: priority
+        description: 优先级
+        required: true
+        type: int
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: priority
+      - name: budget
+        description: 预算金额
+        required: false
+        type: float
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: budget
+      - name: urgent
+        description: 是否加急
+        required: true
+        type: boolean
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: urgent
+      - name: delivery_date
+        description: 期望交付日期
+        required: false
+        type: date
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: delivery_date
+        meta:
+          ui:
+            dateFormat: YYYY/MM/DD
+      - name: kickoff_time
+        description: 启动会议时间
+        required: false
+        type: datetime
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: kickoff_time
+        meta:
+          ui:
+            datetimeFormat: YYYY-MM-DD HH:mm:ss
+      - name: tags
+        description: 标签列表
+        required: false
+        type: list[string]
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: tags
+      - name: target_metrics
+        description: 目标指标数值
+        required: false
+        type: list[float]
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: target_metrics
+      - name: review_rounds
+        description: 评审轮次
+        required: false
+        type: list[int]
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: review_rounds
+      - name: feature_flags
+        description: 功能开关列表
+        required: false
+        type: list[boolean]
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: feature_flags
+      - name: channels
+        description: 交付渠道
+        required: true
+        type: list[string]
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: channels
+      - name: source_file
+        description: 参考文档
+        required: false
+        type: file
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: source_file
+      - name: attachments
+        description: 附件列表
+        required: false
+        type: list[file]
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: attachments
+      - name: customer
+        description: 客户信息
+        required: true
+        type: object
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: customer
+      - name: settings_map
+        description: Map 配置
+        required: false
+        type: map
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: settings_map
+      - name: metadata_json
+        description: 扩展 JSON
+        required: false
+        type: json
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: metadata_json
+      - name: structured_summary
+        description: 结构化摘要 JSON
+        required: true
+        type: json
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: structured_summary
+      - name: plain_text_result
+        description: 纯文本结果
+        required: true
+        type: text
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: plain_text_result
+      - name: report_markdown
+        description: Markdown 报告
+        required: true
+        type: text
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: report_markdown
+        meta:
+          ui:
+            displayFormat: markdown
+      - name: html_result
+        description: HTML 报告
+        required: true
+        type: text
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: html_result
+        meta:
+          ui:
+            displayFormat: html
+      - name: code_result
+        description: JavaScript 代码
+        required: true
+        type: text
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: code_result
+        meta:
+          ui:
+            displayFormat: code
+            code_language: javascript
+      - name: mermaid_result
+        description: Mermaid 流程图
+        required: true
+        type: text
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: mermaid_result
+        meta:
+          ui:
+            displayFormat: mermaid
+      - name: image_url
+        description: 图片地址
+        required: true
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: image_url
+        meta:
+          ui:
+            displayFormat: image
+      - name: document_url
+        description: 文档地址
+        required: true
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: document_url
+        meta:
+          ui:
+            displayFormat: document
+      - name: video_file
+        description: 视频文件
+        required: true
+        type: file
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: video_file
+        meta:
+          ui:
+            displayFormat: video
+      - name: document_files
+        description: 文档列表
+        required: true
+        type: list[file]
+        value:
+          type: ref
+          content:
+            ref_node_id: 22222222-2222-4222-8222-222222222222
+            ref_var_name: document_files
+        meta:
+          ui:
+            displayFormat: document
+edges:
+  - id: 44444444-4444-4444-8444-444444444444
+    source: 11111111-1111-4111-8111-111111111111
+    source_type: start
+    source_handle_id:
+    target: 22222222-2222-4222-8222-222222222222
+    target_type: code
+    target_handle_id:
+  - id: 55555555-5555-4555-8555-555555555555
+    source: 22222222-2222-4222-8222-222222222222
+    source_type: code
+    source_handle_id:
+    target: 33333333-3333-4333-8333-333333333333
+    target_type: end
+    target_handle_id:

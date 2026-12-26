@@ -1,0 +1,484 @@
+id: 7ceb95e4-af57-47d5-99aa-2c7e50d95c4c
+name: 根据错题自动出卷
+tool_call_name: wrong_questions_automated_exam
+description: 当用户需要根据错题的知识点出卷时可以使用
+nodes:
+- id: 29fbae42-857c-4fa9-a5f4-66a263fe6382
+  title: 开始节点_aTW4I
+  inputs:
+  - meta: {}
+    name: stu_name
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 学生姓名
+  - meta: {}
+    name: error_image
+    type: file
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 错题图片
+  position:
+    x: 92.36974445542714
+    y: 80.19117546616624
+  node_type: start
+  description: 工作流的起点节点，支持定义工作流的起点输入等信息
+- id: 5d698b97-8f2a-473d-ac7c-88e317b2797e
+  title: 图片识别
+  inputs:
+  - meta: {}
+    name: file_key
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 29fbae42-857c-4fa9-a5f4-66a263fe6382
+        ref_var_name: error_image
+    required: true
+    description: ''
+  params: {}
+  tool_id: moonshot_ocr
+  position:
+    x: 88.0
+    y: 270.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: moonshot_ocr
+- id: 5cfcda6d-800f-442b-a135-ee39d09095a3
+  title: 识别错题的类型和知识点
+  inputs:
+  - meta: {}
+    name: input
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 5d698b97-8f2a-473d-ac7c-88e317b2797e
+        ref_var_name: text
+    required: true
+    description: ''
+  - meta: {}
+    name: stu_name
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 29fbae42-857c-4fa9-a5f4-66a263fe6382
+        ref_var_name: stu_name
+    required: true
+    description: ''
+  prompt: "你是一名初中数学老师，能善于从学生的错题中，归纳整理错题的类型和涉及的数学知识点。\n根据{{input}}整理错题题目类型、知识点、知识点解析；\n\
+    题目类型存储在变量type；\n知识点存储在变量knowledge；\n学生姓名为{{stu_name}}；\n知识点解析存储在变量content，知识点解析字数控制在30字左右;\n\
+    \n\n将输出内容格式整理为object类型：\n格式严格按照[{\"fields\":{\"姓名\":\"stu_name\",\"错题类型\":\"type\"\
+    ,\"错题知识点\":\"knowledge\",\"知识点解析\":\"content\"}}]\n参考：\n # 构建多维表格标准格式\n    ret:\
+    \ Output = [{\n        \"fields\": {\n            \"文本\": str(name),    # 确保文本类型\n\
+    \            \"数字\": int(number)   # 确保数字类型\n        }\n    }]\n    \n    return\
+    \ ret"
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 85.66743991392292
+    y: 516.8727524551275
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: json
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: aa4e72ea-fe3b-4152-bbcd-38428c31063e
+  title: 错题知识点记录
+  inputs:
+  - meta: {}
+    name: app_token
+    type: string
+    value:
+      type: literal
+      content: https://hwpzh7iqau.feishu.cn/base/W1gFbxsSoaZhxJsnMincHLPBnoc?table=tblvDANYEkSkNdUI&view=vewOLmbCW5
+    required: true
+    description: ''
+  - meta: {}
+    name: table_id
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: table_name
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: records
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 5cfcda6d-800f-442b-a135-ee39d09095a3
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: user_id_type
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  params:
+    app_id: ""
+    app_secret: ""
+  tool_id: add_records
+  position:
+    x: 544.2542011691457
+    y: 13.571227740985535
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: feishu_base
+- id: c8fd7d9b-a111-4fcf-a65a-4009ceec4f3e
+  title: 根据错题知识点出卷子-学生用
+  inputs:
+  - meta: {}
+    name: name
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 29fbae42-857c-4fa9-a5f4-66a263fe6382
+        ref_var_name: stu_name
+    required: true
+    description: ''
+  - meta: {}
+    name: data
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 3c11138a-b646-46fc-88f4-e10136957e7b
+        ref_var_name: text
+    required: true
+    description: ''
+  prompt: '你是一名初中数学老师，能够根据学生的错题知识点，出题。输出的内容中，包含学生姓名、易错知识点整理、练习题目。
+
+    请在{{data}}找到{{name}}的相关错题知识点，选择，填空，计算分别出3道题。'
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 549.3212598331065
+    y: 908.3862703986208
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: none
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: ee3907a1-62b6-412c-8c50-f92ca3095a1c
+  title: 生成word试卷-学生用
+  inputs:
+  - meta: {}
+    name: md_text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: c8fd7d9b-a111-4fcf-a65a-4009ceec4f3e
+        ref_var_name: output
+    required: true
+    description: ''
+  params:
+    md_text: null
+  tool_id: md_to_docx
+  position:
+    x: 558.0688985616769
+    y: 1329.1471528448621
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: md_exporter
+- id: 2fcc3b0c-73d4-447b-b7ed-18bb43f7f71b
+  title: 试卷答案解析-老师用
+  inputs:
+  - meta: {}
+    name: input
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: c8fd7d9b-a111-4fcf-a65a-4009ceec4f3e
+        ref_var_name: output
+    required: true
+    description: ''
+  prompt: '你是一名初中数学老师，能够根据题目，给出正确答案及解析。
+
+    {{input}}'
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 1056.5295862311893
+    y: 32.13209819460013
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: none
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: 4a1f945b-f989-49f2-85ad-4c1bfe4a032f
+  title: 生成答案解析word文档
+  inputs:
+  - meta: {}
+    name: md_text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 2fcc3b0c-73d4-447b-b7ed-18bb43f7f71b
+        ref_var_name: output
+    required: true
+    description: ''
+  params:
+    md_text: null
+  tool_id: md_to_docx
+  position:
+    x: 1068.1326169893055
+    y: 431.3352048624395
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: md_exporter
+- id: b3a6310f-324b-4a6c-8eb3-585328bb3aad
+  title: 结束节点_0HlLo
+  outputs:
+  - meta: {}
+    name: shijuan
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: ee3907a1-62b6-412c-8c50-f92ca3095a1c
+        ref_var_name: text
+    required: true
+    description: ''
+  - meta: {}
+    name: daan
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 4a1f945b-f989-49f2-85ad-4c1bfe4a032f
+        ref_var_name: text
+    required: true
+    description: ''
+  - meta: {}
+    name: feishu
+    type: string
+    value:
+      type: literal
+      content: https://hwpzh7iqau.feishu.cn/base/W1gFbxsSoaZhxJsnMincHLPBnoc?table=tblvDANYEkSkNdUI&view=vewOLmbCW5
+    required: true
+    description: ''
+  position:
+    x: 1081.827865245319
+    y: 734.9635707419125
+  node_type: end
+  description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+- id: 3c11138a-b646-46fc-88f4-e10136957e7b
+  title: 查询学生的错题知识点
+  inputs:
+  - meta: {}
+    name: app_token
+    type: string
+    value:
+      type: literal
+      content: W1gFbxsSoaZhxJsnMincHLPBnoc
+    required: true
+    description: ''
+  - meta: {}
+    name: table_id
+    type: string
+    value:
+      type: literal
+      content: tblvDANYEkSkNdUI
+    required: true
+    description: ''
+  - meta: {}
+    name: table_name
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: view_id
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: field_names
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: sort
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: filters
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: page_token
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: page_size
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: automatic_fields
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: user_id_type
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  params:
+    app_id: ""
+    app_secret: ""
+  tool_id: search_records
+  position:
+    x: 537.4007442429587
+    y: 370.603695965463
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: feishu_base
+edges:
+- id: 2b603c5d-aebc-438e-a6d6-bb1a4211845e
+  source: 29fbae42-857c-4fa9-a5f4-66a263fe6382
+  target: 5d698b97-8f2a-473d-ac7c-88e317b2797e
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 69a9da32-41b7-4f46-a810-98a597e2cea7
+  source: 5d698b97-8f2a-473d-ac7c-88e317b2797e
+  target: 5cfcda6d-800f-442b-a135-ee39d09095a3
+  source_type: tool
+  target_type: llm
+  source_handle_id: null
+- id: 53141a4e-7d56-46ec-9561-167e4bcaad70
+  source: c8fd7d9b-a111-4fcf-a65a-4009ceec4f3e
+  target: ee3907a1-62b6-412c-8c50-f92ca3095a1c
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: ff2d0f08-8941-46ad-897e-f7468f9091f6
+  source: ee3907a1-62b6-412c-8c50-f92ca3095a1c
+  target: 2fcc3b0c-73d4-447b-b7ed-18bb43f7f71b
+  source_type: tool
+  target_type: llm
+  source_handle_id: null
+- id: ef08ef47-6ae7-4765-b20e-183fc490077e
+  source: 2fcc3b0c-73d4-447b-b7ed-18bb43f7f71b
+  target: 4a1f945b-f989-49f2-85ad-4c1bfe4a032f
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: fb876274-72bd-44ad-bd95-9cb8084addfc
+  source: 4a1f945b-f989-49f2-85ad-4c1bfe4a032f
+  target: b3a6310f-324b-4a6c-8eb3-585328bb3aad
+  source_type: tool
+  target_type: end
+  source_handle_id: null
+- id: fa1db716-8ac3-4343-844a-cfe44a67c25d
+  source: 5cfcda6d-800f-442b-a135-ee39d09095a3
+  target: aa4e72ea-fe3b-4152-bbcd-38428c31063e
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: 5f7166d8-811e-41ce-86bb-d39fc6f2eb94
+  source: aa4e72ea-fe3b-4152-bbcd-38428c31063e
+  target: 3c11138a-b646-46fc-88f4-e10136957e7b
+  source_type: tool
+  target_type: tool
+  source_handle_id: null
+- id: c8c3d1d9-deaf-4939-bbcd-ac011312efa6
+  source: 3c11138a-b646-46fc-88f4-e10136957e7b
+  target: c8fd7d9b-a111-4fcf-a65a-4009ceec4f3e
+  source_type: tool
+  target_type: llm
+  source_handle_id: null

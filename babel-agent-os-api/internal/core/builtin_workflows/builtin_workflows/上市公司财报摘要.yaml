@@ -1,0 +1,69 @@
+id: public_company_financial_summary
+name: 上市公司财报摘要
+tool_call_name: public_company_financial_summary
+description: 根据上传的财报文本生成经营摘要、关键指标、风险和待核验问题。
+category: data_analysis
+source_kind: internal_case
+source_note_id: internal-case-public-company-financial-summary
+workflow_role: node
+nodes:
+  - id: 4a5b6c7d-8e9f-4012-a3b4-c5d6e7f8091a
+    title: 输入｜财报文件
+    inputs:
+      - {meta: {}, name: files, type: "list[file]", value: {type: literal, content: ''}, required: true, description: 财报、公告或业绩说明文件}
+      - {meta: {}, name: focus, type: string, value: {type: literal, content: ''}, required: false, description: 关注的指标或问题}
+    position: {x: -420.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: 5b6c7d8e-9f01-4a23-b4c5-d6e7f8091a2b
+    title: 读取｜财报内容
+    inputs:
+      - {meta: {}, name: files, type: "list[file]", value: {type: ref, content: {ref_node_id: 4a5b6c7d-8e9f-4012-a3b4-c5d6e7f8091a, ref_var_name: files}}, required: true, description: ''}
+    outputs:
+      - {meta: {}, name: contents, type: "list[string]", value: {type: generated, content: ''}, required: true, description: ''}
+    position: {x: -80.0, y: 160.0}
+    node_type: document_extractor
+    description: 提取财报文字内容
+    is_array_file: true
+    output_var_name: contents
+  - id: 6c7d8e9f-0123-4ab4-c5d6-e7f8091a2b3c
+    title: 分析｜财报关键指标
+    inputs:
+      - {meta: {}, name: contents, type: string, value: {type: ref, content: {ref_node_id: 5b6c7d8e-9f01-4a23-b4c5-d6e7f8091a2b, ref_var_name: contents}}, required: true, description: ''}
+      - {meta: {}, name: focus, type: string, value: {type: ref, content: {ref_node_id: 4a5b6c7d-8e9f-4012-a3b4-c5d6e7f8091a, ref_var_name: focus}}, required: false, description: ''}
+    prompt: |
+      你是一名谨慎的财务信息分析助理。请基于上传的财报内容，重点回答“{{focus}}”。
+      不构成投资建议；不得补造指标或推断未披露事实。所有数字保留原口径和期间，区分合并/单体、同比/环比，并标注来源章节或文件。
+      输出 Markdown，包含：公司与报告期间、经营摘要、关键财务指标、业务分部变化、现金流和负债观察、风险与不确定性、管理层表述、待人工核验问题。
+      财报内容：{{contents}}
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: 财报摘要Markdown}
+    position: {x: 320.0, y: 160.0}
+    node_type: llm
+    description: 生成带来源和口径的财报摘要
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.2}
+  - id: 7d8e9f01-2345-4abc-d6e7-f8091a2b3c4d
+    title: 输出｜财报摘要DOCX
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: 6c7d8e9f-0123-4ab4-c5d6-e7f8091a2b3c, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_docx
+    position: {x: 720.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 导出财报摘要DOCX
+    provider_id: md_exporter
+  - id: 8e9f0123-4567-4abd-e7f8-091a2b3c4d5e
+    title: 输出｜上市公司财报摘要
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: 7d8e9f01-2345-4abc-d6e7-f8091a2b3c4d, ref_var_name: text}}, required: true, description: 摘要下载结果}
+    position: {x: 1040.0, y: 160.0}
+    node_type: end
+    description: 输出财报摘要文件
+edges:
+  - {id: 9f012345-6789-4abe-f809-1a2b3c4d5e6f, source: 4a5b6c7d-8e9f-4012-a3b4-c5d6e7f8091a, target: 5b6c7d8e-9f01-4a23-b4c5-d6e7f8091a2b, source_type: start, target_type: document_extractor, source_handle_id: null}
+  - {id: a0123456-789a-4bcf-091a-2b3c4d5e6f70, source: 5b6c7d8e-9f01-4a23-b4c5-d6e7f8091a2b, target: 6c7d8e9f-0123-4ab4-c5d6-e7f8091a2b3c, source_type: document_extractor, target_type: llm, source_handle_id: null}
+  - {id: b1234567-89ab-4cd0-1a2b-3c4d5e6f7081, source: 6c7d8e9f-0123-4ab4-c5d6-e7f8091a2b3c, target: 7d8e9f01-2345-4abc-d6e7-f8091a2b3c4d, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: c2345678-9abc-4de1-2b3c-4d5e6f708192, source: 7d8e9f01-2345-4abc-d6e7-f8091a2b3c4d, target: 8e9f0123-4567-4abd-e7f8-091a2b3c4d5e, source_type: tool, target_type: end, source_handle_id: null}

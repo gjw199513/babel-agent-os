@@ -1,0 +1,52 @@
+/* Hallmark · macrostructure: Workbench · theme: Cobalt · genre: modern-minimal
+ * Audience: personal Agent architect · use: connected reading and design decisions
+ * Chinese offline typography: native CJK faces, with geometric display and mono notation.
+ */
+:root {
+  --color-paper: #f5f7fb;
+  --color-surface: #fdfefe;
+  --color-paper-2: #eef2f8;
+  --color-ink: #162338;
+  --color-body: #35465c;
+  --color-muted: #5a687d;
+  --color-rule: #dce3ed;
+  --color-rule-strong: #bbc8dc;
+  --color-accent: #244fce;
+  --color-accent-hover: #173ba4;
+  --color-accent-ink: #fdfefe;
+  --color-accent-light: #eaf0ff;
+  --color-teal: #146357;
+  --color-teal-light: #eaf5f0;
+  --color-amber: #88520a;
+  --color-amber-light: #fbf1df;
+  --color-graphite: #152238;
+  --color-graphite-muted: #b6c6dc;
+  --color-focus: #244fce;
+  --color-backdrop: #13243b55;
+  --color-transparent: transparent;
+  --color-highlight: #f8e5ad;
+  --color-shadow: #15223815;
+  --font-display: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "SFMono-Regular", "Cascadia Code", monospace;
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-display: 2rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --dur-short: 160ms;
+  --dur-medium: 260ms;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}

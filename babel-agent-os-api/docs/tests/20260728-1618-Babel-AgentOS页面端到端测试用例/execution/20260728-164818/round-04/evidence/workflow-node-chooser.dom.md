@@ -1,0 +1,126 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/space/workflows/019fa814-f46a-7f52-ab22-0799a00a9f1c
+- 捕获时间: 2026-07-28T10:50:55.106Z
+
+- generic: E2
+- generic: E2E-R03-工作流-上下游回归
+- generic: 浏览器端到端回归用最小工作流，验证创建、节点保存、运行和结果回看。
+- text: 已发布
+- generic: 已自动保存 18:46:42
+- button "搜索画布 ⌘F":
+  - text: 搜索画布
+  - generic: ⌘F
+- button "快捷键":
+  - text: 快捷键
+- button "更新发布"
+- button:
+- button "在线路中插入节点":
+- button "在线路中插入节点":
+- generic: 开始
+- generic: 输入数据
+- generic: input_text
+- generic: "*"
+- generic: string
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- generic: 结束
+- generic: 输出数据
+- generic: 值
+- generic: "-"
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- generic: 变量赋值_TqQ30
+- generic: 变量赋值
+- generic: e2e_message
+- generic: string
+- generic: E2E-R03-VALUE
+- generic: 输出变量
+- generic: e2e_message
+- generic: string
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- img "Vue Flow mini map"
+- button "节点" [active]:
+  - text: 节点
+- separator
+- button:
+- button "100%":
+  - text: 100%
+- separator
+- button "调试":
+  - text: 调试
+- separator
+- button "模型对比":
+  - text: 模型对比
+- button "运行监控":
+  - text: 运行监控
+- document
+- generic: 流程控制
+- button "条件分支：根据条件判断执行不同的分支路径。":
+  - generic: 条件分支
+  - text: 根据条件判断执行不同的分支路径。
+- button "循环体：当前工作流内的局部子画布：按次数重复执行，可按评分选择结果。":
+  - generic: 循环体
+  - generic: 内部画布
+  - text: 当前工作流内的局部子画布：按次数重复执行，可按评分选择结果。
+- button "循环节点：调用一个已发布的外部工作流，按循环条件重复执行。":
+  - generic: 循环节点
+  - generic: 调用工作流
+  - text: 调用一个已发布的外部工作流，按循环条件重复执行。
+- button "迭代体：当前工作流内的局部子画布：按输入列表逐项执行并聚合输出。":
+  - generic: 迭代体
+  - generic: 内部画布
+  - text: 当前工作流内的局部子画布：按输入列表逐项执行并聚合输出。
+- button "迭代节点：调用一个已发布的外部工作流，对列表数据逐项执行。":
+  - generic: 迭代节点
+  - generic: 调用工作流
+  - text: 调用一个已发布的外部工作流，对列表数据逐项执行。
+- separator
+- generic: AI 能力
+- button "大语言模型：调用大语言模型，根据输入参数和提示词生成回复。":
+  - generic: 大语言模型
+  - text: 调用大语言模型，根据输入参数和提示词生成回复。
+- button "知识库检索：从选定知识库中召回相关片段。":
+  - generic: 知识库检索
+  - text: 从选定知识库中召回相关片段。
+- button "意图识别：按分类描述识别用户问题并进入对应分支。":
+  - generic: 意图识别
+  - text: 按分类描述识别用户问题并进入对应分支。
+- button "参数提取器：从自然语言中提取结构化字段，供后续节点引用。":
+  - generic: 参数提取器
+  - text: 从自然语言中提取结构化字段，供后续节点引用。
+- separator
+- generic: 数据与执行
+- button "模板转换：对多个字符串变量进行格式处理。":
+  - generic: 模板转换
+  - text: 对多个字符串变量进行格式处理。
+- button "变量聚合器：将多路分支变量聚合为下游统一输入。":
+  - generic: 变量聚合器
+  - text: 将多路分支变量聚合为下游统一输入。
+- button "变量赋值：将字面值或上游变量写入新的工作流变量。":
+  - generic: 变量赋值
+  - text: 将字面值或上游变量写入新的工作流变量。
+- button "HTTP 请求：配置外部 API 服务并发起请求。":
+  - generic: HTTP 请求
+  - text: 配置外部 API 服务并发起请求。
+- button "Python 代码执行：编写代码并处理输入输出变量。":
+  - generic: Python 代码执行
+  - text: 编写代码并处理输入输出变量。
+- button "文档提取器：从 PDF、Word、Excel 等文件中提取文本。":
+  - generic: 文档提取器
+  - text: 从 PDF、Word、Excel 等文件中提取文本。
+- button "字段提取器：从 JSON、XML、Text、CSV 或 Markdown 中提取字段。":
+  - generic: 字段提取器
+  - text: 从 JSON、XML、Text、CSV 或 Markdown 中提取字段。
+- separator
+- generic: 扩展
+- button "扩展工具：添加工具广场内或自定义 API 工具。":
+  - generic: 扩展工具
+  - text: 添加工具广场内或自定义 API 工具。

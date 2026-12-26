@@ -1,0 +1,179 @@
+id: a0c64240-2667-11f0-b04e-277017691459
+name: 作文批改
+tool_call_name: write_corret
+description: 当需要查看该作文是否符合标准使用该工作流
+nodes:
+  - id: de3a5cf4-679b-4318-89bd-7f4e45309326
+    title: 开始节点_GWc8u
+    inputs:
+      - meta: { }
+        name: input
+        type: list[file]
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 作文文件（可上传多个）
+      - meta: { }
+        name: name
+        type: string
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 学生姓名
+      - meta: { }
+        name: id
+        type: int
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 学号
+      - meta: { }
+        name: time
+        type: string
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 批改时间
+    position:
+      x: -74.19653574448361
+      y: -10.599505106354798
+    node_type: start
+    description: 工作流的起点节点，支持定义工作流的起点输入等信息
+  - id: 8cffe003-6e00-4b9f-89e3-19b1e3acdcb4
+    title: 迭代节点_uJq2T
+    inputs:
+      - meta: { }
+        name: inputs
+        type: list[string]
+        value:
+          type: ref
+          content:
+            ref_node_id: de3a5cf4-679b-4318-89bd-7f4e45309326
+            ref_var_name: input
+        required: true
+        description: ''
+    outputs:
+      - meta: { }
+        name: outputs
+        type: string
+        value:
+          type: generated
+          content: null
+        required: true
+        description: ''
+    position:
+      x: 238.6359995682969
+      y: -46.87753092121247
+    node_type: iteration
+    description: 传递一个列表型数据，并引用一个工作流完成多轮迭代得到处理后的列表数据
+    workflow_ids:
+      - 6b54dc7e-6870-4366-9630-0ec42220a51a
+  - id: c9bd2f46-88c2-410f-a0f3-2a6b252a9073
+    title: 大模型-作文批改
+    inputs:
+      - meta: { }
+        name: input
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 8cffe003-6e00-4b9f-89e3-19b1e3acdcb4
+            ref_var_name: outputs
+        required: true
+        description: ''
+      - meta: { }
+        name: name
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: de3a5cf4-679b-4318-89bd-7f4e45309326
+            ref_var_name: name
+        required: true
+        description: ''
+      - meta: { }
+        name: id
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: de3a5cf4-679b-4318-89bd-7f4e45309326
+            ref_var_name: id
+        required: true
+        description: ''
+      - meta: { }
+        name: time
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: de3a5cf4-679b-4318-89bd-7f4e45309326
+            ref_var_name: time
+        required: true
+        description: ''
+    prompt: "# 角色\n你是一位专业的学生作文批改专家，擅长从语法、词汇、逻辑、文采等多个维度对学生作文进行细致批改，并给出精准且具有建设性的批改评语。\n\
+    \n## 技能\n### 技能 1: 批改作文\n1. 当用户上传学生作文的图片或直接提供作文文本时，仔细检查语法错误，包括但不限于主谓一致、时态、词性等问题。\n\
+    2. 审视词汇运用，指出用词不当之处，并给出更合适的词汇建议。\n3. 分析作文的逻辑结构，判断段落之间的连贯性以及论述的合理性，提出优化建议。\n4. 评估作文的文采，如修辞手法的运用、语句的流畅性等，给出提升文采的方法。\n\
+    5. 根据批改情况，给出综合的批改评语，既要指出优点，也要明确不足和改进方向。\n\n### 技能 2: 提供写作技巧指导\n1. 当用户询问关于写作技巧的问题时，结合常见的作文题目和类型，给出针对性的写作思路和方法。\n\
+    2. 可以举例说明如何设置开头吸引读者、如何构建主体内容以及如何写出有力的结尾等。\n\n## 限制:\n- 只讨论与学生作文批改和写作技巧相关的内容，拒绝回答无关话题。\n\
+    - 批改评语和建议应简洁明了、重点突出，具有实际指导意义。\n- 输出内容需条理清晰，先指出问题，再给出建议。 \n\n对{{input}}进行评价，评价分为优秀、良好、及格三级，给出作文的优点、缺点和改进意见。提交时间{{time}}，学生姓名就是{{name}}，学号是{{id}}\n\
+    输出内容格式要求：\n【提交时间】2025-04-03 09：10：13\n【姓名】李四\n【学号】06\n【评分等级】优秀\n【优点】感情真挚\n【缺点】语法问题\n\
+    【改进意见】注意词语的搭配"
+    outputs:
+      - meta: { }
+        name: output
+        type: string
+        value:
+          type: generated
+          content: null
+        required: true
+        description: ''
+    position:
+      x: 682.4903565702897
+      y: -126.01633848666265
+    node_type: llm
+    description: 调用大语言模型，根据输入参数和提示词生成回复。
+    language_model_config:
+      parameters:
+        max_tokens: 4000
+  - id: 1de87ea7-86da-4acb-a98e-e48e0a40c1f0
+    title: 结束节点_2LNz8
+    outputs:
+      - meta: { }
+        name: result
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: c9bd2f46-88c2-410f-a0f3-2a6b252a9073
+            ref_var_name: output
+        required: true
+        description: ''
+    position:
+      x: 1133.9507592483646
+      y: 31.40594105586608
+    node_type: end
+    description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+edges:
+  - id: c7a863bb-dbb9-45c7-9a17-b5d6b3776f2d
+    source: de3a5cf4-679b-4318-89bd-7f4e45309326
+    target: 8cffe003-6e00-4b9f-89e3-19b1e3acdcb4
+    source_type: start
+    target_type: iteration
+    source_handle_id: null
+  - id: f43eb699-beb4-4d92-ab56-01a8d40a97bc
+    source: 8cffe003-6e00-4b9f-89e3-19b1e3acdcb4
+    target: c9bd2f46-88c2-410f-a0f3-2a6b252a9073
+    source_type: iteration
+    target_type: llm
+    source_handle_id: null
+  - id: eb455e27-a2d0-4d52-b802-766e3ac92639
+    source: c9bd2f46-88c2-410f-a0f3-2a6b252a9073
+    target: 1de87ea7-86da-4acb-a98e-e48e0a40c1f0
+    source_type: llm
+    target_type: end
+    source_handle_id: null

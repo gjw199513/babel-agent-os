@@ -1,0 +1,50 @@
+{
+  "status": "pass",
+  "checks": [
+    {
+      "name": "Seven by six matrix",
+      "patterns": 25,
+      "variant": 1
+    },
+    {
+      "name": "Keyboard Escape returns focus to the selected pattern"
+    },
+    {
+      "name": "Every backbone chapter opens with its evidence",
+      "chapters": 37
+    },
+    {
+      "name": "All curated paragraph jumps reach the exact original anchor",
+      "relationships": 146
+    },
+    {
+      "name": "All primary topology coordinates have readable source evidence"
+    },
+    {
+      "name": "Course filtering, full text search, empty state and reset work"
+    },
+    {
+      "name": "Browser Back returns from the article to its pattern"
+    },
+    {
+      "name": "Design card persists, removes patterns, escapes input and exports source-linked Markdown"
+    },
+    {
+      "name": "Responsive pages, dialogs and mobile navigation",
+      "widths": [
+        320,
+        375,
+        414,
+        768,
+        1280,
+        1440,
+        1920
+      ]
+    },
+    {
+      "name": "Offline file opening requires no remote requests and raises no browser exceptions"
+    }
+  ],
+  "browserErrors": [],
+  "remoteRequests": []
+}

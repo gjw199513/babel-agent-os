@@ -1,0 +1,99 @@
+{
+  "account": "gjw199513",
+  "output_root": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence",
+  "projects": [
+    {
+      "project_id": "019f72d9-32ec-73d1-ad14-7814a4a81df6",
+      "name": "[部分 TODO] CRM Assistant｜会议资产沉淀",
+      "assets": [
+        {
+          "asset_type": "data_asset",
+          "asset_id": "019f72db-910b-738a-91c5-4823514d0106",
+          "role": "sop"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-32dd-73ea-94bc-57c582cd9e11",
+          "role": "agent_designed_workflow"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-32df-757f-8c41-e81dfa568264",
+          "role": "spec_to_graph_workflow"
+        },
+        {
+          "asset_type": "tool_provider",
+          "asset_id": "019f72d9-32e2-7987-a257-0deac2000780",
+          "role": "local_worker"
+        },
+        {
+          "asset_type": "solution_asset",
+          "asset_id": "019f72d9-32ea-715b-97f6-dd82aa1ef23c",
+          "role": "comparison_and_todo"
+        }
+      ]
+    },
+    {
+      "project_id": "019f72d9-3615-7d0c-9a98-13439db28f66",
+      "name": "[部分 TODO] Claude Code｜隔离多文件重构沙箱",
+      "assets": [
+        {
+          "asset_type": "data_asset",
+          "asset_id": "019f72db-94a9-7c69-8a15-5c164ebca54d",
+          "role": "sop"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-360f-7c1b-8222-f876054e79af",
+          "role": "agent_designed_workflow"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-3610-7fa7-a168-14588bb3a408",
+          "role": "spec_to_graph_workflow"
+        },
+        {
+          "asset_type": "tool_provider",
+          "asset_id": "019f72d9-3611-76ff-bf3f-22d073a6a89a",
+          "role": "local_worker"
+        },
+        {
+          "asset_type": "solution_asset",
+          "asset_id": "019f72d9-3613-7f14-8bf9-2b4fa14ae85c",
+          "role": "comparison_and_todo"
+        }
+      ]
+    },
+    {
+      "project_id": "019f72d9-36d2-7c3e-abf8-196d2ec70a48",
+      "name": "[部分 TODO] AI Quant CLI｜本地量化投研",
+      "assets": [
+        {
+          "asset_type": "data_asset",
+          "asset_id": "019f72dc-176d-78db-8537-a092e58a82d8",
+          "role": "sop"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-36ce-766f-8e63-0d26dd854284",
+          "role": "agent_designed_workflow"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-36ce-766f-8e63-0d26dd854285",
+          "role": "spec_to_graph_workflow"
+        },
+        {
+          "asset_type": "tool_provider",
+          "asset_id": "019f72d9-36cf-7cea-9421-439abe33278a",
+          "role": "local_worker"
+        },
+        {
+          "asset_type": "solution_asset",
+          "asset_id": "019f72d9-36d1-74ce-8972-2e6a0fb50774",
+          "role": "comparison_and_todo"
+        }
+      ]
+    }
+  ]
+}

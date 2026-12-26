@@ -1,0 +1,61 @@
+id: official_plan_draft
+name: 公文计划方案
+tool_call_name: official_plan_draft
+description: 根据任务背景、对象和约束生成结构清晰、可执行的计划方案初稿。
+category: content_generation
+source_kind: internal_case
+source_note_id: internal-case-official-plan
+workflow_role: node
+nodes:
+  - id: a0b1c2d3-4567-4a89-b0c1-d2e3f4a5b6c7
+    title: 输入｜计划方案需求
+    inputs:
+      - {meta: {}, name: title, type: string, value: {type: literal, content: ''}, required: true, description: 计划方案标题}
+      - {meta: {}, name: background, type: string, value: {type: literal, content: ''}, required: true, description: 背景和任务要求}
+      - {meta: {}, name: constraints, type: string, value: {type: literal, content: ''}, required: false, description: 时间、资源和格式约束}
+      - {meta: {}, name: audience, type: string, value: {type: literal, content: ''}, required: false, description: 受文对象}
+    position: {x: -360.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: b1c2d3e4-5678-4a90-c1d2-e3f4a5b6c7d8
+    title: 生成｜计划方案初稿
+    inputs:
+      - {meta: {}, name: title, type: string, value: {type: ref, content: {ref_node_id: a0b1c2d3-4567-4a89-b0c1-d2e3f4a5b6c7, ref_var_name: title}}, required: true, description: ''}
+      - {meta: {}, name: background, type: string, value: {type: ref, content: {ref_node_id: a0b1c2d3-4567-4a89-b0c1-d2e3f4a5b6c7, ref_var_name: background}}, required: true, description: ''}
+      - {meta: {}, name: constraints, type: string, value: {type: ref, content: {ref_node_id: a0b1c2d3-4567-4a89-b0c1-d2e3f4a5b6c7, ref_var_name: constraints}}, required: false, description: ''}
+      - {meta: {}, name: audience, type: string, value: {type: ref, content: {ref_node_id: a0b1c2d3-4567-4a89-b0c1-d2e3f4a5b6c7, ref_var_name: audience}}, required: false, description: ''}
+    prompt: |
+      你是一名严谨的公文和方案写作助手。请围绕“{{title}}”起草面向“{{audience}}”的计划方案。
+      背景：{{background}}
+      约束：{{constraints}}
+      输出 Markdown，包含：工作目标、基本原则、重点任务、实施步骤、时间节点、责任分工、资源保障、风险预案、检查评估和需要领导决策的事项。不得虚构政策依据、数据、部门职责或完成情况；不确定内容标记“待确认”。
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: 计划方案Markdown}
+    position: {x: 40.0, y: 160.0}
+    node_type: llm
+    description: 生成可审阅的计划方案初稿
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.3}
+  - id: c2d3e4f5-6789-4ab1-d2e3-f4a5b6c7d8e9
+    title: 输出｜计划方案DOCX
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: b1c2d3e4-5678-4a90-c1d2-e3f4a5b6c7d8, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_docx
+    position: {x: 440.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 导出计划方案DOCX
+    provider_id: md_exporter
+  - id: d3e4f5a6-789a-4bc2-e3f4-a5b6c7d8e9f0
+    title: 输出｜公文计划方案
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: c2d3e4f5-6789-4ab1-d2e3-f4a5b6c7d8e9, ref_var_name: text}}, required: true, description: 方案下载结果}
+    position: {x: 760.0, y: 160.0}
+    node_type: end
+    description: 输出计划方案文件
+edges:
+  - {id: e4f5a6b7-89ab-4cd3-f4a5-b6c7d8e9f012, source: a0b1c2d3-4567-4a89-b0c1-d2e3f4a5b6c7, target: b1c2d3e4-5678-4a90-c1d2-e3f4a5b6c7d8, source_type: start, target_type: llm, source_handle_id: null}
+  - {id: f5a6b7c8-9abc-4de4-a5b6-c7d8e9f01234, source: b1c2d3e4-5678-4a90-c1d2-e3f4a5b6c7d8, target: c2d3e4f5-6789-4ab1-d2e3-f4a5b6c7d8e9, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: a6b7c8d9-abcd-4ef5-b6c7-d8e9f0123456, source: c2d3e4f5-6789-4ab1-d2e3-f4a5b6c7d8e9, target: d3e4f5a6-789a-4bc2-e3f4-a5b6c7d8e9f0, source_type: tool, target_type: end, source_handle_id: null}

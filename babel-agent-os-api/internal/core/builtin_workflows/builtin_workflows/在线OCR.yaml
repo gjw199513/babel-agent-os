@@ -1,0 +1,74 @@
+id: 53bfda80-2665-11f0-b04e-277017691459
+name: 在线OCR
+tool_call_name: online_orc
+description: 这是一个用于将图片变为文字的OCR工具
+nodes:
+  - id: 95dc9a8c-6215-4556-893d-3dbb5536864a
+    title: 开始节点_xprUD
+    inputs:
+      - meta: { }
+        name: files
+        type: file
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 文件
+    position:
+      x: 136.0
+      y: 188.875
+    node_type: start
+    description: 工作流的起点节点，支持定义工作流的起点输入等信息
+  - id: a6387a10-27ed-4d8a-8287-fb37f8ed4172
+    title: 扩展插件_DQgH2
+    inputs:
+      - meta: { }
+        name: file_key
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 95dc9a8c-6215-4556-893d-3dbb5536864a
+            ref_var_name: files
+        required: true
+        description: ''
+    params: { }
+    tool_id: moonshot_ocr
+    position:
+      x: 496.0
+      y: 236.875
+    node_type: tool
+    tool_type: builtin_tool
+    description: 调用插件广场或自定义API插件，支持能力扩展和复用
+    provider_id: moonshot_ocr
+  - id: 8b50c413-206b-44e4-b144-ccac0380cfaa
+    title: 结束节点_Je3Ml
+    outputs:
+      - meta: { }
+        name: result
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: a6387a10-27ed-4d8a-8287-fb37f8ed4172
+            ref_var_name: text
+        required: true
+        description: ''
+    position:
+      x: 954.0
+      y: 214.875
+    node_type: end
+    description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+edges:
+  - id: b9752acc-ce17-4d62-992d-d652e36560ed
+    source: 95dc9a8c-6215-4556-893d-3dbb5536864a
+    target: a6387a10-27ed-4d8a-8287-fb37f8ed4172
+    source_type: start
+    target_type: tool
+    source_handle_id: null
+  - id: 15ce3e75-e3d2-4718-83c5-12419b8cfdc3
+    source: a6387a10-27ed-4d8a-8287-fb37f8ed4172
+    target: 8b50c413-206b-44e4-b144-ccac0380cfaa
+    source_type: tool
+    target_type: end
+    source_handle_id: null

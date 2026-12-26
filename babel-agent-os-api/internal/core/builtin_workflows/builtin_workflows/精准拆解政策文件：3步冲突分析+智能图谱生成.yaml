@@ -1,0 +1,486 @@
+id: 8f3e7d2a-9b4c-4e1f-b6d8-f9a5c3d2e1b0
+name: 精准拆解政策文件：3步冲突分析+智能图谱生成
+tool_call_name: step_conflict
+description: 精准拆解政策文件：3步冲突分析+智能图谱生成
+nodes:
+- id: cd0b9bd9-f1e4-4b4a-abc1-e608c677af1f
+  title: 开始节点_eWq9T
+  inputs:
+  - meta: {}
+    name: files
+    type: file
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 政策文件
+  position:
+    x: -118.66139166802623
+    y: 204.67379234685552
+  node_type: start
+  description: 工作流的起点节点，支持定义工作流的起点输入等信息
+- id: 9b0fb933-2063-4fa9-a34f-dc0357226723
+  title: 文档提取器_R2gMn
+  inputs:
+  - meta: {}
+    name: files
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: cd0b9bd9-f1e4-4b4a-abc1-e608c677af1f
+        ref_var_name: files
+    required: true
+    description: ''
+  outputs:
+  - meta: {}
+    name: contents
+    type: list[string]
+    value:
+      type: generated
+      content: ''
+    required: true
+    description: ''
+  position:
+    x: 272.4875581037669
+    y: 182.61902165991853
+  node_type: document_extractor
+  description: 从上传的文件中提取文本内容，支持PDF、Word、Excel等多种格式
+  is_array_file: false
+  output_var_name: contents
+- id: ff377231-2a25-43b8-8c0f-aacd0704944a
+  title: 上位法判断
+  inputs:
+  - meta: {}
+    name: context
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 9b0fb933-2063-4fa9-a34f-dc0357226723
+        ref_var_name: contents
+    required: true
+    description: ''
+  prompt: '你现在是一名资深法律分析师，请根据以下结构化步骤识别文档内容是否有明确的中华人民共和国的上位法律法规：
+
+
+    1、法律层级识别：
+
+    检查文本中是否明确提及《中华人民共和国宪法》或由全国人民代表大会及其常委会制定的法律（如《民法典》《立法法》等上位法）或者明确提出的相关法律法规。若存在，请以示例清单形式列出所有提及的上位法名称，跳过第二步逻辑，直接输出结果。
+
+
+    2、内容关联分析：
+
+    若未发现明确上位法依据，请按以下维度进行推理：
+
+    a. 主题匹配：根据文本核心内容（如：网络安全、环境保护、金融监管等）对应《立法法》第八条规定的法律保留事项
+
+    b. 效力溯源：识别文本中涉及的行政行为/民事关系类型，匹配对应的法律渊源层级
+
+    c. 规范性质：分析文本涉及的权利义务关系性质（如：基本民事权利、行政管理权限等）
+
+
+    推理结果生成：基于上述分析，按效力位阶列出应当作为依据的上位法清单（宪法＞法律＞行政法规）
+
+
+    需要处理的文本：{{context}}
+
+
+    示例输出：
+
+    《中华人民共和国宪法》
+
+    《中华人民共和国立法法》
+
+
+
+    注意：
+
+    1、按示例格式输出，不要包含其他任何内容'
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 782.9696465976963
+    y: 174.9420692177148
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  language_model_config:
+    parameters:
+      max_tokens: 4000
+- id: abbee4cb-2632-418f-92ac-a30cc9c89972
+  title: 上位法冲突分析
+  inputs:
+  - meta: {}
+    name: context
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 9b0fb933-2063-4fa9-a34f-dc0357226723
+        ref_var_name: contents
+    required: true
+    description: ''
+  - meta: {}
+    name: text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: ff377231-2a25-43b8-8c0f-aacd0704944a
+        ref_var_name: output
+    required: true
+    description: ''
+  prompt: "需要处理的文档为：{{context}}\n\n你现在是一名资深法律分析师，请按照以下结构化步骤对文档进行法律合规性分析：\n\n**第一步：规定提取**\n\
+    1. 逐项提取文档中的具体规定，按以下分类标注：\n   - 资质/准入要求\n   - 程序性规范\n   - 权利义务设定\n   - 处罚/追责条款\n\
+    \   - 行政管理权限\n\n**第二步：冲突分析**\n1. 上位法溯源：\n    上位法清单为：{{text}}\n     如果上位法清单内容为空，则直接跳过后续全部步骤，直接输出“未涉及上位法，跳过分析。”\n\
+    \n2. 对比分析维度：\n   a. **权限冲突**：是否超越上位法清单中规定的制定权限（如增设行政许可/处罚）\n   b. **义务冲突**：是否加重/减免法定权利义务（对比上位法清单中的基本法律）\n\
+    \   c. **程序冲突**：是否违反上位法清单中的程序性规定\n   d. **标准冲突**：技术标准是否低于上位法清单中强制性国家标准\n\n3. 标注冲突等级：\n\
+    \   - 红色：与上位法清单中强制性规定直接抵触\n   - 黄色：与上位法清单中存在冲突但留有解释空间\n   - 蓝色：存在程序瑕疵但未实质性违法\n\
+    \n**第三步：冲突清单整理**\n生成冲突内容对照表，包含以下字段：\n| 上位法名称及条款 | 上位法规定内容 | 本规定内容 | 冲突类型 | 冲突表现\
+    \ | 风险等级 |\n\n**第四步：总结报告**\n1. 统计冲突分布（按冲突类型/等级分类统计）\n2. 标注重点风险项（需优先修正的红色等级条款）\n\
+    3. 提出修正建议原则（如：删除越权条款/调整表述与上位法衔接）\n\n**要求：**\n1. 引用法律条文需精确到条款项（例：《立法法》第八条第（五）项）\n\
+    2、只输出第三步、第四步的内容，不要输出任何其他无关的内容\n3、第三步与第四步的标题分别为：冲突清单、总结报告\n4、输出格式为标准报告格式"
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 1243.8419118736315
+    y: 131.71690817017185
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  language_model_config:
+    parameters:
+      max_tokens: 4000
+- id: 5103c528-a9fe-4c92-b3e7-83b82b79616c
+  title: 模糊内容分析
+  inputs:
+  - meta: {}
+    name: context
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 9b0fb933-2063-4fa9-a34f-dc0357226723
+        ref_var_name: contents
+    required: true
+    description: ''
+  prompt: "需要处理的文档为：{{context}}\n\n你现在是一名资深法律分析师，请对文档进行表述明确性审查，按结构化流程执行：\n\n**第一步：模糊条款定位**\n\
+    1. 扫描全文识别以下三类问题条款：\n   - 表述模糊型：含\"合理\"\"适当\"\"及时\"等非量化表述\n   - 标准缺失型：未明确具体参数（时限/金额/比例等）\n\
+    \   - 歧义风险型：含多义词、指代不明、嵌套否定等易误解结构\n2. 标注条款位置（章节/条款编号/原文片段）\n\n**第二步：问题类型分析**\n\
+    对识别出的条款进行归类：\n1. **术语定义缺陷** \n   - 使用专业术语但无明确定义（如\"重大技术风险\"）\n   - 同一术语在不同条款中表述不一致\n\
+    2. **量化标准缺失**\n   - 要求类条款缺乏执行标准（如\"加强监督管理\"）\n   - 处罚条款未设定裁量基准（如\"视情节轻重处理\"）\n\
+    3. **逻辑表述缺陷**\n   - 多重条件嵌套导致理解困难\n   - \"和/或\"等连接词使用不当引发歧义\n\n**第三步：影响评估**\n对每个问题条款标注：\n\
+    1. **影响维度** \n   - 执行可行性（缺乏操作路径）\n   - 裁量风险（自由度过大）\n   - 争议概率（易产生不同解释）\n2. **严重等级**\
+    \ \n   ●●● 关键缺陷（直接影响权利义务）\n   ●●○ 重要缺陷（导致执行困难）\n   ●○○ 一般缺陷（需优化表述）\n\n**第四步：生成问题清单**\n\
+    创建结构化分析表格：\n| 问题编号 | 条款定位 | 问题类型 | 具体表现 | 影响维度 | 严重等级 | 修正建议方向 |\n|---|---|---|---|---|---|---|\n\
+    | Q001 | 第五章第8条 | 量化标准缺失 | \"完成适当补偿\"未明确补偿计算标准 | 执行可行性/裁量风险 | ●●● | 补充计算公式或参照标准\
+    \ |\n| Q002 | 附件3第2项 | 术语定义缺陷 | \"特殊情形\"未列举具体情形清单 | 争议概率 | ●●○ | 增加定义条款或示例清单 |\n\
+    | ... | ... | ... | ... | ... | ... | ... |\n\n**第五步：总结报告**\n1. 问题分布统计（类型/等级维度饼状图描述）\n\
+    2. 重点问题标注（涉及3个以上关联条款的系统性缺陷）\n3. 优化方案框架：\n   - 需要补充的量化标准清单\n   - 建议统一的术语词典\n  \
+    \ - 需拆分的复杂条款列表\n\n**附加要求：**\n1. 对包含\"应当\"\"不得\"等强制性表述但缺乏配套机制的条款单独标注\n2. 涉及数字表述时检查是否缺少单位/统计口径说明\n\
+    3、只输出第四步、第五步的内容，不要输出任何其他无关的内容\n4、第四步与第五步的标题分别为：问题清单、总结报告\n5、输出格式为标准报告格式"
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 2181.800511054808
+    y: 196.94221685759481
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  language_model_config:
+    parameters:
+      max_tokens: 4000
+- id: 400d49e8-bb6f-4e52-821e-96d70a7a59dd
+  title: 管理流程图谱生成
+  inputs:
+  - meta: {}
+    name: context
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 9b0fb933-2063-4fa9-a34f-dc0357226723
+        ref_var_name: contents
+    required: true
+    description: ''
+  prompt: "需要处理的文档为：{{context}}\n\n你是一个拥有10年经验的流程管理专家，专攻教育机构制度可视化改造，擅长将复杂文本转化为结构化流程图。\n\
+    \n请对校园管理文档进行流程化分析，按以下步骤处理：\n\n**第一步：流程识别**\n1. 扫描文档提取所有管理流程（如：请假审批、违纪处理、活动申报等）\n\
+    2. 对每个流程标注：\n   - 流程名称\n   - 触发条件（如：学生提交申请/发生违规行为）\n   - 步骤节点（按\"主体+动作+输出\"格式，例：辅导员审核材料→签署意见）\n\
+    \   - 异常处理路径（驳回、申诉等分支流程）\n   - 完成标准（生成审批单/系统状态变更等）\n\n**第二步：角色提取**\n1. 列出流程涉及的所有角色（如：学生、班主任、教务处、校级审批组）\n\
+    2. 生成角色-职责矩阵表：\n   | 角色名称 | 权限范围 | 负责流程节点 | 关联文档条款 |\n   |---|---|---|---|\n \
+    \  | 辅导员 | 一级审批 | 请假3天内的审核 | 第三章第5条 |\n   | ... | ... | ... | ... |\n\n**第三步：流程图结构设计**\n\
+    1. 确定流程类型：\n   - 线性流程（按固定顺序执行）\n   - 分支流程（条件判断节点）\n   - 并行流程（多角色同时处理）\n2. 建议符号系统：\n\
+    \   - 开始/结束：椭圆\n   - 操作步骤：矩形\n   - 判断节点：菱形\n   - 文档输出：直角矩形\n   - 角色标注：[角色]步骤内容\n\
+    \n**第四步：生成关键流程图谱**\n输出结构化数据格式见下：\n\n```mermaid\ngraph TD\n    A[学生提交电子申请] -->\
+    \ B{请假时长}\n    B -->|≤3天| C[辅导员审批]\n    B -->|>3天| D[系主任审批]\n    C --> E[系统生成假条]\n\
+    \    D --> E\n\n第五步：总结建议\n标注需要补充的流程衔接点（如：未说明审批超时处理机制）\n识别权限冲突点（如：同一事项多角色审批权限重叠）\n\
+    提出流程图优化建议（如：合并重复步骤、增加异常处理模块）\n\n注意：\n1、第四步需要输出第一步识别的所有流程图，不能遗漏"
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 2724.561935958492
+    y: 265.0497547476157
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  language_model_config:
+    parameters:
+      max_tokens: 4000
+- id: 3e76ea45-6a04-4bdc-824e-4a56c5d327eb
+  title: 模板转换_EVqa8
+  inputs:
+  - meta: {}
+    name: text1
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: ff377231-2a25-43b8-8c0f-aacd0704944a
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: text2
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: abbee4cb-2632-418f-92ac-a30cc9c89972
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: text3
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: b2e7b980-933a-4443-b1c8-c135486485d9
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: text4
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 5103c528-a9fe-4c92-b3e7-83b82b79616c
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: text5
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 400d49e8-bb6f-4e52-821e-96d70a7a59dd
+        ref_var_name: output
+    required: true
+    description: ''
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 3193.6917773849223
+    y: 254.08899103739878
+  template: '<h1 style="text-align:center;font-weight:bold;color:red;font-size:larger;">上位法清单</h1>
+
+
+    {{text1}}
+
+    <hr style="border: 1px solid red;">
+
+
+    <h1 style="text-align:center;font-weight:bold;color:red;font-size:larger;">上位法冲突分析报告</h1>
+
+
+    {{text2}}
+
+
+    <h1 style="font-weight:bold;color:red;">声明：本分析基于现行有效法律法规，具体法律适用应咨询专业机构</h1>
+
+
+    <hr style="border: 1px solid red;">
+
+
+    <h1 style="text-align:center;font-weight:bold;color:red;font-size:larger;">内部冲突分析报告</h1>
+
+
+    {{text3}}
+
+
+    <h1 style="font-weight:bold;color:red;">声明：本分析仅识别文本显性逻辑，实际应用需结合业务场景验证"</h1>
+
+
+    <hr style="border: 1px solid red;">
+
+
+    <h1 style="text-align:center;font-weight:bold;color:red;font-size:larger;">模糊内容分析报告</h1>
+
+
+    {{text4}}
+
+
+    <h1 style="font-weight:bold;color:red;">声明：本分析基于文本字面表述，实际适用需结合行业惯例与实施细则"</h1>
+
+
+    <hr style="border: 1px solid red;">
+
+
+    <h1 style="text-align:center;font-weight:bold;color:red;font-size:larger;">管理流程图谱生成</h1>
+
+
+    {{text5}}
+
+
+    <hr style="border: 1px solid red;">
+
+
+    <h1 style="font-weight:bold;color:red;">文档分析结束，如有疑问，请及时联系IT部门！</h1>'
+  node_type: template_transform
+  description: 对多个字符串变量的格式进行处理
+- id: e7d5e9a9-4289-4b89-af27-c66505891ac8
+  title: 结束节点_T4thx
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 3e76ea45-6a04-4bdc-824e-4a56c5d327eb
+        ref_var_name: output
+    required: true
+    description: ''
+  position:
+    x: 3763.911569719203
+    y: 413.4068407091262
+  node_type: end
+  description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+- id: b2e7b980-933a-4443-b1c8-c135486485d9
+  title: 内部冲突分析
+  inputs:
+  - meta: {}
+    name: context
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 9b0fb933-2063-4fa9-a34f-dc0357226723
+        ref_var_name: contents
+    required: true
+    description: ''
+  prompt: "需要处理的文档为：{{context}}\n\n你现在是一名资深法律分析师，请对文档进行系统性内部逻辑分析，按以下步骤执行：\n\n**第一步：条款要素提取**\n\
+    1. 将文档拆解为独立条款单元（按章节/条款编号划分）\n2. 为每个条款标注：\n   - 条款类型：定义条款/执行条款/授权条款/禁止条款/处罚条款等\n\
+    \   - 核心要素：主体对象、适用场景、行为规范、后果设定\n3. 生成条款要素表（字段：条款编号、条款类型、核心要素）\n\n**第二步：逻辑关系映射**\n\
+    1. 建立条款关联网络：\n   a. 前置依赖：识别需要其他条款支撑才能生效的条款（如\"按第X条规定执行\"）\n   b. 授权链条：标注权限授予条款与对应执行条款的关系\n\
+    \   c. 条件触发：梳理\"若...则...\"类条款的触发条件与结果联动\n2. 用箭头图表示：条款编号→关联类型→被关联条款编号\n\n**第三步：冲突检测**\n\
+    1. 检测以下冲突类型：\n   - 逻辑矛盾：对同一事项有相反规定（如条款A要求审批、条款B禁止审批）\n   - 执行冲突：条款组合导致无法操作（如条款C要求3日内完成，条款D设定5日冷静期）\n\
+    \   - 术语歧义：相同术语在不同条款中的定义偏差（如\"重大损失\"在条款E/F分别指代不同金额）\n   - 权限越界：执行条款超出授权条款的权限范围\n\
+    \   - 后果断层：行为规范条款缺乏对应的追责条款\n2. 标注冲突等级：\n   严重冲突（直接影响条款效力）\n   一般冲突（导致执行困难）\n \
+    \  潜在瑕疵（可能引发歧义）\n\n**第四步：冲突清单生成**\n创建结构化冲突清单表格：\n| 冲突编号 | 冲突条款 | 冲突类型 | 具体表现 |\
+    \ 影响范围 | 严重等级 | 修正建议方向 |\n|---|---|---|---|---|---|---|\n| C001 | 第5条 vs 第17条\
+    \ | 逻辑矛盾 | 第5条要求项目立项需经工会批准，第17条规定20万元以下项目由部门自主决策 | 项目审批流程 | 严重 | 增加金额例外条款或修改审批权限逻辑\
+    \ |\n| ... | ... | ... | ... | ... | ... | ... |\n\n**第五步：总结报告**\n1. 统计冲突分布（类型/等级维度）\n\
+    2. 标注关键冲突节点（涉及3个以上条款的复合型冲突）\n3. 提出系统性优化建议：\n   - 需要删除/合并的冗余条款\n   - 建议补充的衔接条款\n\
+    \   - 需统一的关键术语清单\n\n**附加要求：**\n1. 对未编号的条款采用\"章节名称+段落序号\"临时编码（例：第三章(2)）\n2. 涉及数值型冲突时标注具体参数差异\n\
+    3、只输出第四步、第五步的内容，不要输出任何其他无关的内容\n4、第四步与第五步的标题分别为：冲突清单、总结报告\n5、输出格式为标准报告格式"
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 1730.0939121385322
+    y: 183.23025939971524
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  language_model_config:
+    parameters:
+      max_tokens: 4000
+edges:
+- id: d9f64eb5-424f-4d11-9bea-4a6fb9956e21
+  source: cd0b9bd9-f1e4-4b4a-abc1-e608c677af1f
+  target: 9b0fb933-2063-4fa9-a34f-dc0357226723
+  source_type: start
+  target_type: document_extractor
+  source_handle_id: null
+- id: fb9d28b3-f98f-4e2b-ab4b-9ceab78b8b82
+  source: 9b0fb933-2063-4fa9-a34f-dc0357226723
+  target: ff377231-2a25-43b8-8c0f-aacd0704944a
+  source_type: document_extractor
+  target_type: llm
+  source_handle_id: null
+- id: 5495b3a4-c650-4081-abf5-14f4f10caee4
+  source: ff377231-2a25-43b8-8c0f-aacd0704944a
+  target: abbee4cb-2632-418f-92ac-a30cc9c89972
+  source_type: llm
+  target_type: llm
+  source_handle_id: null
+- id: 36a68c1d-c731-480b-b325-e9ddad02b29c
+  source: 5103c528-a9fe-4c92-b3e7-83b82b79616c
+  target: 400d49e8-bb6f-4e52-821e-96d70a7a59dd
+  source_type: llm
+  target_type: llm
+  source_handle_id: null
+- id: f2db8b4e-d160-4b24-833c-9c6c6e56317f
+  source: 400d49e8-bb6f-4e52-821e-96d70a7a59dd
+  target: 3e76ea45-6a04-4bdc-824e-4a56c5d327eb
+  source_type: llm
+  target_type: template_transform
+  source_handle_id: null
+- id: ecbbaf33-6c91-4a48-b246-3ef22ce7ab57
+  source: 3e76ea45-6a04-4bdc-824e-4a56c5d327eb
+  target: e7d5e9a9-4289-4b89-af27-c66505891ac8
+  source_type: template_transform
+  target_type: end
+  source_handle_id: null
+- id: c7d3d046-6cf8-44df-a276-77e08c9b990a
+  source: abbee4cb-2632-418f-92ac-a30cc9c89972
+  target: b2e7b980-933a-4443-b1c8-c135486485d9
+  source_type: llm
+  target_type: llm
+  source_handle_id: null
+- id: 2daeadca-611d-4e09-9ab6-aba939fb90dc
+  source: b2e7b980-933a-4443-b1c8-c135486485d9
+  target: 5103c528-a9fe-4c92-b3e7-83b82b79616c
+  source_type: llm
+  target_type: llm
+  source_handle_id: null

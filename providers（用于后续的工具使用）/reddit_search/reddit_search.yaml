@@ -1,0 +1,4 @@
+name: reddit_search
+label: Reddit搜索
+description: 一个用于搜索Reddit帖子的工具，可以按照子版块(subreddit)、排序方式和时间过滤进行搜索。
+params: []

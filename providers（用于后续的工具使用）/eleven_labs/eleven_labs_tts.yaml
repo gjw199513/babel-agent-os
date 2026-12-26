@@ -1,0 +1,4 @@
+name: eleven_labs_tts
+label: Eleven Labs文字转语音
+description: 一个用于将文本转换为语音的工具。
+params: []

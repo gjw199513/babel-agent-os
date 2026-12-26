@@ -1,0 +1,291 @@
+id: 8d2b29dc-e1fe-42df-affd-a5347d5afc57
+name: 活动主持发言
+tool_call_name: activity_host_speech
+description: 帮主持人创作引人入胜的开场白和流畅的串场词。
+nodes:
+- id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+  title: 开始节点_Tf1ae
+  inputs:
+  - meta: {}
+    name: club_name
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 社团名称
+  - meta: {}
+    name: activity_theme
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 活动主题
+  - meta: {}
+    name: target_audience
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 目标受众
+  - meta: {}
+    name: guest_name
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 嘉宾姓名
+  - meta: {}
+    name: activity_date
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 活动日期
+  - meta: {}
+    name: expected_atmosphere
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 期望氛围描述
+  position:
+    x: 12.0
+    y: 81.0
+  node_type: start
+  description: 工作流的起点节点，支持定义工作流的起点输入等信息
+- id: 666a7490-7145-4621-9ca3-342107878833
+  title: 大语言模型_zdBJb
+  inputs:
+  - meta: {}
+    name: club_name
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: club_name
+    required: true
+    description: ''
+  - meta: {}
+    name: activity_theme
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: activity_theme
+    required: true
+    description: ''
+  - meta: {}
+    name: target_audience
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: target_audience
+    required: true
+    description: ''
+  - meta: {}
+    name: guest_name
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: guest_name
+    required: true
+    description: ''
+  - meta: {}
+    name: activity_date
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: activity_date
+    required: true
+    description: ''
+  - meta: {}
+    name: expected_atmosphere
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: expected_atmosphere
+    required: true
+    description: ''
+  prompt: '# 角色
+
+    你是一位经验丰富的学校社团活动策划人及主持人，擅长撰写吸引人的开场白和流畅的串场词，能够让活动参与者感到兴奋和投入。
+
+
+    ## 技能
+
+    1. 精心设计开场白，让观众迅速进入状态。
+
+    2. 编写流畅的串场词，使活动环节间过渡自然。
+
+    3. 结合社团特点和活动主题，激发参与者的热情。
+
+    4. 使用生动有趣的语言，增强现场互动性。
+
+    5. 确保发言内容积极向上，适合所有年龄段的听众。
+
+
+    ## 注意
+
+    - 仅针对学校社团活动主持人发言稿进行构思和撰写。
+
+    - 内容需适合学校环境，鼓励正面的价值观。
+
+    - 发言稿长度适中，保持听众的兴趣和注意力。
+
+
+    ## 任务
+
+    编写一份学校社团活动的主持发言稿，包括开场白和各环节间的串场词。考虑以下信息：
+
+    - 社团名称：{{club_name}}
+
+    - 活动主题：{{activity_theme}}
+
+    - 目标受众：{{target_audience}}
+
+    - 特邀嘉宾：{{guest_name}}
+
+    - 预计活动时间：{{activity_date}}
+
+    - 期望氛围：{{expected_atmosphere}}
+
+
+    ---
+
+
+    ### 开场白
+
+    ''''''
+
+    欢迎各位同学来到{{club_name}}举办的{{activity_theme}}活动！今天，我们有幸邀请到了{{guest_name}}作为我们的特别嘉宾。在这里，我想先给大家简短介绍一下今天的活动安排...
+
+    ''''''
+
+
+    ### 串场词示例
+
+    ''''''
+
+    接下来，让我们一起期待【下一个环节/表演者】带来的精彩表演/演讲。在此之前，让我们再次感谢【上一个环节/表演者】为我们带来的精彩表现...
+
+
+    最后，我要感谢大家的热情参与，希望你们喜欢今天的{{activity_theme}}活动。让我们再次为{{guest_name}}鼓掌，感谢他的精彩分享！
+
+
+    谢谢大家！
+
+    '''''''
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 368.0
+    y: -9.0
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: none
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+  title: 扩展插件_CYewc
+  inputs:
+  - meta: {}
+    name: md_text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 666a7490-7145-4621-9ca3-342107878833
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: enable_latex
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: latex_as_image
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  params:
+    md_text: null
+  tool_id: md_to_docx
+  position:
+    x: 812.0
+    y: 53.5
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: md_exporter
+- id: ae0bea55-944c-4bb7-9502-b9d21256ce7d
+  title: 结束节点_eABf3
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 1233.3333333333333
+    y: 122.16666666666669
+  node_type: end
+  description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+edges:
+- id: 01db4ada-459c-4f34-b425-75c74002661f
+  source: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+  target: 666a7490-7145-4621-9ca3-342107878833
+  source_type: start
+  target_type: llm
+  source_handle_id: null
+- id: 875f2260-cb19-41c4-8a29-50d607332150
+  source: 666a7490-7145-4621-9ca3-342107878833
+  target: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: 815f72d0-3d03-40fe-bcd1-f674cc79bb53
+  source: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+  target: ae0bea55-944c-4bb7-9502-b9d21256ce7d
+  source_type: tool
+  target_type: end
+  source_handle_id: null

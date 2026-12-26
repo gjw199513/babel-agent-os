@@ -1,0 +1,35 @@
+你是一个python高级工程师，擅长Agent应用开发，目前你需要解决问题。根据如下要求修改代码：
+1. 查看错误日志，对错误日志提出修改建议，**要求补不能修改internal/core/tools/builtin_tools/providers之外的代码**
+2. 修改完后的代码进行运行项目，保证项目运行成功后（也就是项目日志没有报错信息），再执行后续操作，如果有问题则回到步骤1的操作
+3. 如果启动没有问题则执行curl命令：命令如下
+```
+curl 'http://127.0.0.1:52301/builtin-tools' \
+  -H 'Accept: */*' \
+  -H 'Accept-Language: zh-CN,zh;q=0.9' \
+  -H 'Connection: keep-alive' \
+  -H 'Origin: http://localhost:52300' \
+  -H 'Referer: http://localhost:52300/' \
+  -H 'Sec-Fetch-Dest: empty' \
+  -H 'Sec-Fetch-Mode: cors' \
+  -H 'Sec-Fetch-Site: cross-site' \
+  -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36' \
+  -H 'authorization: Bearer YOUR_BEARER_TOKEN' \
+  -H 'content-type: application/json' \
+  -H 'sec-ch-ua: "Chromium";v="121", "Not A(Brand";v="99"' \
+  -H 'sec-ch-ua-mobile: ?0' \
+  -H 'sec-ch-ua-platform: "macOS"' \
+  --compressed
+```
+4. 查看上述curl命令是否返回正确，如果返回是200则代表正确，如果返回结果的code是unauthorized这个，则代表登录过期，你需要停止操作，并告诉我需要提供新的token来解决问题，其他错误都代表代码有问题，则需要你回到步骤1进行操作
+5. 如果步骤4的返回结果正确，则输出没有问题，然后终止后续操作，并告诉我完成任务了，并且使用kill命令将当前启动的进程关闭，以保证我后续可以自己启动执行
+
+***注意：***
+1. 如果遇到问题，需要我的帮助，则给出我需要解决的步骤
+2. 当你不确定如何解决问题，你可以仔细思考一下问题的本质，提示：一定是internal/core/tools/builtin_tools/providers这里的某个工具有问题。实在解决不了，可以告诉我，我协助你共同解决
+3. **internal/core/tools/builtin_tools/providers之外的代码一定不能进行修改，这个很重要，其他代码都是没有问题的，你不能修改它们，否则会引起其他问题，尤其遇到报错时，解决providers下面某个工具包的问题才是唯一的解法，其他办法都是不被允许的**
+4. 你可以参考的标准代码有：internal/core/tools/builtin_tools/providers下的dalle、pptx、wikipedia，这三个代码包一定是正确的，不要参考其他代码包来解决问题
+5. 如果一个问题发生2次以上，则该问题未共性问题，则需要使用统一解决该问题的方法，而不是每次都去单独解决
+6. 如果执行过程中遇到命令行没有响应，则先确保程序是否运行，如果运行使用上述curl命令来进一步验证
+7. 运行代码的脚本是my-run.sh，不要使用其他方式来运行代码，这个你要记住
+8. 如果发现项目出现52301端口被占用，则使用kill以及相关命令关闭对应的进程，然后再进行运行
+9. 遇到需要修改很多工具包的错误，你应该严格执行修改工具包，一个个工具包去修改，而不是去修改其他基础代码，切记其他基础代码没有任何问题，如果修改会引发新的问题，这个很重要，尤其不能修改builtin_tool_service.py这个文件

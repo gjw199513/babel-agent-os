@@ -1,0 +1,62 @@
+- generic: E2
+- generic: E2E-R03-结构化服务-工作流提交
+- text: 个人空间
+- text: 已发布
+- generic: 已自动保存 17:54:05
+- link "编排":
+  - /url: /space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3
+- link "发布配置":
+  - /url: /space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/published
+- link "统计分析":
+  - /url: /space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/analysis
+- button:
+- button "更新发布"
+- button:
+- heading "E2E-R03-结构化服务-工作流提交 - 使用统计" [level=1]
+- button "编辑结构化服务"
+- heading "总执行次数" [level=3]
+- paragraph: "2"
+- heading "成功率" [level=3]
+- paragraph: 100%
+- heading "平均执行时间" [level=3]
+- paragraph: 0.36s
+- heading "执行历史" [level=2]
+- table:
+  - rowgroup:
+    - row "执行时间 状态 执行时间(秒) 操作":
+      - columnheader "执行时间":
+        - generic: 执行时间
+      - columnheader "状态":
+        - generic: 状态
+      - columnheader "执行时间(秒)":
+        - generic: 执行时间(秒)
+      - columnheader "操作":
+        - generic: 操作
+  - rowgroup:
+    - row "2026-07-28 18:00:47 成功 0.29 查看":
+      - cell "2026-07-28 18:00:47":
+        - generic: 2026-07-28 18:00:47
+      - cell "成功":
+        - generic: 成功
+      - cell "0.29":
+        - generic: "0.29"
+      - cell "查看":
+        - button "查看" [active]
+    - row "2026-07-28 18:00:35 成功 0.43 查看":
+      - cell "2026-07-28 18:00:35":
+        - generic: 2026-07-28 18:00:35
+      - cell "成功":
+        - generic: 成功
+      - cell "0.43":
+        - generic: "0.43"
+      - cell "查看":
+        - button "查看"
+- list:
+  - text: .
+  - text: .
+- document
+- generic: 执行详情
+- button "Close":
+- heading "输入数据" [level=3]
+- generic: "{ \"input_text\": \"E2E-R03-PUBLISHED-FIXED-2\" }"
+- heading "输出数据" [level=3]

@@ -1,0 +1,8 @@
+- img "NotFound"
+- generic: 对不起，您暂无权限访问该页面！
+- generic: · 您可能没有访问该页面的权限
+- generic: · 页面可能已被禁用或不存在
+- link "前往首页":
+  - /url: /home
+  - button "前往首页"
+- document

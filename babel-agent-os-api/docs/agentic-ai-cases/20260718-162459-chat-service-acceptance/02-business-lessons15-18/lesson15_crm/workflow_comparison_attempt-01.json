@@ -1,0 +1,56 @@
+{
+  "case_key": "lesson15_crm",
+  "common_sop": "目标：把每场高价值会议沉淀为可经营 CRM 资产。\n输入来源：本地 DOCX 会议纪要和可选客户/商机 ID。\n关键步骤：\n1. 解析 DOCX，产出 context.json 与 transcript.txt\n2. 从原文提取客户画像、需求、顾虑和决策信号\n3. 判断商机阶段、Lead Score、下一步动作\n4. 客户画像 upsert、商机快照 append，并回读本地结果\n预期输出：crm_packet.json、客户记录、商机快照、跟进任务与会前简报。\n执行细节：\n本地模式不接入飞书；弱值不得覆盖历史强值，沟通风格和风险顾虑合并去重。",
+  "same_input": true,
+  "workflow_names": [
+    "CRM Assistant｜会议资产沉淀-Agent设计版",
+    "CRM Assistant｜会议资产沉淀-SpecToGraph生成版"
+  ],
+  "run_status": {
+    "agent_designed": "succeeded",
+    "spec_to_graph": "succeeded"
+  },
+  "parameter_audit": {
+    "same_sop_bound": true,
+    "input_output_bindable": true,
+    "manual_review": "检查真实页面中的节点参数绑定。"
+  },
+  "node_audit": {
+    "agent_designed": [
+      "接入｜DOCX 标准化",
+      "理解｜经营信号提取",
+      "判断｜商机与动作",
+      "沉淀｜本地双表写入及回读"
+    ],
+    "spec_to_graph": [
+      "接入｜DOCX 标准化",
+      "理解｜经营信号提取",
+      "判断｜商机与动作",
+      "沉淀｜本地双表写入及回读"
+    ],
+    "missing_or_redundant": [],
+    "manual_review": "核对 Spec-to-Graph 正式生成版是否保留所有阶段。"
+  },
+  "hard_output_audit": {
+    "agent_designed": {
+      "crm_packet.json": true,
+      "local_readback": true
+    },
+    "spec_to_graph": {
+      "crm_packet.json": true,
+      "local_readback": true
+    },
+    "failed_requirements": []
+  },
+  "error_audit": {
+    "agent_designed": 0,
+    "spec_to_graph": 0
+  },
+  "automatic_verdict": "partial_todo",
+  "difference": "两条本地执行均使用同一 SOP 与样例；Spec-to-Graph 工作流仍是待模型配置的保守候选，不能视为已完成正式生成，需人工在配置模型后复跑并替换。",
+  "human_review": [
+    "确认正式 Spec-to-Graph 任务/版本 ID",
+    "检查节点参数与提示词绑定",
+    "检查产物业务语义和外部系统 TODO 是否已解除"
+  ]
+}

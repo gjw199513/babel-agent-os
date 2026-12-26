@@ -1,0 +1,4 @@
+name: python_repl
+label: Python代码执行
+description: 一个Python代码执行环境，可以执行任意Python代码并返回结果。
+params: []

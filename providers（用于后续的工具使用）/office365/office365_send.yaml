@@ -1,0 +1,4 @@
+name: office365_send
+label: Office 365发送邮件
+description: 一个用于通过Office 365发送邮件的工具。
+params: []

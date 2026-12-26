@@ -1,0 +1,220 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 编排
+  - heading "工作流" [level=1]
+  - paragraph: 管理节点化、流程化、可视化的任务编排。创建入口可选择空白工作流或从 Spec 生成。
+  - button "创建工作流":
+    - text: 创建工作流
+  - button "全部"
+  - button "文档与知识处理"
+  - button "测试"
+  - button "图表与内容生成"
+  - button "代码与自动化"
+  - button "新增分类":
+    - generic: 新增分类
+  - textbox "输入关键词进行搜索"
+  - img "avatar"
+  - generic "CRM会议资产全节点验收（新服务）"
+  - generic "complex_crm_all_nodes_acceptance_new_service · 64 节点数"
+  - button:
+  - generic: 已发布
+  - generic "用于验证当前 Workflow 全部节点、全部字段类型、循环容器、人工确认、执行轨迹和前端详情体验的可运行 CRM 会议资产沉淀场景。高级分支保留 LLM、工具、知识库、分类器、参数提取器和传统循环/迭代的完整配置；主路径提供无外部副作用的确定性验收。"
+  - generic: gjw199513@163.com · 最近编辑 07-20 17:17
+  - generic: "11"
+  - generic "11"
+  - generic "res · 0 节点数"
+  - button:
+  - generic: 草稿
+  - generic "1212"
+  - generic: gjw199513@163.com · 最近编辑 07-19 22:06
+  - img "avatar"
+  - generic "CRM会议资产全节点验收"
+  - generic "complex_crm_all_nodes_acceptance · 64 节点数"
+  - button:
+  - generic: 已发布
+  - generic "用于验证当前 Workflow 全部节点、全部字段类型、循环容器、人工确认、执行轨迹和前端详情体验的可运行 CRM 会议资产沉淀场景。高级分支保留 LLM、工具、知识库、分类器、参数提取器和传统循环/迭代的完整配置；主路径提供无外部副作用的确定性验收。"
+  - generic: gjw199513@163.com · 最近编辑 07-20 17:08
+  - generic: 多平
+  - generic "多平台智能早报-SpecToGraph生成版"
+  - generic "morning_newspaper_spec_to_graph · 8 节点数"
+  - button:
+  - generic: 草稿
+  - generic "第14节：本地多源输入、去重、编辑关口、Top10 成稿；首版不调度、不联网推送。 SOP 数据资产：多平台智能早报-SOP数据资产"
+  - generic: gjw199513@163.com · 最近编辑 07-18 17:25
+  - generic: 多平
+  - generic "多平台智能早报-Agent设计版"
+  - generic "morning_newspaper_agent_designed · 6 节点数"
+  - button:
+  - generic: 草稿
+  - generic "第14节：本地多源输入、去重、编辑关口、Top10 成稿；首版不调度、不联网推送。 SOP 数据资产：多平台智能早报-SOP数据资产"
+  - generic: gjw199513@163.com · 最近编辑 07-18 17:56
+  - generic: 财务
+  - generic "财务票据自动化-SpecToGraph生成版"
+  - generic "financial_automation_spec_to_graph · 7 节点数"
+  - button:
+  - generic: 草稿
+  - generic "第13节：本地票据识别、结构化、规则校验和写表计划；首版不写入飞书。 SOP 数据资产：财务票据自动化-SOP数据资产"
+  - generic: gjw199513@163.com · 最近编辑 07-20 17:01
+  - generic: 财务
+  - generic "财务票据自动化-Agent设计版"
+  - generic "financial_automation_agent_designed · 6 节点数"
+  - button:
+  - generic: 草稿
+  - generic "第13节：本地票据识别、结构化、规则校验和写表计划；首版不写入飞书。 SOP 数据资产：财务票据自动化-SOP数据资产"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:42
+  - generic: 小红
+  - generic "小红书图文自动发布-SpecToGraph生成版"
+  - generic "xhs_auto_publisher_spec_to_graph · 8 节点数"
+  - button:
+  - generic: 草稿
+  - generic "第12节：内容契约、重复保护、本地预览和人工审批；首版不启动浏览器或真实发布。 SOP 数据资产：小红书图文自动发布-SOP数据资产"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:42
+  - generic: 小红
+  - generic "小红书图文自动发布-Agent设计版"
+  - generic "xhs_auto_publisher_agent_designed · 6 节点数"
+  - button:
+  - generic: 草稿
+  - generic "第12节：内容契约、重复保护、本地预览和人工审批；首版不启动浏览器或真实发布。 SOP 数据资产：小红书图文自动发布-SOP数据资产"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:42
+  - generic: Se
+  - generic "Security Guardian-SpecToGraph生成版"
+  - generic "agentic_security_guardian_spec_to_graph_control · 4 节点数"
+  - button:
+  - generic: 草稿
+  - generic "当前为不连接远程模型的 Spec-to-Graph 控制候选；结构审查发现安全关口缺失，保留为待优化证据。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:45
+  - generic: Se
+  - generic "Security Guardian-Agent设计版"
+  - generic "agentic_security_guardian_agent_design · 7 节点数"
+  - button:
+  - generic: 已发布
+  - generic "由实施 Agent 根据 SOP 直接设计；本地夹具只读验证已通过。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:32
+  - generic: Gi
+  - generic "GitHub 密钥巡检与自愈-SpecToGraph生成版"
+  - generic "agentic_github_secret_auditor_spec_to_graph_control · 4 节点数"
+  - button:
+  - generic: 草稿
+  - generic "当前为不连接远程模型的 Spec-to-Graph 控制候选；结构审查发现安全关口缺失，保留为待优化证据。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:45
+  - generic: Gi
+  - generic "GitHub 密钥巡检与自愈-Agent设计版"
+  - generic "agentic_github_secret_auditor_agent_design · 6 节点数"
+  - button:
+  - generic: 已发布
+  - generic "由实施 Agent 根据 SOP 直接设计；本地夹具只读验证已通过。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:32
+  - generic: AI
+  - generic "AI Quant CLI｜本地量化投研-SpecToGraph生成版"
+  - generic "agentic_lesson18_ai_quant_spec · 7 节点数"
+  - button:
+  - generic: 草稿
+  - generic "用课程自带年报 PDF 在本地隔离副本中完成三表解析、会计校验、图表/研判闸门和 HTML 报告汇编。；SpecToGraph生成版。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:34
+  - generic: AI
+  - generic "AI Quant CLI｜本地量化投研-Agent设计版"
+  - generic "agentic_lesson18_ai_quant_agent · 7 节点数"
+  - button:
+  - generic: 草稿
+  - generic "用课程自带年报 PDF 在本地隔离副本中完成三表解析、会计校验、图表/研判闸门和 HTML 报告汇编。；Agent设计版。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:34
+  - generic: Cl
+  - generic "Claude Code｜隔离多文件重构沙箱-SpecToGraph生成版"
+  - generic "agentic_lesson16_17_refactor_spec · 7 节点数"
+  - button:
+  - generic: 草稿
+  - generic "在复制出的 financial-automation 与 CRM-Assistant 夹具中验证跨文件 FeishuClient 重构和测试护栏，永不改动用户工作树。；SpecToGraph生成版。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:33
+  - generic: Cl
+  - generic "Claude Code｜隔离多文件重构沙箱-Agent设计版"
+  - generic "agentic_lesson16_17_refactor_agent · 7 节点数"
+  - button:
+  - generic: 草稿
+  - generic "在复制出的 financial-automation 与 CRM-Assistant 夹具中验证跨文件 FeishuClient 重构和测试护栏，永不改动用户工作树。；Agent设计版。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:33
+  - generic: CR
+  - generic "CRM Assistant｜会议资产沉淀-SpecToGraph生成版"
+  - generic "agentic_lesson15_crm_spec · 6 节点数"
+  - button:
+  - generic: 草稿
+  - generic "DOCX 会议纪要经接入、理解、判断、沉淀四段式流程，写入本地 CRM 数据资产并保留回读证据。；SpecToGraph生成版。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:33
+  - generic: CR
+  - generic "CRM Assistant｜会议资产沉淀-Agent设计版"
+  - generic "agentic_lesson15_crm_agent · 6 节点数"
+  - button:
+  - generic: 草稿
+  - generic "DOCX 会议纪要经接入、理解、判断、沉淀四段式流程，写入本地 CRM 数据资产并保留回读证据。；Agent设计版。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 09:33
+  - img "avatar"
+  - generic "验收论文评审流水线"
+  - generic "acceptance_paper_review · 2 节点数"
+  - button:
+  - generic: 已发布
+  - generic "用于验收的最小论文评审工作流，执行开始到结束链路。"
+  - generic: gjw199513@163.com · 最近编辑 07-17 19:22
+- document

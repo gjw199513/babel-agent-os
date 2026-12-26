@@ -1,0 +1,1170 @@
+[
+  {
+    "id": "interview-01-p06",
+    "source": "interview-01",
+    "pattern": "p06",
+    "role": "案例",
+    "anchor": "良信互联",
+    "why": "连续问公司产品与市场占有率，第二句缺主语：先还原输入所指，再进入感知流水线。"
+  },
+  {
+    "id": "interview-01-p07",
+    "source": "interview-01",
+    "pattern": "p07",
+    "role": "方法",
+    "anchor": "深度整合上下文",
+    "why": "把指代、缺失主语、黑话与主观判断分开处理；分诊不能只看当前一句话。"
+  },
+  {
+    "id": "interview-01-p18",
+    "source": "interview-01",
+    "pattern": "p18",
+    "role": "前置条件",
+    "anchor": "用户输入规范化",
+    "why": "意图路由之前先消除会改变业务流程的歧义；拿不准的关键槽位应澄清。"
+  },
+  {
+    "id": "interview-02-p18",
+    "source": "interview-02",
+    "pattern": "p18",
+    "role": "方法",
+    "anchor": "三层意图识别",
+    "why": "把候选意图、Slot Filling、拒识和澄清接到 RouteDecision，而不是只返回一个意图枚举。"
+  },
+  {
+    "id": "interview-02-p16",
+    "source": "interview-02",
+    "pattern": "p16",
+    "role": "前置条件",
+    "anchor": "识别用户要进入哪个业务流程",
+    "why": "先区分用户要进入的业务流程和缺失参数，再判断是否需要复杂推理。"
+  },
+  {
+    "id": "interview-02-p22",
+    "source": "interview-02",
+    "pattern": "p22",
+    "role": "前置条件",
+    "anchor": "调用哪个工具",
+    "why": "意图决定候选工具与上下文，但识别结果仍不能替代执行权限校验。"
+  },
+  {
+    "id": "interview-03-p18",
+    "source": "interview-03",
+    "pattern": "p18",
+    "role": "方法",
+    "anchor": "层次意图，降低单次分类难度",
+    "why": "候选过多、边界重叠、多意图和多轮状态分别诊断；采用分层或候选召回减小分类空间。"
+  },
+  {
+    "id": "interview-03-p19",
+    "source": "interview-03",
+    "pattern": "p19",
+    "role": "方法借用",
+    "anchor": "多个识别器给出了不同结果",
+    "why": "多识别器意见冲突是并行路径的一个小型例子：保留分歧，再设计裁决；并非完整的并行探索实现。"
+  },
+  {
+    "id": "interview-03-p14",
+    "source": "interview-03",
+    "pattern": "p14",
+    "role": "案例",
+    "anchor": "多轮对话存在时间线问题",
+    "why": "用户延续、修改、切换或取消任务时，更新任务状态；不能把每轮都当成一个新任务。"
+  },
+  {
+    "id": "interview-04-p03",
+    "source": "interview-04",
+    "pattern": "p03",
+    "role": "选型表达",
+    "anchor": "v0 版本",
+    "why": "用过去、现在和演进方向表达设计取舍，数字必须有统计来源；借用表达结构，不把简历包装当工程证据。"
+  },
+  {
+    "id": "interview-04-p18",
+    "source": "interview-04",
+    "pattern": "p18",
+    "role": "验证",
+    "anchor": "长期的意图识别成败的监控机制",
+    "why": "持续收集误识别与拒识案例，以业务场景检查路由效果，而非只展示总准确率。"
+  },
+  {
+    "id": "interview-05-p23",
+    "source": "interview-05",
+    "pattern": "p23",
+    "role": "方法",
+    "anchor": "G4C\n",
+    "why": "Goal、Context、Choice、Checkpoint、Correction 补齐计划契约，说明目标、依据、路径、检查与纠偏。"
+  },
+  {
+    "id": "interview-05-p17",
+    "source": "interview-05",
+    "pattern": "p17",
+    "role": "方法",
+    "anchor": "Choice：关键决策与路径选择",
+    "why": "记录候选路径、选择理由和关键证据，让计划中的判断可以检查。"
+  },
+  {
+    "id": "interview-05-p14",
+    "source": "interview-05",
+    "pattern": "p14",
+    "role": "方法",
+    "anchor": "Checkpoint：",
+    "why": "把检查点作为目标与实际进展对账的位置，接到长期任务状态，而非只存步骤列表。"
+  },
+  {
+    "id": "interview-06-p23",
+    "source": "interview-06",
+    "pattern": "p23",
+    "role": "方法",
+    "anchor": "TCC 高级方案",
+    "why": "先试探新计划最脆弱的部分，再确认或取消；局部修订时列清保留、修改与作废步骤。"
+  },
+  {
+    "id": "interview-06-p20",
+    "source": "interview-06",
+    "pattern": "p20",
+    "role": "方法",
+    "anchor": "Try：找出新计划最脆弱的地方",
+    "why": "把重规划当成待验证假设，用低代价试探取得证据，再采用新路径。"
+  },
+  {
+    "id": "interview-06-p37",
+    "source": "interview-06",
+    "pattern": "p37",
+    "role": "边界",
+    "anchor": "明确什么时候要问用户",
+    "why": "缺少关键事实、会违反硬约束或带来高风险时，澄清与重新批准应进入计划的状态转换。"
+  },
+  {
+    "id": "interview-07-p23",
+    "source": "interview-07",
+    "pattern": "p23",
+    "role": "方法",
+    "anchor": "失败点、根因点、回滚点、Replan 起点",
+    "why": "把四个位置分开，找到最近可信检查点，只使受影响的依赖失效。"
+  },
+  {
+    "id": "interview-07-p15",
+    "source": "interview-07",
+    "pattern": "p15",
+    "role": "方法",
+    "anchor": "给中间结果标记可信状态",
+    "why": "失败日记记录根因和证据可信状态；Dirty 不等于本身错误，而是依赖已失效。"
+  },
+  {
+    "id": "interview-07-p20",
+    "source": "interview-07",
+    "pattern": "p20",
+    "role": "方法",
+    "anchor": "从失败点反向排查",
+    "why": "用回溯缩小假设范围，避免每次失败都从头再猜。"
+  },
+  {
+    "id": "interview-07-p30",
+    "source": "interview-07",
+    "pattern": "p30",
+    "role": "恢复",
+    "anchor": "找到最近的可信 Checkpoint",
+    "why": "自动修复前先找可信基线，并明确哪些结果能复用；不是所有失败都要全局回滚。"
+  },
+  {
+    "id": "interview-08-p21",
+    "source": "interview-08",
+    "pattern": "p21",
+    "role": "方法",
+    "anchor": "TAO，核心是状态循环",
+    "why": "把 Think、Action、Observation 实现为状态变化，Observation 要回写事实，不能仅拼接成下一轮提示。"
+  },
+  {
+    "id": "interview-08-p23",
+    "source": "interview-08",
+    "pattern": "p23",
+    "role": "组合",
+    "anchor": "Plan 负责决定大方向，TAO 负责决定眼前这一步",
+    "why": "全局 Plan 与局部 TAO 配合：外层守目标和里程碑，内层处理当前信息缺口。"
+  },
+  {
+    "id": "interview-08-p14",
+    "source": "interview-08",
+    "pattern": "p14",
+    "role": "方法",
+    "anchor": "双层 TAO",
+    "why": "外层检查整体进度，内层检查单步观察，防止局部动作看似合理却不断远离目标。"
+  },
+  {
+    "id": "interview-09-p22",
+    "source": "interview-09",
+    "pattern": "p22",
+    "role": "方法",
+    "anchor": "Action 的粒度",
+    "why": "围绕职责、候选数、可用性和选择准确率设计工具；工具集规模与描述边界一起治理。"
+  },
+  {
+    "id": "interview-09-p25",
+    "source": "interview-09",
+    "pattern": "p25",
+    "role": "边界",
+    "anchor": "Action 的权限控制",
+    "why": "权限与审计应由执行封装或统一拦截承担，不能只靠模型选对工具。"
+  },
+  {
+    "id": "interview-09-p32",
+    "source": "interview-09",
+    "pattern": "p32",
+    "role": "组合",
+    "anchor": "子 Agent 作为 Action",
+    "why": "子 Agent 可作为能力被调度，但责任、预算和结果验收仍要独立定义。"
+  },
+  {
+    "id": "interview-10-p02",
+    "source": "interview-10",
+    "pattern": "p02",
+    "role": "案例",
+    "anchor": "复杂业务场景",
+    "why": "把用户交互、工具失败、权限和重规划放回同一条业务主线，再分别定位功能与拓扑。"
+  },
+  {
+    "id": "interview-10-p03",
+    "source": "interview-10",
+    "pattern": "p03",
+    "role": "选型",
+    "anchor": "准备动态路径，而不是固定流程",
+    "why": "商品推荐遇到画像缺失、接口不可用和新约束时应换路径，用这一案例检验选型是否必要。"
+  },
+  {
+    "id": "interview-10-p23",
+    "source": "interview-10",
+    "pattern": "p23",
+    "role": "案例",
+    "anchor": "错误复用了其他类目的价格偏好",
+    "why": "错误价格画像导致推荐超预算：复用品牌、尺码与颜色，作废候选商品、排序和最终推荐。"
+  },
+  {
+    "id": "interview-11-p06",
+    "source": "interview-11",
+    "pattern": "p06",
+    "role": "概念桥接",
+    "anchor": "Context Window：当前调用真正交给模型的工作集",
+    "why": "把可获得信息与本轮工作集分开，接上感知层的筛选和预算。"
+  },
+  {
+    "id": "interview-11-p11",
+    "source": "interview-11",
+    "pattern": "p11",
+    "role": "概念桥接",
+    "anchor": "Memory：部分 Context 的别名",
+    "why": "从运行时统一看 Context，再按生命周期区分记忆；统一抽象不抹掉权威性和写入治理。"
+  },
+  {
+    "id": "interview-11-p12",
+    "source": "interview-11",
+    "pattern": "p12",
+    "role": "方法",
+    "anchor": "Context 分类",
+    "why": "用信息来源、结构和时效选择保留方式，避免把所有历史都丢进同一个向量库。"
+  },
+  {
+    "id": "interview-12-p07",
+    "source": "interview-12",
+    "pattern": "p07",
+    "role": "方法",
+    "anchor": "筛选 Select：当前步骤到底需要什么 Context",
+    "why": "Select、Compress、Order、Inject 形成动态装配流水线，筛选以当前步骤和任务状态为依据。"
+  },
+  {
+    "id": "interview-12-p08",
+    "source": "interview-12",
+    "pattern": "p08",
+    "role": "方法",
+    "anchor": "我认为是否压缩取决于 Context 内容的重要性和剩余窗口大小。",
+    "why": "将压缩放在预算约束内，与排序和注入一起考虑；不能孤立追求压缩率。"
+  },
+  {
+    "id": "interview-12-p18",
+    "source": "interview-12",
+    "pattern": "p18",
+    "role": "预算",
+    "anchor": "TokenBudget_t 是当前可用的 Token 预算",
+    "why": "路由不只选模型，还要决定当前步骤能消耗多少上下文、检索与生成预算。"
+  },
+  {
+    "id": "interview-13-p08",
+    "source": "interview-13",
+    "pattern": "p08",
+    "role": "方法",
+    "anchor": "摘要和细节召回是一对双生子",
+    "why": "整体、章节、输出和关键事实分别摘要，并留回取入口；检查影响当前决策的细节是否还在。"
+  },
+  {
+    "id": "interview-13-p09",
+    "source": "interview-13",
+    "pattern": "p09",
+    "role": "方法",
+    "anchor": "迭代式细节召回",
+    "why": "先提供目录与索引，让缺失细节驱动下一次 Action，避免一次性搬回全部历史。"
+  },
+  {
+    "id": "interview-13-p13",
+    "source": "interview-13",
+    "pattern": "p13",
+    "role": "方法",
+    "anchor": "当前 K 轮原文保留",
+    "why": "近轮原文与旧轮检索结合，考虑异步摘要和索引同步延迟；摘要不是原文的无损替代。"
+  },
+  {
+    "id": "interview-14-p12",
+    "source": "interview-14",
+    "pattern": "p12",
+    "role": "案例",
+    "anchor": "目标画像：用户究竟想达成什么",
+    "why": "按目标、能力、偏好、决策和关系建模，同一个人的“性价比”在不同场景下含义不同。"
+  },
+  {
+    "id": "interview-14-p07",
+    "source": "interview-14",
+    "pattern": "p07",
+    "role": "案例",
+    "anchor": "对于一个商务人士来说",
+    "why": "装配与当前购买场景相关的画像，稳定性、续航和售后可能比低价更重要。"
+  },
+  {
+    "id": "interview-15-p12",
+    "source": "interview-15",
+    "pattern": "p12",
+    "role": "方法",
+    "anchor": "4C 稳定性评分模型",
+    "why": "通过出现次数、持续时间、跨场景一致性和用户确认决定候选画像能否晋级长期画像。"
+  },
+  {
+    "id": "interview-15-p29",
+    "source": "interview-15",
+    "pattern": "p29",
+    "role": "生命周期",
+    "anchor": "画像的生命周期与冲突处理",
+    "why": "画像激活、弱化和过期的机制可借用于经验治理；画像与经验仍是不同对象。"
+  },
+  {
+    "id": "interview-16-p14",
+    "source": "interview-16",
+    "pattern": "p14",
+    "role": "方法",
+    "anchor": "事件溯源与可信快照",
+    "why": "长任务把目标、约束、状态与证据持续对账，发现漂移后从可信状态恢复。"
+  },
+  {
+    "id": "interview-16-p23",
+    "source": "interview-16",
+    "pattern": "p23",
+    "role": "方法",
+    "anchor": "Plan：通过 Checkpoint 定期校准方向",
+    "why": "关键节点检查目标、约束、证据与计划适用性，再决定 Retry、Rollback 或 Replan。"
+  },
+  {
+    "id": "interview-16-p20",
+    "source": "interview-16",
+    "pattern": "p20",
+    "role": "验证",
+    "anchor": "ReAct Loop：每一轮都重新回答",
+    "why": "每轮检查还缺什么，把假设验证绑定目标差距，而不是跟随最新 Observation 乱跑。"
+  },
+  {
+    "id": "interview-17-p07",
+    "source": "interview-17",
+    "pattern": "p07",
+    "role": "组合",
+    "anchor": "基础方案不需要讲得特别花哨",
+    "why": "用“有什么、怎么存、怎么找、怎么压缩、怎么召回”串成一套上下文方案。"
+  },
+  {
+    "id": "interview-17-p11",
+    "source": "interview-17",
+    "pattern": "p11",
+    "role": "组合",
+    "anchor": "存储层和上下文窗口不是一回事",
+    "why": "不同存储承载不同信息结构，每次调用只装配工作集；作为感知与记忆之间的整合章节。"
+  },
+  {
+    "id": "interview-17-p03",
+    "source": "interview-17",
+    "pattern": "p03",
+    "role": "选型",
+    "anchor": "结合自己的业务",
+    "why": "从业务最核心的信息开始选择机制，避免只罗列 Redis、向量库和滑动窗口。"
+  },
+  {
+    "id": "interview-18-p09",
+    "source": "interview-18",
+    "pattern": "p09",
+    "role": "方法",
+    "anchor": "索引说明也放不进上下文怎么办？",
+    "why": "当索引说明也超过窗口时，先检索索引说明，再按当前缺口选择数据源；渐进发现不只针对文档内容。"
+  },
+  {
+    "id": "interview-18-p13",
+    "source": "interview-18",
+    "pattern": "p13",
+    "role": "方法",
+    "anchor": "5W1H：将模糊问题拆成可查询的问题",
+    "why": "以退款未到账为例，用 5W1H 拆查询，再把状态、支付渠道、失败码和日志分别路由到合适数据源。"
+  },
+  {
+    "id": "interview-19-p13",
+    "source": "interview-19",
+    "pattern": "p13",
+    "role": "方法",
+    "anchor": "文档结构确定大边界，语义判断内部边界，长度限制负责最后兜底",
+    "why": "按最小完整知识单元切分，父子文档兼顾召回精度和上下文完整性，用测试集调参。"
+  },
+  {
+    "id": "interview-19-p10",
+    "source": "interview-19",
+    "pattern": "p10",
+    "role": "前置条件",
+    "anchor": "PDF 解析之后",
+    "why": "多模态融合前保住标题、表格和代码结构；解析质量会直接影响后续证据完整性。"
+  },
+  {
+    "id": "interview-19-p09",
+    "source": "interview-19",
+    "pattern": "p09",
+    "role": "方法",
+    "anchor": "逐步扩大检索层次",
+    "why": "先查底层 Chunk，证据不足再展开父节点；信息充分或上下文预算触顶即停止。"
+  },
+  {
+    "id": "interview-20-p13",
+    "source": "interview-20",
+    "pattern": "p13",
+    "role": "方法",
+    "anchor": "### 多路、多源召回",
+    "why": "向量、关键词、图与业务库分别召回，统一来源结构，再过滤、去重和排序。"
+  },
+  {
+    "id": "interview-20-p09",
+    "source": "interview-20",
+    "pattern": "p09",
+    "role": "方法",
+    "anchor": "## 迭代式检索",
+    "why": "从证据充分性判断生成下一轮 Query，合并新旧证据并记录停止原因。"
+  },
+  {
+    "id": "interview-20-p33",
+    "source": "interview-20",
+    "pattern": "p33",
+    "role": "方法借用",
+    "anchor": "结果合并与去重",
+    "why": "借鉴多源结果统一结构和合并机制；检索通道本身不是多个 Agent，不混同两种并行。"
+  },
+  {
+    "id": "interview-21-p09",
+    "source": "interview-21",
+    "pattern": "p09",
+    "role": "预算",
+    "anchor": "## 最小充分检索",
+    "why": "先交付当前可独立产生价值的最小目标，证据不足再扩大搜索，而不是每次解决全部问题。"
+  },
+  {
+    "id": "interview-21-p18",
+    "source": "interview-21",
+    "pattern": "p18",
+    "role": "预算",
+    "anchor": "## 基于预算的动态检索",
+    "why": "按时间、轮次、数据源和 Token 调整路径，在效果与端到端延迟之间做显式选择。"
+  },
+  {
+    "id": "interview-21-p13",
+    "source": "interview-21",
+    "pattern": "p13",
+    "role": "性能",
+    "anchor": "## 缓存",
+    "why": "复用仍有效的文档与答案；优化检索必须同时观察证据质量和成本。"
+  },
+  {
+    "id": "interview-22-p10",
+    "source": "interview-22",
+    "pattern": "p10",
+    "role": "前置条件",
+    "anchor": "### 复杂文档不要一刀切",
+    "why": "把复杂文档解析作为入库设计的一部分；表格、代码和正文需要保留各自结构。"
+  },
+  {
+    "id": "interview-22-p13",
+    "source": "interview-22",
+    "pattern": "p13",
+    "role": "组合",
+    "anchor": "## 入库：别上来就是切 Chunk",
+    "why": "把入库、检索、评估串成方案，父子文档、RRF 与 Rerank 都应由真实问题集验证。"
+  },
+  {
+    "id": "interview-22-p09",
+    "source": "interview-22",
+    "pattern": "p09",
+    "role": "方法",
+    "anchor": "### 动态控制迭代式检索的退出条件",
+    "why": "以新增有效证据与成本共同决定继续或停止；达到固定轮数不是检索目标。"
+  },
+  {
+    "id": "interview-23-p26",
+    "source": "interview-23",
+    "pattern": "p26",
+    "role": "验证",
+    "anchor": "## 从用户目标反推指标",
+    "why": "从业务结果定义好坏；电商、客服和社交场景对停留时间等指标的解释可能相反。"
+  },
+  {
+    "id": "interview-23-p27",
+    "source": "interview-23",
+    "pattern": "p27",
+    "role": "验证",
+    "anchor": "## LLM as Judge",
+    "why": "把模型评审与专家、显式反馈、隐式反馈和 Pairwise 对比结合，避免单一裁判分数。"
+  },
+  {
+    "id": "interview-23-p29",
+    "source": "interview-23",
+    "pattern": "p29",
+    "role": "反馈",
+    "anchor": "## 线上反馈回流",
+    "why": "把线上坏例回流测试集和优化流程，验收经验复用是否真正改善业务结果。"
+  },
+  {
+    "id": "interview-23-p28",
+    "source": "interview-23",
+    "pattern": "p28",
+    "role": "验证",
+    "anchor": "自动演进听起来很高级",
+    "why": "自动改 Prompt 或能力必须保留验证与灰度，不能因为线上有反馈就直接热更新。"
+  },
+  {
+    "id": "interview-24-p04",
+    "source": "interview-24",
+    "pattern": "p04",
+    "role": "工程核对",
+    "anchor": "## Agent 可观测性的基础做法",
+    "why": "借课程的决策、上下文、工具与证据清单逆查执行路径；这是核对方法，不是框架能力证明。"
+  },
+  {
+    "id": "interview-24-p14",
+    "source": "interview-24",
+    "pattern": "p14",
+    "role": "诊断",
+    "anchor": "### 借助 Checkpoint 快速定位",
+    "why": "用户预算 8000 却推荐 9999：沿检查点找到约束第一次丢失的位置。"
+  },
+  {
+    "id": "interview-24-p15",
+    "source": "interview-24",
+    "pattern": "p15",
+    "role": "诊断",
+    "anchor": "### 借助二分法进一步缩小范围",
+    "why": "以可信检查点缩小错误区间，再沿依赖追到根因，让失败记录具有可复现证据。"
+  },
+  {
+    "id": "interview-24-p36",
+    "source": "interview-24",
+    "pattern": "p36",
+    "role": "审计",
+    "anchor": "系统正常运行，不代表 Agent 正确运行",
+    "why": "治理记录必须解释决策、约束与状态变化，HTTP 200 和工具成功不足以证明任务正确。"
+  },
+  {
+    "id": "production-01-p01",
+    "source": "production-01",
+    "pattern": "p01",
+    "role": "边界",
+    "anchor": "所有 Loop 都必须遵守的 5 条宪法",
+    "why": "把终止权、执行权、状态、恢复与共享资源控制落实到工程系统。"
+  },
+  {
+    "id": "production-01-p02",
+    "source": "production-01",
+    "pattern": "p02",
+    "role": "组合",
+    "anchor": "微观执行与宏观编排，共享同一套工程宪法",
+    "why": "单 Agent 内循环和多 Agent 外层编排都要回答同一组资源与错误传播问题。"
+  },
+  {
+    "id": "production-01-p20",
+    "source": "production-01",
+    "pattern": "p20",
+    "role": "边界",
+    "anchor": "宪法一：硬边界熔断与独立裁决",
+    "why": "假设循环必须有硬预算与独立结果验证，不能让生成者自己宣布停止。"
+  },
+  {
+    "id": "production-01-p30",
+    "source": "production-01",
+    "pattern": "p30",
+    "role": "边界",
+    "anchor": "持久化可恢复",
+    "why": "自愈不能只加 while 循环；先保证状态可恢复，再限制尝试次数与副作用。"
+  },
+  {
+    "id": "production-02-p21",
+    "source": "production-02",
+    "pattern": "p21",
+    "role": "契约",
+    "anchor": "六大契约重新定义工具的生命周期",
+    "why": "工具的原子性、描述、元数据、执行、反馈和响应大小共同构成行动契约。"
+  },
+  {
+    "id": "production-02-p22",
+    "source": "production-02",
+    "pattern": "p22",
+    "role": "契约",
+    "anchor": "拦截契约：工具元数据让 Loop 看透工具本质",
+    "why": "ToolMeta 要被真实准入逻辑消费，声明副作用、幂等与风险，不能只写在描述里。"
+  },
+  {
+    "id": "production-02-p23",
+    "source": "production-02",
+    "pattern": "p23",
+    "role": "恢复",
+    "anchor": "执行契约：严格的无状态与系统级幂等",
+    "why": "多步执行分别保存效果，稳定业务幂等键配合外部幂等；工具超时不等于未执行。"
+  },
+  {
+    "id": "production-02-p25",
+    "source": "production-02",
+    "pattern": "p25",
+    "role": "边界",
+    "anchor": "反馈契约：超时控制与可操作的错误红绿灯",
+    "why": "返回可判断的错误类别，区别可重试和必须停止，避免盲重试放大副作用。"
+  },
+  {
+    "id": "production-03-p22",
+    "source": "production-03",
+    "pattern": "p22",
+    "role": "案例",
+    "anchor": "run_test 和 run_etl 的描述长得像双胞胎",
+    "why": "验证工具与真实迁移工具被混选：先做角色能力隔离，再做 L1/L2/L3 懒加载和候选检索。"
+  },
+  {
+    "id": "production-03-p07",
+    "source": "production-03",
+    "pattern": "p07",
+    "role": "预算",
+    "anchor": "L1/L2/L3 三层懒加载",
+    "why": "工具 Schema 本身也占上下文；按需加载，给当前任务保留足够注意力。"
+  },
+  {
+    "id": "production-03-p09",
+    "source": "production-03",
+    "pattern": "p09",
+    "role": "方法借用",
+    "anchor": "L3 检索的武器选择",
+    "why": "工具发现也可按需求逐步查找；候选发现与最终执行准入仍要分开。"
+  },
+  {
+    "id": "production-04-p24",
+    "source": "production-04",
+    "pattern": "p24",
+    "role": "边界",
+    "anchor": "架起双层防线",
+    "why": "Schema 管形状，业务校验管含义；合法 JSON 仍可能携带不存在的对象或非法状态。"
+  },
+  {
+    "id": "production-04-p17",
+    "source": "production-04",
+    "pattern": "p17",
+    "role": "验证",
+    "anchor": "约束解码解决的是语法，不是语义",
+    "why": "中间推理结果进入下一步前，要用业务规则或真实数据校验，不能只看解析成功。"
+  },
+  {
+    "id": "production-04-p27",
+    "source": "production-04",
+    "pattern": "p27",
+    "role": "验证",
+    "anchor": "自纠错循环：给模型一次改过自新的机会",
+    "why": "回喂具体字段和失败规则，限制修订次数；每个修订版本重新验证。"
+  },
+  {
+    "id": "production-05-p06",
+    "source": "production-05",
+    "pattern": "p06",
+    "role": "案例",
+    "anchor": "上下文窗口不是硬盘，它是内存",
+    "why": "长窗口仍可能淹没关键指令：从注意力管理而不是存储容量理解感知层。"
+  },
+  {
+    "id": "production-05-p07",
+    "source": "production-05",
+    "pattern": "p07",
+    "role": "边界",
+    "anchor": "L0：刹车片不能丢",
+    "why": "宪法与硬约束独立保护，动态内容按优先级进入不同层，不被普通历史挤走。"
+  },
+  {
+    "id": "production-05-p08",
+    "source": "production-05",
+    "pattern": "p08",
+    "role": "方法",
+    "anchor": "L3：五级渐进压缩",
+    "why": "从保真到强压缩分级处理，把不能压缩的区域和可回取的大载荷分开。"
+  },
+  {
+    "id": "production-05-p14",
+    "source": "production-05",
+    "pattern": "p14",
+    "role": "状态",
+    "anchor": "L1：别把状态塞在上下文里",
+    "why": "外置状态才是真值，窗口只携带快照；重建工作集不等于重新执行任务。"
+  },
+  {
+    "id": "production-06-p13",
+    "source": "production-06",
+    "pattern": "p13",
+    "role": "案例",
+    "anchor": "禁止使用 ORM",
+    "why": "规则与请求语义相似度低而漏召回：把硬约束通道和普通语义检索分开。"
+  },
+  {
+    "id": "production-06-p07",
+    "source": "production-06",
+    "pattern": "p07",
+    "role": "边界",
+    "anchor": "防线二：读取时硬召回",
+    "why": "任务相关的强规则确定性进入工作集，不能只调低向量阈值赌召回。"
+  },
+  {
+    "id": "production-06-p12",
+    "source": "production-06",
+    "pattern": "p12",
+    "role": "契约",
+    "anchor": "防线一：写入时加固",
+    "why": "写入时区分事实、偏好、情节和约束，保存作用域与触发条件。"
+  },
+  {
+    "id": "production-06-p25",
+    "source": "production-06",
+    "pattern": "p25",
+    "role": "边界",
+    "anchor": "把下单挡在人工审批之前",
+    "why": "召回过敏或禁忌约束仍要接到下单入口校验，信息在场与行动被限制是两回事。"
+  },
+  {
+    "id": "production-07-p12",
+    "source": "production-07",
+    "pattern": "p12",
+    "role": "案例",
+    "anchor": "用户A的套餐是尊享VIP",
+    "why": "新旧事实与旧情节冲突：事实更新、增量整合和失效标记共同阻止旧套餐复活。"
+  },
+  {
+    "id": "production-07-p29",
+    "source": "production-07",
+    "pattern": "p29",
+    "role": "生命周期",
+    "anchor": "遗忘不是删除，是记忆的第三种动作",
+    "why": "为经验回放借用激活、替代与审查机制；注意本课对偏好不设 TTL，与面试课的衰减策略有分歧。"
+  },
+  {
+    "id": "production-07-p11",
+    "source": "production-07",
+    "pattern": "p11",
+    "role": "边界",
+    "anchor": "写入时增量整合",
+    "why": "记忆不仅有写入与读取，还要处理冲突、去重和退场，否则越积累越不可靠。"
+  },
+  {
+    "id": "production-08-p23",
+    "source": "production-08",
+    "pattern": "p23",
+    "role": "案例",
+    "anchor": "给所有测试环境的数据库做灾备迁移",
+    "why": "迁移在传输阶段遇阻，若整体重跑会重复导出；版本化 DAG 和增量重规划保留已完成工作。"
+  },
+  {
+    "id": "production-08-p14",
+    "source": "production-08",
+    "pattern": "p14",
+    "role": "恢复",
+    "anchor": "第三道防线：事件溯源与检查点",
+    "why": "计划、事件与检查点一起恢复，让模型的临时叙述不再承担执行真值。"
+  },
+  {
+    "id": "production-08-p20",
+    "source": "production-08",
+    "pattern": "p20",
+    "role": "边界",
+    "anchor": "第二道防线：增量重规划",
+    "why": "新证据只推翻相关局部假设，明确作废范围，不能把全局重规划作为默认重试。"
+  },
+  {
+    "id": "production-09-p31",
+    "source": "production-09",
+    "pattern": "p31",
+    "role": "案例",
+    "anchor": "一个工单系统",
+    "why": "查询、路由与通知 Agent 之间传递噪声和越权指令：协作首先需要通信治理。"
+  },
+  {
+    "id": "production-09-p32",
+    "source": "production-09",
+    "pattern": "p32",
+    "role": "契约",
+    "anchor": "路由 Agent 发给查询 Agent 的任务包",
+    "why": "下行包限制目标、范围、预算和能力，上行结果按证据与工件契约验收。"
+  },
+  {
+    "id": "production-09-p33",
+    "source": "production-09",
+    "pattern": "p33",
+    "role": "案例",
+    "anchor": "附录：用 ProdAgent 跑一次 AIOps 协作",
+    "why": "日志、部署、指标三个只读分支返回结构化结果，再合成事故报告；适合作为扇出案例。"
+  },
+  {
+    "id": "production-09-p35",
+    "source": "production-09",
+    "pattern": "p35",
+    "role": "契约",
+    "anchor": "契约关：海关的心脏",
+    "why": "每次换手都过验收口岸，区分任务、数据与可执行指令，避免污染沿接力链传播。"
+  },
+  {
+    "id": "production-09-p24",
+    "source": "production-09",
+    "pattern": "p24",
+    "role": "边界",
+    "anchor": "查询 Agent 交回的结果单",
+    "why": "多主体场景把段间输出契约具体化为结果单；结果格式正确仍要核对任务身份和证据。"
+  },
+  {
+    "id": "production-10-p32",
+    "source": "production-10",
+    "pattern": "p32",
+    "role": "边界",
+    "anchor": "上策：不战而屈人之兵",
+    "why": "可并行的任务优先隔离工作区并集中合并，避免多个 Worker 直接修改同一份真值。"
+  },
+  {
+    "id": "production-10-p33",
+    "source": "production-10",
+    "pattern": "p33",
+    "role": "边界",
+    "anchor": "竞态覆盖",
+    "why": "并行收集和共享写入是两件事；分支结果独立保存，由受控聚合者更新全局状态。"
+  },
+  {
+    "id": "production-10-p19",
+    "source": "production-10",
+    "pattern": "p19",
+    "role": "边界",
+    "anchor": "上策：不战而屈人之兵",
+    "why": "多条探索路径在执行资源上也需隔离，否则同一文件或状态会互相污染。"
+  },
+  {
+    "id": "production-10-p25",
+    "source": "production-10",
+    "pattern": "p25",
+    "role": "执行边界",
+    "anchor": "哪怕再麻烦，也要拥抱原子性",
+    "why": "共享资源无法隔离时，把原子更新与并发控制下沉到 Tool 层；不要跨模型推理长期持锁。"
+  },
+  {
+    "id": "production-11-p36",
+    "source": "production-11",
+    "pattern": "p36",
+    "role": "身份与授权",
+    "anchor": "OBO 令牌交换",
+    "why": "让凭证绑定用户、任务与短期范围，结合参数级校验、DLP 和运行时撤权。"
+  },
+  {
+    "id": "production-11-p22",
+    "source": "production-11",
+    "pattern": "p22",
+    "role": "准入",
+    "anchor": "第二道防线：参数级校验",
+    "why": "拥有工具访问权不等于拥有任意参数访问权；执行入口继续校验对象范围和请求行为。"
+  },
+  {
+    "id": "production-11-p25",
+    "source": "production-11",
+    "pattern": "p25",
+    "role": "外发边界",
+    "anchor": "第三道防线：DLP",
+    "why": "检查数据流和外发结果，组合调用的风险不能只由单次工具权限判断。"
+  },
+  {
+    "id": "production-12-p37",
+    "source": "production-12",
+    "pattern": "p37",
+    "role": "案例",
+    "anchor": "审批疲劳",
+    "why": "把同步等待改为可恢复挂起，用明确规则分级与高信噪比证据包减少无效审批。"
+  },
+  {
+    "id": "production-12-p14",
+    "source": "production-12",
+    "pattern": "p14",
+    "role": "状态",
+    "anchor": "Agent 框架负责状态挂起恢复",
+    "why": "审批等待纳入运行状态；超时、恢复和重复回调都需明确行为。"
+  },
+  {
+    "id": "production-12-p36",
+    "source": "production-12",
+    "pattern": "p36",
+    "role": "责任",
+    "anchor": "从“单点拦截”到“分层治理”",
+    "why": "框架、网关、策略引擎和审批服务分别承担状态、执行、规则和交互责任。"
+  },
+  {
+    "id": "production-13-p07",
+    "source": "production-13",
+    "pattern": "p07",
+    "role": "信任边界",
+    "anchor": "五节点挂载",
+    "why": "输入、检索、上下文、工具调用和输出逐点检查，检索到的文字不能自动升级为系统指令。"
+  },
+  {
+    "id": "production-13-p25",
+    "source": "production-13",
+    "pattern": "p25",
+    "role": "案例",
+    "anchor": "Jira 工单",
+    "why": "工单中夹带外发密钥指令：保留来源与信任标记，并由工具和输出边界阻断危险行为。"
+  },
+  {
+    "id": "production-13-p35",
+    "source": "production-13",
+    "pattern": "p35",
+    "role": "信任边界",
+    "anchor": "可信度只减不增",
+    "why": "跨 Agent 交接不能洗白不可信内容；上游摘要或重新包装不应提高来源权威。"
+  },
+  {
+    "id": "production-13-p36",
+    "source": "production-13",
+    "pattern": "p36",
+    "role": "边界",
+    "anchor": "三维度评估",
+    "why": "内容、来源、行为风险共同参与治理；分数是风险信号，不能替代硬权限与参数校验。"
+  },
+  {
+    "id": "production-14-p14",
+    "source": "production-14",
+    "pattern": "p14",
+    "role": "恢复",
+    "anchor": "状态解剖：六层结构",
+    "why": "恢复需要轨迹、成本、动作指纹、待审批、崩溃现场与计划锚点，聊天记录不够。"
+  },
+  {
+    "id": "production-14-p23",
+    "source": "production-14",
+    "pattern": "p23",
+    "role": "案例",
+    "anchor": "一个退款请求扣了两次款",
+    "why": "稳定幂等键、外部系统幂等与效果查询共同防重；单纯重试或 Checkpoint 无法保证不重复付款。"
+  },
+  {
+    "id": "production-14-p30",
+    "source": "production-14",
+    "pattern": "p30",
+    "role": "恢复",
+    "anchor": "故障分类：重试要看人下菜碟",
+    "why": "区分暂态错误、权限错误和未知结果；先分类再决定重试、降级、人工处理或恢复。"
+  },
+  {
+    "id": "production-14-p05",
+    "source": "production-14",
+    "pattern": "p05",
+    "role": "工程核对",
+    "anchor": "Checkpoint 锚点 + Event 绳索",
+    "why": "可作为选框架时的恢复能力检查表；具体框架是否满足，仍须检查现有代码与实测。"
+  },
+  {
+    "id": "production-15-p18",
+    "source": "production-15",
+    "pattern": "p18",
+    "role": "预算",
+    "anchor": "模型路由：简单的活别用贵模型",
+    "why": "让推理强度与任务收益、风险及剩余预算一致，记录降级原因。"
+  },
+  {
+    "id": "production-15-p36",
+    "source": "production-15",
+    "pattern": "p36",
+    "role": "资源边界",
+    "anchor": "预算层：四轴硬熔断",
+    "why": "轮数、时间、Token、金额都属于运行时约束，子 Agent 开销必须计入父 Run。"
+  },
+  {
+    "id": "production-15-p09",
+    "source": "production-15",
+    "pattern": "p09",
+    "role": "停止条件",
+    "anchor": "动态预算按里程碑分批给",
+    "why": "渐进检索用实际新增证据换取后续预算，重复搜索不能冒充进展。"
+  },
+  {
+    "id": "production-15-p07",
+    "source": "production-15",
+    "pattern": "p07",
+    "role": "成本",
+    "anchor": "时间戳陷阱",
+    "why": "稳定前缀与动态尾部有助于缓存，窗口排序要同时考虑规则稳定性和运行成本。"
+  },
+  {
+    "id": "production-16-p36",
+    "source": "production-16",
+    "pattern": "p36",
+    "role": "可观测性",
+    "anchor": "统一观测模型：Trace、Observation 与 Score",
+    "why": "将过程证据、质量评分与版本关联；可观测性在页面中同时作为贯穿七类功能的工程面。"
+  },
+  {
+    "id": "production-16-p04",
+    "source": "production-16",
+    "pattern": "p04",
+    "role": "工程核对",
+    "anchor": "意图溯源：把决策现场钉死",
+    "why": "反查框架是否在事件发生时记录真实 Prompt 版本、上下文和检索依据，避免事后补故事。"
+  },
+  {
+    "id": "production-16-p14",
+    "source": "production-16",
+    "pattern": "p14",
+    "role": "漂移检测",
+    "anchor": "四种漂移，set 运算只能抓两种",
+    "why": "跳步、加戏、替换和乱序分别检测；只比较集合会漏掉有序依赖错误。"
+  },
+  {
+    "id": "production-16-p17",
+    "source": "production-16",
+    "pattern": "p17",
+    "role": "决策证据",
+    "anchor": "意图溯源：把决策现场钉死",
+    "why": "保留可审计决定与依据；原文的 CoT 记录说法不直接等同于可获取模型内部思维。"
+  },
+  {
+    "id": "production-17-p03",
+    "source": "production-17",
+    "pattern": "p03",
+    "role": "选型",
+    "anchor": "找关键路径，别数总步数",
+    "why": "以关键依赖链、错误传播与串行深度评审拓扑，不能把节点总数简单当作串行长度。"
+  },
+  {
+    "id": "production-17-p23",
+    "source": "production-17",
+    "pattern": "p23",
+    "role": "优化",
+    "anchor": "审查层：ChainOptimizer 说真话",
+    "why": "计划审查提出结构风险与优化建议，保留执行器和裁决者的职责分离。"
+  },
+  {
+    "id": "production-17-p32",
+    "source": "production-17",
+    "pattern": "p32",
+    "role": "组合",
+    "anchor": "设计层：先把好的 Plan 结构沉淀下来",
+    "why": "用合理分支与职责分解缩短关键路径，同时核对额外协作成本。"
+  },
+  {
+    "id": "production-18-p15",
+    "source": "production-18",
+    "pattern": "p15",
+    "role": "回归",
+    "anchor": "第二层：Trace-to-Test",
+    "why": "把真实事故轨迹转为版本锁定的回放样本，故障修复后持续防止复发。"
+  },
+  {
+    "id": "production-18-p25",
+    "source": "production-18",
+    "pattern": "p25",
+    "role": "验证",
+    "anchor": "第三层：轨迹断言",
+    "why": "检查禁止动作、调用顺序和参数，而不仅断言最终输出包含“成功”。"
+  },
+  {
+    "id": "production-18-p27",
+    "source": "production-18",
+    "pattern": "p27",
+    "role": "验证",
+    "anchor": "第一层：FakeLLM",
+    "why": "用可控模型输出测试编排拒绝路径，再用真实模型评估质量，分开两个验证目标。"
+  },
+  {
+    "id": "production-18-p34",
+    "source": "production-18",
+    "pattern": "p34",
+    "role": "验证",
+    "anchor": "接入 CI/CD：让护栏成为发布门禁",
+    "why": "让独立评审的阻断项成为真实放行条件；仅产生一份评审报告不能形成约束。"
+  },
+  {
+    "id": "production-19-p26",
+    "source": "production-19",
+    "pattern": "p26",
+    "role": "验证",
+    "anchor": "测试是刹车，评估是仪表盘",
+    "why": "硬违规与效果退化分开判断，评估看分布和版本变化，不能被单个平均分遮住。"
+  },
+  {
+    "id": "production-19-p27",
+    "source": "production-19",
+    "pattern": "p27",
+    "role": "验证",
+    "anchor": "硬护栏加软评分",
+    "why": "先硬门禁后软评分，风险维度一票否决，再比较质量、时延和成本。"
+  },
+  {
+    "id": "production-19-p28",
+    "source": "production-19",
+    "pattern": "p28",
+    "role": "验证",
+    "anchor": "影子模式",
+    "why": "新技能或提示策略经过回归和影子验证再放量，保留业务标签与数据集版本。"
+  },
+  {
+    "id": "production-19-p29",
+    "source": "production-19",
+    "pattern": "p29",
+    "role": "反馈",
+    "anchor": "review_status 和 confidence",
+    "why": "历史经验和评测金标都可能过期，业务规则变更需要触发复审。"
+  },
+  {
+    "id": "production-20-p28",
+    "source": "production-20",
+    "pattern": "p28",
+    "role": "案例",
+    "anchor": "Redis Sentinel V2",
+    "why": "知识库缺失被模型常识填补而给出虚构路径：由案例采集、结构化 Skill、验证和回滚形成能力更新。"
+  },
+  {
+    "id": "production-20-p29",
+    "source": "production-20",
+    "pattern": "p29",
+    "role": "方法",
+    "anchor": "案例采集：什么样的经验值得沉淀",
+    "why": "先判断案例质量与适用条件，再进入经验层，避免单次成功或未核实归因固化。"
+  },
+  {
+    "id": "production-20-p15",
+    "source": "production-20",
+    "pattern": "p15",
+    "role": "方法",
+    "anchor": "人工维护 SOP 的速度跟不上犯错的速度",
+    "why": "失败记录要连接到审查、回归和规则改进，不能停在错误日志里。"
+  },
+  {
+    "id": "production-20-p30",
+    "source": "production-20",
+    "pattern": "p30",
+    "role": "边界",
+    "anchor": "验证与回滚：确保新 Skill 不会让系统退化",
+    "why": "技能更新与系统自愈改变对象不同，但都需要基线验证、受控变更和可回滚的发布过程。"
+  },
+  {
+    "id": "production-20-p05",
+    "source": "production-20",
+    "pattern": "p05",
+    "role": "工程核对",
+    "anchor": "Skill 的结构化表示",
+    "why": "用前置条件、步骤与版本检查所谓“会成长的 Agent”；保存文字不等于能力已接入执行。"
+  }
+]

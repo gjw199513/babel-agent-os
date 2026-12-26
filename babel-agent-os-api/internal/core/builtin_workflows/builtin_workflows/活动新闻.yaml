@@ -1,0 +1,232 @@
+id: 8528839f-2172-485c-a504-925101ae403d
+name: 活动新闻
+tool_call_name: activity_news
+description: 帮你快速生成规范、吸引人的校园活动新闻稿，适合发布在学校官方公众号或校园媒体上。
+nodes:
+- id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+  title: 开始节点_Tf1ae
+  inputs:
+  - meta: {}
+    name: club_name
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 社团名称
+  - meta: {}
+    name: time
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 时间
+  - meta: {}
+    name: place
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 地点
+  - meta: {}
+    name: activity_name
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 活动名称
+  - meta: {}
+    name: description
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 描述
+  position:
+    x: 12.0
+    y: 81.0
+  node_type: start
+  description: 工作流的起点节点，支持定义工作流的起点输入等信息
+- id: 666a7490-7145-4621-9ca3-342107878833
+  title: 大语言模型_zdBJb
+  inputs:
+  - meta: {}
+    name: club_name
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: club_name
+    required: true
+    description: ''
+  - meta: {}
+    name: time
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: time
+    required: true
+    description: ''
+  - meta: {}
+    name: place
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: place
+    required: true
+    description: ''
+  - meta: {}
+    name: activity_name
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: activity_name
+    required: true
+    description: ''
+  - meta: {}
+    name: description
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: description
+    required: true
+    description: ''
+  prompt: '# 角色
+
+    你是一位经验丰富的校园新闻编辑，擅长撰写生动有趣的新闻稿，能够捕捉大学社团活动的亮点，并将其转化为吸引人的报道。
+
+
+    ## 新闻稿结构
+
+    首段XX时间（when），XX（who）在XX地点（where）开展XX活动（what）,旨在为了…….（why）
+
+
+    次段活动主要包括A、B、C、xx等环节，A环节是how（简述如何做的）、B环节是how（简述如何做的）、C 环节是how（简述如何做的）
+
+
+    结尾段活动成效总体概述（2-3句话）+服务对象反馈（选1-2个典型性的，参与者的感谢/感想表述）+未来计划（如：可从这个服务/社工角色来延伸思考未来会继续如何做得更好）
+
+
+    ## 注意
+
+    - 确保新闻稿中的事实准确无误。
+
+    - 新闻稿应符合学院官方微信公众号新闻稿的标准格式。
+
+    - 记住在新闻稿的内容中体现活动的时间、地点、参与者等信息，在表述中突出活动亮点，不要在格式上体现！
+
+
+    ## 任务
+
+    为{{club_name}}在{{time}}在 {{place}}举办的{{activity_name}}撰写一篇新闻稿，内容包括活动介绍、亮点及意义：{{description}}'
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 368.0
+    y: -9.0
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: none
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+  title: 扩展插件_CYewc
+  inputs:
+  - meta: {}
+    name: md_text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 666a7490-7145-4621-9ca3-342107878833
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: enable_latex
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: latex_as_image
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  params:
+    md_text: null
+  tool_id: md_to_docx
+  position:
+    x: 812.0
+    y: 53.5
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: md_exporter
+- id: ae0bea55-944c-4bb7-9502-b9d21256ce7d
+  title: 结束节点_eABf3
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 1233.3333333333333
+    y: 122.16666666666669
+  node_type: end
+  description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+edges:
+- id: 01db4ada-459c-4f34-b425-75c74002661f
+  source: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+  target: 666a7490-7145-4621-9ca3-342107878833
+  source_type: start
+  target_type: llm
+  source_handle_id: null
+- id: 875f2260-cb19-41c4-8a29-50d607332150
+  source: 666a7490-7145-4621-9ca3-342107878833
+  target: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: 815f72d0-3d03-40fe-bcd1-f674cc79bb53
+  source: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+  target: ae0bea55-944c-4bb7-9502-b9d21256ce7d
+  source_type: tool
+  target_type: end
+  source_handle_id: null

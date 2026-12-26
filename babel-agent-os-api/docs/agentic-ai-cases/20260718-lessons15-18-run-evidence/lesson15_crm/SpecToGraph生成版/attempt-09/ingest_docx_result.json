@@ -1,0 +1,11 @@
+﻿{
+  "doc_markdown_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson15_crm/SpecToGraph生成版/attempt-09/source_doc.md",
+  "raw_input_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson15_crm/SpecToGraph生成版/attempt-09/build/feishu_meeting_raw.json",
+  "context_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson15_crm/SpecToGraph生成版/attempt-09/build/context.json",
+  "transcript_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson15_crm/SpecToGraph生成版/attempt-09/build/transcript.txt",
+  "crm_packet_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson15_crm/SpecToGraph生成版/attempt-09/process/crm_packet.json",
+  "customer_id": "C-0472C6DF37",
+  "opportunity_id": "O-BC38B43477",
+  "docx_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/CRM-Assistant/assets/meeting_docs/中国平安龙虾盒子需求梳理会.docx",
+  "extracted_doc_markdown_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson15_crm/SpecToGraph生成版/attempt-09/source_doc.md"
+}

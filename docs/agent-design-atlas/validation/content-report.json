@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "formalArticles": 81,
+  "backboneArticles": 37,
+  "mappedSupportingArticles": 44,
+  "relationships": 146,
+  "concretePatterns": 25,
+  "excludedCourseExtras": 13,
+  "excludedMetadataFiles": 2,
+  "sourceHashesVerified": 81,
+  "errors": []
+}

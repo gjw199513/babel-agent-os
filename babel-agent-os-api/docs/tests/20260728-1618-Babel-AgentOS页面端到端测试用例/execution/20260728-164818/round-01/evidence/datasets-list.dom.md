@@ -1,0 +1,81 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 资产
+  - heading "知识库" [level=1]
+  - paragraph: 管理文档、检索配置和知识分组，为服务与编排提供上下文。
+  - button "创建知识库"
+  - button "全部"
+  - button "新增分类":
+    - generic: 新增分类
+  - textbox "输入关键词进行搜索"
+  - generic: 工作
+  - generic "工作流极限验收专用知识库"
+  - generic "0 文档 · 0 千字符 · 0 关联对话式服务"
+  - button:
+  - generic "仅用于工作流全节点、分支和检索能力的可执行验收；允许空命中。"
+  - generic: 巴别塔 · 最近编辑 07-19 17:37
+- document

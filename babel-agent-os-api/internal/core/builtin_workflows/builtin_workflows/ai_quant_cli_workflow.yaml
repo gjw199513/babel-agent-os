@@ -1,0 +1,74 @@
+id: ai_quant_cli_workflow
+name: AI Quant CLI 投研报告
+tool_call_name: ai_quant_cli_workflow
+category: finance
+description: 按第18节 DAG 将结构化年报数据做三表勾稽、证据研判和 HTML 报告汇编；PDF/图表重任务由隔离 Worker 提供。
+source_kind: internal_case
+source_note_id: agentic-ai-lesson18-ai-quant-cli
+workflow_role: solution
+nodes:
+  - id: quant_start
+    title: 输入｜结构化年报
+    node_type: start
+    inputs:
+      - {name: financials, type: object, value: {type: literal, content: {}}, required: true, description: L1 PDF Worker 输出的三张合并报表 JSON}
+      - {name: findings, type: "list[object]", value: {type: literal, content: []}, required: true, description: L4 Agent 生成且带 evidence 的研判}
+      - {name: charts, type: "list[object]", value: {type: literal, content: []}, required: false, description: L2 图表 Worker 产物清单}
+      - {name: output_dir, type: string, value: {type: literal, content: ''}, required: false, description: 受控报告产物目录}
+    position: {x: -520, y: 180}
+    description: AI Quant 运行输入
+  - id: quant_validate
+    title: 门槛｜三表勾稽与证据
+    node_type: tool
+    tool_type: builtin_tool
+    provider_id: ai_quant
+    tool_id: validate_financials
+    inputs:
+      - {name: financials, type: object, value: {type: ref, content: {ref_node_id: quant_start, ref_var_name: financials}}, required: true}
+      - {name: findings, type: "list[object]", value: {type: ref, content: {ref_node_id: quant_start, ref_var_name: findings}}, required: true}
+    outputs:
+      - {name: validation, type: object, value: {type: generated, content: null}, required: true, description: 恒等式与 evidence 验证}
+    position: {x: -160, y: 180}
+    description: 失败即阻止后续报告，不能包装成成功
+  - id: quant_judgement
+    title: Agent｜财务风险研判
+    node_type: llm
+    inputs:
+      - {name: financials, type: object, value: {type: ref, content: {ref_node_id: quant_start, ref_var_name: financials}}, required: true}
+    prompt: |
+      仅基于输入财务数据提出利润质量、现金流、资产负债和资本开支观察；每条结论必须给出 statement/account/period/value evidence。不得补造数据，不得调用外部副作用工具。
+      数据：{{financials}}
+    outputs:
+      - {name: findings, type: "list[object]", value: {type: generated, content: null}, required: true, description: 证据绑定研判}
+    position: {x: 150, y: 40}
+    description: L4 判断节点；生产环境由 Agent 生成 findings 后再次走校验
+    output_parser: json
+    language_model_config: {parameters: {top_p: 0.8, max_tokens: 4096, temperature: 0.2}}
+  - id: quant_report
+    title: 汇编｜HTML 投研报告
+    node_type: tool
+    tool_type: builtin_tool
+    provider_id: ai_quant
+    tool_id: build_quant_report
+    inputs:
+      - {name: financials, type: object, value: {type: ref, content: {ref_node_id: quant_start, ref_var_name: financials}}, required: true}
+      - {name: findings, type: "list[object]", value: {type: ref, content: {ref_node_id: quant_start, ref_var_name: findings}}, required: true}
+      - {name: charts, type: "list[object]", value: {type: ref, content: {ref_node_id: quant_start, ref_var_name: charts}}, required: false}
+      - {name: output_dir, type: string, value: {type: ref, content: {ref_node_id: quant_start, ref_var_name: output_dir}}, required: false}
+    outputs:
+      - {name: report, type: object, value: {type: generated, content: null}, required: true, description: HTML 文件和运行证据}
+    position: {x: 470, y: 180}
+    description: fan-in 汇编，必须引用校验通过的数据
+  - id: quant_end
+    title: 输出｜报告产物
+    node_type: end
+    inputs:
+      - {name: result, type: object, value: {type: ref, content: {ref_node_id: quant_report, ref_var_name: report}}, required: true}
+    position: {x: 800, y: 180}
+    description: 返回可下载 HTML 与 acceptance evidence
+edges:
+  - {id: quant_start_validate, source: quant_start, target: quant_validate, source_type: start, target_type: tool, source_handle_id: null}
+  - {id: quant_start_judgement, source: quant_start, target: quant_judgement, source_type: start, target_type: llm, source_handle_id: null}
+  - {id: quant_validate_report, source: quant_validate, target: quant_report, source_type: tool, target_type: tool, source_handle_id: null}
+  - {id: quant_judgement_report, source: quant_judgement, target: quant_report, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: quant_report_end, source: quant_report, target: quant_end, source_type: tool, target_type: end, source_handle_id: null}

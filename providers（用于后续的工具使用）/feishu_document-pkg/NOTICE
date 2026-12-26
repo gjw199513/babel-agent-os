@@ -1,0 +1,6 @@
+Feishu document tool
+
+Source: Dify official plugins
+https://github.com/langgenius/dify-official-plugins/tree/fc32f886891645ee2a7d934b2261042134af7343/tools/feishu_document
+
+Modified in Babel AgentOS: tools/feishu_api_utils.py.

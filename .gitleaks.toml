@@ -1,0 +1,16 @@
+# 案例编号不是凭证；仅放行指定路径内的两个固定案例编号。
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "固定案例编号"
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''(^|/)babel-agent-os-api/internal/core/agentic_ai_case_labs/case_labs\.py$''',
+  '''(^|/)babel-agent-os-api/docs/agentic-ai-cases/.*\.json$''',
+]
+regexes = [
+  '''^lesson16_17_refactor$''',
+  '''^lesson18_ai_quant$''',
+]

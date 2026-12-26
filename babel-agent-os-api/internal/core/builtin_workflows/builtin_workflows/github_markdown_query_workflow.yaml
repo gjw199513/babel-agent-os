@@ -1,0 +1,99 @@
+id: github-markdown_query
+name: GitHub｜Markdown 结构定位
+tool_call_name: github_markdown_query_workflow
+description: 【GitHub工作流】从项目说明中定位指定标题，快速找到可执行章节。来源：https://github.com/yshavit/mdq。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/yshavit/mdq
+source_commit: a55d1f572c5c9fba058d968ef837337e0b69435b
+source_note_id: '1902215837226512936'
+workflow_role: node
+github_tool_id: markdown_query
+nodes:
+- id: 5284ab67-6f9e-581e-a3f9-a506fd4d9f94
+  title: 输入｜Markdown 结构定位
+  inputs:
+  - meta: {}
+    name: markdown
+    type: text
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: selector
+    type: string
+    value:
+      type: literal
+      content: '# Deployment'
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 01393ef9-a1a1-5d30-a9ff-22108f875eed
+  title: GitHub工具｜Markdown 结构定位
+  inputs:
+  - meta: {}
+    name: markdown
+    type: text
+    value:
+      type: ref
+      content:
+        ref_node_id: 5284ab67-6f9e-581e-a3f9-a506fd4d9f94
+        ref_var_name: markdown
+    required: true
+    description: ''
+  - meta: {}
+    name: selector
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 5284ab67-6f9e-581e-a3f9-a506fd4d9f94
+        ref_var_name: selector
+    required: true
+    description: ''
+  params: {}
+  tool_id: markdown_query
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/yshavit/mdq@a55d1f572c5c9fba058d968ef837337e0b69435b
+  provider_id: github_verticals
+- id: c2e60848-9502-5cdc-bf84-864f7e979ad7
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 01393ef9-a1a1-5d30-a9ff-22108f875eed
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: c487460e-95bc-53c7-ab5a-c8f34802dce4
+  source: 5284ab67-6f9e-581e-a3f9-a506fd4d9f94
+  target: 01393ef9-a1a1-5d30-a9ff-22108f875eed
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 492b71a7-e36e-57d1-92ca-fdc58827523a
+  source: 01393ef9-a1a1-5d30-a9ff-22108f875eed
+  target: c2e60848-9502-5cdc-bf84-864f7e979ad7
+  source_type: tool
+  target_type: end
+  source_handle_id: null

@@ -1,0 +1,92 @@
+- generic: E2
+- generic: E2E-R03-工作流-上下游回归
+- generic: 浏览器端到端回归用最小工作流，验证创建、节点保存、运行和结果回看。
+- text: 已发布
+- generic: 已自动保存 17:40:54
+- button "搜索画布 ⌘F":
+  - text: 搜索画布
+  - generic: ⌘F
+- button "快捷键":
+  - text: 快捷键
+- button "更新发布"
+- button:
+- button "在线路中插入节点":
+- button "在线路中插入节点":
+- generic: 开始
+- generic: 输入数据
+- generic: input_text
+- generic: "*"
+- generic: string
+- generic: 节点调试
+- button:
+- button:
+- button:
+- generic: 运行输出
+- generic: 0.00s
+- generic: "{ \"input_text\": \"E2E-R03-INPUT\" }"
+- generic: 结束
+- generic: 输出数据
+- generic: 值
+- generic: "-"
+- generic: 节点调试
+- button:
+- button:
+- button:
+- generic: 运行输出
+- generic: 0.00s
+- generic: "{}"
+- generic: 变量赋值_TqQ30
+- generic: 变量赋值
+- generic: e2e_message
+- generic: string
+- generic: E2E-R03-VALUE
+- generic: 输出变量
+- generic: e2e_message
+- generic: string
+- generic: 节点调试
+- button:
+- button:
+- button:
+- generic: 运行输出
+- generic: 0.00s
+- generic: "{ \"e2e_message\": \"E2E-R03-VALUE\" }"
+- img "Vue Flow mini map"
+- button "节点":
+  - text: 节点
+- separator
+- button:
+- button "100%":
+  - text: 100%
+- separator
+- button "调试":
+  - text: 调试
+- separator
+- button "模型对比":
+  - text: 模型对比
+- generic: 工作流调试
+- button:
+- generic: 输入
+- generic: 输出
+- generic: input_text
+- generic: "*"
+- generic: string
+- paragraph: 回归测试输入文本
+- textbox "请输入内容": E2E-R03-INPUT
+- button "开始运行" [active]:
+  - text: 开始运行
+- generic: 运行成功
+- generic: 总消耗
+- generic: 500 Tokens
+- generic: 总用时
+- generic: 0.00s
+- generic: 插件消耗
+- generic: 0.00s
+- generic: 输出内容
+- generic: 按字段查看结束节点的实际输出
+- tablist "输出展示方式":
+  - button "内容"
+  - button "JSON"
+- generic: 暂无输出字段
+- button "运行监控":
+  - text: 运行监控
+- document

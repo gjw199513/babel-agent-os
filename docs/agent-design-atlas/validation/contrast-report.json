@@ -1,0 +1,40 @@
+{
+  "status": "pass",
+  "checks": [
+    {
+      "hash": "view=matrix",
+      "pairs": 19,
+      "failures": []
+    },
+    {
+      "hash": "view=learning",
+      "pairs": 13,
+      "failures": []
+    },
+    {
+      "hash": "view=guides",
+      "pairs": 14,
+      "failures": []
+    },
+    {
+      "hash": "view=library",
+      "pairs": 13,
+      "failures": []
+    },
+    {
+      "hash": "view=draft",
+      "pairs": 12,
+      "failures": []
+    },
+    {
+      "hash": "view=matrix&pattern=p23",
+      "pairs": 9,
+      "failures": []
+    },
+    {
+      "hash": "view=matrix&read=interview-18&line=100",
+      "pairs": 8,
+      "failures": []
+    }
+  ]
+}

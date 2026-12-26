@@ -1,0 +1,197 @@
+# 脱敏后的浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/openapi/api-keys
+- 捕获时间: 2026-07-28T10:39:51.395Z
+- 已移除 token/key 值，只保留页面结构与操作结果。
+
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: <account-redacted>
+- generic: <account-redacted>
+- main:
+  - generic: 集成
+  - heading "开放API" [level=1]
+  - paragraph: 利用开放 API 快速与企业现有业务对接
+  - button "新增秘钥"
+  - link "快速开始":
+    - /url: /openapi
+  - link "秘钥":
+    - /url: /openapi/api-keys
+  - table:
+    - rowgroup:
+      - row "秘钥 状态 创建时间 备注 操作":
+        - columnheader "秘钥":
+          - generic: 秘钥
+        - columnheader "状态":
+          - generic: 状态
+        - columnheader "创建时间":
+          - generic: 创建时间
+        - columnheader "备注":
+          - generic: 备注
+        - columnheader "操作":
+          - generic: 操作
+    - rowgroup:
+      - row "babel-agent-os-v1/Mytz515caIjb6Os-TewpJCrB7kXfCRHV5-bm-iT5TDUxoGPb9LE08Apb7k5L2TWR 已禁用 2026-07-28 06:25:11 E2E-R03-API-Key-只读验证":
+        - cell "babel-agent-os-v1/Mytz515caIjb6Os-TewpJCrB7kXfCRHV5-bm-iT5TDUxoGPb9LE08Apb7k5L2TWR":
+          - generic: babel-agent-os-v1/Mytz515caIjb6Os-TewpJCrB7kXfCRHV5-bm-iT5TDUxoGPb9LE08Apb7k5L2TWR
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-28 06:25:11":
+          - generic: 2026-07-28 06:25:11
+        - cell "E2E-R03-API-Key-只读验证":
+          - generic: E2E-R03-API-Key-只读验证
+        - cell:
+          - switch
+          - separator
+          - button:
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-06 01:32:06":
+          - generic: 2026-07-06 01:32:06
+        - cell
+        - cell:
+          - switch
+          - separator
+          - button:
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-06 01:30:40":
+          - generic: 2026-07-06 01:30:40
+        - cell
+        - cell:
+          - switch
+          - separator
+          - button:
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-06 01:28:42":
+          - generic: 2026-07-06 01:28:42
+        - cell
+        - cell:
+          - switch
+          - separator
+          - button:
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-04 09:06:48":
+          - generic: 2026-07-04 09:06:48
+        - cell
+        - cell:
+          - switch
+          - separator
+          - button:
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-04 09:03:10":
+          - generic: 2026-07-04 09:03:10
+        - cell
+        - cell:
+          - switch
+          - separator
+          - button:
+          - button:
+        - cell "可用":
+          - generic: 可用
+        - cell "2024-12-05 03:38:28":
+          - generic: 2024-12-05 03:38:28
+        - cell "ceeeeee1111":
+          - generic: ceeeeee1111
+        - cell:
+          - switch [checked]
+          - separator
+          - button:
+          - button:
+        - cell "可用":
+          - generic: 可用
+        - cell "2024-12-05 03:38:13":
+          - generic: 2024-12-05 03:38:13
+        - cell "ces":
+          - generic: ces
+        - cell:
+          - switch [checked]
+          - separator
+          - button:
+          - button:
+        - cell "可用":
+          - generic: 可用
+        - cell "2024-12-05 10:23:07":
+          - generic: 2024-12-05 10:23:07
+        - cell "121212":
+          - generic: "121212"
+        - cell:
+          - switch [checked]
+          - separator
+          - button:
+  - generic: 共 9 条
+  - list:
+    - text: .
+    - listitem: "1"
+    - text: .
+- document

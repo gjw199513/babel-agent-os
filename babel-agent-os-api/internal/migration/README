@@ -1,0 +1,23 @@
+# Database migrations
+
+This directory contains the Flask-Migrate and Alembic configuration for the Babel AgentOS database.
+
+## Commands
+
+Run commands from the `babel-agent-os-api` root:
+
+```bash
+# Apply all pending migrations
+FLASK_APP=app/http/app.py uv run flask db upgrade
+
+# Show the current revision
+FLASK_APP=app/http/app.py uv run flask db current
+
+# Show migration history
+FLASK_APP=app/http/app.py uv run flask db history
+
+# Generate a migration after changing persisted models
+FLASK_APP=app/http/app.py uv run flask db migrate -m "describe the change"
+```
+
+Migration revisions are stored in `internal/migration/versions/`. Review generated operations, downgrade behavior, revision ancestry, constraints, indexes, defaults, and data backfills before applying or committing a migration.

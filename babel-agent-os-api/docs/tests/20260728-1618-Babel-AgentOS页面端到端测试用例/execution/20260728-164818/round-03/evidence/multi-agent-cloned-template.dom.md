@@ -1,0 +1,119 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/space/agent-orchestration/019fa845-1837-705e-893a-9179fca5b794
+- 捕获时间: 2026-07-28T10:39:27.174Z
+
+- generic: 销售数据报告流水线
+- generic: Workflow 流水线
+- generic: 草稿
+- generic: 3 个角色待绑定
+- generic: 有向流程、串并行协作、输出沿连线传递 · 最近编辑 07-28 18:28
+- radio "编排" [checked]
+- generic: 编排
+- radio "运行"
+- generic: 运行
+- button "保存":
+  - text: 保存
+- button "运行":
+  - text: 运行
+- complementary:
+  - generic: 流程节点
+  - button:
+  - generic: 流程结构
+  - generic: 共 5 个节点
+  - button "添加节点":
+    - text: 添加节点
+  - button "1 开始节点 任务输入边界":
+    - generic: "1"
+    - generic: 开始节点
+    - generic: 任务输入边界
+  - button "2 Agent 1 未绑定对话服务 未绑定对话服务 暂无服务描述":
+    - generic: "2"
+    - generic: Agent 1
+    - generic: 未绑定对话服务
+    - generic: 未绑定对话服务
+    - generic: 暂无服务描述
+  - button "添加并行 Agent":
+    - text: 并行
+  - button "删除流程节点":
+  - button "3 Agent 2 未绑定对话服务 未绑定对话服务 暂无服务描述":
+    - generic: "3"
+    - generic: Agent 2
+    - generic: 未绑定对话服务
+    - generic: 未绑定对话服务
+    - generic: 暂无服务描述
+  - button "添加并行 Agent":
+    - text: 并行
+  - button "删除流程节点":
+  - button "4 Agent 3 未绑定对话服务 未绑定对话服务 暂无服务描述":
+    - generic: "4"
+    - generic: Agent 3
+    - generic: 未绑定对话服务
+    - generic: 未绑定对话服务
+    - generic: 暂无服务描述
+  - button "添加并行 Agent":
+    - text: 并行
+  - button "删除流程节点":
+  - button "5 结束节点 结果输出边界":
+    - generic: "5"
+    - generic: 结束节点
+    - generic: 结果输出边界
+  - generic: 流程已从开始连通到结束
+- main:
+  - button "在这里插入 Agent":
+  - button "在这里插入 Agent":
+  - button "在这里插入 Agent":
+  - button "在这里插入 Agent":
+  - generic: 开始
+  - generic: 开始节点
+  - generic: Agent 节点
+  - generic: 未绑定
+  - generic: Agent 1
+  - generic: Agent 节点
+  - generic: 未绑定
+  - generic: Agent 2
+  - generic: Agent 节点
+  - generic: 未绑定
+  - generic: Agent 3
+  - generic: 结束
+  - generic: 结束节点
+  - button:
+  - button:
+  - button:
+  - button:
+  - img "Vue Flow mini map"
+  - generic: Workflow 画布
+  - generic: 3 个 Agent · 4 条流程线
+  - generic: 从节点右侧端点拖到下一节点左侧端点
+  - button "撤回" [disabled]:
+    - text: 撤回
+  - button "整理画布":
+    - text: 整理画布
+  - button "适应画布":
+    - text: 适应画布
+- complementary:
+  - generic: 节点配置
+  - button:
+  - generic: 任务入口
+  - generic: 入口标题
+  - textbox: 销售分析主题与数据材料
+  - generic: 输入说明
+  - textbox: 输入分析范围、业务口径和期望报告；可附销售报表或历史数据。
+  - generic: 输入示例
+  - textbox: 例如：分析华东区 2026 年上半年销售数据，找出增长来源、异常波动和下季度建议。
+  - generic: 仅附件运行时的处理说明
+  - textbox: 请基于上传材料完成销售分析，并交付可直接阅读的报告。
+  - generic: 启用任务意图识别
+  - switch [checked]
+  - generic: 可处理任务描述
+  - textbox "例如：仅处理合同审查、条款风险识别和可直接回复的风险结论。": 仅处理需要基于销售数据或销售材料进行分析、诊断、预测或生成销售经营报告的任务。
+  - generic: 不匹配时的提示
+  - textbox: 本次任务与当前多 Agent 编排的适用范围不匹配，未启动任何 Agent。
+  - generic: 必须输入任务文本
+  - switch [checked]
+  - generic: 允许上传文档
+  - switch [checked]
+  - generic: 必须上传文档
+  - switch
+  - generic: 选择一个 Agent 节点进行配置
+- document

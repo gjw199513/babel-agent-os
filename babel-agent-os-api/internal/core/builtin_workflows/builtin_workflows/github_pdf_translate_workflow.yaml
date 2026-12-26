@@ -1,0 +1,117 @@
+id: github-pdf_translate
+name: GitHub｜PDF 页面翻译
+tool_call_name: github_pdf_translate_workflow
+description: 【GitHub工作流】把 PDF 页面文本发送到显式的内部翻译端点。来源：https://github.com/PDFMathTranslate/PDFMathTranslate。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/PDFMathTranslate/PDFMathTranslate
+source_commit: 44c4d5b332705797c1df17fadde2022e7c49f5de
+source_note_id: '1902198617628828256'
+workflow_role: node
+github_tool_id: pdf_translate
+nodes:
+- id: 0334074b-0e15-5b73-85c7-2dbe2119065a
+  title: 输入｜PDF 页面翻译
+  inputs:
+  - meta: {}
+    name: source_path
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: target_language
+    type: string
+    value:
+      type: literal
+      content: zh-CN
+    required: true
+    description: ''
+  - meta: {}
+    name: translator_endpoint
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: e962ce65-4895-535b-ba5c-08ea5ac785c9
+  title: GitHub工具｜PDF 页面翻译
+  inputs:
+  - meta: {}
+    name: source_path
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 0334074b-0e15-5b73-85c7-2dbe2119065a
+        ref_var_name: source_path
+    required: true
+    description: ''
+  - meta: {}
+    name: target_language
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 0334074b-0e15-5b73-85c7-2dbe2119065a
+        ref_var_name: target_language
+    required: true
+    description: ''
+  - meta: {}
+    name: translator_endpoint
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 0334074b-0e15-5b73-85c7-2dbe2119065a
+        ref_var_name: translator_endpoint
+    required: true
+    description: ''
+  params: {}
+  tool_id: pdf_translate
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/PDFMathTranslate/PDFMathTranslate@44c4d5b332705797c1df17fadde2022e7c49f5de
+  provider_id: github_verticals
+- id: eebed042-5232-5058-b369-4dcc7c8f3408
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: e962ce65-4895-535b-ba5c-08ea5ac785c9
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: 6e0f6ae8-3e70-5e43-966b-87f57c209357
+  source: 0334074b-0e15-5b73-85c7-2dbe2119065a
+  target: e962ce65-4895-535b-ba5c-08ea5ac785c9
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 2f0cc11a-b03b-5188-927f-3a7c96d7f4ae
+  source: e962ce65-4895-535b-ba5c-08ea5ac785c9
+  target: eebed042-5232-5058-b369-4dcc7c8f3408
+  source_type: tool
+  target_type: end
+  source_handle_id: null

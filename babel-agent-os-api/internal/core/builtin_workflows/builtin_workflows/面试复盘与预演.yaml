@@ -1,0 +1,58 @@
+id: interview_review_rehearsal
+name: 面试复盘与预演
+tool_call_name: interview_review_rehearsal
+description: 根据面试记录生成表现复盘、追问清单和下一轮预演题。
+category: knowledge_assistant
+source_kind: internal_case
+source_note_id: internal-case-interview-review
+workflow_role: node
+nodes:
+  - id: 7a8b9c0d-1234-4a56-b7c8-d9e0f1a2b3c4
+    title: 输入｜面试记录
+    inputs:
+      - {meta: {}, name: transcript, type: string, value: {type: literal, content: ''}, required: true, description: 面试录音转写或文字记录}
+      - {meta: {}, name: role, type: string, value: {type: literal, content: ''}, required: true, description: 应聘岗位}
+      - {meta: {}, name: concern, type: string, value: {type: literal, content: ''}, required: false, description: 求职者担心的问题}
+    position: {x: -360.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: 8b9c0d1e-2345-4a67-b8c9-e0f1a2b3c4d5
+    title: 分析｜复盘与预演
+    inputs:
+      - {meta: {}, name: transcript, type: string, value: {type: ref, content: {ref_node_id: 7a8b9c0d-1234-4a56-b7c8-d9e0f1a2b3c4, ref_var_name: transcript}}, required: true, description: ''}
+      - {meta: {}, name: role, type: string, value: {type: ref, content: {ref_node_id: 7a8b9c0d-1234-4a56-b7c8-d9e0f1a2b3c4, ref_var_name: role}}, required: true, description: ''}
+      - {meta: {}, name: concern, type: string, value: {type: ref, content: {ref_node_id: 7a8b9c0d-1234-4a56-b7c8-d9e0f1a2b3c4, ref_var_name: concern}}, required: false, description: ''}
+    prompt: |
+      你是一名面试教练。请复盘岗位“{{role}}”的面试记录，求职者特别担心“{{concern}}”。
+      不臆测面试官意图，不把未说过的经历补进答案。输出 Markdown，包含：回答做得好的地方、证据不足或表达不清的地方、可能的追问、每个追问的回答框架、下一轮预演题、需要准备的真实材料和自我复盘清单。明确区分“记录事实”和“训练建议”。
+      面试记录：{{transcript}}
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: 面试复盘Markdown}
+    position: {x: 40.0, y: 160.0}
+    node_type: llm
+    description: 生成证据型面试复盘和预演建议
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.3}
+  - id: 9c0d1e2f-3456-4a78-c9d0-f1a2b3c4d5e6
+    title: 输出｜面试复盘DOCX
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: 8b9c0d1e-2345-4a67-b8c9-e0f1a2b3c4d5, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_docx
+    position: {x: 440.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 导出面试复盘DOCX
+    provider_id: md_exporter
+  - id: a0d1e2f3-4567-4a89-d0f1-a2b3c4d5e6f7
+    title: 输出｜面试复盘与预演
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: 9c0d1e2f-3456-4a78-c9d0-f1a2b3c4d5e6, ref_var_name: text}}, required: true, description: 复盘下载结果}
+    position: {x: 760.0, y: 160.0}
+    node_type: end
+    description: 输出面试复盘文件
+edges:
+  - {id: b1e2f345-6789-4a90-e1f2-a3b4c5d6e7f8, source: 7a8b9c0d-1234-4a56-b7c8-d9e0f1a2b3c4, target: 8b9c0d1e-2345-4a67-b8c9-e0f1a2b3c4d5, source_type: start, target_type: llm, source_handle_id: null}
+  - {id: c2f34567-89ab-4ba1-f2a3-b4c5d6e7f809, source: 8b9c0d1e-2345-4a67-b8c9-e0f1a2b3c4d5, target: 9c0d1e2f-3456-4a78-c9d0-f1a2b3c4d5e6, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: d3456789-abcd-4cb2-a3b4-c5d6e7f8091a, source: 9c0d1e2f-3456-4a78-c9d0-f1a2b3c4d5e6, target: a0d1e2f3-4567-4a89-d0f1-a2b3c4d5e6f7, source_type: tool, target_type: end, source_handle_id: null}

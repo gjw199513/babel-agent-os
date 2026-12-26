@@ -1,0 +1,4 @@
+name: yahoo_finance_news
+label: Yahoo财经新闻
+description: A tool for getting news about stocks and companies from Yahoo Finance.
+params: []

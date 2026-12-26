@@ -1,0 +1,81 @@
+id: github-quarkdown_render
+name: GitHub｜知识卡片 HTML
+tool_call_name: github_quarkdown_render_workflow
+description: 【GitHub工作流】把受限 Markdown 渲染成可直接嵌入页面的 HTML。来源：https://github.com/iamgio/quarkdown。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/iamgio/quarkdown
+source_commit: 5f51f7edd4d6e68cd910a9bc55333f00b8b081dd
+source_note_id: '1902209502150222432'
+workflow_role: node
+github_tool_id: quarkdown_render
+nodes:
+- id: 83374cca-e346-58f4-85c0-9f3a9672c16e
+  title: 输入｜知识卡片 HTML
+  inputs:
+  - meta: {}
+    name: markdown
+    type: text
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 13c206d2-ed7c-591f-9b58-8fe272c66f9e
+  title: GitHub工具｜知识卡片 HTML
+  inputs:
+  - meta: {}
+    name: markdown
+    type: text
+    value:
+      type: ref
+      content:
+        ref_node_id: 83374cca-e346-58f4-85c0-9f3a9672c16e
+        ref_var_name: markdown
+    required: true
+    description: ''
+  params: {}
+  tool_id: quarkdown_render
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/iamgio/quarkdown@5f51f7edd4d6e68cd910a9bc55333f00b8b081dd
+  provider_id: github_verticals
+- id: d6200679-d796-512b-bbb2-bf2dc56dcb91
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 13c206d2-ed7c-591f-9b58-8fe272c66f9e
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: 49f5bd40-2ae1-501a-bd83-0204f4a7e85b
+  source: 83374cca-e346-58f4-85c0-9f3a9672c16e
+  target: 13c206d2-ed7c-591f-9b58-8fe272c66f9e
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 28898259-8a19-5282-9445-204581afb8cf
+  source: 13c206d2-ed7c-591f-9b58-8fe272c66f9e
+  target: d6200679-d796-512b-bbb2-bf2dc56dcb91
+  source_type: tool
+  target_type: end
+  source_handle_id: null

@@ -1,0 +1,99 @@
+id: github-vibium_browser_check
+name: GitHub｜上线页面冒烟检查
+tool_call_name: github_vibium_browser_check_workflow
+description: 【GitHub工作流】检查公开页面的 HTTP 状态、标题和关键字是否存在。来源：https://github.com/VibiumDev/vibium。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/VibiumDev/vibium
+source_commit: 016b001f56e33cb8af732c265c39f31a7708d284
+source_note_id: '1902193320860463656'
+workflow_role: node
+github_tool_id: vibium_browser_check
+nodes:
+- id: 0ddb062f-147f-51f4-82e5-e6a7f2378121
+  title: 输入｜上线页面冒烟检查
+  inputs:
+  - meta: {}
+    name: url
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: text_pattern
+    type: string
+    value:
+      type: literal
+      content: MarkItDown
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 94a0f1ad-c78d-57d0-b1ab-a7d9e5f815d8
+  title: GitHub工具｜上线页面冒烟检查
+  inputs:
+  - meta: {}
+    name: url
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 0ddb062f-147f-51f4-82e5-e6a7f2378121
+        ref_var_name: url
+    required: true
+    description: ''
+  - meta: {}
+    name: text_pattern
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 0ddb062f-147f-51f4-82e5-e6a7f2378121
+        ref_var_name: text_pattern
+    required: true
+    description: ''
+  params: {}
+  tool_id: vibium_browser_check
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/VibiumDev/vibium@016b001f56e33cb8af732c265c39f31a7708d284
+  provider_id: github_verticals
+- id: e24372a6-7bd6-549a-a00a-b144945d30d2
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 94a0f1ad-c78d-57d0-b1ab-a7d9e5f815d8
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: fdaeda0b-fe5e-5d26-8519-170fea8f662a
+  source: 0ddb062f-147f-51f4-82e5-e6a7f2378121
+  target: 94a0f1ad-c78d-57d0-b1ab-a7d9e5f815d8
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 61bfd4ec-e8f8-5a90-87d0-efe440ff7a10
+  source: 94a0f1ad-c78d-57d0-b1ab-a7d9e5f815d8
+  target: e24372a6-7bd6-549a-a00a-b144945d30d2
+  source_type: tool
+  target_type: end
+  source_handle_id: null

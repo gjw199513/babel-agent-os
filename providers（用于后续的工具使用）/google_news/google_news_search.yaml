@@ -1,0 +1,4 @@
+name: google_news_search
+label: Google News搜索
+description: A tool for querying Google News to find relevant news articles.
+params: []

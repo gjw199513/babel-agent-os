@@ -1,0 +1,48 @@
+id: multi_file_refactor_workflow
+name: 多文件安全重构沙箱
+tool_call_name: multi_file_refactor_workflow
+category: code
+description: 第17节隔离 financial-automation 与 CRM-Assistant 快照，抽取共享 FeishuClient 并以测试/diff 为门槛。
+source_kind: internal_case
+source_note_id: agentic-ai-lesson17-multi-file-refactor
+workflow_role: solution
+nodes:
+  - id: refactor_start
+    title: 输入｜源工作区
+    node_type: start
+    inputs:
+      - {name: workspace_root, type: string, value: {type: literal, content: ''}, required: true}
+      - {name: source_dir, type: string, value: {type: literal, content: ''}, required: true}
+      - {name: run_id, type: string, value: {type: literal, content: ''}, required: true}
+    position: {x: -520, y: 180}
+  - id: refactor_workspace
+    title: Worker｜创建隔离工作区
+    node_type: tool
+    tool_type: builtin_tool
+    provider_id: code_execution
+    tool_id: create_workspace
+    position: {x: -160, y: 180}
+    description: 副本重构，不触碰原始 app
+  - id: refactor_agent
+    title: Agent｜依赖图与重构
+    node_type: llm
+    position: {x: 150, y: 60}
+    prompt: 先检索再修改；把重复的 Feishu 认证/Bitable 调用抽为 common/feishu/FeishuClient，分批修改并报告 diff。
+    outputs: [{name: change_plan, type: object, value: {type: generated, content: null}, required: true}]
+  - id: refactor_check
+    title: Worker｜测试与 diff 门槛
+    node_type: tool
+    tool_type: builtin_tool
+    provider_id: code_execution
+    tool_id: run_workspace_check
+    position: {x: 470, y: 180}
+    description: 只运行 compile/pytest/unittest/diff_check 白名单
+  - id: refactor_end
+    title: 输出｜diff与测试证据
+    node_type: end
+    position: {x: 800, y: 180}
+edges:
+  - {id: refactor_start_workspace, source: refactor_start, target: refactor_workspace, source_type: start, target_type: tool, source_handle_id: null}
+  - {id: refactor_workspace_agent, source: refactor_workspace, target: refactor_agent, source_type: tool, target_type: llm, source_handle_id: null}
+  - {id: refactor_workspace_check, source: refactor_workspace, target: refactor_check, source_type: tool, target_type: tool, source_handle_id: null}
+  - {id: refactor_check_end, source: refactor_check, target: refactor_end, source_type: tool, target_type: end, source_handle_id: null}

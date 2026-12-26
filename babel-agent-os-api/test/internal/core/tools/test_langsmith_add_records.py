@@ -26,7 +26,7 @@ def test_langsmith_issue():
 
     # 模拟LangSmith输入，使用带有单引号的记录字符串
     langsmith_input = {
-        'app_token': 'https://hwpzh7iqau.feishu.cn/base/W1gFbxsSoaZhxJsnMincHLPBnoc?table=tblvDANYEkSkNdUI&view=vewOLmbCW5',
+        'app_token': 'https://hwpzh7iqau.feishu.cn/base/bascnTestAppToken?table=tblvDANYEkSkNdUI&view=vewOLmbCW5',
         'table_id': '',
         'table_name': '',
         'records': "[{'fields': {'姓名': '1', '错题类型': '应用题', '错题知识点': '圆柱表面积计算、单位换算', '知识点解析': '圆柱表面积=侧面积+底面积×2，注意统一单位'}}]",

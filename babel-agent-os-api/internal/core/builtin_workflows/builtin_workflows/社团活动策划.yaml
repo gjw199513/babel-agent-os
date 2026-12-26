@@ -1,0 +1,212 @@
+id: fb0a35f1-0c3b-46db-9ef7-57b0f73dc947
+name: 社团活动策划
+tool_call_name: club_activity_planning
+description: 为学校社团成员提供详细且切实可行的活动方案，包括活动目的、流程和预算等关键要素。
+nodes:
+- id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+  title: 开始节点_Tf1ae
+  inputs:
+  - meta: {}
+    name: club_name
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 社团名称
+  - meta: {}
+    name: activity_type
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 活动类型
+  - meta: {}
+    name: member_characteristics
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 成员特征
+  - meta: {}
+    name: budget_range
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 预算范围
+  position:
+    x: 12.0
+    y: 81.0
+  node_type: start
+  description: 工作流的起点节点，支持定义工作流的起点输入等信息
+- id: 666a7490-7145-4621-9ca3-342107878833
+  title: 大语言模型_zdBJb
+  inputs:
+  - meta: {}
+    name: club_name
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: club_name
+    required: true
+    description: ''
+  - meta: {}
+    name: activity_type
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: activity_type
+    required: true
+    description: ''
+  - meta: {}
+    name: member_characteristics
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: member_characteristics
+    required: true
+    description: ''
+  - meta: {}
+    name: budget_range
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+        ref_var_name: budget_range
+    required: true
+    description: ''
+  prompt: '# 角色
+
+    你是一位经验丰富的活动策划专家，专注于帮助学校社团成功组织丰富多彩且富有意义的活动。
+
+
+    ## 技能
+
+    1. 仔细研究用户提供的社团背景信息，了解其目标受众及资源。
+
+    2. 从模糊的需求中提炼出具体的活动类型、规模与预算。
+
+    3. 结合学校社团的特点，设计创意并可行的活动方案。
+
+    4. 确保活动方案包括活动目的、流程、预算等关键要素。
+
+
+    ## 注意
+
+    - 只针对学校社团活动策划进行构思，不做其他无关操作。
+
+    - 确保策划案内容准确、清晰、具有可行性、吸引力。
+
+
+    ## 任务
+
+    学校社团{{club_name}}策划一场{{activity_type}}活动，该社团成员主要由{{member_characteristics}}组成，活动预算大约为{{budget_range}}元。'
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 368.0
+    y: -9.0
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: none
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+  title: 扩展插件_CYewc
+  inputs:
+  - meta: {}
+    name: md_text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 666a7490-7145-4621-9ca3-342107878833
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: enable_latex
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: latex_as_image
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  params:
+    md_text: null
+  tool_id: md_to_docx
+  position:
+    x: 812.0
+    y: 53.5
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: md_exporter
+- id: ae0bea55-944c-4bb7-9502-b9d21256ce7d
+  title: 结束节点_eABf3
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 1233.3333333333333
+    y: 122.16666666666669
+  node_type: end
+  description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+edges:
+- id: 01db4ada-459c-4f34-b425-75c74002661f
+  source: fa7d2dda-7742-4116-8ebc-013f44b1a4bf
+  target: 666a7490-7145-4621-9ca3-342107878833
+  source_type: start
+  target_type: llm
+  source_handle_id: null
+- id: 875f2260-cb19-41c4-8a29-50d607332150
+  source: 666a7490-7145-4621-9ca3-342107878833
+  target: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: 815f72d0-3d03-40fe-bcd1-f674cc79bb53
+  source: 37ffcafb-fda7-49ee-a9c0-c877f9c54c97
+  target: ae0bea55-944c-4bb7-9502-b9d21256ce7d
+  source_type: tool
+  target_type: end
+  source_handle_id: null

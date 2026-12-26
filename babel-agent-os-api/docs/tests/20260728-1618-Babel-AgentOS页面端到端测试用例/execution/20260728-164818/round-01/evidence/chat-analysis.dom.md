@@ -1,0 +1,52 @@
+- generic: E2
+- generic: E2E-R01-对话服务-Gemma
+- text: 个人空间
+- text: 已发布
+- generic: 已自动保存 16:53:17
+- link "编排":
+  - /url: /space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204
+- link "发布配置":
+  - /url: /space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/published
+- link "统计分析":
+  - /url: /space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/analysis
+- button:
+- button "更新发布"
+- button:
+- generic: 概览指标
+- generic: (过去7天)
+- generic: 全部会话数
+- generic: "1"
+- generic: 次
+- generic: 环比
+- generic: 0.00%
+- generic: 活跃用户数
+- generic: "1"
+- generic: 人
+- generic: 环比
+- generic: 0.00%
+- generic: 平均会话互动数
+- generic: "1"
+- generic: 次
+- generic: 环比
+- generic: 0.00%
+- generic: Token输出速度
+- generic: "0"
+- generic: Ts/秒
+- generic: 环比
+- generic: 0.00%
+- generic: 费用消耗
+- generic: "0"
+- generic: RMB
+- generic: 环比
+- generic: 0.00%
+- generic: 详细指标
+- generic: (过去7天)
+- generic: 全部会话数
+- generic: 过去7天
+- generic: 活跃用户数
+- generic: 过去7天
+- generic: 平均会话互动数
+- generic: 过去7天
+- generic: 费用消耗
+- generic: 过去7天
+- document

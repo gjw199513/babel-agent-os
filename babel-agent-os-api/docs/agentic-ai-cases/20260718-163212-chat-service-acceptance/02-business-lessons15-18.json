@@ -1,0 +1,525 @@
+{
+  "lesson15_crm": {
+    "source_expectation": {
+      "source": "CRM-Assistant/skills/crm-assistant/SKILL.md",
+      "expectations": [
+        "客户/商机双表沉淀",
+        "弱值不覆盖强值",
+        "跟进和会前简报",
+        "本地回读"
+      ]
+    },
+    "run_directory": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm",
+    "evidence": {
+      "runs": {
+        "Agent设计版": {
+          "status": "succeeded",
+          "artifacts": [
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/ingest_doc_result.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/ingest_docx_result.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/build/feishu_meeting_raw.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/build/build_result.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/build/build_from_doc_result.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/build/context.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/process/meeting_record.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/process/crm_packet.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/process/customer_table_rows.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/process/pre_meeting_brief.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/process/follow_up_task.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/process/opportunity_snapshot_row.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/process/customer_table_row.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/process/customer_profile_updates.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/process/customer_profile_update.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01/process/opportunity_update.json"
+          ],
+          "hard_check_results": {
+            "crm_packet.json": true,
+            "local_readback": true
+          },
+          "command_result": {
+            "command": [
+              "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+              "scripts/crm_assistant.py",
+              "ingest-docx-to-bitable",
+              "--docx-path",
+              "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/CRM-Assistant/assets/meeting_docs/中国平安龙虾盒子需求梳理会.docx",
+              "--output-dir",
+              "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01"
+            ],
+            "cwd": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/CRM-Assistant",
+            "returncode": 0,
+            "stdout": "DOCX input fully converted at: /Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/Agent设计版/attempt-01\n",
+            "stderr": ""
+          },
+          "external_calls": false,
+          "variant": "Agent设计版",
+          "generation_status": "complete"
+        },
+        "SpecToGraph生成版": {
+          "status": "succeeded",
+          "artifacts": [
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/ingest_doc_result.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/ingest_docx_result.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/build/feishu_meeting_raw.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/build/build_result.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/build/build_from_doc_result.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/build/context.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/meeting_record.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/crm_packet.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/customer_table_rows.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/pre_meeting_brief.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/follow_up_task.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/opportunity_snapshot_row.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/customer_table_row.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/customer_profile_updates.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/customer_profile_update.json",
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/opportunity_update.json"
+          ],
+          "hard_check_results": {
+            "crm_packet.json": true,
+            "local_readback": true
+          },
+          "command_result": {
+            "command": [
+              "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+              "scripts/crm_assistant.py",
+              "ingest-docx-to-bitable",
+              "--docx-path",
+              "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/CRM-Assistant/assets/meeting_docs/中国平安龙虾盒子需求梳理会.docx",
+              "--output-dir",
+              "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01"
+            ],
+            "cwd": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/CRM-Assistant",
+            "returncode": 0,
+            "stdout": "DOCX input fully converted at: /Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01\n",
+            "stderr": ""
+          },
+          "external_calls": false,
+          "variant": "SpecToGraph生成版",
+          "generation_status": "provisional_todo"
+        }
+      },
+      "comparison": {
+        "case_key": "lesson15_crm",
+        "common_sop": "目标：把每场高价值会议沉淀为可经营 CRM 资产。\n输入来源：本地 DOCX 会议纪要和可选客户/商机 ID。\n关键步骤：\n1. 解析 DOCX，产出 context.json 与 transcript.txt\n2. 从原文提取客户画像、需求、顾虑和决策信号\n3. 判断商机阶段、Lead Score、下一步动作\n4. 客户画像 upsert、商机快照 append，并回读本地结果\n预期输出：crm_packet.json、客户记录、商机快照、跟进任务与会前简报。\n执行细节：\n本地模式不接入飞书；弱值不得覆盖历史强值，沟通风格和风险顾虑合并去重。",
+        "same_input": true,
+        "workflow_names": [
+          "CRM Assistant｜会议资产沉淀-Agent设计版",
+          "CRM Assistant｜会议资产沉淀-SpecToGraph生成版"
+        ],
+        "run_status": {
+          "agent_designed": "succeeded",
+          "spec_to_graph": "succeeded"
+        },
+        "parameter_audit": {
+          "same_sop_bound": true,
+          "input_output_bindable": true,
+          "manual_review": "检查真实页面中的节点参数绑定。"
+        },
+        "node_audit": {
+          "agent_designed": [
+            "接入｜DOCX 标准化",
+            "理解｜经营信号提取",
+            "判断｜商机与动作",
+            "沉淀｜本地双表写入及回读"
+          ],
+          "spec_to_graph": [
+            "接入｜DOCX 标准化",
+            "理解｜经营信号提取",
+            "判断｜商机与动作",
+            "沉淀｜本地双表写入及回读"
+          ],
+          "missing_or_redundant": [],
+          "manual_review": "核对 Spec-to-Graph 正式生成版是否保留所有阶段。"
+        },
+        "hard_output_audit": {
+          "agent_designed": {
+            "crm_packet.json": true,
+            "local_readback": true
+          },
+          "spec_to_graph": {
+            "crm_packet.json": true,
+            "local_readback": true
+          },
+          "failed_requirements": []
+        },
+        "error_audit": {
+          "agent_designed": 0,
+          "spec_to_graph": 0
+        },
+        "automatic_verdict": "partial_todo",
+        "difference": "两条本地执行均使用同一 SOP 与样例；Spec-to-Graph 工作流仍是待模型配置的保守候选，不能视为已完成正式生成，需人工在配置模型后复跑并替换。",
+        "human_review": [
+          "确认正式 Spec-to-Graph 任务/版本 ID",
+          "检查节点参数与提示词绑定",
+          "检查产物业务语义和外部系统 TODO 是否已解除"
+        ]
+      },
+      "comparison_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/workflow_comparison_attempt-01.json"
+    },
+    "business_verdict": {
+      "agent_designed": "succeeded",
+      "spec_to_graph": "succeeded"
+    }
+  },
+  "lesson16_17_refactor": {
+    "source_expectation": {
+      "source": "claude-code/multi-file-refactor/financial-automation/CLAUDE.md",
+      "expectations": [
+        "隔离夹具",
+        "金融与 CRM 测试",
+        "不访问用户工作树",
+        "不 commit/push"
+      ]
+    },
+    "run_directory": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson16_17_refactor",
+    "evidence": {
+      "runs": {
+        "Agent设计版": {
+          "status": "succeeded",
+          "artifacts": [
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson16_17_refactor/Agent设计版/attempt-01/isolated_fixture_audit.json"
+          ],
+          "hard_check_results": {
+            "isolated_fixture": true,
+            "no_commit_or_push": true,
+            "financial_tests": true,
+            "crm_tests": true
+          },
+          "command_result": {
+            "fixture": "temporary directory removed after test",
+            "source": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor",
+            "source_evidence": [
+              {
+                "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor/README.md",
+                "exists": true,
+                "sha256": "a8c19b04e7635b70641de38c14cf8e1b57c52c7f30faecdee2dc2c66ae6ce472",
+                "size": 4967,
+                "relative_to_source": "claude-code/multi-file-refactor/README.md"
+              },
+              {
+                "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor/common/feishu/client.py",
+                "exists": true,
+                "sha256": "21cf4a3100c871020f34efd16c8f56d6be81d80bd7810b0863c87c09f7f5102d",
+                "size": 12881,
+                "relative_to_source": "claude-code/multi-file-refactor/common/feishu/client.py"
+              },
+              {
+                "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor/financial-automation/tests/test_smoke.py",
+                "exists": true,
+                "sha256": "788bfdbbdadde6065d67af8d43ac91d4c11ed05cd5a4033eeb01669f201380f8",
+                "size": 43515,
+                "relative_to_source": "claude-code/multi-file-refactor/financial-automation/tests/test_smoke.py"
+              }
+            ],
+            "commands": [
+              {
+                "command": [
+                  "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+                  "-m",
+                  "unittest",
+                  "tests.test_smoke"
+                ],
+                "cwd": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-refactor-fixture-3di1g57h/fixture/financial-automation",
+                "returncode": 0,
+                "stdout": "",
+                "stderr": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 0.032s\n\nOK\n"
+              },
+              {
+                "command": [
+                  "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+                  "scripts/crm_assistant.py",
+                  "run-merge-policy-tests"
+                ],
+                "cwd": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-refactor-fixture-3di1g57h/fixture/CRM-Assistant",
+                "returncode": 0,
+                "stdout": "[PASS] merge policy preserves explicit customer fields and accepts explicit updates\n[PASS] opportunity identity is stable across meeting-stage titles\nAll merge policy tests passed.\n",
+                "stderr": ""
+              }
+            ],
+            "user_worktree_touched": false,
+            "git_commit_or_push": false
+          },
+          "external_calls": false,
+          "variant": "Agent设计版",
+          "generation_status": "complete"
+        },
+        "SpecToGraph生成版": {
+          "status": "succeeded",
+          "artifacts": [
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson16_17_refactor/SpecToGraph生成版/attempt-01/isolated_fixture_audit.json"
+          ],
+          "hard_check_results": {
+            "isolated_fixture": true,
+            "no_commit_or_push": true,
+            "financial_tests": true,
+            "crm_tests": true
+          },
+          "command_result": {
+            "fixture": "temporary directory removed after test",
+            "source": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor",
+            "source_evidence": [
+              {
+                "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor/README.md",
+                "exists": true,
+                "sha256": "a8c19b04e7635b70641de38c14cf8e1b57c52c7f30faecdee2dc2c66ae6ce472",
+                "size": 4967,
+                "relative_to_source": "claude-code/multi-file-refactor/README.md"
+              },
+              {
+                "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor/common/feishu/client.py",
+                "exists": true,
+                "sha256": "21cf4a3100c871020f34efd16c8f56d6be81d80bd7810b0863c87c09f7f5102d",
+                "size": 12881,
+                "relative_to_source": "claude-code/multi-file-refactor/common/feishu/client.py"
+              },
+              {
+                "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor/financial-automation/tests/test_smoke.py",
+                "exists": true,
+                "sha256": "788bfdbbdadde6065d67af8d43ac91d4c11ed05cd5a4033eeb01669f201380f8",
+                "size": 43515,
+                "relative_to_source": "claude-code/multi-file-refactor/financial-automation/tests/test_smoke.py"
+              }
+            ],
+            "commands": [
+              {
+                "command": [
+                  "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+                  "-m",
+                  "unittest",
+                  "tests.test_smoke"
+                ],
+                "cwd": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-refactor-fixture-lex0hbt6/fixture/financial-automation",
+                "returncode": 0,
+                "stdout": "",
+                "stderr": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 0.016s\n\nOK\n"
+              },
+              {
+                "command": [
+                  "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+                  "scripts/crm_assistant.py",
+                  "run-merge-policy-tests"
+                ],
+                "cwd": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-refactor-fixture-lex0hbt6/fixture/CRM-Assistant",
+                "returncode": 0,
+                "stdout": "[PASS] merge policy preserves explicit customer fields and accepts explicit updates\n[PASS] opportunity identity is stable across meeting-stage titles\nAll merge policy tests passed.\n",
+                "stderr": ""
+              }
+            ],
+            "user_worktree_touched": false,
+            "git_commit_or_push": false
+          },
+          "external_calls": false,
+          "variant": "SpecToGraph生成版",
+          "generation_status": "provisional_todo"
+        }
+      },
+      "comparison": {
+        "case_key": "lesson16_17_refactor",
+        "common_sop": "目标：在隔离夹具中安全完成跨项目 FeishuClient 重构验证。\n输入来源：只读课程夹具快照；禁止用户工作树、提交、推送和真实凭证。\n关键步骤：\n1. 复制课程多文件重构夹具到临时目录\n2. 检查共享 common/feishu 模块与两应用调用关系\n3. 运行 financial-automation 冒烟测试\n4. 运行 CRM merge policy 测试并保留 stdout/stderr\n5. 输出夹具路径、测试结果和 TODO\n预期输出：隔离夹具测试日志、依赖/节点审计和安全边界记录。\n执行细节：\n禁止 commit/push；真实执行 Agent 和由模型自主生成跨文件 diff 需要受限执行 Worker 与人工审批。",
+        "same_input": true,
+        "workflow_names": [
+          "Claude Code｜隔离多文件重构沙箱-Agent设计版",
+          "Claude Code｜隔离多文件重构沙箱-SpecToGraph生成版"
+        ],
+        "run_status": {
+          "agent_designed": "succeeded",
+          "spec_to_graph": "succeeded"
+        },
+        "parameter_audit": {
+          "same_sop_bound": true,
+          "input_output_bindable": true,
+          "manual_review": "检查真实页面中的节点参数绑定。"
+        },
+        "node_audit": {
+          "agent_designed": [
+            "隔离｜复制夹具",
+            "分析｜依赖与重复调用",
+            "重构验证｜金融测试",
+            "重构验证｜CRM 测试",
+            "审计｜保留 diff/测试证据"
+          ],
+          "spec_to_graph": [
+            "隔离｜复制夹具",
+            "分析｜依赖与重复调用",
+            "重构验证｜金融测试",
+            "重构验证｜CRM 测试",
+            "审计｜保留 diff/测试证据"
+          ],
+          "missing_or_redundant": [],
+          "manual_review": "核对 Spec-to-Graph 正式生成版是否保留所有阶段。"
+        },
+        "hard_output_audit": {
+          "agent_designed": {
+            "isolated_fixture": true,
+            "no_commit_or_push": true,
+            "financial_tests": true,
+            "crm_tests": true
+          },
+          "spec_to_graph": {
+            "isolated_fixture": true,
+            "no_commit_or_push": true,
+            "financial_tests": true,
+            "crm_tests": true
+          },
+          "failed_requirements": []
+        },
+        "error_audit": {
+          "agent_designed": 0,
+          "spec_to_graph": 0
+        },
+        "automatic_verdict": "partial_todo",
+        "difference": "两条本地执行均使用同一 SOP 与样例；Spec-to-Graph 工作流仍是待模型配置的保守候选，不能视为已完成正式生成，需人工在配置模型后复跑并替换。",
+        "human_review": [
+          "确认正式 Spec-to-Graph 任务/版本 ID",
+          "检查节点参数与提示词绑定",
+          "检查产物业务语义和外部系统 TODO 是否已解除"
+        ]
+      },
+      "comparison_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson16_17_refactor/workflow_comparison_attempt-01.json"
+    },
+    "business_verdict": {
+      "agent_designed": "succeeded",
+      "spec_to_graph": "succeeded"
+    }
+  },
+  "lesson18_ai_quant": {
+    "source_expectation": {
+      "source": "ai-quant-cli/CLAUDE.md",
+      "expectations": [
+        "合并三表",
+        "会计恒等式",
+        "有数据依据的 findings",
+        "HTML 报告"
+      ]
+    },
+    "run_directory": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson18_ai_quant",
+    "evidence": {
+      "runs": {
+        "Agent设计版": {
+          "status": "succeeded",
+          "artifacts": [
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson18_ai_quant/Agent设计版/attempt-01/quant_artifact_manifest.json"
+          ],
+          "hard_check_results": {
+            "financials": true,
+            "balance_identity_ok": true,
+            "findings": true,
+            "html_report": true
+          },
+          "command_result": {
+            "command": [
+              "/Users/guojingwei/anaconda3/bin/python",
+              "scripts/run_pipeline.py",
+              "--code",
+              "300750"
+            ],
+            "cwd": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-quant-fixture-57yuf8qo/fixture",
+            "returncode": 0,
+            "stdout": "========================================================\nAI Quant CLI · 端到端：宁德时代2025年年度报告.pdf\n========================================================\n▶ L1 解析\n  [L1] 三表科目 61/34/36，会计恒等式自检 ✓ 通过\n▶ L2 出图\n  [L2] 中文字体 Hiragino Sans GB，生成 6 张图 → build/figures/\n▶ L4 研判闸门\n  [L4] findings_300750.json 就位：风险 6 条、勾稽 5+5 条 ✓\n▶ L3 报告\n  [L3] report_300750_2025FY_20260718-163227.html（356 KB，图表内嵌）\n\n✅ 全流程完成，用时 13.0s\n   打开报告： open '/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-quant-fixture-57yuf8qo/fixture/reports/report_300750_2025FY_20260718-163227.html'\n",
+            "stderr": ""
+          },
+          "external_calls": false,
+          "fixture": "temporary directory removed after test",
+          "variant": "Agent设计版",
+          "generation_status": "complete"
+        },
+        "SpecToGraph生成版": {
+          "status": "succeeded",
+          "artifacts": [
+            "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson18_ai_quant/SpecToGraph生成版/attempt-01/quant_artifact_manifest.json"
+          ],
+          "hard_check_results": {
+            "financials": true,
+            "balance_identity_ok": true,
+            "findings": true,
+            "html_report": true
+          },
+          "command_result": {
+            "command": [
+              "/Users/guojingwei/anaconda3/bin/python",
+              "scripts/run_pipeline.py",
+              "--code",
+              "300750"
+            ],
+            "cwd": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-quant-fixture-8tyncjjh/fixture",
+            "returncode": 0,
+            "stdout": "========================================================\nAI Quant CLI · 端到端：宁德时代2025年年度报告.pdf\n========================================================\n▶ L1 解析\n  [L1] 三表科目 61/34/36，会计恒等式自检 ✓ 通过\n▶ L2 出图\n  [L2] 中文字体 Hiragino Sans GB，生成 6 张图 → build/figures/\n▶ L4 研判闸门\n  [L4] findings_300750.json 就位：风险 6 条、勾稽 5+5 条 ✓\n▶ L3 报告\n  [L3] report_300750_2025FY_20260718-163242.html（356 KB，图表内嵌）\n\n✅ 全流程完成，用时 12.9s\n   打开报告： open '/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-quant-fixture-8tyncjjh/fixture/reports/report_300750_2025FY_20260718-163242.html'\n",
+            "stderr": ""
+          },
+          "external_calls": false,
+          "fixture": "temporary directory removed after test",
+          "variant": "SpecToGraph生成版",
+          "generation_status": "provisional_todo"
+        }
+      },
+      "comparison": {
+        "case_key": "lesson18_ai_quant",
+        "common_sop": "目标：将一份 A 股年报 PDF 转换为可复跑的本地投研 HTML 报告。\n输入来源：课程自带年报 PDF、已有 findings JSON；只处理本地产物。\n关键步骤：\n1. 定位并解析合并三表\n2. 校验资产等于负债加所有者权益\n3. 生成图表与读取有数据依据的研判 findings\n4. 汇编带图表的 HTML 报告\n5. 检查报告不覆盖历史和所有产物存在\n预期输出：financials.json、会计校验、图表、findings JSON、时间戳 HTML 报告。\n执行细节：\nL4 研判是人工/受限 Agent 闸门，不调用外部模型 API；运行在临时复制目录。",
+        "same_input": true,
+        "workflow_names": [
+          "AI Quant CLI｜本地量化投研-Agent设计版",
+          "AI Quant CLI｜本地量化投研-SpecToGraph生成版"
+        ],
+        "run_status": {
+          "agent_designed": "succeeded",
+          "spec_to_graph": "succeeded"
+        },
+        "parameter_audit": {
+          "same_sop_bound": true,
+          "input_output_bindable": true,
+          "manual_review": "检查真实页面中的节点参数绑定。"
+        },
+        "node_audit": {
+          "agent_designed": [
+            "解析｜三张合并报表",
+            "校验｜会计恒等式",
+            "并行｜图表与研判闸门",
+            "汇编｜HTML 报告",
+            "验证｜产物和不覆盖"
+          ],
+          "spec_to_graph": [
+            "解析｜三张合并报表",
+            "校验｜会计恒等式",
+            "并行｜图表与研判闸门",
+            "汇编｜HTML 报告",
+            "验证｜产物和不覆盖"
+          ],
+          "missing_or_redundant": [],
+          "manual_review": "核对 Spec-to-Graph 正式生成版是否保留所有阶段。"
+        },
+        "hard_output_audit": {
+          "agent_designed": {
+            "financials": true,
+            "balance_identity_ok": true,
+            "findings": true,
+            "html_report": true
+          },
+          "spec_to_graph": {
+            "financials": true,
+            "balance_identity_ok": true,
+            "findings": true,
+            "html_report": true
+          },
+          "failed_requirements": []
+        },
+        "error_audit": {
+          "agent_designed": 0,
+          "spec_to_graph": 0
+        },
+        "automatic_verdict": "partial_todo",
+        "difference": "两条本地执行均使用同一 SOP 与样例；Spec-to-Graph 工作流仍是待模型配置的保守候选，不能视为已完成正式生成，需人工在配置模型后复跑并替换。",
+        "human_review": [
+          "确认正式 Spec-to-Graph 任务/版本 ID",
+          "检查节点参数与提示词绑定",
+          "检查产物业务语义和外部系统 TODO 是否已解除"
+        ]
+      },
+      "comparison_path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson18_ai_quant/workflow_comparison_attempt-01.json"
+    },
+    "business_verdict": {
+      "agent_designed": "succeeded",
+      "spec_to_graph": "succeeded"
+    }
+  }
+}

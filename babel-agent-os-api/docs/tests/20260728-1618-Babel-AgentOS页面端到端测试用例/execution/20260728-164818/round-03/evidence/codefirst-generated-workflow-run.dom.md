@@ -1,0 +1,73 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/space/workflows/019fa83e-4dc9-7f5a-b5b9-d36574f49e01
+- 捕获时间: 2026-07-28T10:39:19.436Z
+
+- generic: E2
+- generic: E2E-R03-CodeFirst-平均值-回归2
+- generic: "创建一个最小页面：输入一组数字，计算平均值并返回数量与平均值。请先确认输入字段、输出字段和异常空数组行为。 ## InterviewSubAgent 已识别的事实 - goal：创建一个页面，输入一组数字并计算其数量与平均值 - input_source：单个文本框，使用逗号或空格作为分隔符 - expected_output：直接在页面上显示文本（如：数量: 5, 平均值: 10.5），平均值保留 2 位小数 - key_steps：解析输入字符串为数字列表；计算数字列表的长度；计算数字列表的平均值；将结果渲染至页面 ## 用户确认的需求澄清 - input_source：单个文本框，用逗号/空格分隔 - expected_output：直接在页面上显示文本（如：数量: 5, 平均值: 10.5） - rules_and_boundaries：显示提示信息（如：请输入有效的数字） - rules_and_boundaries：保留 2 位小数 - acceptance：点击按钮后触发"
+- text: 草稿
+- generic: 已自动保存 18:21:23
+- button "搜索画布 ⌘F":
+  - text: 搜索画布
+  - generic: ⌘F
+- button "快捷键":
+  - text: 快捷键
+- button "更新发布"
+- button [disabled]:
+- button "在线路中插入节点":
+- button "在线路中插入节点":
+- generic: 填写业务输入
+- generic: 输入数据
+- generic: numbers
+- generic: "*"
+- generic: list[float]
+- generic: operation
+- generic: string
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- generic: 已验证代码
+- generic: 输入数据
+- generic: 值
+- generic: numbers
+- generic: "*"
+- generic: list[float]
+- generic: 引用 / numbers
+- generic: operation
+- generic: string
+- generic: 引用 / operation
+- generic: 输出数据
+- generic: output
+- generic: object
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- generic: 输出结果
+- generic: 输出数据
+- generic: 值
+- generic: result
+- generic: object
+- generic: 引用 / output
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- img "Vue Flow mini map"
+- button "节点":
+  - text: 节点
+- separator
+- button:
+- button "100%":
+  - text: 100%
+- separator
+- button "调试":
+  - text: 调试
+- separator
+- button "模型对比":
+  - text: 模型对比
+- button "运行监控":
+  - text: 运行监控
+- document

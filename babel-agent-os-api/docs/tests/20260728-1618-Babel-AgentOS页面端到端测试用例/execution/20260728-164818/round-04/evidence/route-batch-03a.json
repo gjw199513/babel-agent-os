@@ -1,0 +1,78 @@
+{
+  "round": 4,
+  "batch": "route-batch-03a",
+  "captured_at": "2026-07-28T11:06:12.755Z",
+  "routes": [
+    {
+      "path": "/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3",
+      "finalUrl": "http://127.0.0.1:52300/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/published",
+      "finalUrl": "http://127.0.0.1:52300/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/published",
+      "headings": [
+        "E2E-R03-结构化服务-工作流提交",
+        "执行结果",
+        "历史记录"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/analysis",
+      "finalUrl": "http://127.0.0.1:52300/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/analysis",
+      "headings": [
+        "E2E-R03-结构化服务-工作流提交 - 使用统计",
+        "总执行次数",
+        "成功率",
+        "平均执行时间"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/prompts",
+      "finalUrl": "http://127.0.0.1:52300/prompts",
+      "headings": [
+        "提示词管理"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/prompts/019fa7f0-572f-74fa-b53e-26b5ada97cd9",
+      "finalUrl": "http://127.0.0.1:52300/prompts/019fa7f0-572f-74fa-b53e-26b5ada97cd9",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/skills",
+      "finalUrl": "http://127.0.0.1:52300/skills",
+      "headings": [
+        "Skill 资产管理"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/skills/019fa840-8c9e-73d9-a442-a0616f692cc5",
+      "finalUrl": "http://127.0.0.1:52300/skills/019fa840-8c9e-73d9-a442-a0616f692cc5",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/assets",
+      "finalUrl": "http://127.0.0.1:52300/space/assets",
+      "headings": [
+        "模板与方案"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/assets/019fa834-955c-7e40-8aac-d02bfe5e2680",
+      "finalUrl": "http://127.0.0.1:52300/space/assets/019fa834-955c-7e40-8aac-d02bfe5e2680",
+      "headings": [
+        "E2E-R03-CodeFirst-平均值-回归2"
+      ],
+      "error": ""
+    }
+  ]
+}

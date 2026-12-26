@@ -1,0 +1,4 @@
+name: pubmed_search
+label: PubMed搜索
+description: 一个用于搜索医学、健康和生物医学文献的工具。
+params: []

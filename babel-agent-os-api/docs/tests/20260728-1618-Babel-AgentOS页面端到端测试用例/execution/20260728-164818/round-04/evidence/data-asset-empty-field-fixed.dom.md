@@ -1,0 +1,97 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/space/data-assets/019f6886-5363-72af-aa08-001d87bcf1fc
+- 捕获时间: 2026-07-28T11:00:24.379Z
+
+- heading "数据资产" [level=1]
+- paragraph: 管理当前账号的本地业务数据表
+- button "新增字段"
+- main:
+  - generic: 验收：客户线索
+  - generic: 物理表名
+  - code: user_data_019f6886536372afaa08001d87bcf1fb
+  - generic: 3 条记录
+  - table:
+    - rowgroup:
+      - row "customer_name · text customer_name 字段操作 email · string email 字段操作 status · string status 字段操作 amount · decimal amount 字段操作 source · string source 字段操作 e2e_note · text e2e_note 字段操作 操作":
+        - columnheader "customer_name · text customer_name 字段操作":
+          - generic: customer_name
+          - generic: · text
+          - button "customer_name 字段操作":
+        - columnheader "email · string email 字段操作":
+          - generic: email
+          - generic: · string
+          - button "email 字段操作":
+        - columnheader "status · string status 字段操作":
+          - generic: status
+          - generic: · string
+          - button "status 字段操作":
+        - columnheader "amount · decimal amount 字段操作":
+          - generic: amount
+          - generic: · decimal
+          - button "amount 字段操作":
+        - columnheader "source · string source 字段操作":
+          - generic: source
+          - generic: · string
+          - button "source 字段操作":
+        - columnheader "e2e_note · text e2e_note 字段操作":
+          - generic: e2e_note
+          - generic: · text
+          - button "e2e_note 字段操作":
+        - columnheader "操作":
+          - generic: 操作
+    - rowgroup:
+      - row "工作流新增客户 <email-redacted> new 12800.000000 manual 删除":
+        - cell "工作流新增客户":
+          - button "工作流新增客户"
+        - cell "<email-redacted>":
+          - button "<email-redacted>"
+        - cell "new":
+          - button "new"
+        - cell "12800.000000":
+          - button "12800.000000"
+        - cell "manual":
+          - button "manual"
+        - cell:
+          - button
+        - cell "删除":
+          - button "删除"
+      - row "李四 <email-redacted> contacted 8600.000000 workflow 删除":
+        - cell "李四":
+          - button "李四"
+        - cell "<email-redacted>":
+          - button "<email-redacted>"
+        - cell "contacted":
+          - button "contacted"
+        - cell "8600.000000":
+          - button "8600.000000"
+        - cell "workflow":
+          - button "workflow"
+        - cell:
+          - button
+        - cell "删除":
+          - button "删除"
+      - row "张三 <email-redacted> new 12000.000000 form 删除":
+        - cell "张三":
+          - button "张三"
+        - cell "<email-redacted>":
+          - button "<email-redacted>"
+        - cell "new":
+          - button "new"
+        - cell "12000.000000":
+          - button "12000.000000"
+        - cell "form":
+          - button "form"
+        - cell:
+          - button
+        - cell "删除":
+          - button "删除"
+  - generic: 共 3 条
+  - list:
+    - text: .
+    - listitem: "1"
+    - text: .
+- document
+- list:
+  - alert:
+    - generic: 字段名称不能为空

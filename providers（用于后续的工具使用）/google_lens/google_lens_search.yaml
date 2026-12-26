@@ -1,0 +1,4 @@
+name: google_lens_search
+label: Google Lens搜索
+description: A tool for querying Google Lens to analyze images and find similar images.
+params: []

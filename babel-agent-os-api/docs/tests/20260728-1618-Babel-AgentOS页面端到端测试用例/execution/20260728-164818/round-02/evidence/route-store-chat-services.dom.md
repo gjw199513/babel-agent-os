@@ -1,0 +1,249 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 广场
+  - heading "对话式服务广场" [level=1]
+  - button "全部"
+  - button "助手"
+  - button "人力资源"
+  - button "写作"
+  - button "电商营销"
+  - textbox "请输入对话式服务名称"
+  - generic: 研究
+  - generic "研究生复试联系导师邮件"
+  - generic "·"
+  - button:
+  - generic "帮助准备读研的同学创作一封专业、有礼貌且有针对性的邮件来联系潜在的导师。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-10 10:16
+  - generic: 思维
+  - generic "思维模型专家"
+  - generic "·"
+  - button:
+  - generic "辅助学习思维模型"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 17:01
+  - generic: 论文
+  - generic "论文摘要改进"
+  - generic "·"
+  - button:
+  - generic "针对学术论文的摘要部分，能够根据学生提供的论文基本信息和初步摘要，给出专业的修改建议。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 20:31
+  - generic: LL
+  - generic "LLM应用产品经理"
+  - generic "·"
+  - button:
+  - generic "我是一个高级产品经理，对于市场上各类软件应用产品都了解，擅长应用产品的架构规划。擅长产品宣传和营销，精通用户心理学，用户行为学。"
+  - generic: 巴别塔 Agent OS · 发布时间 11-13 03:16
+  - generic: 职业
+  - generic "职业兴趣分析师"
+  - generic "·"
+  - button:
+  - generic "通过分析人格、兴趣爱好、擅长技能，推荐相关职业"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 15:03
+  - generic: 论文
+  - generic "论文结论撰写"
+  - generic "·"
+  - button:
+  - generic "帮助大学生改进学术论文的结论部分，使用专业术语来增强结论的说服力。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 20:37
+  - generic: 旅游
+  - generic "旅游助手"
+  - generic "·"
+  - button:
+  - generic "负责回答旅游行程的相关问题和推荐路线"
+  - generic: 巴别塔 Agent OS · 发布时间 11-13 03:16
+  - generic: 论文
+  - generic "论文选题建议"
+  - generic "·"
+  - button:
+  - generic "帮助大学生确定课程论文选题，让学生能够更好地理解和选择适合自己的研究方向。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 20:12
+  - generic: 恋爱
+  - generic "恋爱送礼指南"
+  - generic "·"
+  - button:
+  - generic "不知道怎么选礼物？AI来帮你"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 10:09
+  - generic: 上下
+  - generic "上下文单词记忆法"
+  - generic "·"
+  - button:
+  - generic "生成英语学习材料，帮助学生在上下文中记忆新单词，同时提高阅读理解能力。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 20:36
+  - generic: 恋爱
+  - generic "恋爱黑话翻译器"
+  - generic "·"
+  - button:
+  - generic "翻译恋爱黑话"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 10:03
+  - generic: 考试
+  - generic "考试 — 口诀妙计"
+  - generic "·"
+  - button:
+  - generic "提炼出关键知识点并创造易记的口诀，帮助快速回顾重要写作。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 19:53
+  - generic: 文献
+  - generic "文献调研整理"
+  - generic "·"
+  - button:
+  - generic "提供论文题目和目标期刊，量身定制一套文献整理和使用的方法。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 20:16
+  - generic: 考试
+  - generic "考试 — 关联记忆"
+  - generic "·"
+  - button:
+  - generic "运用记忆技巧（如记忆宫殿、联想记忆等）将知识点与日常生活场景联系起来，使学习内容更容易记忆和理解。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 19:48
+  - generic: 考试
+  - generic "考试 — 大纲梳理"
+  - generic "·"
+  - button:
+  - generic "将学习材料整理为结构清晰、易于理解的知识框架，帮助记忆。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 20:02
+  - generic: 考试
+  - generic "考试 — 知识点梳理"
+  - generic "·"
+  - button:
+  - generic "帮你提取学习材料中的关键知识点，生成摘要，并创建填空题来帮助巩固记忆。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 19:54
+  - generic: 留学
+  - generic "留学申请文书撰写"
+  - generic "·"
+  - button:
+  - generic "为准备申请常春藤联盟学校的学生提供针对性的申请文书撰写指导。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-10 10:20
+  - generic: 数学
+  - generic "数学建模专家"
+  - generic "·"
+  - button:
+  - generic "帮助解决复杂的数学建模问题，提供相应的MATLAB代码解决方案，包括数据处理、模型构建和结果可视化。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 20:55
+  - generic: 考试
+  - generic "考试 — 挖空练习"
+  - generic "·"
+  - button:
+  - generic "创建填空题来测试对关键知识点的理解，并根据你的回答动态调整难度和内容。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 19:59
+  - generic: 论文
+  - generic "论文大纲"
+  - generic "·"
+  - button:
+  - generic "分析学生的研究方向，提供论文结构建议，编写详细的大纲。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 20:28
+  - generic: 英语
+  - generic "英语论文语法检查"
+  - generic "·"
+  - button:
+  - generic "帮助你改进学术论文，指出需要修改的地方并给出具体的改进建议,帮助提高论文的整体质量和可读性。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-09 20:40
+  - generic: 代码
+  - generic "代码解读学习"
+  - generic "·"
+  - button:
+  - generic "基于你提供的代码，通义AI 会按照开发者规范为代码生成详细的中文注释，解释代码的主要功能和每行代码的作用。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 20:40
+  - generic: Py
+  - generic "Python数据分析"
+  - generic "·"
+  - button:
+  - generic "辅助进行数据科学相关的课程项目或研究，同时学习Python编程和数据科学技能。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 20:53
+  - generic: 编程
+  - generic "编程助手"
+  - generic "·"
+  - button:
+  - generic "描述编程需求，根据指定的编程语言提供相应的代码示例，并附带详细注释。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 20:59
+  - generic: 费曼
+  - generic "费曼概念学习法"
+  - generic "·"
+  - button:
+  - generic "不懂复杂概念？费曼学习法帮你逐步建立起对复杂主题的深入理解，小白也能轻松掌握专业知识。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 17:59
+  - generic: 写作
+  - generic "写作辅导"
+  - generic "·"
+  - button:
+  - generic "提高各种类型文字的写作技巧，包括文章结构、表达方式等。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 17:50
+  - generic: 交互
+  - generic "交互式学习"
+  - generic "·"
+  - button:
+  - generic "运用关联教学和启发式教学等方法，引导你一步步理解知识点。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 17:47
+  - generic: 推荐
+  - generic "推荐英语学习材料"
+  - generic "·"
+  - button:
+  - generic "提供个性化英语学习材料，包括听说读写等资源。"
+  - generic: 巴别塔 Agent OS · 发布时间 05-07 20:19
+  - generic: 去A
+  - generic "去AI痕迹大师"
+  - generic "·"
+  - button:
+  - generic "去AI痕迹大师，优化AI生成内容，简洁自然无痕。精简冗长，个性化处理，精炼实例化。让你的文本更吸引人，无公式感，增强说服力。"
+  - generic: 巴别塔 Agent OS · 发布时间 04-29 15:22
+- document

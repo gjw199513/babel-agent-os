@@ -1,0 +1,4 @@
+name: merriam_webster_search
+label: Merriam-Webster词典搜索
+description: 一个用于查询单词定义的工具。
+params: []

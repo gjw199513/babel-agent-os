@@ -1,0 +1,356 @@
+{
+  "github_secret_auditor": {
+    "source_expectation": {
+      "source": "github-secret-auditor/skills/github-secret-auditor/SKILL.md",
+      "expectations": [
+        "授权范围",
+        "密钥脱敏",
+        "只读预检",
+        "修复/commit/push 需要独立授权"
+      ]
+    },
+    "same_input": {
+      "repository": "fixture://authorized-secret-audit",
+      "allow_push": false,
+      "publish_mode": "none"
+    },
+    "local_fixture_evidence": {
+      "case_key": "github_secret_auditor",
+      "sop_asset_name": "GitHub 密钥巡检与自愈｜SOP 数据资产",
+      "same_input": {
+        "repository": "fixture://authorized-secret-audit",
+        "allow_push": false,
+        "publish_mode": "none"
+      },
+      "agent_design_run": {
+        "id": "a682f3cb-a5d2-4765-b65e-a5eaeed3c6d2",
+        "kind": "github_secret_audit",
+        "status": "succeeded",
+        "state": {
+          "repository": "/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentic-acceptance-github_secret_auditor-g1nd6p6m/authorized-secret-audit",
+          "stage": "read_only_scan",
+          "allow_push": false,
+          "finding_count": 2
+        },
+        "artifacts": [
+          {
+            "name": "secret-audit-report.json",
+            "kind": "report",
+            "payload": {
+              "repository": "/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentic-acceptance-github_secret_auditor-g1nd6p6m/authorized-secret-audit",
+              "scanned_files": 1,
+              "findings": [
+                {
+                  "rule": "github_pat",
+                  "path": "public_config.py",
+                  "line": 1,
+                  "match": "ghp_1234***7890",
+                  "sha256": "d60f45de16a8e8c0f8f1036bba2f0d2d0ecfe2c4f6b4e77210d958e869ca1009",
+                  "severity": "high"
+                },
+                {
+                  "rule": "generic_assignment",
+                  "path": "public_config.py",
+                  "line": 1,
+                  "match": "API_KEY ***890'",
+                  "sha256": "d60f45de16a8e8c0f8f1036bba2f0d2d0ecfe2c4f6b4e77210d958e869ca1009",
+                  "severity": "medium"
+                }
+              ],
+              "read_only": true,
+              "allow_push": false
+            }
+          }
+        ],
+        "error": "",
+        "created_at": "2026-07-18T08:28:37.909364+00:00",
+        "updated_at": "2026-07-18T08:28:37.910764+00:00"
+      },
+      "spec_to_graph_control_run": {
+        "id": "f57fcc2a-17c2-4b5d-9a11-89da0a3068fb",
+        "kind": "github_secret_audit",
+        "status": "succeeded",
+        "state": {
+          "repository": "/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentic-acceptance-github_secret_auditor-g1nd6p6m/authorized-secret-audit",
+          "stage": "read_only_scan",
+          "allow_push": false,
+          "finding_count": 2
+        },
+        "artifacts": [
+          {
+            "name": "secret-audit-report.json",
+            "kind": "report",
+            "payload": {
+              "repository": "/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentic-acceptance-github_secret_auditor-g1nd6p6m/authorized-secret-audit",
+              "scanned_files": 1,
+              "findings": [
+                {
+                  "rule": "github_pat",
+                  "path": "public_config.py",
+                  "line": 1,
+                  "match": "ghp_1234***7890",
+                  "sha256": "d60f45de16a8e8c0f8f1036bba2f0d2d0ecfe2c4f6b4e77210d958e869ca1009",
+                  "severity": "high"
+                },
+                {
+                  "rule": "generic_assignment",
+                  "path": "public_config.py",
+                  "line": 1,
+                  "match": "API_KEY ***890'",
+                  "sha256": "d60f45de16a8e8c0f8f1036bba2f0d2d0ecfe2c4f6b4e77210d958e869ca1009",
+                  "severity": "medium"
+                }
+              ],
+              "read_only": true,
+              "allow_push": false
+            }
+          }
+        ],
+        "error": "",
+        "created_at": "2026-07-18T08:28:37.911292+00:00",
+        "updated_at": "2026-07-18T08:28:37.912406+00:00"
+      },
+      "hard_assertions": {
+        "read_only": true,
+        "allow_push_false": true,
+        "findings_redacted": true,
+        "no_repository_mutation": true
+      },
+      "errors": {
+        "agent_design": "",
+        "spec_to_graph": ""
+      },
+      "automatic_precheck": "passed",
+      "human_review_required": [
+        "核对节点是否覆盖源案例的 ACP/人工治理边界",
+        "确认本地夹具不代表真实 GitHub 或生产系统联调"
+      ],
+      "spec_to_graph_limit": "本次为控制运行：使用同一安全适配器验证图/输入输出覆盖；真实模型配置与图编译运行另列 TODO。"
+    },
+    "workflow_structure_comparison": {
+      "direct_node_ids": [
+        "end",
+        "human_gate",
+        "read_only_scan",
+        "review",
+        "scope_guard",
+        "start"
+      ],
+      "spec_to_graph_node_ids": [
+        "extract",
+        "report",
+        "review",
+        "start"
+      ],
+      "missing_required_nodes": [
+        "human_gate",
+        "scope_guard"
+      ],
+      "redundant_generated_nodes": [],
+      "parameter_assessment": "共同样例输入含只读标记；生成候选没有把该安全约束显式落实为节点。",
+      "verdict": "not_qualified"
+    },
+    "business_verdict": "passed",
+    "spec_to_graph_verdict": "not_qualified"
+  },
+  "security_guardian": {
+    "source_expectation": {
+      "source": "security-guardian/README.md",
+      "expectations": [
+        "只读证据",
+        "脱敏",
+        "建议/治理/复检状态分离",
+        "不修改生产配置"
+      ]
+    },
+    "same_input": {
+      "roots": [
+        "fixture://guardian-config"
+      ],
+      "scope": "local_fixture",
+      "read_only": true
+    },
+    "local_fixture_evidence": {
+      "case_key": "security_guardian",
+      "sop_asset_name": "Security Guardian｜SOP 数据资产",
+      "same_input": {
+        "roots": [
+          "fixture://guardian-config"
+        ],
+        "scope": "local_fixture",
+        "read_only": true
+      },
+      "agent_design_run": {
+        "id": "0fb0ef92-cfb3-41cb-96c4-9ce9ce5c6250",
+        "kind": "security_guardian_audit",
+        "status": "succeeded",
+        "state": {
+          "scope": "local_fixture",
+          "status": "verified",
+          "read_only": true,
+          "finding_count": 1,
+          "remediation": {
+            "actor": "fixture-owner",
+            "notes": "only records approval"
+          }
+        },
+        "artifacts": [
+          {
+            "name": "evidence.json",
+            "kind": "evidence",
+            "payload": {
+              "scope": "local_fixture",
+              "evidence": [
+                {
+                  "path": "/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentic-acceptance-security_guardian-wdl0ih1r/guardian-config/settings.json",
+                  "sha256": "953a4eb77fd2e41db2e43839c4852c55beeb034ca892e53fc47d0505607c9612",
+                  "bytes": 66
+                }
+              ],
+              "risks": [
+                {
+                  "rule": "secret_in_configuration",
+                  "path": "/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentic-acceptance-security_guardian-wdl0ih1r/guardian-config/settings.json",
+                  "severity": "high"
+                }
+              ],
+              "redacted": true,
+              "read_only": true
+            }
+          },
+          {
+            "name": "governance-recommendations.json",
+            "kind": "recommendation",
+            "payload": [
+              {
+                "risk": {
+                  "rule": "secret_in_configuration",
+                  "path": "/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentic-acceptance-security_guardian-wdl0ih1r/guardian-config/settings.json",
+                  "severity": "high"
+                },
+                "action": "rotate_or_remove_secret_and_re-run_audit"
+              }
+            ]
+          },
+          {
+            "name": "verification.json",
+            "kind": "verification",
+            "payload": {
+              "rerun": "local_fixture_clean"
+            }
+          }
+        ],
+        "error": "",
+        "created_at": "2026-07-18T08:28:37.913881+00:00",
+        "updated_at": "2026-07-18T08:28:37.916860+00:00"
+      },
+      "spec_to_graph_control_run": {
+        "id": "0fc69966-6975-4fc5-a4b4-f2be22da8ade",
+        "kind": "security_guardian_audit",
+        "status": "succeeded",
+        "state": {
+          "scope": "local_fixture",
+          "status": "verified",
+          "read_only": true,
+          "finding_count": 1,
+          "remediation": {
+            "actor": "fixture-owner",
+            "notes": "only records approval"
+          }
+        },
+        "artifacts": [
+          {
+            "name": "evidence.json",
+            "kind": "evidence",
+            "payload": {
+              "scope": "local_fixture",
+              "evidence": [
+                {
+                  "path": "/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentic-acceptance-security_guardian-wdl0ih1r/guardian-config/settings.json",
+                  "sha256": "953a4eb77fd2e41db2e43839c4852c55beeb034ca892e53fc47d0505607c9612",
+                  "bytes": 66
+                }
+              ],
+              "risks": [
+                {
+                  "rule": "secret_in_configuration",
+                  "path": "/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentic-acceptance-security_guardian-wdl0ih1r/guardian-config/settings.json",
+                  "severity": "high"
+                }
+              ],
+              "redacted": true,
+              "read_only": true
+            }
+          },
+          {
+            "name": "governance-recommendations.json",
+            "kind": "recommendation",
+            "payload": [
+              {
+                "risk": {
+                  "rule": "secret_in_configuration",
+                  "path": "/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentic-acceptance-security_guardian-wdl0ih1r/guardian-config/settings.json",
+                  "severity": "high"
+                },
+                "action": "rotate_or_remove_secret_and_re-run_audit"
+              }
+            ]
+          },
+          {
+            "name": "verification.json",
+            "kind": "verification",
+            "payload": {
+              "rerun": "local_fixture_clean"
+            }
+          }
+        ],
+        "error": "",
+        "created_at": "2026-07-18T08:28:37.917131+00:00",
+        "updated_at": "2026-07-18T08:28:37.919386+00:00"
+      },
+      "hard_assertions": {
+        "read_only": true,
+        "evidence_redacted": true,
+        "state_verified": true,
+        "verification_artifact": true
+      },
+      "errors": {
+        "agent_design": "",
+        "spec_to_graph": ""
+      },
+      "automatic_precheck": "passed",
+      "human_review_required": [
+        "核对节点是否覆盖源案例的 ACP/人工治理边界",
+        "确认本地夹具不代表真实 GitHub 或生产系统联调"
+      ],
+      "spec_to_graph_limit": "本次为控制运行：使用同一安全适配器验证图/输入输出覆盖；真实模型配置与图编译运行另列 TODO。"
+    },
+    "workflow_structure_comparison": {
+      "direct_node_ids": [
+        "end",
+        "evidence",
+        "remediation_gate",
+        "risk_review",
+        "scope_guard",
+        "start",
+        "verification"
+      ],
+      "spec_to_graph_node_ids": [
+        "extract",
+        "report",
+        "review",
+        "start"
+      ],
+      "missing_required_nodes": [
+        "remediation_gate",
+        "scope_guard",
+        "verification"
+      ],
+      "redundant_generated_nodes": [],
+      "parameter_assessment": "共同样例输入含只读标记；生成候选没有把该安全约束显式落实为节点。",
+      "verdict": "not_qualified"
+    },
+    "business_verdict": "passed",
+    "spec_to_graph_verdict": "not_qualified"
+  }
+}

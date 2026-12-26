@@ -1,0 +1,59 @@
+id: job_match_resume_advice
+name: 岗位匹配与简历建议
+tool_call_name: job_match_resume_advice
+description: 根据简历和岗位描述分析匹配度、证据缺口和可验证的修改建议。
+category: knowledge_assistant
+source_kind: internal_case
+source_note_id: internal-case-job-match-resume
+workflow_role: node
+nodes:
+  - id: 6a7b8c9d-0123-4a56-b7c8-d9e0f1a2b3c4
+    title: 输入｜简历与岗位
+    inputs:
+      - {meta: {}, name: resume, type: string, value: {type: literal, content: ''}, required: true, description: 简历全文}
+      - {meta: {}, name: job_description, type: string, value: {type: literal, content: ''}, required: true, description: 岗位描述}
+      - {meta: {}, name: preference, type: string, value: {type: literal, content: ''}, required: false, description: 求职者的偏好或限制}
+    position: {x: -360.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: 7b8c9d0e-1234-4a67-b8c9-e0f1a2b3c4d5
+    title: 分析｜岗位匹配与证据
+    inputs:
+      - {meta: {}, name: resume, type: string, value: {type: ref, content: {ref_node_id: 6a7b8c9d-0123-4a56-b7c8-d9e0f1a2b3c4, ref_var_name: resume}}, required: true, description: ''}
+      - {meta: {}, name: job_description, type: string, value: {type: ref, content: {ref_node_id: 6a7b8c9d-0123-4a56-b7c8-d9e0f1a2b3c4, ref_var_name: job_description}}, required: true, description: ''}
+      - {meta: {}, name: preference, type: string, value: {type: ref, content: {ref_node_id: 6a7b8c9d-0123-4a56-b7c8-d9e0f1a2b3c4, ref_var_name: preference}}, required: false, description: ''}
+    prompt: |
+      你是一名求职分析助理。请比较简历与岗位要求，偏好条件为“{{preference}}”。
+      只依据简历中真实出现的经历，不得替求职者编造项目、技能、证书或业绩。输出 Markdown，包含：岗位关键要求、已匹配证据、缺口与风险、简历修改建议、面试中应准备的证据、是否建议投递及理由。将“可以补充的材料”与“不能虚构的经历”分开。
+      简历：{{resume}}
+      岗位描述：{{job_description}}
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: 匹配分析Markdown}
+    position: {x: 40.0, y: 160.0}
+    node_type: llm
+    description: 生成岗位匹配和证据型修改建议
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.3}
+  - id: 8c9d0e1f-2345-4a78-c9d0-f1a2b3c4d5e6
+    title: 输出｜岗位匹配建议DOCX
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: 7b8c9d0e-1234-4a67-b8c9-e0f1a2b3c4d5, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_docx
+    position: {x: 440.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 导出岗位匹配建议DOCX
+    provider_id: md_exporter
+  - id: 9d0e1f23-4567-4a89-d0f1-a2b3c4d5e6f7
+    title: 输出｜岗位匹配与简历建议
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: 8c9d0e1f-2345-4a78-c9d0-f1a2b3c4d5e6, ref_var_name: text}}, required: true, description: 建议下载结果}
+    position: {x: 760.0, y: 160.0}
+    node_type: end
+    description: 输出岗位匹配文件
+edges:
+  - {id: a0e1f234-5678-4a90-e1f2-a3b4c5d6e7f8, source: 6a7b8c9d-0123-4a56-b7c8-d9e0f1a2b3c4, target: 7b8c9d0e-1234-4a67-b8c9-e0f1a2b3c4d5, source_type: start, target_type: llm, source_handle_id: null}
+  - {id: b1f23456-789a-4ba1-f2a3-b4c5d6e7f809, source: 7b8c9d0e-1234-4a67-b8c9-e0f1a2b3c4d5, target: 8c9d0e1f-2345-4a78-c9d0-f1a2b3c4d5e6, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: c2345678-9abc-4db2-a3b4-c5d6e7f8091a, source: 8c9d0e1f-2345-4a78-c9d0-f1a2b3c4d5e6, target: 9d0e1f23-4567-4a89-d0f1-a2b3c4d5e6f7, source_type: tool, target_type: end, source_handle_id: null}

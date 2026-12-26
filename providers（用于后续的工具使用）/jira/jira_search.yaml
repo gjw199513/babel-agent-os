@@ -1,0 +1,4 @@
+name: jira_search
+label: Jira搜索
+description: 一个用于搜索Jira问题的工具。
+params: []

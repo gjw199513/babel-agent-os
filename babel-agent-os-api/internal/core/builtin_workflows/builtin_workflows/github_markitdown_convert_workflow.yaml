@@ -1,0 +1,81 @@
+id: github-markitdown_convert
+name: GitHub｜文档转 Markdown
+tool_call_name: github_markitdown_convert_workflow
+description: 【GitHub工作流】把用户上传的文档转换成可检索的 Markdown。来源：https://github.com/microsoft/markitdown。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/microsoft/markitdown
+source_commit: e144e0a2be95b34df17433bac904e635f2c5e551
+source_note_id: '1907897260769075400'
+workflow_role: node
+github_tool_id: markitdown_convert
+nodes:
+- id: fdd58567-26e0-502b-93fb-d699140ef9fe
+  title: 输入｜文档转 Markdown
+  inputs:
+  - meta: {}
+    name: source_path
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 本地文档路径
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: b2154a2d-5e42-5308-bdb3-17f24ff5f21a
+  title: GitHub工具｜文档转 Markdown
+  inputs:
+  - meta: {}
+    name: source_path
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: fdd58567-26e0-502b-93fb-d699140ef9fe
+        ref_var_name: source_path
+    required: true
+    description: ''
+  params: {}
+  tool_id: markitdown_convert
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/microsoft/markitdown@e144e0a2be95b34df17433bac904e635f2c5e551
+  provider_id: github_verticals
+- id: e4721cc4-b407-5f05-97dd-96cd44103ffc
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: b2154a2d-5e42-5308-bdb3-17f24ff5f21a
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: dedbab43-d984-5d37-ac1e-2ba2fc7a8580
+  source: fdd58567-26e0-502b-93fb-d699140ef9fe
+  target: b2154a2d-5e42-5308-bdb3-17f24ff5f21a
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 06d4c5ec-7b1d-5761-9486-5102a94d2293
+  source: b2154a2d-5e42-5308-bdb3-17f24ff5f21a
+  target: e4721cc4-b407-5f05-97dd-96cd44103ffc
+  source_type: tool
+  target_type: end
+  source_handle_id: null

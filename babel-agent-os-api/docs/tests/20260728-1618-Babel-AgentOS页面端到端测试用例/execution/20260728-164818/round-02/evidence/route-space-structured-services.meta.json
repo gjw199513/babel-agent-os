@@ -1,0 +1,32 @@
+{
+  "slug": "route-space-structured-services",
+  "requestedUrl": "/space/structured-services",
+  "url": "http://127.0.0.1:52300/space/structured-services",
+  "title": "巴别塔Babel Agent OS-Ai/Agent应用开发平台",
+  "logs": [
+    {
+      "level": "warn",
+      "message": "[ECharts] Instance ec_1785228906458 has been disposed",
+      "timestamp": "2026-07-28T08:55:06.515Z",
+      "url": "http://127.0.0.1:52300/node_modules/.vite/deps/chunk-AKAC7MYQ.js?v=f603fe33"
+    },
+    {
+      "level": "warn",
+      "message": "[ECharts] Instance ec_1785228906459 has been disposed",
+      "timestamp": "2026-07-28T08:55:06.515Z",
+      "url": "http://127.0.0.1:52300/node_modules/.vite/deps/chunk-AKAC7MYQ.js?v=f603fe33"
+    },
+    {
+      "level": "warn",
+      "message": "[ECharts] Instance ec_1785228906460 has been disposed",
+      "timestamp": "2026-07-28T08:55:06.515Z",
+      "url": "http://127.0.0.1:52300/node_modules/.vite/deps/chunk-AKAC7MYQ.js?v=f603fe33"
+    },
+    {
+      "level": "warn",
+      "message": "[ECharts] Instance ec_1785228906461 has been disposed",
+      "timestamp": "2026-07-28T08:55:06.515Z",
+      "url": "http://127.0.0.1:52300/node_modules/.vite/deps/chunk-AKAC7MYQ.js?v=f603fe33"
+    }
+  ]
+}

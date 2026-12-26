@@ -1,0 +1,117 @@
+id: github-antv_chart_generate
+name: GitHub｜周报指标图表
+tool_call_name: github_antv_chart_generate_workflow
+description: 【GitHub工作流】把周报中的标签和值渲染成单张 SVG 图表。来源：https://github.com/antvis/mcp-server-chart。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/antvis/mcp-server-chart
+source_commit: 33178096abfa58f245b456f5bacb18bc37f5cbaf
+source_note_id: '1908501119212242144'
+workflow_role: node
+github_tool_id: antv_chart_generate
+nodes:
+- id: 4a3b81e0-33ee-50dd-9264-f3e51f231911
+  title: 输入｜周报指标图表
+  inputs:
+  - meta: {}
+    name: data_json
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: chart_type
+    type: string
+    value:
+      type: literal
+      content: bar
+    required: true
+    description: ''
+  - meta: {}
+    name: width
+    type: int
+    value:
+      type: literal
+      content: 720
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 50df0752-6605-5225-8359-26fbe8c5c55e
+  title: GitHub工具｜周报指标图表
+  inputs:
+  - meta: {}
+    name: data_json
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 4a3b81e0-33ee-50dd-9264-f3e51f231911
+        ref_var_name: data_json
+    required: true
+    description: ''
+  - meta: {}
+    name: chart_type
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 4a3b81e0-33ee-50dd-9264-f3e51f231911
+        ref_var_name: chart_type
+    required: true
+    description: ''
+  - meta: {}
+    name: width
+    type: int
+    value:
+      type: ref
+      content:
+        ref_node_id: 4a3b81e0-33ee-50dd-9264-f3e51f231911
+        ref_var_name: width
+    required: true
+    description: ''
+  params: {}
+  tool_id: antv_chart_generate
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/antvis/mcp-server-chart@33178096abfa58f245b456f5bacb18bc37f5cbaf
+  provider_id: github_verticals
+- id: 5da555e5-3972-562c-bd04-f78f555403ee
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 50df0752-6605-5225-8359-26fbe8c5c55e
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: 76293df0-ac87-57ff-b26a-8b4ec7d1cdf4
+  source: 4a3b81e0-33ee-50dd-9264-f3e51f231911
+  target: 50df0752-6605-5225-8359-26fbe8c5c55e
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: e399b41f-cf33-5f34-b460-e9a2e6be9550
+  source: 50df0752-6605-5225-8359-26fbe8c5c55e
+  target: 5da555e5-3972-562c-bd04-f78f555403ee
+  source_type: tool
+  target_type: end
+  source_handle_id: null

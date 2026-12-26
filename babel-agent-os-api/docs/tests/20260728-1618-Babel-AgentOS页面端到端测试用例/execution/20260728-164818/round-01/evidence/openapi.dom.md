@@ -1,0 +1,89 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 集成
+  - heading "开放API" [level=1]
+  - paragraph: 利用开放 API 快速与企业现有业务对接
+  - link "快速开始":
+    - /url: /openapi
+  - link "秘钥":
+    - /url: /openapi/api-keys
+  - heading "概览" [level=2]
+  - paragraph: 巴别塔 Agent OS API 是巴别塔 Agent OS 平台面向开发者提供的专业技术交互能力，致力于通过 API 实现开发者更高效更全面的诉求，并提供模型、工作流、知识库和扩展工具等能力。
+  - heading "准备工作" [level=2]
+  - paragraph: 在开始之前，您需要创建个人访问令牌，并在 巴别塔 Agent OS 上完成 Agent 的创建与发布。
+  - heading "基础使用" [level=2]
+  - generic: 非流式Chat
+  - generic: 流式Chat
+  - paragraph: 请求CURL
+  - code: "curl --location --request POST 'http://127.0.0.1:52301/openapi/chat \\ --header 'Authorization: Bearer pat_OYDacMzM3WyOWV3Dtj2bHRMymzxP****' \\ --header 'Content-Type: application/json' \\ --data-raw '{ \"chat_service_id\": \"734829333445931****\", \"end_user_id\": \"123456789\", \"conversation_id\": \"123456789\", \"stream\": false, \"query\": \"广州今天的天气怎样\" }'"
+  - paragraph: 返回结果示例
+  - code: "{ \"code\": \"success\", \"data\": { \"agent_thoughts\": [ { \"created_at\": 0, \"event\": \"long_term_memory_recall\", \"id\": \"bb3af322-ee05-4914-b678-f9ab0c1100f2\", \"latency\": 0, \"observation\": \"\", \"thought\": \"\", \"tool\": \"\", \"tool_input\": {} }, { \"created_at\": 0, \"event\": \"agent_thought\", \"id\": \"3772f55f-f74d-4226-ac6b-262f12e638b3\", \"latency\": 10.352535700018052, \"observation\": \"\", \"thought\": \"[{\\\"name\\\": \\\"google_serper\\\", \\\"args\\\": {\\\"query\\\": \\\"2024\\年\\北\\京\\半\\程\\马\\拉\\松 \\前3\\名\\成\\绩\\\"}, \\\"id\\\": \\\"chatcmpl-6n0EI9LEUaiONA3rzlNOzLKRI5mFj\\\", \\\"type\\\": \\\"tool_call\\\"}]\", \"tool\": \"\", \"tool_input\": {} }, { \"created_at\": 0, \"event\": \"agent_action\", \"id\": \"8ccda267-b8b9-407a-b331-e53e13413777\", \"latency\": 1.2946343999938108, \"observation\": \"\\\"\\经\\过\\激\\烈\\角\\逐\\，\\男\\子\\组\\方\\面\\，\\中\\国\\选\\手\\何\\杰\\以1\\小\\时03\\分44\\秒\\的\\成\\绩\\夺\\得\\冠\\军\\，\\埃\\塞\\俄\\比\\亚\\选\\手DEJENE HAILU BIKILA\\以\\及\\来\\自\\肯\\尼\\亚\\的Robert Keter\\和WILLY MNANGAT\\三\\人\\以1\\小\\时03\\分45\\秒\\的\\成\\绩\\并\\列\\获\\得\\亚\\军\\，\\中\\国\\选\\手\\李\\春\\晖\\则\\以1\\小\\时06\\分58\\秒\\的\\成\\绩\\获\\得\\季\\军\\。\\\"\", \"thought\": \"\", \"tool\": \"google_serper\", \"tool_input\": { \"query\": \"2024年北京半程马拉松 前3名成绩\" } }, { \"created_at\": 0, \"event\": \"agent_message\", \"id\": \"2838d7e4-a368-4340-88d4-009245d895a1\", \"latency\": 4.272923699987587, \"observation\": \"\", \"thought\": \"在2024年北京半程马拉松中，前3名的成绩如下：\\n\\n1. 男子组冠军：来自中国的选手，成绩为1小时3分44秒。\\n2. 男子组亚军：来自埃塞俄比亚的Dejene Hailu Bikila，成绩为1小时3分45秒。\\n3. 男子组季军：来自肯尼亚的Robert Keter，成绩为1小时3分46秒。\\n\\n女子组方面，冠军是中国选手李春霞，成绩为1小时6分58秒。\", \"tool\": \"\", \"tool_input\": {} }, { \"created_at\": 0, \"event\": \"agent_end\", \"id\": \"1b963062-8623-4e6e-a65e-16249d1c1ee8\", \"latency\": 0, \"observation\": \"\", \"thought\": \"\", \"tool\": \"\", \"tool_input\": {} } ], \"answer\": \"在2024年北京半程马拉松中，前3名的成绩如下：\\n\\n1. 男子组冠军：来自中国的选手，成绩为1小时3分44秒。\\n2. 男子组亚军：来自埃塞俄比亚的Dejene Hailu Bikila，成绩为1小时3分45秒。\\n3. 男子组季军：来自肯尼亚的Robert Keter，成绩为1小时3分46秒。\\n\\n女子组方面，冠军是中国选手李春霞，成绩为1小时6分58秒。\", \"conversation_id\": \"11356d51-7047-4668-9a7a-5fb6eb27e032\", \"end_user_id\": \"c63840ec-3362-4525-8fb3-eb99fded09c2\", \"id\": \"9ada9487-2274-4003-820b-b57997229ac8\", \"latency\": 15.92009379999945, \"query\": \"帮我看下2024年北京半程马拉松的前3名成绩是多少\", \"total_token_count\": 0 }, \"message\": \"\" }"
+  - paragraph: 请求CURL
+  - code: "curl --location --request POST 'http://127.0.0.1:52301/openapi/chat \\ --header 'Authorization: Bearer pat_OYDacMzM3WyOWV3Dtj2bHRMymzxP****' \\ --header 'Content-Type: application/json' \\ --data-raw '{ \"chat_service_id\": \"734829333445931****\", \"end_user_id\": \"123456789\", \"conversation_id\": \"123456789\", \"stream\": true, \"query\": \"广州今天的天气怎样\" }'"
+  - paragraph: 返回结果示例
+  - code: "event: long_term_memory_recall data:{\"event\": \"long_term_memory_recall\", \"thought\": \"\", \"observation\": \"\", \"tool\": \"\", \"tool_input\": {}, \"answer\": \"\", \"latency\": 0, \"id\": \"8bfc7813-6a0b-4e40-8505-65a5d9ddeadc\", \"end_user_id\": \"d010ddef-181d-4c04-9d29-edd60c9c0da8\", \"conversation_id\": \"76cf52b8-36b7-4fd5-af8b-65547991f84a\", \"message_id\": \"ed221e86-4d8f-43b0-8d35-a70fbbc7b0b3\", \"task_id\": \"03042ead-23d6-42c6-a5c9-caac416bb80c\"} event: agent_thought data:{\"event\": \"agent_thought\", \"thought\": \"[{\\\"name\\\": \\\"google_serper\\\", \\\"args\\\": {\\\"query\\\": \\\"2024\\年\\北\\京\\半\\程\\马\\拉\\松 \\前3\\名 \\成\\绩\\\"}, \\\"id\\\": \\\"chatcmpl-ZkqMmN4decBOYyCcxYMOSe7LjYI1K\\\", \\\"type\\\": \\\"tool_call\\\"}]\", \"observation\": \"\", \"tool\": \"\", \"tool_input\": {}, \"answer\": \"\", \"latency\": 7.987706799991429, \"id\": \"234b3b12-4b29-416d-847f-0c23f21715d3\", \"end_user_id\": \"d010ddef-181d-4c04-9d29-edd60c9c0da8\", \"conversation_id\": \"76cf52b8-36b7-4fd5-af8b-65547991f84a\", \"message_id\": \"ed221e86-4d8f-43b0-8d35-a70fbbc7b0b3\", \"task_id\": \"03042ead-23d6-42c6-a5c9-caac416bb80c\"} event: agent_action data:{\"event\": \"agent_action\", \"thought\": \"\", \"observation\": \"\\\"\\经\\过\\激\\烈\\角\\逐\\，\\男\\子\\组\\方\\面\\，\\中\\国\\选\\手\\何\\杰\\以1\\小\\时03\\分44\\秒\\的\\成\\绩\\夺\\得\\冠\\军\\，\\埃\\塞\\俄\\比\\亚\\选\\手DEJENE HAILU BIKILA\\以\\及\\来\\自\\肯\\尼\\亚\\的Robert Keter\\和WILLY MNANGAT\\三\\人\\以1\\小\\时03\\分45\\秒\\的\\成\\绩\\并\\列\\获\\得\\亚\\军\\，\\中\\国\\选\\手\\李\\春\\晖\\则\\以1\\小\\时06\\分58\\秒\\的\\成\\绩\\获\\得\\季\\军\\。\\\"\", \"tool\": \"google_serper\", \"tool_input\": {\"query\": \"2024年北京半程马拉松 前3名 成绩\"}, \"answer\": \"\", \"latency\": 1.018759400001727, \"id\": \"42aa6d10-b9f0-46b8-84d4-c73753d2d716\", \"end_user_id\": \"d010ddef-181d-4c04-9d29-edd60c9c0da8\", \"conversation_id\": \"76cf52b8-36b7-4fd5-af8b-65547991f84a\", \"message_id\": \"ed221e86-4d8f-43b0-8d35-a70fbbc7b0b3\", \"task_id\": \"03042ead-23d6-42c6-a5c9-caac416bb80c\"} event: ping data:{\"event\": \"ping\", \"thought\": \"\", \"observation\": \"\", \"tool\": \"\", \"tool_input\": {}, \"answer\": \"\", \"latency\": 0, \"id\": \"18f79eab-9025-4b1b-94a3-75ea42fa7029\", \"end_user_id\": \"d010ddef-181d-4c04-9d29-edd60c9c0da8\", \"conversation_id\": \"76cf52b8-36b7-4fd5-af8b-65547991f84a\", \"message_id\": \"ed221e86-4d8f-43b0-8d35-a70fbbc7b0b3\", \"task_id\": \"03042ead-23d6-42c6-a5c9-caac416bb80c\"} event: agent_message data:{\"event\": \"agent_message\", \"thought\": \"202\", \"observation\": \"\", \"tool\": \"\", \"tool_input\": {}, \"answer\": \"202\", \"latency\": 5.723647899983916, \"id\": \"0d290337-3b10-4d2a-88c4-72891ca8ebd4\", \"end_user_id\": \"d010ddef-181d-4c04-9d29-edd60c9c0da8\", \"conversation_id\": \"76cf52b8-36b7-4fd5-af8b-65547991f84a\", \"message_id\": \"ed221e86-4d8f-43b0-8d35-a70fbbc7b0b3\", \"task_id\": \"03042ead-23d6-42c6-a5c9-caac416bb80c\"} event: agent_message data:{\"event\": \"agent_message\", \"thought\": \"4\", \"observation\": \"\", \"tool\": \"\", \"tool_input\": {}, \"answer\": \"4\", \"latency\": 5.72700110002188, \"id\": \"0d290337-3b10-4d2a-88c4-72891ca8ebd4\", \"end_user_id\": \"d010ddef-181d-4c04-9d29-edd60c9c0da8\", \"conversation_id\": \"76cf52b8-36b7-4fd5-af8b-65547991f84a\", \"message_id\": \"ed221e86-4d8f-43b0-8d35-a70fbbc7b0b3\", \"task_id\": \"03042ead-23d6-42c6-a5c9-caac416bb80c\"} event: agent_message data:{\"event\": \"agent_message\", \"thought\": \"年\", \"observation\": \"\", \"tool\": \"\", \"tool_input\": {}, \"answer\": \"年\", \"latency\": 5.735950900008902, \"id\": \"0d290337-3b10-4d2a-88c4-72891ca8ebd4\", \"end_user_id\": \"d010ddef-181d-4c04-9d29-edd60c9c0da8\", \"conversation_id\": \"76cf52b8-36b7-4fd5-af8b-65547991f84a\", \"message_id\": \"ed221e86-4d8f-43b0-8d35-a70fbbc7b0b3\", \"task_id\": \"03042ead-23d6-42c6-a5c9-caac416bb80c\"} event: agent_message data:{\"event\": \"agent_message\", \"thought\": \"。\", \"observation\": \"\", \"tool\": \"\", \"tool_input\": {}, \"answer\": \"。\", \"latency\": 6.779141300008632, \"id\": \"0d290337-3b10-4d2a-88c4-72891ca8ebd4\", \"end_user_id\": \"d010ddef-181d-4c04-9d29-edd60c9c0da8\", \"conversation_id\": \"76cf52b8-36b7-4fd5-af8b-65547991f84a\", \"message_id\": \"ed221e86-4d8f-43b0-8d35-a70fbbc7b0b3\", \"task_id\": \"03042ead-23d6-42c6-a5c9-caac416bb80c\"} event: agent_message data:{\"event\": \"agent_message\", \"thought\": \"\", \"observation\": \"\", \"tool\": \"\", \"tool_input\": {}, \"answer\": \"\", \"latency\": 6.779683900007512, \"id\": \"0d290337-3b10-4d2a-88c4-72891ca8ebd4\", \"end_user_id\": \"d010ddef-181d-4c04-9d29-edd60c9c0da8\", \"conversation_id\": \"76cf52b8-36b7-4fd5-af8b-65547991f84a\", \"message_id\": \"ed221e86-4d8f-43b0-8d35-a70fbbc7b0b3\", \"task_id\": \"03042ead-23d6-42c6-a5c9-caac416bb80c\"} event: agent_end data:{\"event\": \"agent_end\", \"thought\": \"\", \"observation\": \"\", \"tool\": \"\", \"tool_input\": {}, \"answer\": \"\", \"latency\": 0, \"id\": \"020deae7-6307-4e39-8378-bfdaa11e0f0d\", \"end_user_id\": \"d010ddef-181d-4c04-9d29-edd60c9c0da8\", \"conversation_id\": \"76cf52b8-36b7-4fd5-af8b-65547991f84a\", \"message_id\": \"ed221e86-4d8f-43b0-8d35-a70fbbc7b0b3\", \"task_id\": \"03042ead-23d6-42c6-a5c9-caac416bb80c\"}"
+- document

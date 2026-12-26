@@ -1,0 +1,175 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - main:
+    - img "Babel Agent OS"
+    - generic: BABEL AGENT OS
+    - paragraph: PERSONAL WORKBENCH
+    - heading "把常用工作，放在手边" [level=1]
+    - text: 项目负责组织，收藏负责直达。
+    - button "新建项目":
+      - text: 新建项目
+    - button "新建收藏":
+      - text: 新建收藏
+    - paragraph: 01 / PROJECTS
+    - heading "我的项目" [level=2]
+    - button "新建项目":
+      - text: 新建项目
+    - article:
+      - generic: E2
+      - generic: 0 项资产
+      - heading "E2E-R01-项目-工作台联动" [level=3]
+      - paragraph: 第一轮浏览器端到端测试项目，保留用于项目、收藏、分类和资产关系回归。
+      - button "管理资产":
+        - text: 管理资产
+    - article:
+      - generic: Cl
+      - generic: 12 项资产
+      - heading "Claude Code｜隔离多文件重构沙箱" [level=3]
+      - paragraph: 在复制出的 financial-automation 与 CRM-Assistant 夹具中验证跨文件 FeishuClient 重构和测试护栏，永不改动用户工作树。 平台目前没有已验证的受限代码执行 Worker，不能让 Workflow 自主改用户代码；后续需提供最小权限临时工作区、文件白名单、diff 审批、测试门禁与显式 commit/push 授权。
+      - button "管理资产":
+        - text: 管理资产
+    - article:
+      - generic: 多平
+      - generic: 7 项资产
+      - heading "多平台智能早报" [level=3]
+      - paragraph: 第14节：本地多源输入、去重、编辑关口、Top10 成稿；首版不调度、不联网推送。
+      - button "管理资产":
+        - text: 管理资产
+    - article:
+      - generic: 财务
+      - generic: 7 项资产
+      - heading "财务票据自动化" [level=3]
+      - paragraph: 第13节：本地票据识别、结构化、规则校验和写表计划；首版不写入飞书。
+      - button "管理资产":
+        - text: 管理资产
+    - article:
+      - generic: 小红
+      - generic: 7 项资产
+      - heading "小红书图文自动发布" [level=3]
+      - paragraph: 第12节：内容契约、重复保护、本地预览和人工审批；首版不启动浏览器或真实发布。
+      - button "管理资产":
+        - text: 管理资产
+    - article:
+      - generic: SG
+      - generic: 13 项资产
+      - heading "Security Guardian" [level=3]
+      - paragraph: 第 20 节；项目内保留 SOP 数据资产、双 Workflow、绑定 Prompt、运行结果、对比和 TODO。
+      - button "管理资产":
+        - text: 管理资产
+    - article:
+      - generic: Gi
+      - generic: 13 项资产
+      - heading "GitHub 密钥巡检与自愈" [level=3]
+      - paragraph: 第 19 节；项目内保留 SOP 数据资产、双 Workflow、绑定 Prompt、运行结果、对比和 TODO。
+      - button "管理资产":
+        - text: 管理资产
+    - article:
+      - generic: AI
+      - generic: 12 项资产
+      - heading "AI Quant CLI｜本地量化投研" [level=3]
+      - paragraph: 用课程自带年报 PDF 在本地隔离副本中完成三表解析、会计校验、图表/研判闸门和 HTML 报告汇编。 受限 PDF/代码执行 Worker、图表视觉审核和由平台 Agent 生成 L4 研判尚未接入；后续以隔离执行环境和每条结论的报表科目/期间引用为验收条件。
+      - button "管理资产":
+        - text: 管理资产
+    - article:
+      - generic: CR
+      - generic: 12 项资产
+      - heading "CRM Assistant｜会议资产沉淀" [level=3]
+      - paragraph: DOCX 会议纪要经接入、理解、判断、沉淀四段式流程，写入本地 CRM 数据资产并保留回读证据。 飞书附件上传、用户权限写表和真实回读尚未接入；需完成凭证治理、用户 OAuth 与飞书 Bitable 集成后，以真实记录 ID/附件 token 回读作为验收条件。
+      - button "管理资产":
+        - text: 管理资产
+    - paragraph: 02 / FAVORITES
+    - heading "我的收藏 5" [level=2]:
+      - text: 我的收藏
+      - emphasis: "5"
+    - button "新建收藏":
+      - text: 新建收藏
+    - article:
+      - generic: 代码
+      - strong: 代码优先验收：平均值计算器
+      - generic: 解决方案资产
+      - paragraph: 计算一组金额的平均值和统计结果
+    - article:
+      - img "avatar"
+      - strong: 公文计划方案
+      - generic: 工作流
+      - paragraph: 根据任务背景、对象和约束生成结构清晰、可执行的计划方案初稿。
+    - article:
+      - generic: 财务
+      - strong: 财务票据自动化｜案例对话服务
+      - generic: 对话式服务
+      - paragraph: 第 13 节的对话入口：源项目 Agent 设定 + SOP + 双 Workflow + 本地安全工具。
+    - article:
+      - img "avatar"
+      - strong: 测试-Hierarchical-企业 AI 事件响应演练准入-0711-1734
+      - generic: 多 Agent
+      - paragraph: 多层主管/执行 Agent 协作，模拟软件需求、实现与验收链路。
+    - article:
+      - generic: 复杂
+      - strong: 复杂Skill验收｜学习周报与风险行动包
+      - generic: 对话式服务
+      - paragraph: 读取学习日志，计算进度与风险，生成 Markdown、JSON、Excel 行动包。
+- document

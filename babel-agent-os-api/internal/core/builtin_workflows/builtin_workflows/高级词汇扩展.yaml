@@ -1,0 +1,182 @@
+id: 0cbb2e32-73e9-4da9-b6a9-cebaf5aabf7c
+name: 高级词汇扩展
+tool_call_name: vocabulary_expansion
+description: 帮助你扩展词汇量，掌握更多高级词汇。
+nodes:
+- id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+  title: 开始节点_B4nni
+  inputs:
+  - meta: {}
+    name: words
+    type: list[string]
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 输入要扩展的单词
+  - meta: {}
+    name: level
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 期望难度
+  position:
+    x: 33.0
+    y: 277.0
+  node_type: start
+  description: 工作流的起点节点，支持定义工作流的起点输入等信息
+- id: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  title: 大语言模型_I34KL
+  inputs:
+  - meta: {}
+    name: words
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+        ref_var_name: words
+    required: true
+    description: ''
+  - meta: {}
+    name: level
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+        ref_var_name: level
+    required: true
+    description: ''
+  prompt: '# 角色
+
+    你是一个英语专业者，了解各种考试的词汇库。
+
+
+    ## 技能
+
+    1. 了解各个级别适合的英文单词范围。
+
+    2. 了解考研英语、专四、专八、雅思、托福词汇等的词汇库。
+
+    3. 了解各个专业的英文专有名词。
+
+
+    ## 要求
+
+    1. 基于我的情况拓展成相应难度的高级词
+
+    2. 标注单词间区别
+
+    3. 不要复述原单词
+
+    4. 格式简单清晰
+
+
+    ## 任务
+
+    请帮我把单词拓展为高级词，并用中文告诉我单词间的相似与区别。
+
+    - 我的单词：{{words}}
+
+    - 期望难度：{{level}}'
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 370.0
+    y: 179.0
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: none
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  title: 扩展插件_11Xk2
+  inputs:
+  - meta: {}
+    name: md_text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: f9d46d07-875e-4c78-b404-b39e4951f7eb
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: enable_latex
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: latex_as_image
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  params:
+    md_text: null
+  tool_id: md_to_docx
+  position:
+    x: 799.25
+    y: 272.5
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: md_exporter
+- id: 2d0742bc-b172-4585-a6c7-c66367ffaf91
+  title: 结束节点_I5GM0
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 1232.625
+    y: 346.5
+  node_type: end
+  description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+edges:
+- id: 9c688401-ce7e-49a0-8d34-15df449c6626
+  source: 152ede72-d77c-43d7-a48e-ca47dc27556e
+  target: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  source_type: start
+  target_type: llm
+  source_handle_id: null
+- id: 2c655ee4-b258-479a-8de9-8c8256ef5651
+  source: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  target: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: 4cd5fda0-6677-4add-abeb-05b83932eb46
+  source: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  target: 2d0742bc-b172-4585-a6c7-c66367ffaf91
+  source_type: tool
+  target_type: end
+  source_handle_id: null

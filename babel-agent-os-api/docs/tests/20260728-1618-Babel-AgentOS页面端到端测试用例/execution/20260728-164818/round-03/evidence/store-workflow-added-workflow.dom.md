@@ -1,0 +1,97 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/space/workflows/019fa84b-5bd0-7d69-b5ea-d33d73c843ed
+- 捕获时间: 2026-07-28T10:39:30.854Z
+
+- img "avatar"
+- generic: 销售数据分析报告
+- generic: 根据销售数据和分析问题生成指标摘要、异常说明和行动建议。
+- text: 草稿
+- generic: 已自动保存 18:35:38
+- button "搜索画布 ⌘F":
+  - text: 搜索画布
+  - generic: ⌘F
+- button "快捷键":
+  - text: 快捷键
+- button "更新发布"
+- button [disabled]:
+- button "在线路中插入节点":
+- button "在线路中插入节点":
+- button "在线路中插入节点":
+- generic: 输入｜销售数据
+- generic: 输入数据
+- generic: data_text
+- generic: "*"
+- generic: string
+- generic: question
+- generic: "*"
+- generic: string
+- generic: period
+- generic: string
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- generic: 分析｜销售指标与异常
+- generic: 输入数据
+- generic: 值
+- generic: data_text
+- generic: "*"
+- generic: string
+- generic: 引用 / data_text
+- generic: question
+- generic: "*"
+- generic: string
+- generic: 引用 / question
+- generic: period
+- generic: string
+- generic: 引用 / period
+- generic: 提示词
+- generic: "你是一名销售运营分析师。请分析{{period}}的销售数据，回答“{{question}}”。 只使用数据中明确存在的字段和数值；计算过程写出公式或口径；缺少字段时不得猜测。 输出 Markdown，包含：数据口径与质量检查、核心指标、趋势/分组对比、异常与可能原因、可验证假设、行动建议和需要补充的数据。所有结论都要附对应数据证据。 销售数据：{{data_text}}"
+- generic: 输出数据
+- generic: output
+- generic: string
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- generic: 输出｜销售分析DOCX
+- generic: 输入数据
+- generic: 值
+- generic: md_text
+- generic: "*"
+- generic: string
+- generic: 引用 / output
+- generic: 输出数据
+- generic: text
+- generic: string
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- generic: 输出｜销售数据分析报告
+- generic: 输出数据
+- generic: 值
+- generic: result
+- generic: string
+- generic: 引用 / text
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- img "Vue Flow mini map"
+- button "节点":
+  - text: 节点
+- separator
+- button:
+- button "100%":
+  - text: 100%
+- separator
+- button "调试":
+  - text: 调试
+- separator
+- button "模型对比":
+  - text: 模型对比
+- button "运行监控":
+  - text: 运行监控
+- document

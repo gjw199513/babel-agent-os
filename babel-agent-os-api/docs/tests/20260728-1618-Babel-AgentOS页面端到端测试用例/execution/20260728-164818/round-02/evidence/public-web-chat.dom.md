@@ -1,0 +1,14 @@
+- generic: E2
+- generic: E2E-R01-对话服务-Gemma
+- button "新增会话":
+  - text: 新增会话
+- generic: 置顶会话
+- generic: 暂无置顶会话
+- generic: 对话列表
+- generic: New Conversation
+- generic: New Conversation
+- generic: E2
+- generic: E2E-R01-对话服务-Gemma
+- textbox "给“E2E-R01-对话服务-Gemma”发送消息"
+- button:
+- generic: 内容由AI生成，无法确保真实准确，仅供参考。

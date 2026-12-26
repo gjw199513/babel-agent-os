@@ -1,0 +1,117 @@
+id: github-html_to_image
+name: GitHub｜HTML 卡片截图
+tool_call_name: github_html_to_image_workflow
+description: 【GitHub工作流】把一张内部状态卡片渲染成 PNG，交给报告或消息渠道。来源：https://github.com/bubkoo/html-to-image。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/bubkoo/html-to-image
+source_commit: ad4ff590fd39d6bc9ef574c45449f38e68e310c4
+source_note_id: '1902211147122225704'
+workflow_role: node
+github_tool_id: html_to_image
+nodes:
+- id: 14312af2-6638-5e25-af98-7bd4ec3a5c8f
+  title: 输入｜HTML 卡片截图
+  inputs:
+  - meta: {}
+    name: html_source
+    type: text
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: width
+    type: int
+    value:
+      type: literal
+      content: 900
+    required: true
+    description: ''
+  - meta: {}
+    name: height
+    type: int
+    value:
+      type: literal
+      content: 500
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 7ece0527-adaf-501b-be94-39fcf0fa591e
+  title: GitHub工具｜HTML 卡片截图
+  inputs:
+  - meta: {}
+    name: html_source
+    type: text
+    value:
+      type: ref
+      content:
+        ref_node_id: 14312af2-6638-5e25-af98-7bd4ec3a5c8f
+        ref_var_name: html_source
+    required: true
+    description: ''
+  - meta: {}
+    name: width
+    type: int
+    value:
+      type: ref
+      content:
+        ref_node_id: 14312af2-6638-5e25-af98-7bd4ec3a5c8f
+        ref_var_name: width
+    required: true
+    description: ''
+  - meta: {}
+    name: height
+    type: int
+    value:
+      type: ref
+      content:
+        ref_node_id: 14312af2-6638-5e25-af98-7bd4ec3a5c8f
+        ref_var_name: height
+    required: true
+    description: ''
+  params: {}
+  tool_id: html_to_image
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/bubkoo/html-to-image@ad4ff590fd39d6bc9ef574c45449f38e68e310c4
+  provider_id: github_verticals
+- id: ec8b6144-8ddc-513f-a682-7aa6e0094f54
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 7ece0527-adaf-501b-be94-39fcf0fa591e
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: b22295f5-1324-5482-bef0-e67c404144a3
+  source: 14312af2-6638-5e25-af98-7bd4ec3a5c8f
+  target: 7ece0527-adaf-501b-be94-39fcf0fa591e
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 12e37246-aae3-5f99-8a1a-b334b102734d
+  source: 7ece0527-adaf-501b-be94-39fcf0fa591e
+  target: ec8b6144-8ddc-513f-a682-7aa6e0094f54
+  source_type: tool
+  target_type: end
+  source_handle_id: null

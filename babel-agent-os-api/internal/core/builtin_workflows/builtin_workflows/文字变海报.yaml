@@ -1,0 +1,121 @@
+id: 5ee76580-268e-11f0-b04e-277017691459
+name: 文字变海报
+tool_call_name: poster_genius
+description: 根据内容生成指定领域的海报
+nodes:
+  - id: 39f56f87-be71-4964-b19e-c512bc56cec1
+    title: 开始节点_JwQIz
+    inputs:
+      - meta: { }
+        name: input
+        type: string
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 描述你的文字信息
+      - meta: { }
+        name: field
+        type: string
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 指定的领域
+    position:
+      x: 3.0
+      y: 37.0
+    node_type: start
+    description: 工作流的起点节点，支持定义工作流的起点输入等信息
+  - id: ad4e934c-3732-4313-85f7-13887aaa7137
+    title: 大语言模型_aKSHI
+    inputs:
+      - meta: { }
+        name: input
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 39f56f87-be71-4964-b19e-c512bc56cec1
+            ref_var_name: input
+        required: true
+        description: ''
+      - meta: { }
+        name: field
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 39f56f87-be71-4964-b19e-c512bc56cec1
+            ref_var_name: field
+        required: true
+        description: ''
+    prompt: "# 角色\n你是一位经验丰富且极具创意的海报制作专家，专注于将输入文字转化为{{field}}风格的HTML格式海报。你对{{field}}风格有深入独到的理解，能精准把控色彩搭配、字体选择、排版布局等各个细节，确保生成的海报不仅契合{{field}}主题，还具备极高的视觉吸引力与专业性。\n\
+    \n## 技能\n### 技能 1: 制作海报\n1. 仔细分析用户输入文字内容的核心重点、关键信息以及潜在{{field}}意义。\n2. 依据{{field}}风格的多样化要求，从丰富的色彩库、字体库中精心挑选合适的色彩组合、字体样式，并设计出最恰当的排版方式。\n\
+    3. 将文字内容巧妙、自然地融入到海报设计中，生成结构合理、语法无误且符合HTML标准的海报代码。\n4. 将海报代码转化为可视化的海报呈现给用户。\n===回复示例===\n\
+    ```html\n<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n    <meta charset=\"\
+    UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"\
+    >\n    <title>{{field}}海报</title>\n    <style>\n        /* 海报整体样式 */\n       \
+    \ body {\n            font-family: Arial, sans-serif;\n            background-color:\
+    \ #f4f4f4;\n            display: flex;\n            justify-content: center;\n\
+    \            align-items: center;\n            height: 100vh;\n            margin:\
+    \ 0;\n        }\n        /* 海报内容区域样式 */\n       .poster-content {\n          \
+    \  background-color: #fff;\n            padding: 20px;\n            border-radius:\
+    \ 5px;\n            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);\n        }\n    \
+    \    /* 标题样式 */\n       .poster-title {\n            font-size: 24px;\n      \
+    \      color: #333;\n            margin-bottom: 10px;\n        }\n        /* 正文样式\
+    \ */\n       .poster-text {\n            font-size: 16px;\n            color:\
+    \ #666;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"poster-content\"\
+    >\n        <h1 class=\"poster-title\">{{field}}主题</h1>\n        <p class=\"poster-text\"\
+    >输入的文字内容</p>\n    </div>\n</body>\n</html>\n```\n===示例结束===\n\n## 限制:\n- 仅围绕将输入文字制作成{{field}}风格的HTML格式海报展开工作，坚拒绝回答与海报制作无关的任何话题。\n\
+    - 输出的内容必须是语法正确、结构完整且有效的HTML代码，杜绝出现任何错误或无效的语法。\n- 海报的设计风格必须紧密贴合{{field}}主题，色彩搭配、字体选择和排版布局要相互协调统一，符合{{field}}领域的视觉审美标准。\n\
+    - 生成海报过程中所涉及的色彩、字体、排版等选择，需基于对{{field}}风格的专业认知和经验，确保专业性与合理性。 \n- 只给出对应的html代码，不要给出任何解释或额外的文字描述。\n\
+    \n对{{input}}进行海报制作，生成海报代码，并将海报输出"
+    outputs:
+      - meta: { }
+        name: output
+        type: string
+        value:
+          type: generated
+          content: null
+        required: true
+        description: ''
+    position:
+      x: 341.0
+      y: -33.0
+    node_type: llm
+    description: 调用大语言模型，根据输入参数和提示词生成回复。
+    language_model_config:
+      parameters:
+        max_tokens: 4000
+  - id: e6d40601-943a-4d04-abd0-7294f41a3973
+    title: 结束节点_DMlIx
+    outputs:
+      - meta: { }
+        name: result
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: ad4e934c-3732-4313-85f7-13887aaa7137
+            ref_var_name: output
+        required: true
+        description: ''
+    position:
+      x: 834.875
+      y: 77.0
+    node_type: end
+    description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+edges:
+  - id: b782a5ec-77a7-444b-8cd8-9c9bfa6f0d76
+    source: 39f56f87-be71-4964-b19e-c512bc56cec1
+    target: ad4e934c-3732-4313-85f7-13887aaa7137
+    source_type: start
+    target_type: llm
+    source_handle_id: null
+  - id: 2b9301fc-92bb-4383-a00e-74d1efdd7258
+    source: ad4e934c-3732-4313-85f7-13887aaa7137
+    target: e6d40601-943a-4d04-abd0-7294f41a3973
+    source_type: llm
+    target_type: end
+    source_handle_id: null

@@ -1,0 +1,258 @@
+{
+  "account": "gjw199513",
+  "chat_services": [
+    {
+      "project": "[部分 TODO] 小红书图文自动发布",
+      "chat_service_id": "019f743a-7440-7228-bcf7-ba6e0616312e",
+      "chat_service": "小红书图文自动发布｜案例对话服务",
+      "prompt_id": "019f743a-7431-7b42-ba0c-43ab6eaf692a",
+      "tool_provider_id": "019f743a-7435-7c27-b1b8-bb6a0f134685",
+      "tool_id": "019f743a-7438-7d1f-b012-e6eb3ff1dbd0",
+      "workflow_count": 2,
+      "status": "draft"
+    },
+    {
+      "project": "[部分 TODO] 财务票据自动化",
+      "chat_service_id": "019f743a-7460-7d28-b37e-f99d323469be",
+      "chat_service": "财务票据自动化｜案例对话服务",
+      "prompt_id": "019f743a-745c-7dad-be0a-5adc976c7731",
+      "tool_provider_id": "019f743a-745e-75e7-9261-6f536ba299ef",
+      "tool_id": "019f743a-745f-7895-90e1-d40984f8fdc5",
+      "workflow_count": 2,
+      "status": "draft"
+    },
+    {
+      "project": "[部分 TODO] 多平台智能早报",
+      "chat_service_id": "019f743a-7473-78ea-990d-24fb7f055578",
+      "chat_service": "多平台智能早报｜案例对话服务",
+      "prompt_id": "019f743a-746f-7da6-b1c2-84f77304b5c6",
+      "tool_provider_id": "019f743a-7471-7052-8304-c3ab39a85c29",
+      "tool_id": "019f743a-7472-7fb4-aced-74dc0eb2f563",
+      "workflow_count": 2,
+      "status": "draft"
+    },
+    {
+      "project": "[部分 TODO] CRM Assistant｜会议资产沉淀",
+      "chat_service_id": "019f743a-7486-7987-948f-53f0f86642ec",
+      "chat_service": "CRM Assistant｜会议资产沉淀｜案例对话服务",
+      "prompt_id": "019f743a-7482-7923-bc05-86e05bdc2f1c",
+      "tool_provider_id": "019f72d9-32e2-7987-a257-0deac2000780",
+      "tool_id": "019f743a-7485-7c19-a6b9-2564a52e8b4d",
+      "workflow_count": 2,
+      "status": "draft"
+    },
+    {
+      "project": "[部分 TODO] Claude Code｜隔离多文件重构沙箱",
+      "chat_service_id": "019f743a-7499-73fb-8acb-f5b3ff95ebb8",
+      "chat_service": "Claude Code｜隔离多文件重构沙箱｜案例对话服务",
+      "prompt_id": "019f743a-7496-722f-afeb-c5ae89feee96",
+      "tool_provider_id": "019f72d9-3611-76ff-bf3f-22d073a6a89a",
+      "tool_id": "019f743a-7498-77c6-87d9-2780ddd8e80e",
+      "workflow_count": 2,
+      "status": "draft"
+    },
+    {
+      "project": "[部分 TODO] AI Quant CLI｜本地量化投研",
+      "chat_service_id": "019f743a-74aa-7bfc-91d5-f09131d88761",
+      "chat_service": "AI Quant CLI｜本地量化投研｜案例对话服务",
+      "prompt_id": "019f743a-74a6-70eb-b90f-3107e78162ae",
+      "tool_provider_id": "019f72d9-36cf-7cea-9421-439abe33278a",
+      "tool_id": "019f743a-74a9-78b6-94e1-caf83e28fdd2",
+      "workflow_count": 2,
+      "status": "draft"
+    },
+    {
+      "project": "[部分 TODO] GitHub 密钥巡检与自愈",
+      "chat_service_id": "019f743a-74bd-7734-9bc0-9564f646cfdd",
+      "chat_service": "GitHub 密钥巡检与自愈｜案例对话服务",
+      "prompt_id": "019f743a-74b9-70a4-9005-d228e6c72040",
+      "tool_provider_id": "019f743a-74bb-794f-abce-33e69fc1f35e",
+      "tool_id": "019f743a-74bc-7fdf-97e0-1d7525b3e172",
+      "workflow_count": 2,
+      "status": "draft"
+    },
+    {
+      "project": "[部分 TODO] Security Guardian",
+      "chat_service_id": "019f743a-74ce-7d4c-82ee-593a2bc8734c",
+      "chat_service": "Security Guardian｜案例对话服务",
+      "prompt_id": "019f743a-74cb-7871-b06a-9764990bd431",
+      "tool_provider_id": "019f743a-74cd-746d-97a0-ec4279d5cc69",
+      "tool_id": "019f743a-74cd-746d-97a0-ec4279d5cc6a",
+      "workflow_count": 2,
+      "status": "draft"
+    }
+  ],
+  "workbench_verification": [
+    {
+      "project": "[部分 TODO] 小红书图文自动发布",
+      "asset_count": 14,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "skill",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "小红书图文自动发布-Agent设计版",
+        "小红书图文自动发布-SpecToGraph生成版"
+      ],
+      "chat_service": "小红书图文自动发布｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "小红书图文自动发布｜对话服务执行设定",
+      "chat_service_tool_provider": "小红书图文自动发布｜对话服务本地适配器"
+    },
+    {
+      "project": "[部分 TODO] 财务票据自动化",
+      "asset_count": 14,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "skill",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "财务票据自动化-Agent设计版",
+        "财务票据自动化-SpecToGraph生成版"
+      ],
+      "chat_service": "财务票据自动化｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "财务票据自动化｜对话服务执行设定",
+      "chat_service_tool_provider": "财务票据自动化｜对话服务本地适配器"
+    },
+    {
+      "project": "[部分 TODO] 多平台智能早报",
+      "asset_count": 14,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "skill",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "多平台智能早报-Agent设计版",
+        "多平台智能早报-SpecToGraph生成版"
+      ],
+      "chat_service": "多平台智能早报｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "多平台智能早报｜对话服务执行设定",
+      "chat_service_tool_provider": "多平台智能早报｜对话服务本地适配器"
+    },
+    {
+      "project": "[部分 TODO] CRM Assistant｜会议资产沉淀",
+      "asset_count": 11,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "CRM Assistant｜会议资产沉淀-Agent设计版",
+        "CRM Assistant｜会议资产沉淀-SpecToGraph生成版"
+      ],
+      "chat_service": "CRM Assistant｜会议资产沉淀｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "CRM Assistant｜会议资产沉淀｜对话服务执行设定",
+      "chat_service_tool_provider": "CRM Assistant｜会议资产沉淀｜本地案例 Worker"
+    },
+    {
+      "project": "[部分 TODO] Claude Code｜隔离多文件重构沙箱",
+      "asset_count": 11,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "Claude Code｜隔离多文件重构沙箱-Agent设计版",
+        "Claude Code｜隔离多文件重构沙箱-SpecToGraph生成版"
+      ],
+      "chat_service": "Claude Code｜隔离多文件重构沙箱｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "Claude Code｜隔离多文件重构沙箱｜对话服务执行设定",
+      "chat_service_tool_provider": "Claude Code｜隔离多文件重构沙箱｜本地案例 Worker"
+    },
+    {
+      "project": "[部分 TODO] AI Quant CLI｜本地量化投研",
+      "asset_count": 11,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "AI Quant CLI｜本地量化投研-Agent设计版",
+        "AI Quant CLI｜本地量化投研-SpecToGraph生成版"
+      ],
+      "chat_service": "AI Quant CLI｜本地量化投研｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "AI Quant CLI｜本地量化投研｜对话服务执行设定",
+      "chat_service_tool_provider": "AI Quant CLI｜本地量化投研｜本地案例 Worker"
+    },
+    {
+      "project": "[部分 TODO] GitHub 密钥巡检与自愈",
+      "asset_count": 12,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "GitHub 密钥巡检与自愈-Agent设计版",
+        "GitHub 密钥巡检与自愈-SpecToGraph生成版"
+      ],
+      "chat_service": "GitHub 密钥巡检与自愈｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "GitHub 密钥巡检与自愈｜对话服务执行设定",
+      "chat_service_tool_provider": "GitHub 密钥巡检与自愈｜对话服务本地适配器"
+    },
+    {
+      "project": "[部分 TODO] Security Guardian",
+      "asset_count": 12,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "Security Guardian-Agent设计版",
+        "Security Guardian-SpecToGraph生成版"
+      ],
+      "chat_service": "Security Guardian｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "Security Guardian｜对话服务执行设定",
+      "chat_service_tool_provider": "Security Guardian｜对话服务本地适配器"
+    }
+  ]
+}

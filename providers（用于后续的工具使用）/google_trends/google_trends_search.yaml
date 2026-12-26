@@ -1,0 +1,4 @@
+name: google_trends_search
+label: Google Trends搜索
+description: 一个用于查询Google搜索趋势的工具，当你需要了解某个关键词的搜索热度变化时可以使用该工具。
+params: []

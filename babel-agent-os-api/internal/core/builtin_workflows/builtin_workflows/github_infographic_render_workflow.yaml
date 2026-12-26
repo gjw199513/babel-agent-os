@@ -1,0 +1,81 @@
+id: github-infographic_render
+name: GitHub｜运营指标信息图
+tool_call_name: github_infographic_render_workflow
+description: 【GitHub工作流】把一组运营指标快速变成可嵌入的 SVG。来源：https://github.com/antvis/Infographic。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/antvis/Infographic
+source_commit: 69eae2ee4bd856fa2af9a8ffbe7f5d173d76c6b7
+source_note_id: '1902188670485148200'
+workflow_role: node
+github_tool_id: infographic_render
+nodes:
+- id: dcea7cb3-0ada-5122-94c9-e04cb0649b1a
+  title: 输入｜运营指标信息图
+  inputs:
+  - meta: {}
+    name: syntax
+    type: text
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 信息图声明式语法
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 8bb8c0c5-d993-5d5c-9e0d-1ab8e3ec8ca5
+  title: GitHub工具｜运营指标信息图
+  inputs:
+  - meta: {}
+    name: syntax
+    type: text
+    value:
+      type: ref
+      content:
+        ref_node_id: dcea7cb3-0ada-5122-94c9-e04cb0649b1a
+        ref_var_name: syntax
+    required: true
+    description: ''
+  params: {}
+  tool_id: infographic_render
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/antvis/Infographic@69eae2ee4bd856fa2af9a8ffbe7f5d173d76c6b7
+  provider_id: github_verticals
+- id: 8af1b13d-0c17-5416-8c76-f3a0b7a834f8
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 8bb8c0c5-d993-5d5c-9e0d-1ab8e3ec8ca5
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: b2fd6dc2-679d-5fe5-91eb-10586cbf024e
+  source: dcea7cb3-0ada-5122-94c9-e04cb0649b1a
+  target: 8bb8c0c5-d993-5d5c-9e0d-1ab8e3ec8ca5
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: ef86db68-5043-586d-8d0d-5886620c657e
+  source: 8bb8c0c5-d993-5d5c-9e0d-1ab8e3ec8ca5
+  target: 8af1b13d-0c17-5416-8c76-f3a0b7a834f8
+  source_type: tool
+  target_type: end
+  source_handle_id: null

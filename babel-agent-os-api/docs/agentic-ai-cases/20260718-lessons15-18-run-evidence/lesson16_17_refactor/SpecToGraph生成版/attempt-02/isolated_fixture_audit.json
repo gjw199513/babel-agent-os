@@ -1,0 +1,54 @@
+{
+  "fixture": "temporary directory removed after test",
+  "source": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor",
+  "source_evidence": [
+    {
+      "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor/README.md",
+      "exists": true,
+      "sha256": "a8c19b04e7635b70641de38c14cf8e1b57c52c7f30faecdee2dc2c66ae6ce472",
+      "size": 4967,
+      "relative_to_source": "claude-code/multi-file-refactor/README.md"
+    },
+    {
+      "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor/common/feishu/client.py",
+      "exists": true,
+      "sha256": "21cf4a3100c871020f34efd16c8f56d6be81d80bd7810b0863c87c09f7f5102d",
+      "size": 12881,
+      "relative_to_source": "claude-code/multi-file-refactor/common/feishu/client.py"
+    },
+    {
+      "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor/financial-automation/tests/test_smoke.py",
+      "exists": true,
+      "sha256": "788bfdbbdadde6065d67af8d43ac91d4c11ed05cd5a4033eeb01669f201380f8",
+      "size": 43515,
+      "relative_to_source": "claude-code/multi-file-refactor/financial-automation/tests/test_smoke.py"
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_smoke"
+      ],
+      "cwd": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-refactor-fixture-xt34zabx/fixture/financial-automation",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 0.019s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+        "scripts/crm_assistant.py",
+        "run-merge-policy-tests"
+      ],
+      "cwd": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-refactor-fixture-xt34zabx/fixture/CRM-Assistant",
+      "returncode": 0,
+      "stdout": "[PASS] merge policy preserves explicit customer fields and accepts explicit updates\n[PASS] opportunity identity is stable across meeting-stage titles\nAll merge policy tests passed.\n",
+      "stderr": ""
+    }
+  ],
+  "user_worktree_touched": false,
+  "git_commit_or_push": false
+}

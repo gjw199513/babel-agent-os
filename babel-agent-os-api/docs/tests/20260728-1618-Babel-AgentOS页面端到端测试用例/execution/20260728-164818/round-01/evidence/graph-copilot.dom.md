@@ -1,0 +1,127 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 编排
+  - heading "Graph Copilot" [level=1]
+  - paragraph: 通过自然语言提出图修改意图，预览 Graph Patch、风险和影响范围。
+  - button "创建工作流":
+    - text: 创建工作流
+  - generic: AgentOS
+  - generic: 前端原型
+  - heading "Graph Copilot" [level=1]
+  - paragraph: 把自然语言改图需求转成可确认的 Graph Patch。Copilot 只能提出补丁，不能直接改动工作流。
+  - button "生成 Patch":
+    - text: 生成 Patch
+  - heading "改图意图" [level=2]
+  - generic: 描述你希望 Copilot 如何修改当前工作流。
+  - generic: Draft
+  - textbox "例如：失败时重试一次、把检索和总结拆开、增加输出校验、补一个评估节点": 失败时增加一次重试，并在最终输出前加入校验
+  - button "拆分搜索和总结"
+  - button "加失败重试"
+  - button "加输出校验"
+  - generic: 当前上下文范围
+  - list:
+    - listitem: 当前画布摘要：Start -> Search -> LLM Summary -> End
+    - listitem: 最近运行：1 次工具超时，最终输出未发布
+    - listitem: 版本状态：草稿中，未生成新的 Graph 版本
+  - heading "Graph Patch 预览" [level=2]
+  - generic: 确认前只展示结构化变更，不写入真实工作流。
+  - generic: 中风险
+  - button "新增 新增失败重试节点 Retry Guard 在工具调用失败后追加一次可配置重试，避免短暂网络或模型异常直接终止流程。":
+    - generic: 新增
+    - strong: 新增失败重试节点
+    - generic: Retry Guard
+    - paragraph: 在工具调用失败后追加一次可配置重试，避免短暂网络或模型异常直接终止流程。
+  - button "新增 新增输出校验规则 Output Validator 在最终回复写入或发布前增加结构和内容校验，避免不完整结果进入后续动作。":
+    - generic: 新增
+    - strong: 新增输出校验规则
+    - generic: Output Validator
+    - paragraph: 在最终回复写入或发布前增加结构和内容校验，避免不完整结果进入后续动作。
+  - button "连线 调整主链路连线 LLM Summary -> Output Validator -> End 将总结节点输出接入校验步骤，再进入结束节点，保留原始输出变量。":
+    - generic: 连线
+    - strong: 调整主链路连线
+    - generic: LLM Summary -> Output Validator -> End
+    - paragraph: 将总结节点输出接入校验步骤，再进入结束节点，保留原始输出变量。
+  - heading "影响范围" [level=2]
+  - generic: 会改变主执行链路，需要重新跑下游节点验证输出。
+  - generic: Start
+  - generic: Search
+  - generic: Retry Guard
+  - generic: LLM Summary
+  - generic: Output Validator
+  - generic: End
+  - generic: 下游重跑
+  - strong: 2 个节点
+  - generic: 缓存影响
+  - strong: Summary 缓存失效
+  - generic: 外部副作用
+  - strong: 无直接写入
+  - generic: 版本记录
+  - strong: 确认后生成
+  - button "拒绝 Patch"
+  - button "确认对话式服务":
+    - text: 确认对话式服务
+- document

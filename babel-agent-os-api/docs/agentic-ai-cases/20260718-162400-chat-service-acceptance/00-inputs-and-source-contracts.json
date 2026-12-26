@@ -1,0 +1,79 @@
+{
+  "run_id": "20260718-162400",
+  "source_root": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai",
+  "source_expectations": {
+    "xhs_auto_publisher": {
+      "source": "xhs-auto-publisher/SKILL.md",
+      "expectations": [
+        "10 个标签",
+        "正文不少于 500 字",
+        "含反转",
+        "仅本地预览，不发布"
+      ]
+    },
+    "financial_automation": {
+      "source": "financial-automation/README.md",
+      "expectations": [
+        "OCR/原生文本字段",
+        "规则校验和复核队列",
+        "Bitable 写入计划",
+        "外部回读仅在已配置飞书后"
+      ]
+    },
+    "morning_newspaper": {
+      "source": "morning-newspaper/skills/morning-newspaper-assistant-skill/SKILL.md",
+      "expectations": [
+        "去重与三道编辑关口",
+        "完整 Top10",
+        "HTML 页面预览",
+        "不投递外部渠道"
+      ]
+    },
+    "lesson15_crm": {
+      "source": "CRM-Assistant/skills/crm-assistant/SKILL.md",
+      "expectations": [
+        "客户/商机双表沉淀",
+        "弱值不覆盖强值",
+        "跟进和会前简报",
+        "本地回读"
+      ]
+    },
+    "lesson16_17_refactor": {
+      "source": "claude-code/multi-file-refactor/financial-automation/CLAUDE.md",
+      "expectations": [
+        "隔离夹具",
+        "金融与 CRM 测试",
+        "不访问用户工作树",
+        "不 commit/push"
+      ]
+    },
+    "lesson18_ai_quant": {
+      "source": "ai-quant-cli/CLAUDE.md",
+      "expectations": [
+        "合并三表",
+        "会计恒等式",
+        "有数据依据的 findings",
+        "HTML 报告"
+      ]
+    },
+    "github_secret_auditor": {
+      "source": "github-secret-auditor/skills/github-secret-auditor/SKILL.md",
+      "expectations": [
+        "授权范围",
+        "密钥脱敏",
+        "只读预检",
+        "修复/commit/push 需要独立授权"
+      ]
+    },
+    "security_guardian": {
+      "source": "security-guardian/README.md",
+      "expectations": [
+        "只读证据",
+        "脱敏",
+        "建议/治理/复检状态分离",
+        "不修改生产配置"
+      ]
+    }
+  },
+  "external_execution": "disabled"
+}

@@ -1,0 +1,72 @@
+id: presentation_content_package
+name: PPT内容结构包
+tool_call_name: presentation_content_package
+description: 根据资料生成演示文稿结构、逐页内容和讲解提示，并导出为PPTX。
+category: content_generation
+source_kind: internal_case
+source_note_id: internal-case-presentation-content-package
+workflow_role: node
+nodes:
+  - id: c0d1e2f3-4567-4a89-b1c2-d3e4f5a6b7c8
+    title: 输入｜PPT资料
+    inputs:
+      - {meta: {}, name: files, type: "list[file]", value: {type: literal, content: ''}, required: true, description: 资料、报告或数据文件}
+      - {meta: {}, name: purpose, type: string, value: {type: literal, content: ''}, required: true, description: 演示目的}
+      - {meta: {}, name: audience, type: string, value: {type: literal, content: ''}, required: true, description: 听众}
+      - {meta: {}, name: page_count, type: int, value: {type: literal, content: 10}, required: false, description: 预计页数}
+    position: {x: -420.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: d1e2f3a4-5678-4a90-c2d3-e4f5a6b7c8d9
+    title: 读取｜PPT资料
+    inputs:
+      - {meta: {}, name: files, type: "list[file]", value: {type: ref, content: {ref_node_id: c0d1e2f3-4567-4a89-b1c2-d3e4f5a6b7c8, ref_var_name: files}}, required: true, description: ''}
+    outputs:
+      - {meta: {}, name: contents, type: "list[string]", value: {type: generated, content: ''}, required: true, description: ''}
+    position: {x: -80.0, y: 160.0}
+    node_type: document_extractor
+    description: 提取演示资料正文
+    is_array_file: true
+    output_var_name: contents
+  - id: e2f3a4b5-6789-4ab1-d3e4-f5a6b7c8d9e0
+    title: 生成｜逐页内容结构
+    inputs:
+      - {meta: {}, name: contents, type: string, value: {type: ref, content: {ref_node_id: d1e2f3a4-5678-4a90-c2d3-e4f5a6b7c8d9, ref_var_name: contents}}, required: true, description: ''}
+      - {meta: {}, name: purpose, type: string, value: {type: ref, content: {ref_node_id: c0d1e2f3-4567-4a89-b1c2-d3e4f5a6b7c8, ref_var_name: purpose}}, required: true, description: ''}
+      - {meta: {}, name: audience, type: string, value: {type: ref, content: {ref_node_id: c0d1e2f3-4567-4a89-b1c2-d3e4f5a6b7c8, ref_var_name: audience}}, required: true, description: ''}
+      - {meta: {}, name: page_count, type: int, value: {type: ref, content: {ref_node_id: c0d1e2f3-4567-4a89-b1c2-d3e4f5a6b7c8, ref_var_name: page_count}}, required: false, description: ''}
+    prompt: |
+      你是一名演示文稿策划。请面向“{{audience}}”，围绕“{{purpose}}”把资料组织成约{{page_count}}页的演示文稿。
+      不按文件顺序流水账；每页只保留一个核心信息，结论必须能回到来源，数据口径和缺失证据要标记。输出 Markdown，使用“## 第N页｜标题”，每页包含：核心结论、关键内容、数据/来源、建议图表、讲解提示和需要补充的素材。不要编造数据或图片。
+      资料：{{contents}}
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: PPT结构Markdown}
+    position: {x: 320.0, y: 160.0}
+    node_type: llm
+    description: 生成逐页PPT内容结构
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.3}
+  - id: f3a4b5c6-789a-4bc2-e4f5-a6b7c8d9e0f1
+    title: 交付｜PPTX文件
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: e2f3a4b5-6789-4ab1-d3e4-f5a6b7c8d9e0, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_pptx
+    position: {x: 720.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 将Markdown结构导出为PPTX
+    provider_id: md_exporter
+  - id: a4b5c6d7-89ab-4cd3-f5a6-b7c8d9e0f123
+    title: 输出｜PPT内容结构包
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: f3a4b5c6-789a-4bc2-e4f5-a6b7c8d9e0f1, ref_var_name: text}}, required: true, description: PPTX下载结果}
+    position: {x: 1040.0, y: 160.0}
+    node_type: end
+    description: 输出PPTX文件
+edges:
+  - {id: b5c6d7e8-9abc-4de4-a6b7-c8d9e0f12345, source: c0d1e2f3-4567-4a89-b1c2-d3e4f5a6b7c8, target: d1e2f3a4-5678-4a90-c2d3-e4f5a6b7c8d9, source_type: start, target_type: document_extractor, source_handle_id: null}
+  - {id: c6d7e8f9-abcd-4ef5-b7c8-d9e0f1234567, source: d1e2f3a4-5678-4a90-c2d3-e4f5a6b7c8d9, target: e2f3a4b5-6789-4ab1-d3e4-f5a6b7c8d9e0, source_type: document_extractor, target_type: llm, source_handle_id: null}
+  - {id: d7e8f901-2abc-4a06-e8f9-0123456789ab, source: e2f3a4b5-6789-4ab1-d3e4-f5a6b7c8d9e0, target: f3a4b5c6-789a-4bc2-e4f5-a6b7c8d9e0f1, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: e8f90123-4bcd-4a17-f901-23456789abcd, source: f3a4b5c6-789a-4bc2-e4f5-a6b7c8d9e0f1, target: a4b5c6d7-89ab-4cd3-f5a6-b7c8d9e0f123, source_type: tool, target_type: end, source_handle_id: null}

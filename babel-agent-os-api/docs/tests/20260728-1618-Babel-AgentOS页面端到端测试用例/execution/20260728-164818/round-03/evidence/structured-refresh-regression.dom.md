@@ -1,0 +1,121 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3
+- 捕获时间: 2026-07-28T10:39:39.669Z
+
+- generic: E2
+- generic: E2E-R03-结构化服务-工作流提交
+- text: 个人空间
+- text: 已发布
+- generic: 已自动保存 17:54:05
+- link "编排":
+  - /url: /space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3
+- link "发布配置":
+  - /url: /space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/published
+- link "统计分析":
+  - /url: /space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/analysis
+- button:
+- button "更新发布"
+- button:
+- generic: 节点配置
+- generic: "关联工作流:"
+- link "E2E-R03-结构化服务-工作流提交":
+  - /url: /space/workflows/019fa814-f46a-7f52-ab22-0799a00a9f1c
+  - generic: E2E-R03-结构化服务-工作流提交
+- generic: 输入字段配置
+- generic: input_text
+- generic: string
+- generic: 必填项
+- generic: 组件类型
+- generic "文本输入框":
+  - textbox "请选择组件类型"
+  - generic: 文本输入框
+- generic: 校验规则
+- generic "不校验":
+  - textbox "请选择校验规则"
+  - generic: 不校验
+- generic: 字段标签
+- textbox "请输入字段标签": 回归测试输入文本
+- generic: 占位文本
+- textbox "请输入占位文本": 请输入回归测试输入文本
+- generic: 宽度
+- slider
+- spinbutton: "24"
+- button [disabled]:
+- button:
+- generic: 输出字段配置
+- generic: 未定义输出字段
+- generic: 显示配置
+- generic: 结构化服务信息
+- generic: 结构化服务名称
+- textbox "请输入结构化服务名称": E2E-R03-结构化服务-工作流提交
+- generic: 结构化服务描述
+- textbox "请输入结构化服务描述": 浏览器端到端回归结构化表单，绑定 E2E-R03 工作流并保留提交记录。
+- button "界面样式" [expanded]:
+  - generic: 界面样式
+- region:
+  - generic: 基础模板
+  - radio "标准模板" [checked]
+  - generic: 标准模板
+  - radio "专业模板"
+  - generic: 专业模板
+  - radio "创意模板"
+  - generic: 创意模板
+  - radio "教育模板"
+  - generic: 教育模板
+  - generic: 主题色
+  - radio "蓝色" [checked]
+  - generic: 蓝色
+  - radio "绿色"
+  - generic: 绿色
+  - radio "橙色"
+  - generic: 橙色
+  - generic: 背景样式
+  - generic "液体背景":
+    - textbox "请选择背景样式"
+    - generic: 液体背景
+  - generic: 背景参数配置
+  - generic: 表单布局
+  - radio "单列" [checked]
+  - generic: 单列
+  - radio "双列"
+  - generic: 双列
+  - generic: 按钮样式
+  - generic "波纹按钮":
+    - textbox "请选择按钮样式"
+    - generic: 波纹按钮
+  - generic: 文本效果
+  - generic "文本高亮":
+    - textbox "请选择标题文本效果"
+    - generic: 文本高亮
+  - generic "文本生成效果":
+    - textbox "请选择生成内容文本效果"
+    - generic: 文本生成效果
+  - generic: 输出组件样式
+  - generic "3D卡片效果":
+    - textbox "请选择输出组件样式"
+    - generic: 3D卡片效果
+- button "高级设置" [expanded]:
+  - generic: 高级设置
+- region:
+  - checkbox "需要登录"
+  - generic: 需要登录
+  - checkbox "收集使用统计" [checked]
+  - generic: 收集使用统计
+  - generic: 最大执行时间(秒)
+  - spinbutton: "300"
+  - button:
+  - button:
+- generic: 表单预览
+- button "重新加载"
+- heading "E2E-R03-结构化服务-工作流提交" [level=2]
+- paragraph: 浏览器端到端回归结构化表单，绑定 E2E-R03 工作流并保留提交记录。
+- generic: 回归测试输入文本 *
+- textbox "请输入回归测试输入文本": E2E-R03-DEFAULT
+- button "提交": 提交
+- text: 输出结果
+- generic: 输出预览
+- generic: 未定义输出字段
+- text: 准备就绪
+- generic: 83 Tokens
+- document

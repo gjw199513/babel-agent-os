@@ -1,0 +1,4 @@
+name: github_search
+label: GitHub搜索
+description: 一个用于搜索GitHub代码仓库的工具。
+params: []

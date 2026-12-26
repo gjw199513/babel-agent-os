@@ -1,0 +1,1065 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/runtime-configs
+- 捕获时间: 2026-07-28T10:51:35.024Z
+
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: <account-redacted>
+- generic: <account-redacted>
+- main:
+  - generic: 运行配置
+  - heading "配置中心" [level=1]
+  - paragraph: 统一管理模型与工具运行所需的用户级配置
+  - generic: 模型配置
+  - generic: 工具与运行配置
+  - button "添加配置":
+    - text: 添加配置
+  - table:
+    - rowgroup:
+      - row "配置名称 配置用途 接口风格 模型 ID 服务地址 API 密钥 更新时间 操作":
+        - columnheader "配置名称":
+          - generic: 配置名称
+        - columnheader "配置用途":
+          - generic: 配置用途
+        - columnheader "接口风格":
+          - generic: 接口风格
+        - columnheader "模型 ID":
+          - generic: 模型 ID
+        - columnheader "服务地址":
+          - generic: 服务地址
+        - columnheader "API 密钥":
+          - generic: API 密钥
+        - columnheader "更新时间":
+          - generic: 更新时间
+        - columnheader "操作":
+          - generic: 操作
+    - rowgroup:
+      - row "E2E-R03-Gemma-本地配置 chat_model ollama gemma4:31b-cloud http://127.0.0.1:11434 - 2026-07-28 17:53:11 编辑 删除":
+        - cell "E2E-R03-Gemma-本地配置":
+          - generic: E2E-R03-Gemma-本地配置
+        - cell "chat_model":
+          - generic: chat_model
+        - cell "ollama":
+          - generic: ollama
+        - cell "gemma4:31b-cloud":
+          - generic: gemma4:31b-cloud
+        - cell "http://127.0.0.1:11434":
+          - generic: http://127.0.0.1:11434
+        - cell "-":
+          - generic: "-"
+        - cell "2026-07-28 17:53:11":
+          - generic: 2026-07-28 17:53:11
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+      - row "Gemma 4 Dify Replication Persistent chat_model ollama gemma4:31b-cloud http://127.0.0.1:11434 - 2026-07-16 19:01:21 编辑 删除":
+        - cell "Gemma 4 Dify Replication Persistent":
+          - generic: Gemma 4 Dify Replication Persistent
+        - cell "chat_model":
+          - generic: chat_model
+        - cell "ollama":
+          - generic: ollama
+        - cell "gemma4:31b-cloud":
+          - generic: gemma4:31b-cloud
+        - cell "http://127.0.0.1:11434":
+          - generic: http://127.0.0.1:11434
+        - cell "-":
+          - generic: "-"
+        - cell "2026-07-16 19:01:21":
+          - generic: 2026-07-16 19:01:21
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+      - row "Gemma 4 Dify Replication Persistent chat_model ollama gemma4:31b-cloud http://127.0.0.1:11434 - 2026-07-16 19:01:21 编辑 删除":
+        - cell "Gemma 4 Dify Replication Persistent":
+          - generic: Gemma 4 Dify Replication Persistent
+        - cell "chat_model":
+          - generic: chat_model
+        - cell "ollama":
+          - generic: ollama
+        - cell "gemma4:31b-cloud":
+          - generic: gemma4:31b-cloud
+        - cell "http://127.0.0.1:11434":
+          - generic: http://127.0.0.1:11434
+        - cell "-":
+          - generic: "-"
+        - cell "2026-07-16 19:01:21":
+          - generic: 2026-07-16 19:01:21
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+      - row "Ollama ENV Chat chat_model llama gemma4:31b https://ollama.com/api 45eb********rQyp 2026-07-09 10:58:37 编辑 删除":
+        - cell "Ollama ENV Chat":
+          - generic: Ollama ENV Chat
+        - cell "chat_model":
+          - generic: chat_model
+        - cell "llama":
+          - generic: llama
+        - cell "gemma4:31b":
+          - generic: gemma4:31b
+        - cell "https://ollama.com/api":
+          - generic: https://ollama.com/api
+        - cell "45eb********rQyp":
+          - generic: 45eb********rQyp
+        - cell "2026-07-09 10:58:37":
+          - generic: 2026-07-09 10:58:37
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+      - row "OpenAI ENV Chat chat_model openai gpt-4o-mini https://api.nekoapi.com/v1 sk-G********R9Sc 2026-07-08 11:19:07 编辑 删除":
+        - cell "OpenAI ENV Chat":
+          - generic: OpenAI ENV Chat
+        - cell "chat_model":
+          - generic: chat_model
+        - cell "openai":
+          - generic: openai
+        - cell "gpt-4o-mini":
+          - generic: gpt-4o-mini
+        - cell "https://api.nekoapi.com/v1":
+          - generic: https://api.nekoapi.com/v1
+        - cell "sk-G********R9Sc":
+          - generic: sk-G********R9Sc
+        - cell "2026-07-08 11:19:07":
+          - generic: 2026-07-08 11:19:07
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+      - row "DeepSeek ENV Chat chat_model openai deepseek-chat https://api.deepseek.com/v1 sk-2********b4ea 2026-07-08 11:19:07 编辑 删除":
+        - cell "DeepSeek ENV Chat":
+          - generic: DeepSeek ENV Chat
+        - cell "chat_model":
+          - generic: chat_model
+        - cell "openai":
+          - generic: openai
+        - cell "deepseek-chat":
+          - generic: deepseek-chat
+        - cell "https://api.deepseek.com/v1":
+          - generic: https://api.deepseek.com/v1
+        - cell "sk-2********b4ea":
+          - generic: sk-2********b4ea
+        - cell "2026-07-08 11:19:07":
+          - generic: 2026-07-08 11:19:07
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+      - row "Moonshot ENV Chat chat_model openai moonshot-v1-8k - sk-R********NXUD 2026-07-08 11:19:07 编辑 删除":
+        - cell "Moonshot ENV Chat":
+          - generic: Moonshot ENV Chat
+        - cell "chat_model":
+          - generic: chat_model
+        - cell "openai":
+          - generic: openai
+        - cell "moonshot-v1-8k":
+          - generic: moonshot-v1-8k
+        - cell "-":
+          - generic: "-"
+        - cell "sk-R********NXUD":
+          - generic: sk-R********NXUD
+        - cell "2026-07-08 11:19:07":
+          - generic: 2026-07-08 11:19:07
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+      - row "DashScope ENV Chat chat_model openai qwen-plus - sk-9********23e6 2026-07-08 11:19:07 编辑 删除":
+        - cell "DashScope ENV Chat":
+          - generic: DashScope ENV Chat
+        - cell "chat_model":
+          - generic: chat_model
+        - cell "openai":
+          - generic: openai
+        - cell "qwen-plus":
+          - generic: qwen-plus
+        - cell "-":
+          - generic: "-"
+        - cell "sk-9********23e6":
+          - generic: sk-9********23e6
+        - cell "2026-07-08 11:19:07":
+          - generic: 2026-07-08 11:19:07
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+      - row "Zhipu ENV Chat chat_model openai glm-4 https://open.bigmodel.cn/api/paas/v4/ 2e77********Y7pL 2026-07-08 11:19:07 编辑 删除":
+        - cell "Zhipu ENV Chat":
+          - generic: Zhipu ENV Chat
+        - cell "chat_model":
+          - generic: chat_model
+        - cell "openai":
+          - generic: openai
+        - cell "glm-4":
+          - generic: glm-4
+        - cell "https://open.bigmodel.cn/api/paas/v4/":
+          - generic: https://open.bigmodel.cn/api/paas/v4/
+        - cell "2e77********Y7pL":
+          - generic: 2e77********Y7pL
+        - cell "2026-07-08 11:19:07":
+          - generic: 2026-07-08 11:19:07
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+      - row "SiliconFlow ENV Chat chat_model openai Qwen/Qwen2.5-7B-Instruct - sk-z********vito 2026-07-08 11:19:07 编辑 删除":
+        - cell "SiliconFlow ENV Chat":
+          - generic: SiliconFlow ENV Chat
+        - cell "chat_model":
+          - generic: chat_model
+        - cell "openai":
+          - generic: openai
+        - cell "Qwen/Qwen2.5-7B-Instruct":
+          - generic: Qwen/Qwen2.5-7B-Instruct
+        - cell "-":
+          - generic: "-"
+        - cell "sk-z********vito":
+          - generic: sk-z********vito
+        - cell "2026-07-08 11:19:07":
+          - generic: 2026-07-08 11:19:07
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+      - row "OpenAI ENV Embedding embedding openai text-embedding-3-large https://api.nekoapi.com/v1 sk-G********R9Sc 2026-07-08 11:19:07 编辑 删除":
+        - cell "OpenAI ENV Embedding":
+          - generic: OpenAI ENV Embedding
+        - cell "embedding":
+          - generic: embedding
+        - cell "openai":
+          - generic: openai
+        - cell "text-embedding-3-large":
+          - generic: text-embedding-3-large
+        - cell "https://api.nekoapi.com/v1":
+          - generic: https://api.nekoapi.com/v1
+        - cell "sk-G********R9Sc":
+          - generic: sk-G********R9Sc
+        - cell "2026-07-08 11:19:07":
+          - generic: 2026-07-08 11:19:07
+        - cell "编辑 删除":
+          - button "编辑"
+          - separator
+          - button "删除"
+  - generic: 工具与运行配置
+  - generic: 只展示需要由你填写的配置项；系统初始化配置不会显示。
+  - button "刷新":
+    - text: 刷新
+  - article:
+    - heading "AWS S3 Storage 配置" [level=2]
+    - paragraph: AWS S3 Storage 数据源
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Azure Blob 存储 配置" [level=2]
+    - paragraph: Azure Blob 存储数据源 - 支持多种认证方式访问容器、Blob 和文件
+    - generic: 0 个配置
+    - generic: 7 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Bright Data Web Scraper 配置" [level=2]
+    - paragraph: Unlock the entire web with enterprise-grade scraping - extract data from any website, bypass anti-bot protection, and access structured data from 50+ platforms including Amazon, LinkedIn, Instagram, and more.
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Dropbox 配置" [level=2]
+    - paragraph: Dropbox 数据源
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Firecrawl 配置" [level=2]
+    - paragraph: Firecrawl Datasource
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "GitHub 配置" [level=2]
+    - paragraph: GitHub 仓库数据源 - 访问仓库、问题、拉取请求和 Wiki 页面
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "GitLab 配置" [level=2]
+    - paragraph: GitLab 项目数据源 - 访问项目、问题、合并请求和文件
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Google Cloud Storage 配置" [level=2]
+    - paragraph: Google Cloud Storage 数据源
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Jina Reader 配置" [level=2]
+    - paragraph: Jina Reader Datasource
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Notion 配置" [level=2]
+    - paragraph: Notion Datasource
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Tavily 配置" [level=2]
+    - paragraph: Tavily 搜索提取数据源
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "腾讯云 COS 存储 配置" [level=2]
+    - paragraph: 腾讯云 COS 存储数据源
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "AIHubMix Image 配置" [level=2]
+    - paragraph: AIHubMix 统一图像生成接口：一把 API Key 调用 OpenAI GPT-Image、Google Imagen 4、Gemini Nano Banana、Flux、阿里 Qwen-Image 与 Wan、字节豆包 Seedream、智谱 GLM、Ideogram V3、百度 ERNIE iRAG。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "语雀 配置" [level=2]
+    - paragraph: 语雀，https://www.yuque.com。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "AlphaVantage 配置" [level=2]
+    - paragraph: AlphaVantage是一个在线平台，它提供金融市场数据和API，便于个人投资者和开发者获取股票报价、技术指标和股票分析。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "APITemplate.io 配置" [level=2]
+    - paragraph: 使用 APITemplate.io 从模板生成 PDF 和图像。通过基于模板的生成创建专业文档、发票、证书和图像。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "attio 配置" [level=2]
+    - paragraph: 连接 Attio 以管理数据库记录并执行 CRM 操作
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Azure OpenAI 配置" [level=2]
+    - paragraph: Azure OpenAI 图像生成和编辑
+    - generic: 0 个配置
+    - generic: 4 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Azure DALL-E 绘画 配置" [level=2]
+    - paragraph: Azure DALL-E 绘画
+    - generic: 0 个配置
+    - generic: 4 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "百度翻译 配置" [level=2]
+    - paragraph: 使用百度进行翻译
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "百炼记忆库 配置" [level=2]
+    - paragraph: 阿里云百炼长期记忆服务。支持从对话中自动提取并结构化存储记忆片段与用户画像，赋能 AI 实现跨会话的持续性理解。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Baserow 配置" [level=2]
+    - paragraph: Baserow 是一个开源的在线数据库工具。该插件允许您使用 Baserow 的 API 创建和管理行。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Bing 配置" [level=2]
+    - paragraph: Bing Search
+    - generic: 0 个配置
+    - generic: 7 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Bitbucket 配置" [level=2]
+    - paragraph: Bitbucket Cloud 是一款基于Git 的代码托管与协作工具，专为团队打造。
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Brave 配置" [level=2]
+    - paragraph: Brave Search 提供程序化的网络搜索功能，以各种格式提供私密、高质量的搜索结果，具有全面的来源和直观的结构。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "CogView 绘画 配置" [level=2]
+    - paragraph: CogView 绘画
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "ComfyUI 配置" [level=2]
+    - paragraph: ComfyUI 是一个可以在本地部署的图片生成的工具。
+    - generic: 0 个配置
+    - generic: 6 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Confluence 配置" [level=2]
+    - paragraph: Confluence 是一个基于 Web 的企业 Wiki，基于Atlassian开发。
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "CrossRef 配置" [level=2]
+    - paragraph: Crossref是于2000年创建的使用DOI技术的跨出版商参考文献链接注册查询系统。Crossref建立了在论文的参考文献列表和引文全文之间的跨数据库链接，使得读者能够非常便捷地获取文献全文。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "DeepL 配置" [level=2]
+    - paragraph: Translate texts or rephrase text using DeepL
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "D-ID 配置" [level=2]
+    - paragraph: D-ID is a tool enabling the creation of high-quality, custom videos of Digital Humans from a single image.
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Dropbox 配置" [level=2]
+    - paragraph: 与 Dropbox 文件和文件夹交互。允许列出、搜索、上传、下载和管理文件。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "E2B 配置" [level=2]
+    - paragraph: 用于集成 e2b.dev 的工具插件。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "邮件 配置" [level=2]
+    - paragraph: 用于发送电子邮件的工具，支持 SMTP，包括附件、抄送和密送功能。
+    - generic: 0 个配置
+    - generic: 6 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "ERNIE Image 配置" [level=2]
+    - paragraph: 基于百度飞桨星河社区 ERNIE Image 模型的文生图工具。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "FAL 配置" [level=2]
+    - paragraph: The image generation API provided by FAL.
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "飞书多维表格 配置" [level=2]
+    - paragraph: "飞书多维表格，需要开通以下权限: bitable:app。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "飞书日历 配置" [level=2]
+    - paragraph: "飞书日历，需要开通以下权限: calendar:calendar:read、calendar:calendar、contact:user.id:readonly。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "飞书云文档 配置" [level=2]
+    - paragraph: "飞书云文档，需要开通以下权限: docx:document、drive:drive、docs:document.content:read。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "飞书消息 配置" [level=2]
+    - paragraph: "飞书消息，需要开通以下权限: im:message、im:message.group_msg。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "飞书电子表格 配置" [level=2]
+    - paragraph: "飞书电子表格，需要开通以下权限: sheets:spreadsheet。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "飞书任务 配置" [level=2]
+    - paragraph: "飞书任务，需要开通以下权限: task:task:write、contact:user.id:readonly。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "飞书知识库 配置" [level=2]
+    - paragraph: "飞书知识库，需要开通以下权限: wiki:wiki:readonly。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Firecrawl 配置" [level=2]
+    - paragraph: Firecrawl API 集成，用于网页爬取和数据抓取。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Fish Audio Tool 配置" [level=2]
+    - paragraph: Fish Audio 提供的 TTS 工具。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "高德 配置" [level=2]
+    - paragraph: 高德开放平台服务工具包。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Gemini Image 配置" [level=2]
+    - paragraph: Gemini 图像生成和编辑
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Gemini Video 配置" [level=2]
+    - paragraph: gemini video 支持，当前仅适用于 VEO 3.1
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "getimg.ai 配置" [level=2]
+    - paragraph: GetImg API integration for image generation and scraping.
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "模力方舟工具 配置" [level=2]
+    - paragraph: 快速体验大模型，领先探索 AI 开源世界
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "GitHub 配置" [level=2]
+    - paragraph: GitHub是一个在线软件源代码托管服务平台。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "GitLab 配置" [level=2]
+    - paragraph: 用于获取GitLab内容的插件，目前仅支持 API v4。
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Google 配置" [level=2]
+    - paragraph: 一个用于执行 Google SERP 搜索并提取片段和网页的工具。输入应该是一个搜索查询。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "GPUStack AI 工具集 配置" [level=2]
+    - paragraph: GPUStack 工具集与本地大模型的无缝交互，用于快速构建个性化 AI 应用。
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "HAP 应用工具 配置" [level=2]
+    - paragraph: 对 AI 特别友好的超级应用平台，专注于零代码搭建企业级应用与超自动化工作流
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "HubSpot 配置" [level=2]
+    - paragraph: 连接 HubSpot CRM 以管理联系人、公司、交易、工单等
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "简道云 配置" [level=2]
+    - paragraph: 简道云是一个无代码应用搭建平台，用户无需编写代码即可创建CRM、ERP、OA、项目管理、库存管理等定制化系统。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Jina AI 配置" [level=2]
+    - paragraph: 您的搜索底座，从此不同!
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Jira 配置" [level=2]
+    - paragraph: Jira 是一个由 Atlassian 开发是一款面向团队的事务跟踪和项目管理工具
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Judge0 CE 配置" [level=2]
+    - paragraph: Judge0 CE 是一个开源的代码执行系统。支持多种语言，包括 C、C++、Java、Python、Ruby 等。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Lark 多维表格 配置" [level=2]
+    - paragraph: "Lark 多维表格，需要开通以下权限: bitable:app。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Lark 日历 配置" [level=2]
+    - paragraph: "Lark 日历，需要开通以下权限: calendar:calendar:read、calendar:calendar、contact:user.id:readonly。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Lark 云文档 配置" [level=2]
+    - paragraph: "Lark 云文档，需要开通以下权限: docx:document、drive:drive、docs:document.content:read。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Lark 消息和群组 配置" [level=2]
+    - paragraph: "Lark 消息和群组，需要开通以下权限: im:message、im:message.group_msg。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Lark 电子表格 配置" [level=2]
+    - paragraph: "Lark 电子表格，需要开通以下权限: sheets:spreadsheet。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Lark 任务 配置" [level=2]
+    - paragraph: "Lark 任务，需要开通以下权限: task:task:write、contact:user.id:readonly。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Lark 知识库 配置" [level=2]
+    - paragraph: "Lark 知识库，需要开通以下权限: wiki:wiki:readonly。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Linear 配置" [level=2]
+    - paragraph: Linear 与 Dify 的集成。直接从 Dify 应用程序创建、更新、搜索问题，添加评论，搜索用户和团队，并获取您在 Linear 中的个人资料信息。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Llama Parse 配置" [level=2]
+    - paragraph: Llama Parse, the world's first genAI-native document parsing platform - built with LLMs and for LLM use cases. https://docs.llamaindex.ai/en/stable/llama_cloud/Llama Parse/
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "MinerU 配置" [level=2]
+    - paragraph: MinerU是一款可以在本地部署的将FILES转化为机器可读格式的工具（如markdown、json），可以很方便地抽取为任意格式。MinerU诞生于书生-浦语的预训练过程中，我们将会集中精力解决科技文献中的符号转化问题，希望在大模型时代为科技发展做出贡献。https://github.com/opendatalab/MinerU
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Minimax TTS 配置" [level=2]
+    - paragraph: Minimax 提供的 TTS 工具。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Monday.com 配置" [level=2]
+    - paragraph: A plugin to interact with Monday.com boards, items, and updates.
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Neo4j 配置" [level=2]
+    - paragraph: 与 Neo4j 图数据库交互。执行 Cypher 查询、探索数据库模式，并利用图数据科学算法进行高级图分析。
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "NextCloud 配置" [level=2]
+    - paragraph: 连接到 NextCloud 以管理文件、文件夹并通过 WebDAV 访问共享内容
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "NocoDB 配置" [level=2]
+    - paragraph: 连接到 NocoDB 以管理数据库记录并执行 CRUD 操作
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Nominatim 配置" [level=2]
+    - paragraph: Nominatim是OpenStreetMap数据的搜索引擎
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Notion 配置" [level=2]
+    - paragraph: 全面的 Notion 集成，允许您直接从 Dify 应用程序中搜索、获取、创建和更新页面、数据库和评论。使用筛选器查询数据库，管理数据库属性，高效组织您的 Notion 工作区。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Novita AI 配置" [level=2]
+    - paragraph: 用于图像生成的创新人工智能。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "OneBot v11 协议工具 配置" [level=2]
+    - paragraph: OneBot v11 协议工具，提供 OneBot v11 协议的一组动作 API
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "OpenAI 配置" [level=2]
+    - paragraph: OpenAI 工具集
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Open Weather 配置" [level=2]
+    - paragraph: 基于open weather的天气查询工具包
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "PaddleOCR 配置" [level=2]
+    - paragraph: PaddleOCR 插件提供 PaddleOCR 的多项能力，包括文字识别、文档解析等
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Perplexity 配置" [level=2]
+    - paragraph: Perplexity.AI
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Plivo SMS 配置" [level=2]
+    - paragraph: 使用 Plivo 消息平台发送短信。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Plivo Verify 配置" [level=2]
+    - paragraph: 使用 Plivo Verify API 进行 OTP 验证。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "播客生成器 配置" [level=2]
+    - paragraph: 使用文字转语音服务生成播客音频
+    - generic: 0 个配置
+    - generic: 4 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Pushover 配置" [level=2]
+    - paragraph: Pushover plugin for sending notifications
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "RapidAPI 配置" [level=2]
+    - paragraph: RapidAPI是全球最大的API市场，拥有超过100万开发人员和10000个API。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "salesforce 配置" [level=2]
+    - paragraph: salesforce plugin
+    - generic: 0 个配置
+    - generic: 4 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "SearchApi 配置" [level=2]
+    - paragraph: SearchApi 是一个强大的实时 SERP API，可提供来自 Google 搜索、Google 招聘、YouTube、Google 新闻等搜索引擎集合的结构化数据。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "SearXNG 配置" [level=2]
+    - paragraph: 开源免费的互联网元搜索引擎
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Seltz 配置" [level=2]
+    - paragraph: 面向 AI 代理的网络知识 API，提供实时网络内容以实现更智能的推理。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Serper 配置" [level=2]
+    - paragraph: Serper 是一个强大的实时搜索引擎工具API，可提供来自 Google 搜索引擎搜索的结构化数据。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "SiliconFlow 配置" [level=2]
+    - paragraph: The SiliconFlow plugin provides current image generation, image editing, and video generation tools.
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Slack 配置" [level=2]
+    - paragraph: Slack Webhook
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "SlideSpeak 配置" [level=2]
+    - paragraph: 使用 SlideSpeak API 生成演示幻灯片
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Smartsheet 配置" [level=2]
+    - paragraph: Smartsheet 是一个工作管理平台，帮助团队协作、组织和执行工作。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "SoMark 配置" [level=2]
+    - paragraph: SoMark 是一款 DocAI 产品，能够将各种文档（如 PDF、图片等）转换为结构化的 Markdown 或 JSON 格式。它旨在无缝适用于所有场景。
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "讯飞星火 配置" [level=2]
+    - paragraph: 讯飞星火平台工具
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Spider 配置" [level=2]
+    - paragraph: Spider API integration, returning LLM-ready data by scraping & crawling websites.
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "SQLite 配置" [level=2]
+    - paragraph: AI 代理查询和管理数据库的通用 SQLite 数据库工具。支持本地文件、云数据库和内存数据库，提供全面的 SQL 操作。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Stability 配置" [level=2]
+    - paragraph: 通过生成式 AI 激活人类的潜力
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Stable Diffusion 配置" [level=2]
+    - paragraph: Stable Diffusion 是一个可以在本地部署的图片生成的工具。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "阶跃星辰绘画 配置" [level=2]
+    - paragraph: 阶跃星辰绘画
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Supabase 配置" [level=2]
+    - paragraph: Supabase is an open-source backend-as-a-service that provides a real-time database, authentication, and storage built on top of PostgreSQL.
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Tavily 配置" [level=2]
+    - paragraph: 一个强大的原生AI搜索引擎和网页内容提取工具，提供高度相关的搜索结果和网页原始内容提取。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Telegraph 配置" [level=2]
+    - paragraph: 一个让您轻松发布内容的Telegraph插件
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "天地图 配置" [level=2]
+    - paragraph: 天地图工具可以调用天地图的接口，实现中国区域内的地名搜索、地理编码、静态地图等功能。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Todoist 配置" [level=2]
+    - paragraph: Todoist是一个任务管理工具，可以帮助您有效地组织和优先处理任务。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Trello 配置" [level=2]
+    - paragraph: "Trello: 一个用于组织工作和生活的视觉工具。"
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Twilio 配置" [level=2]
+    - paragraph: 通过SMS或Twilio消息通道发送消息。
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Unstructured 配置" [level=2]
+    - paragraph: unstructured
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Vanna.AI 配置" [level=2]
+    - paragraph: 一个基于大模型和RAG的Text2SQL工具。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Vectorizer.AI 配置" [level=2]
+    - paragraph: 一个将 PNG 和 JPG 图像快速轻松地转换为 SVG 矢量图的工具。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "Serply.io 配置" [level=2]
+    - paragraph: Serply.io 是一个强大的实时 SERP API，可提供来自 搜索 招聘 新闻等搜索引擎集合的结构化数据。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "whatsapp-bot 配置" [level=2]
+    - paragraph: A WhatsApp extension that sends and receives WhatsApp messages
+    - generic: 0 个配置
+    - generic: 3 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "WolframAlpha 配置" [level=2]
+    - paragraph: WolframAlpha 是一个强大的计算知识引擎。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "YouTube 配置" [level=2]
+    - paragraph: YouTube（油管）是全球最大的视频分享网站，用户可以在上面上传、观看和分享视频。
+    - generic: 0 个配置
+    - generic: 1 个配置项 · 支持多套命名配置
+    - button "管理配置"
+  - article:
+    - heading "智谱AI 配置" [level=2]
+    - paragraph: 智谱AI提供的图片、视频API，支持 cogview 和 cogvideox 模型。
+    - generic: 0 个配置
+    - generic: 2 个配置项 · 支持多套命名配置
+    - button "管理配置"
+- document
+- generic: 创建运行配置
+- button "Close":
+- strong:
+- text: 配置名称
+- textbox "例如：我的主力聊天模型"
+- alert: 配置名称不能为空
+- strong:
+- text: 配置用途
+- button "聊天模型 用于对话式服务、工作流、Agent 的对话生成":
+  - generic: 聊天模型
+  - generic: 用于对话式服务、工作流、Agent 的对话生成
+- button "Embedding 用于知识库检索和文本向量化":
+  - generic: Embedding
+  - generic: 用于知识库检索和文本向量化
+- button "PDF 用于 PDF 解析、转换或识别服务":
+  - generic: PDF
+  - generic: 用于 PDF 解析、转换或识别服务
+- button "OCR 用于图片文字识别服务":
+  - generic: OCR
+  - generic: 用于图片文字识别服务
+- generic: 接口风格
+- radio "OpenAI 兼容" [checked]
+- generic: OpenAI 兼容
+- radio "Anthropic"
+- generic: Anthropic
+- radio "Gemini"
+- generic: Gemini
+- radio "Ollama"
+- generic: Ollama
+- generic: 按 OpenAI 兼容 的接口格式调用服务地址
+- generic: 服务地址
+- textbox "例如：https://api.openai.com/v1"
+- generic: API 密钥
+- textbox "粘贴服务商提供的 API Key，不需要时留空"
+- generic: 模型 ID
+- textbox "例如：gpt-4o-mini、deepseek-chat、qwen-plus"
+- generic "高级设置"
+- button "取消"
+- button "确定" [active]

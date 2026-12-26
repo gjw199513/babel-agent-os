@@ -1,0 +1,211 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/space/tools
+- 捕获时间: 2026-07-28T10:52:16.425Z
+
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: <account-redacted>
+- generic: <account-redacted>
+- main:
+  - generic: 资产
+  - heading "工具" [level=1]
+  - paragraph: 管理本地工具、OpenAPI 工具、MCP 工具和内置工具，供服务和编排复用。
+  - button "创建自定义工具":
+    - text: 创建自定义工具
+  - button "全部"
+  - button "新增分类":
+    - generic: 新增分类
+  - textbox "输入关键词进行搜索"
+  - generic: E2
+  - generic "E2E-R03-CLI-只读搜索"
+  - generic "提供商 E2E-R03-CLI-只读搜索 · 1 插件"
+  - generic: CLI
+  - generic "只读 CLI 回归工具，仅声明搜索操作，不执行写入或删除。"
+  - generic: 巴别塔 · 编辑时间 07-28 17:51
+  - generic: E2
+  - generic "E2E-R03-OpenAPI-工具"
+  - generic "提供商 E2E-R03-OpenAPI-工具 · 1 插件"
+  - generic: OpenAPI
+  - generic "E2E-R03 Local Health API"
+  - generic: 巴别塔 · 编辑时间 07-28 17:50
+  - generic: Se
+  - generic "Security Guardian｜对话服务本地适配器"
+  - generic "提供商 Security Guardian｜对话服务本地适配器 · 1 插件"
+  - generic: OpenAPI
+  - generic "仅运行课程本地样例或隔离夹具；对话服务通过它读取可复现的结构化案例证据。"
+  - generic: 巴别塔 · 编辑时间 07-18 15:56
+  - generic: Gi
+  - generic "GitHub 密钥巡检与自愈｜对话服务本地适配器"
+  - generic "提供商 GitHub 密钥巡检与自愈｜对话服务本地适配器 · 1 插件"
+  - generic: OpenAPI
+  - generic "仅运行课程本地样例或隔离夹具；对话服务通过它读取可复现的结构化案例证据。"
+  - generic: 巴别塔 · 编辑时间 07-18 15:56
+  - generic: 多平
+  - generic "多平台智能早报｜对话服务本地适配器"
+  - generic "提供商 多平台智能早报｜对话服务本地适配器 · 1 插件"
+  - generic: OpenAPI
+  - generic "仅运行课程本地样例或隔离夹具；对话服务通过它读取可复现的结构化案例证据。"
+  - generic: 巴别塔 · 编辑时间 07-18 15:56
+  - generic: 财务
+  - generic "财务票据自动化｜对话服务本地适配器"
+  - generic "提供商 财务票据自动化｜对话服务本地适配器 · 1 插件"
+  - generic: OpenAPI
+  - generic "仅运行课程本地样例或隔离夹具；对话服务通过它读取可复现的结构化案例证据。"
+  - generic: 巴别塔 · 编辑时间 07-18 15:56
+  - generic: 小红
+  - generic "小红书图文自动发布｜对话服务本地适配器"
+  - generic "提供商 小红书图文自动发布｜对话服务本地适配器 · 1 插件"
+  - generic: OpenAPI
+  - generic "仅运行课程本地样例或隔离夹具；对话服务通过它读取可复现的结构化案例证据。"
+  - generic: 巴别塔 · 编辑时间 07-18 15:56
+  - generic: CL
+  - generic "CLI验收 · Pandoc 文档转换"
+  - generic "提供商 CLI验收 · Pandoc 文档转换 · 2 插件"
+  - generic: CLI
+  - generic "将 Markdown 转为纯文本（写入目标文件）"
+  - generic: 巴别塔 · 编辑时间 07-18 12:12
+  - generic: CL
+  - generic "CLI验收 · Python 文件处理"
+  - generic "提供商 CLI验收 · Python 文件处理 · 2 插件"
+  - generic: CLI
+  - generic "生成验收报告、删除临时文件（写入和破坏性操作）"
+  - generic: 巴别塔 · 编辑时间 07-18 12:12
+  - generic: CL
+  - generic "CLI验收 · ripgrep"
+  - generic "提供商 CLI验收 · ripgrep · 2 插件"
+  - generic: CLI
+  - generic "工作区文件列举与文本搜索（只读）"
+  - generic: 巴别塔 · 编辑时间 07-18 12:12
+  - generic: CL
+  - generic "CLI · gh"
+  - generic "提供商 CLI · gh · 1 插件"
+  - generic: CLI
+  - generic "查看 GitHub CLI 登录状态"
+  - generic: 巴别塔 · 编辑时间 07-18 10:46
+  - generic: CL
+  - generic "CLI · pandoc"
+  - generic "提供商 CLI · pandoc · 1 插件"
+  - generic: CLI
+  - generic "在授权目录内转换文档"
+  - generic: 巴别塔 · 编辑时间 07-18 10:46
+  - generic: CL
+  - generic "CLI · ripgrep"
+  - generic "提供商 CLI · ripgrep · 1 插件"
+  - generic: CLI
+  - generic "在授权目录内查询文本"
+  - generic: 巴别塔 · 编辑时间 07-18 10:46
+  - generic: AI
+  - generic "AI Quant CLI｜本地量化投研｜本地案例 Worker"
+  - generic "提供商 AI Quant CLI｜本地量化投研｜本地案例 Worker · 2 插件"
+  - generic: OpenAPI
+  - generic "仅运行课程本地样例或隔离夹具；对话服务通过它读取可复现的结构化案例证据。"
+  - generic: 巴别塔 · 编辑时间 07-18 15:57
+  - generic: Cl
+  - generic "Claude Code｜隔离多文件重构沙箱｜本地案例 Worker"
+  - generic "提供商 Claude Code｜隔离多文件重构沙箱｜本地案例 Worker · 2 插件"
+  - generic: OpenAPI
+  - generic "仅运行课程本地样例或隔离夹具；对话服务通过它读取可复现的结构化案例证据。"
+  - generic: 巴别塔 · 编辑时间 07-18 15:57
+  - generic: CR
+  - generic "CRM Assistant｜会议资产沉淀｜本地案例 Worker"
+  - generic "提供商 CRM Assistant｜会议资产沉淀｜本地案例 Worker · 2 插件"
+  - generic: OpenAPI
+  - generic "仅运行课程本地样例或隔离夹具；对话服务通过它读取可复现的结构化案例证据。"
+  - generic: 巴别塔 · 编辑时间 07-18 15:57
+- document
+- generic: 新建 OpenAPI 插件
+- button:
+- text: 插件名称
+- strong:
+- textbox "请输入插件名称，确保名称含义清晰": E2E-R04-Invalid-OAPI
+- generic: 20/60
+- text: OpenAPI Schema
+- strong:
+- textbox "在此处输入您的 OpenAPI Schema": "{"
+- generic: 可用工具
+- table:
+  - rowgroup:
+    - row "名称 描述 方法 路径":
+      - columnheader "名称"
+      - columnheader "描述"
+      - columnheader "方法"
+      - columnheader "路径"
+  - rowgroup
+- generic: Headers
+- table:
+  - rowgroup:
+    - row "Key Value 操作":
+      - columnheader "Key"
+      - columnheader "Value"
+      - columnheader "操作"
+- button "增加参数":
+  - text: 增加参数
+- button "取消"
+- button "保存" [active]
+- list:
+  - alert:
+    - generic: 传递数据必须符合OpenAPI规范的JSON字符串
+  - alert:
+    - generic: 传递数据必须符合OpenAPI规范的JSON字符串

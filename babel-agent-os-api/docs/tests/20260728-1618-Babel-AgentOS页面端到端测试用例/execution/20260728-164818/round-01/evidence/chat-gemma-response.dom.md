@@ -1,0 +1,126 @@
+- generic: E2
+- generic: E2E-R01-对话服务-Gemma
+- text: 个人空间
+- text: 草稿
+- generic: 已自动保存 16:53:17
+- link "编排":
+  - /url: /space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204
+- link "发布配置":
+  - /url: /space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/published
+- link "统计分析":
+  - /url: /space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/analysis
+- button:
+- button "更新发布"
+- button:
+- generic: 对话式服务编排
+- generic: Gemma 4 Dify Replication Persistent · gemma4:31b-cloud
+- button "CLI 权限"
+- generic: AGENTS.md
+- generic: MEMORY.md
+- alert:
+  - generic: AGENTS.md 修改后需要重新发布服务
+- generic: 文件已锁定，点击解锁后才能修改。
+- button "解锁编辑":
+  - text: 解锁编辑
+- button "保存文件" [disabled]:
+  - text: 保存文件
+- button "即时渲染"
+- button "Markdown 源码"
+- button "引用" [disabled]:
+  - text: 引用
+- textbox:
+  - heading "Agent 设定" [level=1]
+  - paragraph: 请在这里定义这个对话服务的身份、任务目标、称呼、语气、边界、工作方法和输出规则。
+  - paragraph: 工具、Workflow 和 Skill 的绑定由服务配置决定；本文件只描述使用原则。
+- alert:
+  - generic: 长期记忆跨会话共享；关闭自动记忆时仍可手工维护文件。
+- generic: 当前可编辑，保存有内容后会自动锁定。
+- button "锁定":
+  - text: 锁定
+- button "保存文件":
+  - text: 保存文件
+- button "即时渲染"
+- button "Markdown 源码"
+- button "引用" [disabled]:
+  - text: 引用
+- textbox:
+  - heading "长期记忆" [level=1]
+- generic: 对话式服务能力
+- button "扩展工具" [expanded]:
+  - generic: 扩展工具
+  - button:
+- region:
+  - generic: 工具可以扩展对话服务的执行能力，例如调用 API、MCP 或本地工具。
+  - button "选择工具":
+    - text: 选择工具
+- button "工作流" [expanded]:
+  - generic: 工作流
+  - button:
+- region:
+  - generic: 工作流可以组合多个步骤，形成稳定的业务流程。
+  - button "选择工作流":
+    - text: 选择工作流
+- button "Skills" [expanded]:
+  - generic: Skills
+  - button:
+- region:
+  - radiogroup "Skill 引用方式":
+    - radio "自动引用 根据问题按需匹配" [checked]:
+      - generic: 自动引用
+      - generic: 根据问题按需匹配
+    - radio "显式引用 仅使用勾选的 Skill":
+      - generic: 显式引用
+      - generic: 仅使用勾选的 Skill
+  - generic: Skill 会在运行时按需读取。为当前服务添加第一个 Skill。
+  - button "选择 Skill":
+    - text: 选择 Skill
+- button "知识库 相似性检索" [expanded]:
+  - generic: 知识库
+  - button "相似性检索":
+    - generic: 相似性检索
+  - button:
+- region:
+  - generic: 引用文本类型的数据，实现知识问答，对话式服务最多支持关联 5 个知识库。
+- button "MEMORY.md 开启" [expanded]:
+  - generic: MEMORY.md
+  - button "开启":
+    - text: 开启
+- region:
+  - generic: 控制运行时是否读取 MEMORY.md 并提供 Memory 工具；关闭后文件仍可手动编辑。
+- button "对话开场白" [expanded]:
+  - generic: 对话开场白
+- region:
+  - generic: 开场白文案
+  - textbox "在此处填写 对话式服务的开场白"
+  - generic: 开场白预设问题
+  - textbox "输入开场白引导问题"
+  - button:
+- button "用户问题建议 开启" [expanded]:
+  - generic: 用户问题建议
+  - button "开启":
+    - text: 开启
+- region:
+  - generic: 在对话式服务回复后，自动根据对话内容提供 3 条用户提问建议。
+- button "内容审查 关闭" [expanded]:
+  - generic: 内容审查
+  - button "关闭":
+    - text: 关闭
+- region:
+  - generic: 对用户输入以及大语言模型输出内容进行审查。
+- generic: 预览与调试
+- generic: 请仅回复：E2E-R01-Gemma-OK
+- generic: E2
+- generic: E2E-R01-对话服务-Gemma
+- button "执行摘要 1 个执行动作":
+  - generic: 执行摘要
+  - generic: 1 个执行动作
+- paragraph: E2E-R01-Gemma-OK
+- text: 0.00s
+- separator
+- generic: 753 Tokens
+- button:
+- textbox "发送消息"
+- button "上传附件":
+- button:
+- generic: 内容由AI生成，无法确保真实准确，仅供参考。
+- document

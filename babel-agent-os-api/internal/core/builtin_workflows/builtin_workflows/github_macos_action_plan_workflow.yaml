@@ -1,0 +1,117 @@
+id: github-macos_action_plan
+name: GitHub｜桌面动作预演
+tool_call_name: github_macos_action_plan_workflow
+description: 【GitHub工作流】在执行桌面动作前生成可审计计划，默认 dry-run。来源：https://github.com/CursorTouch/MacOS-MCP。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/CursorTouch/MacOS-MCP
+source_commit: 9066783c23984ca88de3f4094910b5ac246830da
+source_note_id: '1913149978927488432'
+workflow_role: node
+github_tool_id: macos_action_plan
+nodes:
+- id: 6c7e2041-7a2a-5595-9b15-daa62fb4ef12
+  title: 输入｜桌面动作预演
+  inputs:
+  - meta: {}
+    name: action
+    type: string
+    value:
+      type: literal
+      content: list_files
+    required: true
+    description: ''
+  - meta: {}
+    name: target
+    type: string
+    value:
+      type: literal
+      content: .
+    required: true
+    description: ''
+  - meta: {}
+    name: dry_run
+    type: boolean
+    value:
+      type: literal
+      content: true
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 97ccd541-f86e-5e46-880d-26651c681005
+  title: GitHub工具｜桌面动作预演
+  inputs:
+  - meta: {}
+    name: action
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 6c7e2041-7a2a-5595-9b15-daa62fb4ef12
+        ref_var_name: action
+    required: true
+    description: ''
+  - meta: {}
+    name: target
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 6c7e2041-7a2a-5595-9b15-daa62fb4ef12
+        ref_var_name: target
+    required: true
+    description: ''
+  - meta: {}
+    name: dry_run
+    type: boolean
+    value:
+      type: ref
+      content:
+        ref_node_id: 6c7e2041-7a2a-5595-9b15-daa62fb4ef12
+        ref_var_name: dry_run
+    required: true
+    description: ''
+  params: {}
+  tool_id: macos_action_plan
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/CursorTouch/MacOS-MCP@9066783c23984ca88de3f4094910b5ac246830da
+  provider_id: github_verticals
+- id: 5979199a-024f-5900-83e2-809c12b09174
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 97ccd541-f86e-5e46-880d-26651c681005
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: 6a324e16-fc51-5bc0-b512-e14d24b95376
+  source: 6c7e2041-7a2a-5595-9b15-daa62fb4ef12
+  target: 97ccd541-f86e-5e46-880d-26651c681005
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 13b14119-f341-5833-a7a6-1516fbb75bae
+  source: 97ccd541-f86e-5e46-880d-26651c681005
+  target: 5979199a-024f-5900-83e2-809c12b09174
+  source_type: tool
+  target_type: end
+  source_handle_id: null

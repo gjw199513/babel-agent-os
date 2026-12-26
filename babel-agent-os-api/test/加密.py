@@ -9,12 +9,13 @@
 
 def main(params):
     import json
+    import os
     import hashlib
     import base64
     import urllib.parse
     # 1.将RequestData和ApiKey拼接
     request_data = {"LogisticCode": f"{params.get('logistic_code')}"}
-    api_key = "3703b46d-a289-441d-9d57-ccd9fc97055b"
+    api_key = os.environ["LOGISTICS_API_KEY"]
     combined_data = json.dumps(request_data) + api_key
 
     # 2.MD5加密并转换成小写

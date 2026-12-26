@@ -1,0 +1,117 @@
+id: github-fuzzy_search
+name: GitHub｜工具目录模糊搜索
+tool_call_name: github_fuzzy_search_workflow
+description: 【GitHub工作流】在工具目录中按用户的近似拼写返回最相关项目。来源：https://github.com/krisk/Fuse。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/krisk/Fuse
+source_commit: 457fe762c6418357896d78311f7def8c937a64f8
+source_note_id: '1907988825176871656'
+workflow_role: node
+github_tool_id: fuzzy_search
+nodes:
+- id: c80537ab-4494-5c88-aa8e-3348b364475a
+  title: 输入｜工具目录模糊搜索
+  inputs:
+  - meta: {}
+    name: items_json
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: query
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: limit
+    type: int
+    value:
+      type: literal
+      content: 5
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 52189809-d3d0-5ccc-9d71-13ffba71baa4
+  title: GitHub工具｜工具目录模糊搜索
+  inputs:
+  - meta: {}
+    name: items_json
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: c80537ab-4494-5c88-aa8e-3348b364475a
+        ref_var_name: items_json
+    required: true
+    description: ''
+  - meta: {}
+    name: query
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: c80537ab-4494-5c88-aa8e-3348b364475a
+        ref_var_name: query
+    required: true
+    description: ''
+  - meta: {}
+    name: limit
+    type: int
+    value:
+      type: ref
+      content:
+        ref_node_id: c80537ab-4494-5c88-aa8e-3348b364475a
+        ref_var_name: limit
+    required: true
+    description: ''
+  params: {}
+  tool_id: fuzzy_search
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/krisk/Fuse@457fe762c6418357896d78311f7def8c937a64f8
+  provider_id: github_verticals
+- id: 8090e86b-e815-54b9-8af5-5be07cf72b9c
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 52189809-d3d0-5ccc-9d71-13ffba71baa4
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: 1240b4fb-993e-503b-a1b5-b2da8f8ffa19
+  source: c80537ab-4494-5c88-aa8e-3348b364475a
+  target: 52189809-d3d0-5ccc-9d71-13ffba71baa4
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: cb698c75-01a8-5cd9-8939-6cf3da56f61c
+  source: 52189809-d3d0-5ccc-9d71-13ffba71baa4
+  target: 8090e86b-e815-54b9-8af5-5be07cf72b9c
+  source_type: tool
+  target_type: end
+  source_handle_id: null

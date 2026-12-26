@@ -1,0 +1,4 @@
+name: google_books_search
+label: Google Books搜索
+description: A tool for querying Google Books to find book information and previews.
+params: []

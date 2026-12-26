@@ -1,0 +1,10 @@
+name: weibo_trending
+label: 微博热搜
+description: 获取微博平台的热搜榜数据，可按不同分类查看热搜话题。
+params:
+  - name: use_proxy
+    label: 使用代理
+    type: boolean
+    default: false
+    required: false
+    description: 是否使用代理访问微博API
