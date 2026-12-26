@@ -1,0 +1,215 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 编排
+  - heading "多 Agent 编排" [level=1]
+  - paragraph: 管理多个 Agent 角色、职责、协作和路由关系，作为服务可绑定的运行能力。
+  - button "从模板创建"
+  - button "全部"
+  - button "新增分类":
+    - generic: 新增分类
+  - textbox "输入关键词进行搜索"
+  - img "avatar"
+  - generic "测试-Workflow-AI 产品进入欧盟的合规简报-0711-1805"
+  - generic "流水线 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "顺序/并行 Agent 处理销售数据、分析洞察，并由评估者汇总。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 20:22
+  - img "avatar"
+  - generic "测试-Swarm-开发者 API 故障协作处置-0711-1739"
+  - generic "swarm · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "入口 Agent 处理清晰任务；确有必要时在已选专员之间受限移交。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 20:22
+  - img "avatar"
+  - generic "测试-Hierarchical-企业 AI 事件响应演练准入-0711-1734"
+  - generic "分层协作 · 7 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "多层主管/执行 Agent 协作，模拟软件需求、实现与验收链路。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 20:51
+  - img "avatar"
+  - generic "测试-Supervisor-B2B AI 助手上市可行性决策-0711-1733"
+  - generic "主管调度 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "主管 Agent 拆解研究任务，调度研究与总结 Agent 完成输出。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 20:29
+  - img "avatar"
+  - generic "测试-Supervisor-B2B AI 助手上市可行性决策-0711-1731"
+  - generic "主管调度 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "主管 Agent 拆解研究任务，调度研究与总结 Agent 完成输出。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 17:31
+  - img "avatar"
+  - generic "测试-Swarm-开发者 API 故障协作处置-0711-1728"
+  - generic "swarm · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "入口 Agent 处理清晰任务；确有必要时在已选专员之间受限移交。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 17:31
+  - img "avatar"
+  - generic "测试-Supervisor-B2B AI 助手上市可行性决策-0711-1730"
+  - generic "主管调度 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "主管 Agent 拆解研究任务，调度研究与总结 Agent 完成输出。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 17:30
+  - img "avatar"
+  - generic "测试-Workflow-AI 产品进入欧盟的合规简报-0711-1729"
+  - generic "流水线 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "顺序/并行 Agent 处理销售数据、分析洞察，并由评估者汇总。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 17:29
+  - img "avatar"
+  - generic "测试-Hierarchical-企业 AI 事件响应演练准入-0711-1728"
+  - generic "分层协作 · 7 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "多层主管/执行 Agent 协作，模拟软件需求、实现与验收链路。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 17:29
+  - img "avatar"
+  - generic "测试-Supervisor-B2B AI 助手上市可行性决策-0711-1728"
+  - generic "主管调度 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "主管 Agent 拆解研究任务，调度研究与总结 Agent 完成输出。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 17:29
+  - img "avatar"
+  - generic "测试-Workflow-AI 产品进入欧盟的合规简报-0711-1728"
+  - generic "流水线 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "顺序/并行 Agent 处理销售数据、分析洞察，并由评估者汇总。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 17:28
+  - img "avatar"
+  - generic "测试-Supervisor-企业 RFP 响应统筹-0711-1558"
+  - generic "主管调度 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "主管 Agent 拆解研究任务，调度研究与总结 Agent 完成输出。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 17:02
+  - img "avatar"
+  - generic "测试-Supervisor-重点客户续约风险研判-0711-1557"
+  - generic "主管调度 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "主管 Agent 拆解研究任务，调度研究与总结 Agent 完成输出。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 16:00
+  - img "avatar"
+  - generic "测试-Workflow-合同条款合规审查链路-0711-1559"
+  - generic "流水线 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "顺序/并行 Agent 处理销售数据、分析洞察，并由评估者汇总。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 15:59
+  - img "avatar"
+  - generic "测试-Supervisor-企业 RFP 响应统筹-0711-1557"
+  - generic "主管调度 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "主管 Agent 拆解研究任务，调度研究与总结 Agent 完成输出。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 15:59
+  - img "avatar"
+  - generic "测试-Supervisor-新市场进入可行性研究-0711-1558"
+  - generic "主管调度 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "主管 Agent 拆解研究任务，调度研究与总结 Agent 完成输出。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 15:59
+  - img "avatar"
+  - generic "测试-Supervisor-新市场进入可行性研究-0711-1557"
+  - generic "主管调度 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "主管 Agent 拆解研究任务，调度研究与总结 Agent 完成输出。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 15:59
+  - img "avatar"
+  - generic "测试-Workflow-安全漏洞修复准入链路-0711-1558"
+  - generic "流水线 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "顺序/并行 Agent 处理销售数据、分析洞察，并由评估者汇总。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 15:59
+  - img "avatar"
+  - generic "测试-Workflow-安全漏洞修复准入链路-0711-1557"
+  - generic "流水线 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "顺序/并行 Agent 处理销售数据、分析洞察，并由评估者汇总。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 15:58
+  - img "avatar"
+  - generic "测试-Workflow-差旅报销自动稽核链路-0711-1558"
+  - generic "流水线 · 3 个 Agent"
+  - button:
+  - generic: 草稿
+  - generic "顺序/并行 Agent 处理销售数据、分析洞察，并由评估者汇总。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 15:58
+- document

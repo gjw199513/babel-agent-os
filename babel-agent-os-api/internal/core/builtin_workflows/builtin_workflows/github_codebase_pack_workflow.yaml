@@ -1,0 +1,81 @@
+id: github-codebase_pack
+name: GitHub｜代码库上下文打包
+tool_call_name: github_codebase_pack_workflow
+description: 【GitHub工作流】把一个小型项目打包成单一上下文，交给后续代码审查或问答。来源：https://github.com/yamadashy/repomix。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/yamadashy/repomix
+source_commit: 0f2e7954f8f2973405391728b27b6c12fcfdf165
+source_note_id: '1902189123603694528'
+workflow_role: node
+github_tool_id: codebase_pack
+nodes:
+- id: a779eeb2-aecc-5351-a213-01f708342bcd
+  title: 输入｜代码库上下文打包
+  inputs:
+  - meta: {}
+    name: root_path
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 项目目录
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 0faaa684-c92c-56b0-b10e-4473004ec682
+  title: GitHub工具｜代码库上下文打包
+  inputs:
+  - meta: {}
+    name: root_path
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: a779eeb2-aecc-5351-a213-01f708342bcd
+        ref_var_name: root_path
+    required: true
+    description: ''
+  params: {}
+  tool_id: codebase_pack
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/yamadashy/repomix@0f2e7954f8f2973405391728b27b6c12fcfdf165
+  provider_id: github_verticals
+- id: 670fc617-90b9-5cfc-aeb7-e1a2d05b9588
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 0faaa684-c92c-56b0-b10e-4473004ec682
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: 068e196f-ae60-58f8-b2e7-cc8aebf659a8
+  source: a779eeb2-aecc-5351-a213-01f708342bcd
+  target: 0faaa684-c92c-56b0-b10e-4473004ec682
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 398274d3-1cb4-5012-b335-3f64e270df8e
+  source: 0faaa684-c92c-56b0-b10e-4473004ec682
+  target: 670fc617-90b9-5cfc-aeb7-e1a2d05b9588
+  source_type: tool
+  target_type: end
+  source_handle_id: null

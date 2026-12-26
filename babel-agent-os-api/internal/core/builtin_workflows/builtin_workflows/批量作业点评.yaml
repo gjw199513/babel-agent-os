@@ -1,0 +1,75 @@
+id: batch_assignment_feedback
+name: 批量作业点评
+tool_call_name: batch_assignment_feedback
+description: 根据作业文件和评分标准生成逐份点评、共性错误和教学补救建议。
+category: knowledge_assistant
+source_kind: internal_case
+source_note_id: internal-case-batch-assignment-feedback
+workflow_role: node
+nodes:
+  - id: 2a3b4c5d-6e7f-4890-a1b2-c3d4e5f60718
+    title: 输入｜作业文件
+    inputs:
+      - {meta: {}, name: files, type: "list[file]", value: {type: literal, content: ''}, required: true, description: 多份学生作业文件}
+      - {meta: {}, name: rubric, type: string, value: {type: literal, content: ''}, required: true, description: 评分标准和满分说明}
+      - {meta: {}, name: class_context, type: string, value: {type: literal, content: ''}, required: false, description: 班级和教学背景}
+    position: {x: -420.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: 3b4c5d6e-7f80-4901-b2c3-d4e5f6071829
+    title: 读取｜作业内容
+    inputs:
+      - {meta: {}, name: files, type: "list[file]", value: {type: ref, content: {ref_node_id: 2a3b4c5d-6e7f-4890-a1b2-c3d4e5f60718, ref_var_name: files}}, required: true, description: ''}
+    outputs:
+      - {meta: {}, name: contents, type: "list[string]", value: {type: generated, content: ''}, required: true, description: ''}
+    position: {x: -80.0, y: 160.0}
+    node_type: document_extractor
+    description: 读取多份作业内容
+    is_array_file: true
+    output_var_name: contents
+  - id: 4c5d6e7f-8091-4a12-c3d4-e5f60718293a
+    title: 分析｜逐份点评与共性错误
+    inputs:
+      - {meta: {}, name: contents, type: string, value: {type: ref, content: {ref_node_id: 3b4c5d6e-7f80-4901-b2c3-d4e5f6071829, ref_var_name: contents}}, required: true, description: ''}
+      - {meta: {}, name: rubric, type: string, value: {type: ref, content: {ref_node_id: 2a3b4c5d-6e7f-4890-a1b2-c3d4e5f60718, ref_var_name: rubric}}, required: true, description: ''}
+      - {meta: {}, name: class_context, type: string, value: {type: ref, content: {ref_node_id: 2a3b4c5d-6e7f-4890-a1b2-c3d4e5f60718, ref_var_name: class_context}}, required: false, description: ''}
+    prompt: |
+      你是一名负责作业反馈的教师。请根据评分标准“{{rubric}}”和班级背景“{{class_context}}”，处理下面的多份作业。
+      不要虚构学生姓名或分数；无法识别的文件标记为“需人工复核”。输出 Markdown，包含：
+      # 逐份作业点评（文件名、得分建议、做得好的地方、具体问题、下一步建议）
+      # 共性错误与知识点聚类
+      # 分层补救练习建议
+      # 需要教师人工复核的项目
+      评分必须引用作业内容证据，不能只给空泛评语。
+      作业内容：{{contents}}
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: 作业点评Markdown}
+    position: {x: 320.0, y: 160.0}
+    node_type: llm
+    description: 生成逐份反馈和班级共性分析
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.2}
+  - id: 5d6e7f80-91a2-4b3c-d4e5-f60718293a4b
+    title: 输出｜作业点评DOCX
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: 4c5d6e7f-8091-4a12-c3d4-e5f60718293a, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_docx
+    position: {x: 720.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 导出作业点评DOCX
+    provider_id: md_exporter
+  - id: 6e7f8091-a2b3-4c5d-e6f7-18293a4b5c6d
+    title: 输出｜批量作业点评
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: 5d6e7f80-91a2-4b3c-d4e5-f60718293a4b, ref_var_name: text}}, required: true, description: 点评下载结果}
+    position: {x: 1040.0, y: 160.0}
+    node_type: end
+    description: 输出作业点评文件
+edges:
+  - {id: 7f8091a2-b3c4-4d5e-f607-18293a4b5c6d, source: 2a3b4c5d-6e7f-4890-a1b2-c3d4e5f60718, target: 3b4c5d6e-7f80-4901-b2c3-d4e5f6071829, source_type: start, target_type: document_extractor, source_handle_id: null}
+  - {id: 8091a2b3-c4d5-4e6f-0718-293a4b5c6d7e, source: 3b4c5d6e-7f80-4901-b2c3-d4e5f6071829, target: 4c5d6e7f-8091-4a12-c3d4-e5f60718293a, source_type: document_extractor, target_type: llm, source_handle_id: null}
+  - {id: 91a2b3c4-d5e6-4f70-1829-3a4b5c6d7e8f, source: 4c5d6e7f-8091-4a12-c3d4-e5f60718293a, target: 5d6e7f80-91a2-4b3c-d4e5-f60718293a4b, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: a2b3c4d5-e6f7-4801-293a-4b5c6d7e8f90, source: 5d6e7f80-91a2-4b3c-d4e5-f60718293a4b, target: 6e7f8091-a2b3-4c5d-e6f7-18293a4b5c6d, source_type: tool, target_type: end, source_handle_id: null}

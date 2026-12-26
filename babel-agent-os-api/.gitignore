@@ -177,3 +177,12 @@ storage/local/
 
 github-tools/
 .reference/
+
+# 本地凭证、数据库快照和向量索引只保留在本机。
+/.env
+/.env.*
+!/.env.example
+/babel-agent-os.sql
+/storage/
+/internal/core/vector_store/*.pkl
+/internal/core/vector_store/*.faiss

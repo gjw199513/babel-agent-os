@@ -1,0 +1,58 @@
+id: activity_review_growth
+name: 活动复盘与增长建议
+tool_call_name: activity_review_growth
+description: 根据活动数据和复盘材料生成结果复盘、问题诊断和下一轮增长建议。
+category: data_analysis
+source_kind: internal_case
+source_note_id: internal-case-activity-review-growth
+workflow_role: node
+nodes:
+  - id: 9a0b1c2d-3456-4a78-b9c0-d1e2f3a4b5c6
+    title: 输入｜活动复盘资料
+    inputs:
+      - {meta: {}, name: activity, type: string, value: {type: literal, content: ''}, required: true, description: 活动名称和目标}
+      - {meta: {}, name: metrics, type: string, value: {type: literal, content: ''}, required: true, description: 活动数据和结果}
+      - {meta: {}, name: feedback, type: string, value: {type: literal, content: ''}, required: false, description: 用户反馈和现场记录}
+    position: {x: -360.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: a0b1c2d3-4567-4a89-c0d1-e2f3a4b5c6d7
+    title: 分析｜结果与增长建议
+    inputs:
+      - {meta: {}, name: activity, type: string, value: {type: ref, content: {ref_node_id: 9a0b1c2d-3456-4a78-b9c0-d1e2f3a4b5c6, ref_var_name: activity}}, required: true, description: ''}
+      - {meta: {}, name: metrics, type: string, value: {type: ref, content: {ref_node_id: 9a0b1c2d-3456-4a78-b9c0-d1e2f3a4b5c6, ref_var_name: metrics}}, required: true, description: ''}
+      - {meta: {}, name: feedback, type: string, value: {type: ref, content: {ref_node_id: 9a0b1c2d-3456-4a78-b9c0-d1e2f3a4b5c6, ref_var_name: feedback}}, required: false, description: ''}
+    prompt: |
+      你是一名活动运营复盘顾问。请复盘“{{activity}}”，根据指标“{{metrics}}”和反馈“{{feedback}}”给出下一轮建议。
+      先检查数据口径和缺失项，再分析目标达成、转化漏斗、成本、参与质量和风险。不得把相关性写成因果，不得虚构数据。
+      输出 Markdown，包含：目标与口径、结果摘要、漏斗/分组分析、有效做法、问题与证据、可验证假设、下一轮实验方案、负责人和验收指标。
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: 活动复盘Markdown}
+    position: {x: 40.0, y: 160.0}
+    node_type: llm
+    description: 生成数据约束的活动复盘
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.2}
+  - id: b1c2d3e4-5678-4a90-d1e2-f3a4b5c6d7e8
+    title: 输出｜活动复盘DOCX
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: a0b1c2d3-4567-4a89-c0d1-e2f3a4b5c6d7, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_docx
+    position: {x: 440.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 导出活动复盘DOCX
+    provider_id: md_exporter
+  - id: c2d3e4f5-6789-4ab1-e2f3-a4b5c6d7e8f9
+    title: 输出｜活动复盘与增长建议
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: b1c2d3e4-5678-4a90-d1e2-f3a4b5c6d7e8, ref_var_name: text}}, required: true, description: 复盘下载结果}
+    position: {x: 760.0, y: 160.0}
+    node_type: end
+    description: 输出活动复盘文件
+edges:
+  - {id: d3e4f567-89ab-4b12-f3a4-b5c6d7e8f901, source: 9a0b1c2d-3456-4a78-b9c0-d1e2f3a4b5c6, target: a0b1c2d3-4567-4a89-c0d1-e2f3a4b5c6d7, source_type: start, target_type: llm, source_handle_id: null}
+  - {id: e4f56789-abcd-4c23-a4b5-c6d7e8f9012a, source: a0b1c2d3-4567-4a89-c0d1-e2f3a4b5c6d7, target: b1c2d3e4-5678-4a90-d1e2-f3a4b5c6d7e8, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: f56789ab-cdef-4d34-b5c6-d7e8f9012a3b, source: b1c2d3e4-5678-4a90-d1e2-f3a4b5c6d7e8, target: c2d3e4f5-6789-4ab1-e2f3-a4b5c6d7e8f9, source_type: tool, target_type: end, source_handle_id: null}

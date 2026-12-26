@@ -1,0 +1,59 @@
+id: sales_data_analysis_report
+name: 销售数据分析报告
+tool_call_name: sales_data_analysis_report
+description: 根据销售数据和分析问题生成指标摘要、异常说明和行动建议。
+category: data_analysis
+source_kind: internal_case
+source_note_id: internal-case-sales-data-analysis
+workflow_role: node
+nodes:
+  - id: 3a4b5c6d-7e8f-4901-a2b3-c4d5e6f70819
+    title: 输入｜销售数据
+    inputs:
+      - {meta: {}, name: data_text, type: string, value: {type: literal, content: ''}, required: true, description: 已导出的销售表格或数据文本}
+      - {meta: {}, name: question, type: string, value: {type: literal, content: ''}, required: true, description: 需要回答的分析问题}
+      - {meta: {}, name: period, type: string, value: {type: literal, content: ''}, required: false, description: 数据周期}
+    position: {x: -360.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: 4b5c6d7e-8f90-4a12-b3c4-d5e6f708192a
+    title: 分析｜销售指标与异常
+    inputs:
+      - {meta: {}, name: data_text, type: string, value: {type: ref, content: {ref_node_id: 3a4b5c6d-7e8f-4901-a2b3-c4d5e6f70819, ref_var_name: data_text}}, required: true, description: ''}
+      - {meta: {}, name: question, type: string, value: {type: ref, content: {ref_node_id: 3a4b5c6d-7e8f-4901-a2b3-c4d5e6f70819, ref_var_name: question}}, required: true, description: ''}
+      - {meta: {}, name: period, type: string, value: {type: ref, content: {ref_node_id: 3a4b5c6d-7e8f-4901-a2b3-c4d5e6f70819, ref_var_name: period}}, required: false, description: ''}
+    prompt: |
+      你是一名销售运营分析师。请分析{{period}}的销售数据，回答“{{question}}”。
+      只使用数据中明确存在的字段和数值；计算过程写出公式或口径；缺少字段时不得猜测。
+      输出 Markdown，包含：数据口径与质量检查、核心指标、趋势/分组对比、异常与可能原因、可验证假设、行动建议和需要补充的数据。所有结论都要附对应数据证据。
+      销售数据：{{data_text}}
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: 销售分析Markdown}
+    position: {x: 40.0, y: 160.0}
+    node_type: llm
+    description: 生成可核验的销售分析报告
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.2}
+  - id: 5c6d7e8f-9012-4ab3-c4d5-e6f708192a3b
+    title: 输出｜销售分析DOCX
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: 4b5c6d7e-8f90-4a12-b3c4-d5e6f708192a, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_docx
+    position: {x: 440.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 导出销售分析DOCX
+    provider_id: md_exporter
+  - id: 6d7e8f90-12a3-4bc4-d5e6-f708192a3b4c
+    title: 输出｜销售数据分析报告
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: 5c6d7e8f-9012-4ab3-c4d5-e6f708192a3b, ref_var_name: text}}, required: true, description: 分析报告下载结果}
+    position: {x: 760.0, y: 160.0}
+    node_type: end
+    description: 输出销售分析文件
+edges:
+  - {id: 7e8f9012-a3b4-4cd5-e6f7-08192a3b4c5d, source: 3a4b5c6d-7e8f-4901-a2b3-c4d5e6f70819, target: 4b5c6d7e-8f90-4a12-b3c4-d5e6f708192a, source_type: start, target_type: llm, source_handle_id: null}
+  - {id: 8f9012a3-b4c5-4de6-f708-192a3b4c5d6e, source: 4b5c6d7e-8f90-4a12-b3c4-d5e6f708192a, target: 5c6d7e8f-9012-4ab3-c4d5-e6f708192a3b, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: 9012a3b4-c5d6-4ef7-0819-2a3b4c5d6e7f, source: 5c6d7e8f-9012-4ab3-c4d5-e6f708192a3b, target: 6d7e8f90-12a3-4bc4-d5e6-f708192a3b4c, source_type: tool, target_type: end, source_handle_id: null}

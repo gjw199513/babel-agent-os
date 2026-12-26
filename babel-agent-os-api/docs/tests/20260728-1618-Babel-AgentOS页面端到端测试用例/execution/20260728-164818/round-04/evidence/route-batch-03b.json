@@ -1,0 +1,74 @@
+{
+  "round": 4,
+  "batch": "route-batch-03b",
+  "captured_at": "2026-07-28T11:06:34.381Z",
+  "routes": [
+    {
+      "path": "/space/templates-solutions",
+      "finalUrl": "http://127.0.0.1:52300/space/templates-solutions",
+      "headings": [
+        "模板与方案"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/store/tools",
+      "finalUrl": "http://127.0.0.1:52300/store/tools",
+      "headings": [
+        "工具广场"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/store/chat-services",
+      "finalUrl": "http://127.0.0.1:52300/store/chat-services",
+      "headings": [
+        "对话式服务广场"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/store/workflows",
+      "finalUrl": "http://127.0.0.1:52300/store/workflows",
+      "headings": [
+        "工作流广场"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/store/multi-agent",
+      "finalUrl": "http://127.0.0.1:52300/store/multi-agent",
+      "headings": [
+        "多 Agent 模板广场"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/openapi",
+      "finalUrl": "http://127.0.0.1:52300/openapi",
+      "headings": [
+        "开放API",
+        "概览",
+        "准备工作",
+        "基础使用"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/openapi/api-keys",
+      "finalUrl": "http://127.0.0.1:52300/openapi/api-keys",
+      "headings": [
+        "开放API"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/packages/redeem",
+      "finalUrl": "http://127.0.0.1:52300/packages/redeem",
+      "headings": [
+        "官方资源"
+      ],
+      "error": ""
+    }
+  ]
+}

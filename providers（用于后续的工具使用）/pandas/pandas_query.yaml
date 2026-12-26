@@ -1,0 +1,4 @@
+name: pandas_query
+label: Pandas数据分析
+description: 一个用于数据分析的工具，基于Pandas库进行DataFrame操作。
+params: []

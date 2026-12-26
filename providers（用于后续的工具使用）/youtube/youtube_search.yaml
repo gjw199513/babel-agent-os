@@ -1,0 +1,4 @@
+name: youtube_search
+label: YouTube搜索
+description: 一个用于搜索YouTube视频的工具。
+params: []

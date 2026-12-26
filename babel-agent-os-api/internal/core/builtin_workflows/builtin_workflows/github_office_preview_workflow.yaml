@@ -1,0 +1,81 @@
+id: github-office_preview
+name: GitHub｜Office 文件预览
+tool_call_name: github_office_preview_workflow
+description: 【GitHub工作流】在用户打开 Office 文件前提取轻量文本预览。来源：https://github.com/501351981/vue-office。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/501351981/vue-office
+source_commit: d1bd508bfa99aebb9d33b303feb7c0969ee0bccc
+source_note_id: '1908910970760237352'
+workflow_role: node
+github_tool_id: office_preview
+nodes:
+- id: b4f5eeab-2369-5f41-8c60-8a683679199d
+  title: 输入｜Office 文件预览
+  inputs:
+  - meta: {}
+    name: source_path
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 19ef1ecf-5b40-51dd-8da3-244730810518
+  title: GitHub工具｜Office 文件预览
+  inputs:
+  - meta: {}
+    name: source_path
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: b4f5eeab-2369-5f41-8c60-8a683679199d
+        ref_var_name: source_path
+    required: true
+    description: ''
+  params: {}
+  tool_id: office_preview
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/501351981/vue-office@d1bd508bfa99aebb9d33b303feb7c0969ee0bccc
+  provider_id: github_verticals
+- id: bf72b595-4598-55bd-bfd1-d63f8648c50c
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 19ef1ecf-5b40-51dd-8da3-244730810518
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: c21f033f-af23-5360-a36e-62c9efc07d25
+  source: b4f5eeab-2369-5f41-8c60-8a683679199d
+  target: 19ef1ecf-5b40-51dd-8da3-244730810518
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: c59bf69c-d1df-5c64-a34e-7dbe2e9b6d5e
+  source: 19ef1ecf-5b40-51dd-8da3-244730810518
+  target: bf72b595-4598-55bd-bfd1-d63f8648c50c
+  source_type: tool
+  target_type: end
+  source_handle_id: null

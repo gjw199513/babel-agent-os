@@ -1,0 +1,81 @@
+id: github-skillspector_scan
+name: GitHub｜Skill 安装前安全审查
+tool_call_name: github_skillspector_scan_workflow
+description: 【GitHub工作流】在安装第三方 Skill 前扫描高风险命令、网络和凭据访问。来源：https://github.com/NVIDIA/skillspector。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/NVIDIA/skillspector
+source_commit: 8f534e2951e0b7d0b8fb8e84832cd3605f95c032
+source_note_id: '1914074370779734656'
+workflow_role: node
+github_tool_id: skillspector_scan
+nodes:
+- id: b65279e4-f4d2-5474-a00b-ebf505586c75
+  title: 输入｜Skill 安装前安全审查
+  inputs:
+  - meta: {}
+    name: skill_path
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: Skill 文件或目录
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: d68aca87-5dd9-5a8f-ae2d-b4645c3750f4
+  title: GitHub工具｜Skill 安装前安全审查
+  inputs:
+  - meta: {}
+    name: skill_path
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: b65279e4-f4d2-5474-a00b-ebf505586c75
+        ref_var_name: skill_path
+    required: true
+    description: ''
+  params: {}
+  tool_id: skillspector_scan
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/NVIDIA/skillspector@8f534e2951e0b7d0b8fb8e84832cd3605f95c032
+  provider_id: github_verticals
+- id: 15a56ab7-b6d2-58ba-8cb1-21d2f49d0bc4
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: d68aca87-5dd9-5a8f-ae2d-b4645c3750f4
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: 3dea2c34-2713-55eb-9af8-9ae74655dc50
+  source: b65279e4-f4d2-5474-a00b-ebf505586c75
+  target: d68aca87-5dd9-5a8f-ae2d-b4645c3750f4
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: aa5b84db-1ebf-595a-9d9c-7401d0dd0139
+  source: d68aca87-5dd9-5a8f-ae2d-b4645c3750f4
+  target: 15a56ab7-b6d2-58ba-8cb1-21d2f49d0bc4
+  source_type: tool
+  target_type: end
+  source_handle_id: null

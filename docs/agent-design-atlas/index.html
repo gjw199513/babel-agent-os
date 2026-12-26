@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="以 Agent 设计模式之美为骨架，融合面试现场与生产级排雷实战。可探索的双轴矩阵、段落级原文、设计路线与个人设计卡。">
+  <meta name="color-scheme" content="light">
+  <title>Agent 设计知识地图 · Babel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23244fce'/%3E%3Cpath d='M12 12h24M12 24h24M12 36h24M12 12v24M24 12v24M36 12v24' stroke='%23f6f8fb' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/markdown-it.min.js"></script>
+  <script defer src="atlas-data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到知识地图</a>
+  <div id="app" class="app-shell">
+    <aside class="sidebar" aria-label="知识导航">
+      <a href="#view=matrix" class="brand" aria-label="Agent 设计知识地图首页"><span class="brand-mark" aria-hidden="true">▦</span><span>Agent 设计<span class="brand-sub">KNOWLEDGE ATLAS</span></span></a>
+      <nav id="primary-nav" class="primary-nav" aria-label="视图"></nav>
+      <div class="nav-label">课程骨架</div>
+      <nav id="axis-nav" class="axis-nav" aria-label="认知功能"></nav>
+      <div class="sidebar-bottom"><span class="small-kicker">BABEL / PERSONAL LIBRARY</span><p>从设计判断到工程证据。</p><button class="text-button" data-action="about">收录说明与扩展 ↗</button></div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-button mobile-only" aria-label="展开导航" aria-expanded="false">☰</button>
+        <span id="breadcrumb" class="breadcrumb">知识地图 / 双轴矩阵</span>
+        <button data-action="draft" class="button draft-button">设计卡 <span id="draft-count">0</span></button>
+      </header>
+      <main id="main" tabindex="-1">
+        <div class="page-heading"><div><div class="eyebrow">AGENT DESIGN / 从框架到实践</div><h1 id="view-title">Agent 设计知识地图</h1><p id="view-description"></p></div><div id="headline-stat" class="headline-stat"></div></div>
+        <div id="toolbar" class="toolbar">
+          <label class="search-field"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg><span class="sr-only">搜索模式、案例或关键词</span><input id="search" type="search" placeholder="搜索模式、案例或关键词" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+          <label class="source-select"><span class="sr-only">筛选关联课程</span><select id="course-filter"><option value="all">全部实战来源</option></select></label>
+          <button id="clear-filter" class="text-button" hidden>重置筛选</button>
+        </div>
+        <div id="filter-state" class="filter-state" role="status" aria-live="polite"></div>
+        <div id="content"><p class="load-notice">正在读取本地课程数据…</p></div>
+        <footer class="page-footer"><span>原文有出处，归纳可追溯。</span><button class="text-button" data-action="about">收录范围</button></footer>
+      </main>
+    </div>
+  </div>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div id="detail-content"></div></dialog>
+  <dialog id="reader-dialog" class="reader-dialog" aria-labelledby="reader-title"><div id="reader-content"></div></dialog>
+  <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title"><div id="about-content"></div></dialog>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <noscript><p>这个知识地图需要启用 JavaScript。课程 Markdown 原文位于 babel-agent-os-api/docs。</p></noscript>
+</body>
+</html>

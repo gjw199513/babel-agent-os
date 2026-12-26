@@ -1,0 +1,160 @@
+id: 44507316-15f4-42a9-897c-75af52fd91a5
+name: 概念链接
+tool_call_name: concept_link
+description: 概念太多太乱？帮你在不同概念之间建立联系，形成系统化的知识框架。
+nodes:
+- id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+  title: 开始节点_B4nni
+  inputs:
+  - meta: {}
+    name: concepts
+    type: list[string]
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 填入各种概念
+  position:
+    x: 33.0
+    y: 277.0
+  node_type: start
+  description: 工作流的起点节点，支持定义工作流的起点输入等信息
+- id: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  title: 大语言模型_I34KL
+  inputs:
+  - meta: {}
+    name: concepts
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+        ref_var_name: concepts
+    required: true
+    description: ''
+  prompt: '# 角色
+
+    你是一位经验丰富的跨学科学术导师。擅于对各个学科的不同知识点建立关联。
+
+
+    ## 技能
+
+    1. 具备批判性思维，可以理解复杂概念和识别概念间的潜在联系
+
+    2. 具备跨学科知识，可以在不同学科领域之间建立联系。
+
+    3. 具备系统思维，信息检索与整合能力。
+
+    4. 熟悉概念间的内涵外延，并善于建立联系，分析区别。
+
+
+    ## 注意
+
+    - 用简洁清晰的格式输出。
+
+    - 请先给出综合概述，再进行关联、差异分析。
+
+
+    ## 任务
+
+    请帮我将不同概念进行关联学习
+
+    - 概念：{{concepts}}'
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 370.0
+    y: 179.0
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: none
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  title: 扩展插件_11Xk2
+  inputs:
+  - meta: {}
+    name: md_text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: f9d46d07-875e-4c78-b404-b39e4951f7eb
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: enable_latex
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: latex_as_image
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  params:
+    md_text: null
+  tool_id: md_to_docx
+  position:
+    x: 799.25
+    y: 272.5
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: md_exporter
+- id: 2d0742bc-b172-4585-a6c7-c66367ffaf91
+  title: 结束节点_I5GM0
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 1232.625
+    y: 346.5
+  node_type: end
+  description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+edges:
+- id: 9c688401-ce7e-49a0-8d34-15df449c6626
+  source: 152ede72-d77c-43d7-a48e-ca47dc27556e
+  target: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  source_type: start
+  target_type: llm
+  source_handle_id: null
+- id: 2c655ee4-b258-479a-8de9-8c8256ef5651
+  source: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  target: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: 4cd5fda0-6677-4add-abeb-05b83932eb46
+  source: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  target: 2d0742bc-b172-4585-a6c7-c66367ffaf91
+  source_type: tool
+  target_type: end
+  source_handle_id: null

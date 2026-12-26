@@ -1,0 +1,62 @@
+{
+  "case_key": "lesson16_17_refactor",
+  "common_sop": "目标：在隔离夹具中安全完成跨项目 FeishuClient 重构验证。\n输入来源：只读课程夹具快照；禁止用户工作树、提交、推送和真实凭证。\n关键步骤：\n1. 复制课程多文件重构夹具到临时目录\n2. 检查共享 common/feishu 模块与两应用调用关系\n3. 运行 financial-automation 冒烟测试\n4. 运行 CRM merge policy 测试并保留 stdout/stderr\n5. 输出夹具路径、测试结果和 TODO\n预期输出：隔离夹具测试日志、依赖/节点审计和安全边界记录。\n执行细节：\n禁止 commit/push；真实执行 Agent 和由模型自主生成跨文件 diff 需要受限执行 Worker 与人工审批。",
+  "same_input": true,
+  "workflow_names": [
+    "Claude Code｜隔离多文件重构沙箱-Agent设计版",
+    "Claude Code｜隔离多文件重构沙箱-SpecToGraph生成版"
+  ],
+  "run_status": {
+    "agent_designed": "succeeded",
+    "spec_to_graph": "succeeded"
+  },
+  "parameter_audit": {
+    "same_sop_bound": true,
+    "input_output_bindable": true,
+    "manual_review": "检查真实页面中的节点参数绑定。"
+  },
+  "node_audit": {
+    "agent_designed": [
+      "隔离｜复制夹具",
+      "分析｜依赖与重复调用",
+      "重构验证｜金融测试",
+      "重构验证｜CRM 测试",
+      "审计｜保留 diff/测试证据"
+    ],
+    "spec_to_graph": [
+      "隔离｜复制夹具",
+      "分析｜依赖与重复调用",
+      "重构验证｜金融测试",
+      "重构验证｜CRM 测试",
+      "审计｜保留 diff/测试证据"
+    ],
+    "missing_or_redundant": [],
+    "manual_review": "核对 Spec-to-Graph 正式生成版是否保留所有阶段。"
+  },
+  "hard_output_audit": {
+    "agent_designed": {
+      "isolated_fixture": true,
+      "no_commit_or_push": true,
+      "financial_tests": true,
+      "crm_tests": true
+    },
+    "spec_to_graph": {
+      "isolated_fixture": true,
+      "no_commit_or_push": true,
+      "financial_tests": true,
+      "crm_tests": true
+    },
+    "failed_requirements": []
+  },
+  "error_audit": {
+    "agent_designed": 0,
+    "spec_to_graph": 0
+  },
+  "automatic_verdict": "partial_todo",
+  "difference": "两条本地执行均使用同一 SOP 与样例；Spec-to-Graph 工作流仍是待模型配置的保守候选，不能视为已完成正式生成，需人工在配置模型后复跑并替换。",
+  "human_review": [
+    "确认正式 Spec-to-Graph 任务/版本 ID",
+    "检查节点参数与提示词绑定",
+    "检查产物业务语义和外部系统 TODO 是否已解除"
+  ]
+}

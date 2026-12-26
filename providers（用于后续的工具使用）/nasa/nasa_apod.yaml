@@ -1,0 +1,4 @@
+name: nasa_apod
+label: NASA每日天文图
+description: A tool for getting NASA's Astronomy Picture of the Day.
+params: []

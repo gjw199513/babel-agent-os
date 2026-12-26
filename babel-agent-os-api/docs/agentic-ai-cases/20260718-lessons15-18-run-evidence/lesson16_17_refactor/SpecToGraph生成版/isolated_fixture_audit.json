@@ -1,0 +1,31 @@
+{
+  "fixture": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson16_17_refactor/SpecToGraph生成版/fixture",
+  "source": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/claude-code/multi-file-refactor",
+  "commands": [
+    {
+      "command": [
+        "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+        "-m",
+        "unittest",
+        "tests.test_smoke"
+      ],
+      "cwd": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson16_17_refactor/SpecToGraph生成版/fixture/financial-automation",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 0.018s\n\nOK\n"
+    },
+    {
+      "command": [
+        "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+        "scripts/crm_assistant.py",
+        "run-merge-policy-tests"
+      ],
+      "cwd": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson16_17_refactor/SpecToGraph生成版/fixture/CRM-Assistant",
+      "returncode": 0,
+      "stdout": "[PASS] merge policy preserves explicit customer fields and accepts explicit updates\n[PASS] opportunity identity is stable across meeting-stage titles\nAll merge policy tests passed.\n",
+      "stderr": ""
+    }
+  ],
+  "user_worktree_touched": false,
+  "git_commit_or_push": false
+}

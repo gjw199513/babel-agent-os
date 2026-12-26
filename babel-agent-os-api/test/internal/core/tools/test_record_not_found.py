@@ -51,7 +51,7 @@ def test_record_not_found_error():
 
         # 1. 测试read_records方法
         print("测试1: read_records方法处理记录不存在错误...")
-        app_token = "W1gFbxsSoaZhxJsnMincHLPBnoc"
+        app_token = "bascnTestAppToken"
         table_id = "tblvDANYEkSkNdUI"
         non_exist_record_id = "recNonExist123"
 

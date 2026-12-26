@@ -1,0 +1,216 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 服务
+  - heading "对话式服务" [level=1]
+  - paragraph: 通过多轮对话承载业务服务，可绑定工具、工作流、知识库、Prompt，后续可选择多 Agent 运行模式。
+  - button "创建对话式服务"
+  - button "全部"
+  - button "测试"
+  - button "新增分类":
+    - generic: 新增分类
+  - textbox "输入关键词进行搜索"
+  - generic: E2
+  - generic "E2E-R01-对话服务-Gemma"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 已发布
+  - generic "第一轮浏览器测试用对话服务，使用本地 Ollama Gemma 配置验证对话、发布与跨页联动。"
+  - generic: gjw199513@163.com · 最近编辑 07-28 16:53
+  - generic: Se
+  - generic "Security Guardian｜案例对话服务"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "第 20 节的对话入口：源项目 Agent 设定 + SOP + 双 Workflow + 本地安全工具。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 15:56
+  - generic: Gi
+  - generic "GitHub 密钥巡检与自愈｜案例对话服务"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "第 19 节的对话入口：源项目 Agent 设定 + SOP + 双 Workflow + 本地安全工具。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 15:56
+  - generic: AI
+  - generic "AI Quant CLI｜本地量化投研｜案例对话服务"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "第 18 节的对话入口：源项目 Agent 设定 + SOP + 双 Workflow + 本地安全工具。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 15:56
+  - generic: Cl
+  - generic "Claude Code｜隔离多文件重构沙箱｜案例对话服务"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 已发布
+  - generic "第 16–17 节的对话入口：源项目 Agent 设定 + SOP + 双 Workflow + 本地安全工具。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 15:56
+  - generic: CR
+  - generic "CRM Assistant｜会议资产沉淀｜案例对话服务"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "第 15 节的对话入口：源项目 Agent 设定 + SOP + 双 Workflow + 本地安全工具。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 15:56
+  - generic: 多平
+  - generic "多平台智能早报｜案例对话服务"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "第 14 节的对话入口：源项目 Agent 设定 + SOP + 双 Workflow + 本地安全工具。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 15:56
+  - generic: 财务
+  - generic "财务票据自动化｜案例对话服务"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "第 13 节的对话入口：源项目 Agent 设定 + SOP + 双 Workflow + 本地安全工具。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 15:56
+  - generic: 小红
+  - generic "小红书图文自动发布｜案例对话服务"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "第 12 节的对话入口：源项目 Agent 设定 + SOP + 双 Workflow + 本地安全工具。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 15:56
+  - generic: CL
+  - generic "CLI 复杂权限验收 20260718"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "后端真实 CLI 多工具与权限流程验收数据：工作区读取、外部目录拦截、一次/同类/精确授权。"
+  - generic: gjw199513@163.com · 最近编辑 07-18 11:59
+  - generic: CC
+  - generic "CLI Compatibility Test Service"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "保留用于 CLI 兼容、权限和授权回归测试"
+  - generic: gjw199513@163.com · 最近编辑 07-18 10:46
+  - generic: 复杂
+  - generic "复杂Skill验收｜学习周报与风险行动包"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "读取学习日志，计算进度与风险，生成 Markdown、JSON、Excel 行动包。"
+  - generic: gjw199513@163.com · 最近编辑 07-16 21:31
+  - generic: 桌面
+  - generic "桌面文件清单与双格式导出"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 已发布
+  - generic "验证多个 Skill 串联调用本地文件、Markdown 和 Excel 工具的完整流程。"
+  - generic: gjw199513@163.com · 最近编辑 07-16 20:46
+  - generic: 验收
+  - generic "验收｜Agent文件与Memory完整流程"
+  - generic "Gemma 4 Dify Replication Persistent · gemma4:31b-cloud"
+  - button:
+  - generic: 草稿
+  - generic "保留用于验收 AGENTS.md、MEMORY.md、Skill、Workflow 与发布运行链路。"
+  - generic: gjw199513@163.com · 最近编辑 07-16 18:45
+  - img "avatar"
+  - generic "Skill验收-自动-本地工具"
+  - generic "Ollama ENV Chat · gemma4:31b"
+  - button:
+  - generic: 草稿
+  - generic "Skill 持久化验收服务"
+  - generic: gjw199513@163.com · 最近编辑 07-16 11:27
+  - img "avatar"
+  - generic "Skill验收-显式-Calculator"
+  - generic "Ollama ENV Chat · gemma4:31b"
+  - button:
+  - generic: 草稿
+  - generic "Skill 持久化验收服务"
+  - generic: gjw199513@163.com · 最近编辑 07-16 11:27
+  - img "avatar"
+  - generic "Skill验收-自动-BestMinds"
+  - generic "Ollama ENV Chat · gemma4:31b"
+  - button:
+  - generic: 草稿
+  - generic "Skill 持久化验收服务"
+  - generic: gjw199513@163.com · 最近编辑 07-16 11:24
+  - generic: 论文
+  - generic "论文大纲_import_1784109603"
+  - generic "Ollama ENV Chat · gemma4:31b"
+  - button:
+  - generic: 草稿
+  - generic "分析学生的研究方向，提供论文结构建议，编写详细的大纲。"
+  - generic: gjw199513@163.com · 最近编辑 07-15 18:00
+  - img "avatar"
+  - generic "ceshi"
+  - generic "Ollama ENV Chat · gemma4:31b"
+  - button:
+  - generic: 草稿
+  - generic "ces1"
+  - generic: gjw199513@163.com · 最近编辑 07-12 18:09
+  - img "avatar"
+  - generic "Workflow-0711-1805-workflow-eu-ai-act-br"
+  - generic "Ollama ENV Chat · gemma4:31b"
+  - button:
+  - generic: 已发布
+  - generic "复杂案例：AI 产品进入欧盟的合规简报；基于已完成的事实包和门禁表，交付面向管理层的一页行动简报。"
+  - generic: gjw199513@163.com · 最近编辑 07-11 18:05
+- document

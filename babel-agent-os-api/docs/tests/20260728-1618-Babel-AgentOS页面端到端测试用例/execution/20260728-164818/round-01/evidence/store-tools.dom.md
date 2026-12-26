@@ -1,0 +1,586 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 广场
+  - heading "工具广场" [level=1]
+  - button "全部"
+  - button "搜索"
+  - button "图片"
+  - button "天气"
+  - button "工具"
+  - button "其他"
+  - textbox "请输入工具名称"
+  - generic: GO
+  - generic "Google"
+  - generic "提供商 google · 1 工具"
+  - generic "谷歌服务提供商，涵盖了谷歌搜索等工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 时间
+  - generic "时间"
+  - generic "提供商 time · 1 工具"
+  - generic "一个用于获取当前时间的工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: WO
+  - generic "WolframAlpha"
+  - generic "提供商 wolframalpha · 1 工具"
+  - generic "WolframAlpha是一个强大的计算知识引擎，可以解决数学、物理等领域的复杂计算问题。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: JS
+  - generic "JSON处理工具"
+  - generic "提供商 json_process · 1 工具"
+  - generic "用于解析和提取JSON数据的工具包，支持JSONPath表达式"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 字幕
+  - generic "字幕工具"
+  - generic "提供商 transcript · 1 工具"
+  - generic "从视频网站如YouTube中提取字幕的工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: DU
+  - generic "DuckDuckGo"
+  - generic "提供商 duckduckgo · 1 工具"
+  - generic "一个注重隐私的搜索引擎。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: DA
+  - generic "DALLE"
+  - generic "提供商 dalle · 1 工具"
+  - generic "DALLE是一个文生图工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 高德
+  - generic "高德工具包"
+  - generic "提供商 gaode · 1 工具"
+  - generic "内置了高德天气预报和ip查询功能。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 月之
+  - generic "月之暗面OCR"
+  - generic "提供商 moonshot_ocr · 1 工具"
+  - generic "使用月之暗面API从图片、PDF等文件中提取文本内容。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 16:56
+  - generic: 维基
+  - generic "维基百科"
+  - generic "提供商 wikipedia · 1 工具"
+  - generic "维基百科是一个由全世界的志愿者创建和编辑的免费在线百科全书。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: PP
+  - generic "PPT工具包"
+  - generic "提供商 pptx · 1 工具"
+  - generic "这是一个PPT处理工具包，可以将特定内容生成PPT文档。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: Ma
+  - generic "Markdown转换器"
+  - generic "提供商 md_exporter · 1 工具"
+  - generic "导出Markdown为DOCX、PPTX、XLSX、PDF、HTML、MD、CSV、JSON、XML、LaTex文件，并提取代码块"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 本地
+  - generic "本地文件"
+  - generic "提供商 local_files · 1 工具"
+  - generic "读取本机文件、导入文件夹、复制文件并安全移入本地回收区。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-12 18:40
+  - generic: 本地
+  - generic "本地数据资产"
+  - generic "提供商 data_asset · 1 工具"
+  - generic "当前用户隔离的数据表查询与追加工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-16 19:06
+  - generic: 幻灯
+  - generic "幻灯片语音"
+  - generic "提供商 slidespeak · 1 工具"
+  - generic "幻灯片语音生成工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: SF
+  - generic "Silicon Flow"
+  - generic "提供商 siliconflow · 1 工具"
+  - generic "Silicon Flow AI服务"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: SA
+  - generic "Stability AI"
+  - generic "提供商 stability · 1 工具"
+  - generic "Stability AI图像生成服务"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: SE
+  - generic "Stack Exchange"
+  - generic "提供商 stackexchange · 1 工具"
+  - generic "Stack Exchange问答平台查询"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: SE
+  - generic "SearXNG"
+  - generic "提供商 searxng · 1 工具"
+  - generic "开源元搜索引擎"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 网页
+  - generic "网页爬虫"
+  - generic "提供商 spider · 1 工具"
+  - generic "网页内容爬取和解析工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: SA
+  - generic "Search API"
+  - generic "提供商 searchapi · 1 工具"
+  - generic "通用搜索API集成"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: SE
+  - generic "Serper"
+  - generic "提供商 serper · 1 工具"
+  - generic "Serper搜索引擎API"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: RA
+  - generic "RapidAPI"
+  - generic "提供商 rapidapi · 1 工具"
+  - generic "RapidAPI集成服务"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 正则
+  - generic "正则表达式"
+  - generic "提供商 regex · 1 工具"
+  - generic "正则表达式处理工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 二维
+  - generic "二维码"
+  - generic "提供商 qrcode · 1 工具"
+  - generic "二维码生成和解析工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 播客
+  - generic "播客"
+  - generic "提供商 podcast · 1 工具"
+  - generic "播客内容查询和处理"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: OP
+  - generic "OpenWeather"
+  - generic "提供商 openweather · 1 工具"
+  - generic "OpenWeather天气服务API"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: "NO"
+  - generic "Nominatim"
+  - generic "提供商 nominatim · 1 工具"
+  - generic "OpenStreetMap地理编码服务"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 数学
+  - generic "数学工具"
+  - generic "提供商 maths · 1 工具"
+  - generic "数学计算和处理工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: JC
+  - generic "Judge0 CE"
+  - generic "提供商 judge0ce · 1 工具"
+  - generic "代码执行引擎"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: HA
+  - generic "HAP"
+  - generic "提供商 hap · 1 工具"
+  - generic "HTML解析器工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: GI
+  - generic "GitLab"
+  - generic "提供商 gitlab · 1 工具"
+  - generic "GitLab代码仓库集成"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: GA
+  - generic "Gitee AI"
+  - generic "提供商 gitee_ai · 1 工具"
+  - generic "Gitee AI代码助手"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: GI
+  - generic "GitHub"
+  - generic "提供商 github · 1 工具"
+  - generic "GitHub是一个在线软件源代码托管服务平台。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 谷歌
+  - generic "谷歌翻译"
+  - generic "提供商 google_translate · 1 工具"
+  - generic "谷歌翻译服务"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 飞书
+  - generic "飞书表格"
+  - generic "提供商 feishu_spreadsheet · 1 工具"
+  - generic "飞书表格集成工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 飞书
+  - generic "飞书日历"
+  - generic "提供商 feishu_calendar · 1 工具"
+  - generic "飞书日历集成工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 飞书
+  - generic "飞书多维表格"
+  - generic "提供商 feishu_base · 1 工具"
+  - generic "飞书多维表格，需要开通bitable:app权限。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 16:56
+  - generic: 飞书
+  - generic "飞书云文档"
+  - generic "提供商 feishu_document · 1 工具"
+  - generic "飞书云文档工具，需要开通以下权限docx:document、drive:drive、docs:document.content:read"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 飞书
+  - generic "飞书知识库"
+  - generic "提供商 feishu_wiki · 1 工具"
+  - generic "飞书知识库集成工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 飞书
+  - generic "飞书任务"
+  - generic "提供商 feishu_task · 1 工具"
+  - generic "飞书任务集成工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: FA
+  - generic "FAL AI"
+  - generic "提供商 fal · 1 工具"
+  - generic "FAL AI服务集成"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 火爬
+  - generic "火爬虫"
+  - generic "提供商 firecrawl · 1 工具"
+  - generic "网页爬取和分析工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 飞书
+  - generic "飞书"
+  - generic "提供商 feishu · 1 工具"
+  - generic "飞书群机器人工具，可以通过webhook发送群消息。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: GA
+  - generic "GetImg AI"
+  - generic "提供商 getimgai · 1 工具"
+  - generic "GetImg AI图像生成服务"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 电子
+  - generic "电子邮件"
+  - generic "提供商 email · 1 工具"
+  - generic "电子邮件处理工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 钉钉
+  - generic "钉钉"
+  - generic "提供商 dingtalk · 1 工具"
+  - generic "钉钉群机器人工具，用于发送群消息"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: DI
+  - generic "DID"
+  - generic "提供商 did · 1 工具"
+  - generic "数字身份服务"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: DI
+  - generic "Discord"
+  - generic "提供商 discord · 1 工具"
+  - generic "Discord平台集成"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 开发
+  - generic "开发文档"
+  - generic "提供商 devdocs · 1 工具"
+  - generic "开发文档查询工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: CR
+  - generic "CrossRef"
+  - generic "提供商 crossref · 1 工具"
+  - generic "学术引用检索服务"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: CO
+  - generic "ComfyUI"
+  - generic "提供商 comfyui · 1 工具"
+  - generic "ComfyUI图像生成工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: CO
+  - generic "CogView"
+  - generic "提供商 cogview · 1 工具"
+  - generic "CogView图像生成服务"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 代码
+  - generic "代码工具"
+  - generic "提供商 code · 1 工具"
+  - generic "代码处理和分析工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 图表
+  - generic "图表工具"
+  - generic "提供商 chart · 1 工具"
+  - generic "数据可视化和图表生成"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: AR
+  - generic "arXiv"
+  - generic "提供商 arxiv · 1 工具"
+  - generic "arXiv学术论文检索"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: Br
+  - generic "Brave搜索"
+  - generic "提供商 brave · 1 工具"
+  - generic "Brave搜索引擎"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 必应
+  - generic "必应"
+  - generic "提供商 bing · 1 工具"
+  - generic "微软必应搜索服务"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 百度
+  - generic "百度翻译"
+  - generic "提供商 baidu_translate · 1 工具"
+  - generic "使用百度翻译API进行文本翻译的工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: AV
+  - generic "Alpha Vantage"
+  - generic "提供商 alphavantage · 1 工具"
+  - generic "金融市场数据API"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 语雀
+  - generic "语雀"
+  - generic "提供商 aliyuque · 1 工具"
+  - generic "语雀是一个专业的文档管理工具，支持文档创建、编辑、删除等操作。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 音频
+  - generic "音频工具"
+  - generic "提供商 audio · 1 工具"
+  - generic "音频处理和分析工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: AP
+  - generic "AI PPT"
+  - generic "提供商 aippt · 1 工具"
+  - generic "AI驱动的PPT生成工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 网页
+  - generic "网页搜索"
+  - generic "提供商 web_search · 1 工具"
+  - generic "通用网页搜索工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 天地
+  - generic "天地图"
+  - generic "提供商 tianditu · 1 工具"
+  - generic "天地图工具可以调用天地图的接口，实现中国区域内的地名搜索、地理编码、静态地图等功能"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: TW
+  - generic "Twilio"
+  - generic "提供商 twilio · 1 工具"
+  - generic "通过SMS或Twilio消息通道发送消息"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 雅虎
+  - generic "雅虎财经"
+  - generic "提供商 yahoo · 1 工具"
+  - generic "雅虎财经工具包，提供股票信息、新闻和数据分析功能"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: TA
+  - generic "Tavily"
+  - generic "提供商 tavily · 1 工具"
+  - generic "Tavily搜索和内容提取工具"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: Ji
+  - generic "Jina工具"
+  - generic "提供商 jina_tool · 1 工具"
+  - generic "Jina集成工具包，包含Jina搜索、阅读器和分词器功能。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: VA
+  - generic "Vanna.AI"
+  - generic "提供商 vanna · 1 工具"
+  - generic "一个基于大模型和RAG的Text2SQL工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 实时
+  - generic "实时新闻获取"
+  - generic "提供商 newsnow · 1 工具"
+  - generic "获取来自各大网站的实时热门新闻，支持知乎、微博、B站等多个热门平台"
+  - generic: 巴别塔 Agent OS · 发布时间 08-01 15:46
+  - generic: 剪映
+  - generic "剪映小助手"
+  - generic "提供商 capcut_assistant · 1 工具"
+  - generic "对接CapCutAPI-Complete服务，支持剪映草稿创建、素材添加、文字字幕、特效转场和视频导出。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-07 18:40
+  - generic: Mi
+  - generic "Microsoft MarkItDown 工具包"
+  - generic "提供商 github_verticals:microsoft_markitdown · 1 工具"
+  - generic "文档转 Markdown 的单一能力包。":
+    - text: 文档转 Markdown 的单一能力包。
+    - generic "把本地文档转换为可检索、可继续处理的 Markdown 文本。": 用途：把本地文档转换为可检索、可继续处理的 Markdown 文本。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: ys
+  - generic "yshavit/mdq 工具包"
+  - generic "提供商 github_verticals:yshavit_mdq · 1 工具"
+  - generic "Markdown 结构查询的单一能力包。":
+    - text: Markdown 结构查询的单一能力包。
+    - generic "从 Markdown 中定位标题、列表、链接或正则命中行。": 用途：从 Markdown 中定位标题、列表、链接或正则命中行。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Ya
+  - generic "Yamadashy Repomix 工具包"
+  - generic "提供商 github_verticals:yamadashy_repomix · 1 工具"
+  - generic "代码库上下文打包的单一能力包。":
+    - text: 代码库上下文打包的单一能力包。
+    - generic "过滤本地代码文件并生成带脱敏处理的 Markdown 上下文。": 用途：过滤本地代码文件并生成带脱敏处理的 Markdown 上下文。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: An
+  - generic "AntV Infographic 工具包"
+  - generic "提供商 github_verticals:antvis_infographic · 1 工具"
+  - generic "信息图 SVG 渲染的单一能力包。":
+    - text: 信息图 SVG 渲染的单一能力包。
+    - generic "将受限的信息图列表语法渲染为可嵌入 SVG。": 用途：将受限的信息图列表语法渲染为可嵌入 SVG。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: NV
+  - generic "NVIDIA SkillSpector 工具包"
+  - generic "提供商 github_verticals:nvidia_skillspector · 1 工具"
+  - generic "Skill 安装前安全扫描能力包。":
+    - text: Skill 安装前安全扫描能力包。
+    - generic "扫描高风险命令、网络访问和凭据模式，给出安装前安全结论。": 用途：扫描高风险命令、网络访问和凭据模式，给出安装前安全结论。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Ll
+  - generic "LlamaIndex LiteParse 工具包"
+  - generic "提供商 github_verticals:runllama_liteparse · 1 工具"
+  - generic "文档结构解析能力包。":
+    - text: 文档结构解析能力包。
+    - generic "将 PDF、Markdown 或纯文本拆成按页或段落组织的文本块。": 用途：将 PDF、Markdown 或纯文本拆成按页或段落组织的文本块。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Fi
+  - generic "Firecrawl 网页提取工具包"
+  - generic "提供商 github_verticals:firecrawl_firecrawl · 1 工具"
+  - generic "网页内容提取能力包。":
+    - text: 网页内容提取能力包。
+    - generic "将一个网页 URL 提取为 Markdown 或清洗后的文本。": 用途：将一个网页 URL 提取为 Markdown 或清洗后的文本。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: An
+  - generic "AntV Chart 工具包"
+  - generic "提供商 github_verticals:antvis_mcp_server_chart · 1 工具"
+  - generic "单图表 SVG 生成能力包。":
+    - text: 单图表 SVG 生成能力包。
+    - generic "将 label/value 数据生成可嵌入的柱状图或折线图 SVG。": 用途：将 label/value 数据生成可嵌入的柱状图或折线图 SVG。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: ha
+  - generic "harehare/mq 工具包"
+  - generic "提供商 github_verticals:harehare_mq · 1 工具"
+  - generic "Markdown 结构处理能力包。":
+    - text: Markdown 结构处理能力包。
+    - generic "提取 Markdown 标题、链接、任务项或代码块。": 用途：提取 Markdown 标题、链接、任务项或代码块。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Pr
+  - generic "Prompt Optimizer 工具包"
+  - generic "提供商 github_verticals:linshenkx_prompt_optimizer · 1 工具"
+  - generic "提示词结构化优化能力包。":
+    - text: 提示词结构化优化能力包。
+    - generic "将模糊需求整理为目标、输入、约束和输出格式明确的提示词。": 用途：将模糊需求整理为目标、输入、约束和输出格式明确的提示词。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Ex
+  - generic "Excalidraw MCP 工具包"
+  - generic "提供商 github_verticals:excalidraw_mcp · 1 工具"
+  - generic "Excalidraw 图形 JSON 生成能力包。":
+    - text: Excalidraw 图形 JSON 生成能力包。
+    - generic "将节点和连线转换为可继续编辑的最小 Excalidraw 文档。": 用途：将节点和连线转换为可继续编辑的最小 Excalidraw 文档。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Vi
+  - generic "Vibium 网页检查工具包"
+  - generic "提供商 github_verticals:vibium · 1 工具"
+  - generic "上线页面冒烟检查能力包。":
+    - text: 上线页面冒烟检查能力包。
+    - generic "检查公开网页的 HTTP 状态、标题和关键文本是否存在。": 用途：检查公开网页的 HTTP 状态、标题和关键文本是否存在。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: ht
+  - generic "html-to-image 工具包"
+  - generic "提供商 github_verticals:bubkoo_html_to_image · 1 工具"
+  - generic "HTML 卡片截图能力包。":
+    - text: HTML 卡片截图能力包。
+    - generic "使用浏览器运行时将 HTML 片段渲染为 PNG data URL。": 用途：使用浏览器运行时将 HTML 片段渲染为 PNG data URL。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Sm
+  - generic "Smart Illustrator 工具包"
+  - generic "提供商 github_verticals:axtonliu_smart_illustrator · 1 工具"
+  - generic "插图任务规划能力包。":
+    - text: 插图任务规划能力包。
+    - generic "从文章标题结构生成插图或 Mermaid 任务计划，不直接生成图片。": 用途：从文章标题结构生成插图或 Mermaid 任务计划，不直接生成图片。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Ma
+  - generic "MacOS MCP 工具包"
+  - generic "提供商 github_verticals:cursortouch_macos_mcp · 1 工具"
+  - generic "macOS 动作预演能力包。":
+    - text: macOS 动作预演能力包。
+    - generic "生成受限、可审计且默认不执行系统操作的动作计划。": 用途：生成受限、可审计且默认不执行系统操作的动作计划。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Sc
+  - generic "Scrapling HTML 提取工具包"
+  - generic "提供商 github_verticals:d4vinci_scrapling · 1 工具"
+  - generic "CSS 选择器提取能力包。":
+    - text: CSS 选择器提取能力包。
+    - generic "从 HTML 中按 CSS 选择器提取文本或属性。": 用途：从 HTML 中按 CSS 选择器提取文本或属性。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Qu
+  - generic "Quarkdown 工具包"
+  - generic "提供商 github_verticals:iamgio_quarkdown · 1 工具"
+  - generic "Markdown 转 HTML 能力包。":
+    - text: Markdown 转 HTML 能力包。
+    - generic "将受限 Markdown 渲染为单一 HTML 文档。": 用途：将受限 Markdown 渲染为单一 HTML 文档。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Fu
+  - generic "Fuse.js 工具包"
+  - generic "提供商 github_verticals:krisk_fuse · 1 工具"
+  - generic "小规模目录模糊搜索能力包。":
+    - text: 小规模目录模糊搜索能力包。
+    - generic "按相关度对工具或项目名称进行模糊搜索。": 用途：按相关度对工具或项目名称进行模糊搜索。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: PD
+  - generic "PDFMathTranslate 工具包"
+  - generic "提供商 github_verticals:pdfmathtranslate · 1 工具"
+  - generic "PDF 页面翻译编排能力包。":
+    - text: PDF 页面翻译编排能力包。
+    - generic "提取 PDF 页面文本并调用显式翻译端点返回翻译结果。": 用途：提取 PDF 页面文本并调用显式翻译端点返回翻译结果。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: Vu
+  - generic "Vue Office 工具包"
+  - generic "提供商 github_verticals:vue_office · 1 工具"
+  - generic "Office/PDF 轻量预览能力包。":
+    - text: Office/PDF 轻量预览能力包。
+    - generic "识别 Office/PDF 文件并提取可供前端或 Agent 查看的一小段文本。": 用途：识别 Office/PDF 文件并提取可供前端或 Agent 查看的一小段文本。
+  - generic: 巴别塔 Agent OS · 发布时间 07-14 11:33
+  - generic: AI
+  - generic "AI Quant 投研"
+  - generic "提供商 ai_quant · 1 工具"
+  - generic "第18节 AI Quant CLI 的三表校验与报告汇编工具"
+  - generic: 巴别塔 Agent OS · 发布时间 07-16 19:06
+  - generic: Ex
+  - generic "Execution Agent 沙箱"
+  - generic "提供商 code_execution · 1 工具"
+  - generic "第16/17节代码 Agent 的隔离工作区与受控检查 Worker 协议"
+  - generic: 巴别塔 Agent OS · 发布时间 07-16 19:06
+- document

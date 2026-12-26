@@ -1,0 +1,125 @@
+{
+  "round": 4,
+  "batch": "route-batch-02",
+  "captured_at": "2026-07-28T11:04:21.508Z",
+  "routes": [
+    {
+      "path": "/space/workflows/graph-copilot",
+      "finalUrl": "http://127.0.0.1:52300/space/workflows/graph-copilot",
+      "headings": [
+        "Graph Copilot",
+        "Graph Copilot",
+        "改图意图",
+        "Graph Patch 预览"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/workflows/multi-agent",
+      "finalUrl": "http://127.0.0.1:52300/space/workflows/multi-agent",
+      "headings": [
+        "多 Agent 编排"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/agent-orchestration/019fa845-1837-705e-893a-9179fca5b794",
+      "finalUrl": "http://127.0.0.1:52300/space/agent-orchestration/019fa845-1837-705e-893a-9179fca5b794",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/datasets",
+      "finalUrl": "http://127.0.0.1:52300/space/datasets",
+      "headings": [
+        "知识库"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/datasets/019fa81a-55db-7c32-98f6-25489031be60/documents",
+      "finalUrl": "http://127.0.0.1:52300/space/datasets/019fa81a-55db-7c32-98f6-25489031be60/documents",
+      "headings": [
+        "E2E-R03-知识库-文档检索 的文档"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/datasets/019fa81a-55db-7c32-98f6-25489031be60/documents/019fa81b-f15b-798c-8990-a9361ee70758/segments",
+      "finalUrl": "http://127.0.0.1:52300/space/datasets/019fa81a-55db-7c32-98f6-25489031be60/documents/019fa81b-f15b-798c-8990-a9361ee70758/segments",
+      "headings": [
+        "E2E-R03-知识库文档.md 的片段"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/documents",
+      "finalUrl": "http://127.0.0.1:52300/documents",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/documents/create",
+      "finalUrl": "http://127.0.0.1:52300/documents/create",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/segments",
+      "finalUrl": "http://127.0.0.1:52300/segments",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/data-assets",
+      "finalUrl": "http://127.0.0.1:52300/space/data-assets",
+      "headings": [
+        "数据资产"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/data-assets/019f6886-5363-72af-aa08-001d87bcf1fc",
+      "finalUrl": "http://127.0.0.1:52300/space/data-assets/019f6886-5363-72af-aa08-001d87bcf1fc",
+      "headings": [
+        "数据资产"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/tools",
+      "finalUrl": "http://127.0.0.1:52300/space/tools",
+      "headings": [
+        "工具"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/runtime-configs",
+      "finalUrl": "http://127.0.0.1:52300/runtime-configs",
+      "headings": [
+        "配置中心",
+        "AWS S3 Storage 配置",
+        "Azure Blob 存储 配置",
+        "Bright Data Web Scraper 配置"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/structured-services",
+      "finalUrl": "http://127.0.0.1:52300/space/structured-services",
+      "headings": [
+        "结构化服务"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3",
+      "finalUrl": "http://127.0.0.1:52300/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3",
+      "headings": [
+        "E2E-R03-结构化服务-工作流提交"
+      ],
+      "error": ""
+    }
+  ]
+}

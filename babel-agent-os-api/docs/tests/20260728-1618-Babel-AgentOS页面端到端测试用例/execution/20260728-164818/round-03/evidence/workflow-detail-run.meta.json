@@ -1,0 +1,13 @@
+{
+  "slug": "workflow-detail-run",
+  "url": "http://127.0.0.1:52300/space/datasets/019fa81a-55db-7c32-98f6-25489031be60/documents",
+  "title": "巴别塔Babel Agent OS-Ai/Agent应用开发平台",
+  "logs": [
+    {
+      "level": "error",
+      "message": "Error processing XMLHttpRequest response: InvalidStateError: Failed to read the 'responseText' property from 'XMLHttpRequest': The value is only accessible if the object's 'responseType' is '' or 'text' (was 'json').\n    at XMLHttpRequest.<anonymous> (chrome-extension://dbjbempljhcmhlfpfacalomonjpalpko/scripts/inspector.js:7:2902)",
+      "timestamp": "2026-07-28T09:43:29.243Z",
+      "url": "chrome-extension://dbjbempljhcmhlfpfacalomonjpalpko/scripts/inspector.js"
+    }
+  ]
+}

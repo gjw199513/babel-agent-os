@@ -1,0 +1,1095 @@
+event: agent_message
+data:{"event": "agent_message", "thought": "\u9274", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u9274", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e8e\u60a8\u518d\u6b21", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e8e\u60a8\u518d\u6b21", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u53d1\u9001\u76f8\u540c\u7684", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u53d1\u9001\u76f8\u540c\u7684", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8bf7\u6c42", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8bf7\u6c42", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u4e3a\u4e86", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u4e3a\u4e86", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u63d0\u4f9b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u63d0\u4f9b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u591a\u6837", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u591a\u6837", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5316\u7684\u5185\u5bb9\u8d44\u4ea7", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5316\u7684\u5185\u5bb9\u8d44\u4ea7", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u6211\u5c06", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u6211\u5c06", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e3a\u60a8\u751f\u6210\u7b2c\u4e09", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e3a\u60a8\u751f\u6210\u7b2c\u4e09", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7bc7", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7bc7", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e0d\u540c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e0d\u540c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8d5b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8d5b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u9053\u7684\u672c\u5730\u9884\u89c8\u3002\u672c\u6b21", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u9053\u7684\u672c\u5730\u9884\u89c8\u3002\u672c\u6b21", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5c1d\u8bd5", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5c1d\u8bd5", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "**", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "**", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u201c\u5ba0\u7269", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u201c\u5ba0\u7269", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "/\u840c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "/\u840c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5ba0\u201d**\u7c7b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5ba0\u201d**\u7c7b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e3b\u9898\uff0c\u65e8\u5728", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e3b\u9898\uff0c\u65e8\u5728", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u9a8c\u8bc1", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u9a8c\u8bc1", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e0d\u540c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e0d\u540c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u573a\u666f", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u573a\u666f", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e0b\u7684\u53cd", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e0b\u7684\u53cd", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8f6c\u903b\u8f91\u3002\n\n###", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8f6c\u903b\u8f91\u3002\n\n###", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " \ud83d\udee0 \u6267\u884c\u8def\u7ebf\u58f0\u660e", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " \ud83d\udee0 \u6267\u884c\u8def\u7ebf\u58f0\u660e", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\n- **\u4f7f\u7528\u8def\u7ebf", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\n- **\u4f7f\u7528\u8def\u7ebf", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "**\uff1a`\u5c0f\u7ea2", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "**\uff1a`\u5c0f\u7ea2", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e66\u56fe\u6587\u81ea\u52a8\u53d1\u5e03", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e66\u56fe\u6587\u81ea\u52a8\u53d1\u5e03", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "-Agent\u8bbe\u8ba1\u7248`", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "-Agent\u8bbe\u8ba1\u7248`", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff08SOP/\u672c\u5730", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff08SOP/\u672c\u5730", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8bc1\u636e\u8def\u7ebf\uff09\u3002\n-", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8bc1\u636e\u8def\u7ebf\uff09\u3002\n-", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " **\u8fd0\u884c\u72b6\u6001**\uff1a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " **\u8fd0\u884c\u72b6\u6001**\uff1a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u672c\u5730\u6a21\u62df\u6267\u884c\uff08Dry", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u672c\u5730\u6a21\u62df\u6267\u884c\uff08Dry", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " Run\uff09\uff0c\u5c1a\u672a\u901a\u8fc7\u901a\u7528", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " Run\uff09\uff0c\u5c1a\u672a\u901a\u8fc7\u901a\u7528", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8fd0\u884c\u65f6\u9a8c\u8bc1\u3002\n-", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8fd0\u884c\u65f6\u9a8c\u8bc1\u3002\n-", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " **\u4eba\u5de5\u5ba1\u6838**\uff1a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " **\u4eba\u5de5\u5ba1\u6838**\uff1a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "**\u9700\u8981**\u3002\u8bf7", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "**\u9700\u8981**\u3002\u8bf7", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5ba1\u6838\u5ba0\u7269", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5ba1\u6838\u5ba0\u7269", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4eba", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4eba", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8bbe\u662f\u5426", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8bbe\u662f\u5426", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8ba8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8ba8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u559c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u559c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u53cd\u8f6c\u70b9", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u53cd\u8f6c\u70b9", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u662f\u5426\u5177\u6709", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u662f\u5426\u5177\u6709", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u51b2\u51fb\u529b\u3002\n\n---", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u51b2\u51fb\u529b\u3002\n\n---", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\n\n### \ud83d\udcdd \u672c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\n\n### \ud83d\udcdd \u672c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5730\u9884\u89c8\u4ea7\u7269 (", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5730\u9884\u89c8\u4ea7\u7269 (", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "Local Fixture)\n\n", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "Local Fixture)\n\n", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "**\u3010\u6807\u9898\u3011\uff1a\u6211", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "**\u3010\u6807\u9898\u3011\uff1a\u6211", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4ee5\u4e3a\u6211\u517b\u4e86\u4e00", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4ee5\u4e3a\u6211\u517b\u4e86\u4e00", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u53ea\u9ad8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u53ea\u9ad8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u51b7", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u51b7", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8d35", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8d35", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u65cf", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u65cf", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u732b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u732b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u76f4\u5230", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u76f4\u5230", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4eca\u5929", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4eca\u5929", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "...\ud83d\udc31", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "...\ud83d\udc31", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "**\n\n**\u3010\u6b63", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "**\n\n**\u3010\u6b63", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6587\u3011\uff1a**\n\u771f\u7684", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6587\u3011\uff1a**\n\u771f\u7684", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u88ab", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u88ab", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6211\u7684", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6211\u7684", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u732b\u7ed9", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u732b\u7ed9", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6c14", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6c14", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7b11\u4e86", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7b11\u4e86", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff01\u6211\u5bb6", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff01\u6211\u5bb6", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e3b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e3b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b50", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b50", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u662f\u4e00", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u662f\u4e00", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u53ea\u7eaf\u79cd", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u53ea\u7eaf\u79cd", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5e03", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5e03", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u9c81\u514b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u9c81\u514b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6797", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6797", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u84dd", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u84dd", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5929", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5929", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u751f\u4e00\u526f", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u751f\u4e00\u526f", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u201c\u751f", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u201c\u751f", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4eba", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4eba", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u52ff\u8fd1", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u52ff\u8fd1", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u201d\u7684\u538c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u201d\u7684\u538c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e16", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e16", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8138", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8138", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3002", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3002", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5165", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5165", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6237", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6237", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u534a\u5e74", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u534a\u5e74", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b83\u59cb\u7ec8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b83\u59cb\u7ec8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4fdd\u6301\u7740\u6781", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4fdd\u6301\u7740\u6781", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u9ad8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u9ad8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7684\u9ad8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7684\u9ad8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u51b7\u59ff", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u51b7\u59ff", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6001\uff1a\u4e0d", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6001\uff1a\u4e0d", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u63a5", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u63a5", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7535\u8bdd", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7535\u8bdd", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3001", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3001", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e0d\u7406", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e0d\u7406", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4eba", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4eba", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3001\u4e0d\u6492", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3001\u4e0d\u6492", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5a07\uff0c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5a07\uff0c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u552f\u4e00", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u552f\u4e00", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u80fd\u8ba9", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u80fd\u8ba9", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b83\u52a8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b83\u52a8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5f39", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5f39", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7684\u53ea\u6709", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7684\u53ea\u6709", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6700\u9ad8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6700\u9ad8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7ea7\u7684\u51bb", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7ea7\u7684\u51bb", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5e72", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5e72", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3002", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3002", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6211\u4e00\u76f4", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6211\u4e00\u76f4", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8ddf", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8ddf", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u670b\u53cb\u5708", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u670b\u53cb\u5708", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5439", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5439", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5618\uff0c\u8bf4\u6211\u5bb6", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5618\uff0c\u8bf4\u6211\u5bb6", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u732b\u662f\u771f\u6b63\u7684\u201c\u8d35", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u732b\u662f\u771f\u6b63\u7684\u201c\u8d35", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u65cf\u201d\uff0c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u65cf\u201d\uff0c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7cbe\u795e", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7cbe\u795e", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e16\u754c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e16\u754c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6781\u5176\u72ec\u7acb", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6781\u5176\u72ec\u7acb", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u5b8c\u5168", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u5b8c\u5168", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e0d\u9700\u8981", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e0d\u9700\u8981", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4eba\u7c7b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4eba\u7c7b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7684\u8ba8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7684\u8ba8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u597d\u3002\n\n\u4e3a\u4e86", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u597d\u3002\n\n\u4e3a\u4e86", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7ef4\u6301", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7ef4\u6301", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8fd9\u4e2a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8fd9\u4e2a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u9ad8\u51b7\u4eba", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u9ad8\u51b7\u4eba", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8bbe\uff0c\u6211\u7ed9", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8bbe\uff0c\u6211\u7ed9", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b83\u4e70\u4e86", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b83\u4e70\u4e86", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6700", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6700", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8d35\u7684\u732b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8d35\u7684\u732b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u722c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u722c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u67b6", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u67b6", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u4e70\u4e86", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u4e70\u4e86", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7eaf", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7eaf", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u624b\u5de5\u7f16", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u624b\u5de5\u7f16", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7ec7\u7684\u7f8a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7ec7\u7684\u7f8a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6bdb\u7a9d", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6bdb\u7a9d", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u6bcf\u5929", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u6bcf\u5929", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5c0f\u5fc3", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5c0f\u5fc3", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7ffc\u7ffc\u5730\u4f3a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7ffc\u7ffc\u5730\u4f3a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5019\u5b83\uff0c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5019\u5b83\uff0c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u50cf", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u50cf", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4f3a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4f3a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: ping
+data:{"event": "ping", "thought": "", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "", "total_token_count": 0, "total_price": 0, "latency": 0, "id": "c8d6e627-4981-40a5-98f3-9eb36393717a", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5019\u7956", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5019\u7956", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b97\u4e00\u6837", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b97\u4e00\u6837", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3002\u6211", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3002\u6211", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u751a\u81f3\u5728\u5fc3\u91cc", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u751a\u81f3\u5728\u5fc3\u91cc", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u9ed8\u9ed8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u9ed8\u9ed8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7ed9", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7ed9", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b83\u6784", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b83\u6784", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u601d\u4e86\u4e00", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u601d\u4e86\u4e00", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5957", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5957", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u201c\u9ad8\u51b7\u4e4b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u201c\u9ad8\u51b7\u4e4b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u738b\u201d\u7684\u62cd\u6444", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u738b\u201d\u7684\u62cd\u6444", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8ba1\u5212\uff0c\u6253\u7b97", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8ba1\u5212\uff0c\u6253\u7b97", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u62cd", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u62cd", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e00\u7ec4", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e00\u7ec4", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6781", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6781", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7b80\u98ce", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7b80\u98ce", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7684\u5927", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7684\u5927", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7247\u53d1", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7247\u53d1", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5c0f", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5c0f", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7ea2\u4e66\uff0c\u8ba9", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7ea2\u4e66\uff0c\u8ba9", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5927\u5bb6", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5927\u5bb6", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u770b\u770b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u770b\u770b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4ec0\u4e48", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4ec0\u4e48", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u53eb", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u53eb", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u771f\u6b63\u7684\u4f18\u96c5", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u771f\u6b63\u7684\u4f18\u96c5", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3002\n\n\u7ed3\u679c\uff0c\u5c31\u5728", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3002\n\n\u7ed3\u679c\uff0c\u5c31\u5728", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4eca\u5929\u4e0b\u5348", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4eca\u5929\u4e0b\u5348", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u6211\u56e0\u4e3a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u6211\u56e0\u4e3a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5de5\u4f5c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5de5\u4f5c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u538b\u529b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u538b\u529b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u592a\u5927", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u592a\u5927", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u4e0d", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u4e0d", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5c0f\u5fc3\u5728\u5ba2\u5385", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5c0f\u5fc3\u5728\u5ba2\u5385", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u91cc\u5927", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u91cc\u5927", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u54ed\u4e86\u4e00", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u54ed\u4e86\u4e00", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u573a\u3002\u6211\u762b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u573a\u3002\u6211\u762b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5728\u5730\u4e0a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5728\u5730\u4e0a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u62bd", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u62bd", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6ce3\uff0c\u5fc3", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6ce3\uff0c\u5fc3", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u60f3\u8fd9", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u60f3\u8fd9", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u9ad8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u9ad8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u51b7\u4e3b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u51b7\u4e3b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b50\u80af\u5b9a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b50\u80af\u5b9a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u53c8\u8981", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u53c8\u8981", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7528", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7528", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u90a3\u79cd\u8f7b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u90a3\u79cd\u8f7b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8511\u7684\u773c\u795e\u770b\u7740", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8511\u7684\u773c\u795e\u770b\u7740", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6211\uff0c\u7136\u540e\u4f18\u96c5", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6211\uff0c\u7136\u540e\u4f18\u96c5", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5730\u8f6c\u8eab\u79bb", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5730\u8f6c\u8eab\u79bb", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u53bb", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u53bb", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3002\n\n", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3002\n\n", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6ca1\u60f3\u5230", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6ca1\u60f3\u5230", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u5b83", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u5b83", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7adf\u7136\u7a81\u7136", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7adf\u7136\u7a81\u7136", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4ece\u9ad8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4ece\u9ad8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5904", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5904", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8df3\u4e86\u4e0b\u6765", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8df3\u4e86\u4e0b\u6765", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u7528", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u7528", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b83", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b83", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u90a3\u5706", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u90a3\u5706", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6eda\u6eda\u7684\u8eab\u4f53", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6eda\u6eda\u7684\u8eab\u4f53", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u731b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u731b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5730\u649e", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5730\u649e", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8fdb", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8fdb", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6211", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6211", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: ping
+data:{"event": "ping", "thought": "", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "", "total_token_count": 0, "total_price": 0, "latency": 0, "id": "8c2cb4c4-d521-4679-b5b2-cc1207f34a99", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6000\u91cc\uff0c\u7136\u540e\u5f00\u59cb", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6000\u91cc\uff0c\u7136\u540e\u5f00\u59cb", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u75af\u72c2\u5730\u7528", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u75af\u72c2\u5730\u7528", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5934", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5934", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8e6d", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8e6d", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6211\u7684\u4e0b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6211\u7684\u4e0b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5df4\uff0c\u751a\u81f3", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5df4\uff0c\u751a\u81f3", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u53d1\u51fa", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u53d1\u51fa", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e86\u4e00\u79cd", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e86\u4e00\u79cd", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7c7b\u4f3c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7c7b\u4f3c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u201c\u545c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u201c\u545c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u545c\u201d\u7684", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u545c\u201d\u7684", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b89\u6170", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b89\u6170", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u58f0\uff0c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u58f0\uff0c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u50cf", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u50cf", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e2a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e2a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5c0f", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5c0f", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6696", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6696", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7537", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7537", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e00\u6837\u4e0d\u505c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e00\u6837\u4e0d\u505c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5730\u8214", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5730\u8214", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6211\u7684\u773c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6211\u7684\u773c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6cea\u3002\u6700", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6cea\u3002\u6700", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7edd", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7edd", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7684\u662f\uff0c\u5b83\u7adf\u7136", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7684\u662f\uff0c\u5b83\u7adf\u7136", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8d81", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8d81", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u673a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u673a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u628a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u628a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6211\u7684\u624b\u673a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6211\u7684\u624b\u673a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7ed9", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7ed9", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u53fc", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u53fc", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8d70\u4e86", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8d70\u4e86", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u7136\u540e\u7cbe\u51c6", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u7136\u540e\u7cbe\u51c6", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5730\u6309", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5730\u6309", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5230\u4e86", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5230\u4e86", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6211\u7684", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6211\u7684", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5916", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5916", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5356\u8f6f\u4ef6", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5356\u8f6f\u4ef6", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e0a\uff0c\u7ed9\u6211", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e0a\uff0c\u7ed9\u6211", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u70b9", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u70b9", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e86\u4e00\u4efd\u5b83", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e86\u4e00\u4efd\u5b83", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6700\u7231\u7684\u4e09", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6700\u7231\u7684\u4e09", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6587", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6587", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u9c7c\u7f50", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u9c7c\u7f50", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5934", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5934", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff01\n\n\u6211\u4ee5\u4e3a\u6211", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff01\n\n\u6211\u4ee5\u4e3a\u6211", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u517b\u7684\u662f\u4e00\u5ea7", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u517b\u7684\u662f\u4e00\u5ea7", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u51b0\u5c71", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u51b0\u5c71", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u7ed3\u679c\u5b83", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u7ed3\u679c\u5b83", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5176\u5b9e", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5176\u5b9e", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u662f\u4e2a\u8d81", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u662f\u4e2a\u8d81", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u865a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u865a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u800c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u800c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5165\u7684\u201c\u5403\u8d27", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5165\u7684\u201c\u5403\u8d27", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6696", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6696", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7537\u201d\u3002\u73b0\u5728\u6211\u4e0d\u4ec5", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7537\u201d\u3002\u73b0\u5728\u6211\u4e0d\u4ec5", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u88ab", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u88ab", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b83", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b83", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6cbb", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6cbb", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6108", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6108", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e86\uff0c\u8fd8\u5f97", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e86\uff0c\u8fd8\u5f97", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e3a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e3a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b83\u7684", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b83\u7684", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u201c\u5b89\u6170", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u201c\u5b89\u6170", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8d39", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8d39", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u201d\u4e70", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u201d\u4e70", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5355\u3002\ud83d\ude2d\n\n**", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5355\u3002\ud83d\ude2d\n\n**", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3010\u6807\u7b7e\u3011\uff1a**\n", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3010\u6807\u7b7e\u3011\uff1a**\n", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "#\u840c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "#\u840c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5ba0\u65e5\u5e38", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5ba0\u65e5\u5e38", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " #\u732b\u54aa\u884c\u4e3a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " #\u732b\u54aa\u884c\u4e3a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b66", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b66", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " #\u53cd", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " #\u53cd", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8f6c\u5267\u60c5 #\u9ad8\u51b7", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8f6c\u5267\u60c5 #\u9ad8\u51b7", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u732b\u54aa", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u732b\u54aa", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " #\u517b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " #\u517b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u732b\u5fc3\u5f97", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u732b\u5fc3\u5f97", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " #\u5ba0\u7269\u8da3", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " #\u5ba0\u7269\u8da3", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e8b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e8b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " #\u6211\u7684\u5ba0\u7269\u65e5\u8bb0", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " #\u6211\u7684\u5ba0\u7269\u65e5\u8bb0", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " #\u6cbb\u6108\u7cfb\u5ba0\u7269", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " #\u6cbb\u6108\u7cfb\u5ba0\u7269", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " #\u732b\u5974", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " #\u732b\u5974", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u751f\u6d3b #\u53cd\u5dee", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u751f\u6d3b #\u53cd\u5dee", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u840c\n\n", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u840c\n\n", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "---\n\n### \ud83d\udd0d", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "---\n\n### \ud83d\udd0d", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " \u6267\u884c\u65ad\u8a00\u4e0e\u72b6\u6001", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " \u6267\u884c\u65ad\u8a00\u4e0e\u72b6\u6001", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\n- **\u5b57\u6570", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\n- **\u5b57\u6570", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u68c0\u67e5**\uff1a\u6b63\u6587", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u68c0\u67e5**\uff1a\u6b63\u6587", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7ea6 5", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7ea6 5", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "10 \u5b57\uff0c\u7b26\u5408", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "10 \u5b57\uff0c\u7b26\u5408", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " 500 \u5b57", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " 500 \u5b57", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5de6\u53f3\u8981\u6c42\u3002\n-", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5de6\u53f3\u8981\u6c42\u3002\n-", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " **\u6807\u7b7e\u68c0\u67e5**\uff1a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " **\u6807\u7b7e\u68c0\u67e5**\uff1a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5171 10 \u4e2a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5171 10 \u4e2a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6807\u7b7e\uff0c\u7b26\u5408\u8981\u6c42\u3002", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6807\u7b7e\uff0c\u7b26\u5408\u8981\u6c42\u3002", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\n- **\u903b\u8f91\u68c0\u67e5", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\n- **\u903b\u8f91\u68c0\u67e5", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "**\uff1a\u3010\u9ad8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "**\uff1a\u3010\u9ad8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u51b7\u4eba", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u51b7\u4eba", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8bbe $\\rightarrow$ ", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8bbe $\\rightarrow$ ", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6781\u81f4", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6781\u81f4", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5475", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5475", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u62a4 $\\rightarrow$ ", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u62a4 $\\rightarrow$ ", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6696", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6696", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5fc3", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5fc3", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u53cd\u8f6c/", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u53cd\u8f6c/", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5403\u8d27\u672c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5403\u8d27\u672c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8272\u3011\uff0c\u7b26\u5408\u53cd\u8f6c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8272\u3011\uff0c\u7b26\u5408\u53cd\u8f6c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8981\u6c42\u3002\n- **", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8981\u6c42\u3002\n- **", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u72b6\u6001**\uff1a`SUCCESS", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u72b6\u6001**\uff1a`SUCCESS", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "` (Dry Run)", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "` (Dry Run)", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\n\n### \ud83d\udea9 \u4e0b", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\n\n### \ud83d\udea9 \u4e0b", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e00\u6b65\u64cd\u4f5c\n1.", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e00\u6b65\u64cd\u4f5c\n1.", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " **\u591a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " **\u591a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u65b9\u6848", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u65b9\u6848", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7b5b\u9009", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7b5b\u9009", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "**\uff1a\u76ee\u524d", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "**\uff1a\u76ee\u524d", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5df2", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5df2", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e3a\u60a8\u63d0\u4f9b\u3010", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e3a\u60a8\u63d0\u4f9b\u3010", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7f8e", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7f8e", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5986\u8e29", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5986\u8e29", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u96f7\u3011\u3001\u3010\u804c\u573a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u96f7\u3011\u3001\u3010\u804c\u573a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u793e\u6b7b\u3011\u3001\u3010\u840c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u793e\u6b7b\u3011\u3001\u3010\u840c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5ba0\u53cd\u5dee", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5ba0\u53cd\u5dee", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3011\u4e09\u79cd", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3011\u4e09\u79cd", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e0d\u540c", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e0d\u540c", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u98ce\u683c\u7684\u9884\u89c8\u3002\n", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u98ce\u683c\u7684\u9884\u89c8\u3002\n", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "2. **\u6700\u7ec8", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "2. **\u6700\u7ec8", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u9009", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u9009", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b9a**\uff1a\u8bf7\u544a\u8bc9\u6211", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b9a**\uff1a\u8bf7\u544a\u8bc9\u6211", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u60a8\u503e\u5411", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u60a8\u503e\u5411", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e8e\u54ea\u4e00\u4e2a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e8e\u54ea\u4e00\u4e2a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u65b9\u6848", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u65b9\u6848", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff0c\u6216\u8005\u9700\u8981", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff0c\u6216\u8005\u9700\u8981", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6211\u9488\u5bf9", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6211\u9488\u5bf9", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u7279\u5b9a", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u7279\u5b9a", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u4e3b\u9898", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u4e3b\u9898", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\uff08", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\uff08", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5982\uff1a\u7f8e\u98df", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5982\uff1a\u7f8e\u98df", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3001\u65c5\u6e38\u3001\u7406", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3001\u65c5\u6e38\u3001\u7406", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u8d22\uff09\u518d\u6b21", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u8d22\uff09\u518d\u6b21", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u751f\u6210\u3002\n3.", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u751f\u6210\u3002\n3.", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": " **\u786e\u8ba4", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": " **\u786e\u8ba4", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u6682", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u6682", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b58**\uff1a\u9009", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b58**\uff1a\u9009", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5b9a\u540e\uff0c\u6211", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5b9a\u540e\uff0c\u6211", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5c06\u5c06\u5176\u6b63\u5f0f", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5c06\u5c06\u5176\u6b63\u5f0f", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u5199\u5165 `LOCAL_FI", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u5199\u5165 `LOCAL_FI", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "XTURE` \u6a21\u62df", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "XTURE` \u6a21\u62df", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u73af\u5883", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u73af\u5883", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "\u3002", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "\u3002", "total_token_count": 0, "total_price": 0, "latency": 0.0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: ping
+data:{"event": "ping", "thought": "", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "", "total_token_count": 0, "total_price": 0, "latency": 0, "id": "f4074903-87ba-44e5-a648-41ae4f923534", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_message
+data:{"event": "agent_message", "thought": "", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "", "total_token_count": 3144, "total_price": 0.0, "latency": 0, "id": "28152be2-3cd9-4fc9-ac29-e8038120ede7", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+
+event: agent_end
+data:{"event": "agent_end", "thought": "", "observation": "", "tool": "", "tool_input": {}, "skill_usage": {}, "answer": "", "total_token_count": 0, "total_price": 0, "latency": 0, "id": "8e306925-5771-4c82-83a3-a77d7ce6f75d", "conversation_id": "019f7450-a10a-7ecd-9b0e-e1be002b2066", "message_id": "019f7464-3e13-72d1-a44c-7342192cdea6", "task_id": "de5bedb6-8fc4-4c3d-a2ac-1dc685cb3142"}
+

@@ -1,0 +1,8 @@
+- img "NotFound"
+- generic: 对不起，您访问的页面找不到啦！
+- generic: · 页面不存在或者已失效
+- generic: · 输入的地址不正确
+- link "前往首页":
+  - /url: /home
+  - button "前往首页"
+- document

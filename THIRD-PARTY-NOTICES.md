@@ -40,3 +40,13 @@ components are free of compatibility, availability, or licensing constraints.
 
 This notice should be refreshed when the locked dependencies, runtime versions,
 or default model change.
+
+## Bundled tool packages
+
+The source archive under `providers（用于后续的工具使用）/` includes adaptations
+of third-party tools. Their upstream notices and licenses apply independently
+of the Babel AgentOS license. See the license files shipped with each package.
+
+- `feishu_document-pkg` originates from the [Dify official plugins](https://github.com/langgenius/dify-official-plugins/tree/main/tools/feishu_document), licensed under [Apache-2.0](https://github.com/langgenius/dify-official-plugins/blob/main/LICENSE).
+- `md_exporter-pkg` retains its upstream license files in the package.
+- `CapCutAPI-Complete` is an optional external service. Its upstream repository does not include a license file, so the upstream source is not redistributed here. Obtain the necessary rights and follow the [upstream setup instructions](https://github.com/chenzhaohua11/CapCutAPI-Complete) before placing the local `llmops_capcut_bridge.py` alongside it.

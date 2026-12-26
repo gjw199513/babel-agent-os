@@ -1,0 +1,4 @@
+name: google_scholar_search
+label: Google Scholar搜索
+description: 一个用于搜索学术论文的工具，当你需要查找学术研究、科学论文或最新的研究成果时可以使用该工具。
+params: []

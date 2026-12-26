@@ -1,0 +1,208 @@
+id: research_material_structured_summary
+name: 研究资料结构化摘要
+tool_call_name: research_material_structured_summary
+description: 根据上传的研究资料和研究问题生成带来源、限制和后续问题的结构化摘要。
+category: knowledge_assistant
+source_kind: internal_case
+source_note_id: internal-case-research-material-summary
+workflow_role: node
+nodes:
+  - id: 1a8c5e2d-7b4f-49d0-a3e6-2f9c1b5d8a70
+    title: 输入｜研究资料
+    inputs:
+      - meta: {}
+        name: files
+        type: list[file]
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 研究资料，可上传多个PDF、Word、网页导出或表格文件
+      - meta: {}
+        name: research_question
+        type: string
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 需要回答的研究问题
+      - meta: {}
+        name: audience
+        type: string
+        value:
+          type: literal
+          content: ''
+        required: false
+        description: 摘要读者及其关注重点
+    position:
+      x: -420.0
+      y: 180.0
+    node_type: start
+    description: 工作流输入
+  - id: 6b2e9a7c-1d5f-48b0-a3e7-9c4f2d8a6b10
+    title: 读取｜研究资料内容
+    inputs:
+      - meta: {}
+        name: files
+        type: list[file]
+        value:
+          type: ref
+          content:
+            ref_node_id: 1a8c5e2d-7b4f-49d0-a3e6-2f9c1b5d8a70
+            ref_var_name: files
+        required: true
+        description: ''
+    outputs:
+      - meta: {}
+        name: contents
+        type: list[string]
+        value:
+          type: generated
+          content: ''
+        required: true
+        description: ''
+    position:
+      x: -80.0
+      y: 180.0
+    node_type: document_extractor
+    description: 提取研究资料正文
+    is_array_file: true
+    output_var_name: contents
+  - id: 9f3d7a1c-5b2e-48d0-a6c7-1e9b4f2d8a60
+    title: 分析｜研究问题与证据
+    inputs:
+      - meta: {}
+        name: contents
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 6b2e9a7c-1d5f-48b0-a3e7-9c4f2d8a6b10
+            ref_var_name: contents
+        required: true
+        description: ''
+      - meta: {}
+        name: research_question
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 1a8c5e2d-7b4f-49d0-a3e6-2f9c1b5d8a70
+            ref_var_name: research_question
+        required: true
+        description: ''
+      - meta: {}
+        name: audience
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 1a8c5e2d-7b4f-49d0-a3e6-2f9c1b5d8a70
+            ref_var_name: audience
+        required: false
+        description: ''
+    prompt: |
+      你是一名研究助理。请围绕研究问题“{{research_question}}”，为“{{audience}}”整理以下资料。
+
+      规则：
+      1. 区分原文明确陈述、跨文档归纳和你的推断；推断必须明确标记。
+      2. 每条关键结论都引用来源文件名或原文片段；没有来源支持的内容不得写成事实。
+      3. 抽取不同资料之间的一致、冲突、空白和需要进一步验证的问题。
+      4. 不要编造论文、作者、数据、日期、链接或实验结果。
+
+      输出 Markdown，固定包含：
+      # 研究问题与范围
+      # 结论摘要
+      # 证据与来源
+      # 不一致与限制
+      # 待验证问题
+      # 后续研究建议
+
+      资料内容：
+      {{contents}}
+    outputs:
+      - meta: {}
+        name: output
+        type: string
+        value:
+          type: generated
+          content: null
+        required: true
+        description: 带来源的研究摘要Markdown
+    position:
+      x: 360.0
+      y: 180.0
+    node_type: llm
+    description: 提炼研究结论、证据、限制和后续问题
+    output_parser: none
+    language_model_config:
+      parameters:
+        top_p: 0.8
+        max_tokens: 8192
+        temperature: 0.2
+  - id: 4c8e1a7d-2b5f-49d0-a6e3-1f7c8b2d5a90
+    title: 交付｜研究摘要DOCX
+    inputs:
+      - meta: {}
+        name: md_text
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 9f3d7a1c-5b2e-48d0-a6c7-1e9b4f2d8a60
+            ref_var_name: output
+        required: true
+        description: ''
+    params:
+      md_text: null
+    tool_id: md_to_docx
+    position:
+      x: 780.0
+      y: 180.0
+    node_type: tool
+    tool_type: builtin_tool
+    description: 将研究摘要导出为DOCX文件
+    provider_id: md_exporter
+  - id: 7d2f9a1c-5b4e-48a0-a6c3-1e8f7b2d9a60
+    title: 输出｜研究结构化摘要
+    outputs:
+      - meta: {}
+        name: result
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 4c8e1a7d-2b5f-49d0-a6e3-1f7c8b2d5a90
+            ref_var_name: text
+        required: true
+        description: 研究摘要DOCX下载结果
+    position:
+      x: 1120.0
+      y: 180.0
+    node_type: end
+    description: 输出研究摘要文件
+edges:
+  - id: 2a7c1e9b-4d5f-48a0-b6e3-1f9c8b2d7a60
+    source: 1a8c5e2d-7b4f-49d0-a3e6-2f9c1b5d8a70
+    target: 6b2e9a7c-1d5f-48b0-a3e7-9c4f2d8a6b10
+    source_type: start
+    target_type: document_extractor
+    source_handle_id: null
+  - id: 8c1e5a9d-2b6f-40d7-a3e9-1f9c5b2d6a84
+    source: 6b2e9a7c-1d5f-48b0-a3e7-9c4f2d8a6b10
+    target: 9f3d7a1c-5b2e-48d0-a6c7-1e9b4f2d8a60
+    source_type: document_extractor
+    target_type: llm
+    source_handle_id: null
+  - id: 4e7a2c9f-1b5d-48a0-93c6-8f2d7b1e5a60
+    source: 9f3d7a1c-5b2e-48d0-a6c7-1e9b4f2d8a60
+    target: 4c8e1a7d-2b5f-49d0-a6e3-1f7c8b2d5a90
+    source_type: llm
+    target_type: tool
+    source_handle_id: null
+  - id: 9b4e1c7a-2d5f-48a0-a6e3-1f8c7b2d9a60
+    source: 4c8e1a7d-2b5f-49d0-a6e3-1f7c8b2d5a90
+    target: 7d2f9a1c-5b4e-48a0-a6c3-1e8f7b2d9a60
+    source_type: tool
+    target_type: end
+    source_handle_id: null

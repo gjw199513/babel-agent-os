@@ -1,0 +1,61 @@
+id: lesson_plan_generator
+name: 教案生成
+tool_call_name: lesson_plan_generator
+description: 根据课程主题、学段和教学目标生成可执行的完整教案。
+category: content_generation
+source_kind: internal_case
+source_note_id: internal-case-lesson-plan
+workflow_role: node
+nodes:
+  - id: 1a2b3c4d-5e6f-4789-a0b1-c2d3e4f5a601
+    title: 输入｜教学需求
+    inputs:
+      - {meta: {}, name: subject, type: string, value: {type: literal, content: ''}, required: true, description: 学科和课程主题}
+      - {meta: {}, name: grade, type: string, value: {type: literal, content: ''}, required: true, description: 学段或年级}
+      - {meta: {}, name: goals, type: string, value: {type: literal, content: ''}, required: true, description: 教学目标和重点难点}
+      - {meta: {}, name: duration, type: string, value: {type: literal, content: 45分钟}, required: false, description: 课时长度}
+    position: {x: -360.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: 2b3c4d5e-6f70-489a-b1c2-d3e4f5a60172
+    title: 生成｜完整教案
+    inputs:
+      - {meta: {}, name: subject, type: string, value: {type: ref, content: {ref_node_id: 1a2b3c4d-5e6f-4789-a0b1-c2d3e4f5a601, ref_var_name: subject}}, required: true, description: ''}
+      - {meta: {}, name: grade, type: string, value: {type: ref, content: {ref_node_id: 1a2b3c4d-5e6f-4789-a0b1-c2d3e4f5a601, ref_var_name: grade}}, required: true, description: ''}
+      - {meta: {}, name: goals, type: string, value: {type: ref, content: {ref_node_id: 1a2b3c4d-5e6f-4789-a0b1-c2d3e4f5a601, ref_var_name: goals}}, required: true, description: ''}
+      - {meta: {}, name: duration, type: string, value: {type: ref, content: {ref_node_id: 1a2b3c4d-5e6f-4789-a0b1-c2d3e4f5a601, ref_var_name: duration}}, required: false, description: ''}
+    prompt: |
+      你是一名有经验的一线教师。请为{{grade}}的{{subject}}设计一份{{duration}}教案。
+      教学目标、重点和难点：{{goals}}
+
+      输出 Markdown，必须包含：学情分析、教学目标、重点难点、课前准备、教学流程（含时间分配和师生活动）、板书设计、作业、课堂评价、差异化支持和课后反思问题。内容要能直接执行，不能只写抽象口号；无法确定的教材版本或资源标记“待教师确认”。
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: 教案Markdown}
+    position: {x: 40.0, y: 160.0}
+    node_type: llm
+    description: 生成结构化、可执行的教案
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.3}
+  - id: 3c4d5e6f-7081-49ab-c2d3-e4f5a6017283
+    title: 输出｜教案DOCX
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: 2b3c4d5e-6f70-489a-b1c2-d3e4f5a60172, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_docx
+    position: {x: 440.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 导出教案DOCX
+    provider_id: md_exporter
+  - id: 4d5e6f70-8192-4abc-d3e4-f5a601728394
+    title: 输出｜教案
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: 3c4d5e6f-7081-49ab-c2d3-e4f5a6017283, ref_var_name: text}}, required: true, description: 教案下载结果}
+    position: {x: 760.0, y: 160.0}
+    node_type: end
+    description: 输出教案文件
+edges:
+  - {id: 5e6f7081-92ab-4bcd-e4f5-a601728394a5, source: 1a2b3c4d-5e6f-4789-a0b1-c2d3e4f5a601, target: 2b3c4d5e-6f70-489a-b1c2-d3e4f5a60172, source_type: start, target_type: llm, source_handle_id: null}
+  - {id: 6f708192-ab3c-4cde-f5a6-01728394a5b6, source: 2b3c4d5e-6f70-489a-b1c2-d3e4f5a60172, target: 3c4d5e6f-7081-49ab-c2d3-e4f5a6017283, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: 708192a3-b4cd-4def-a601-728394a5b6c7, source: 3c4d5e6f-7081-49ab-c2d3-e4f5a6017283, target: 4d5e6f70-8192-4abc-d3e4-f5a601728394, source_type: tool, target_type: end, source_handle_id: null}

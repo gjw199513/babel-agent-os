@@ -1,0 +1,106 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 广场
+  - heading "多 Agent 模板广场" [level=1]
+  - button "全部"
+  - button "流水线"
+  - button "主管调度"
+  - button "分层协作"
+  - textbox "请输入多 Agent 模板名称"
+  - generic: 销售
+  - generic "销售数据报告流水线"
+  - generic "流水线 · 3 个 Agent"
+  - button:
+  - generic "顺序/并行 Agent 处理销售数据、分析洞察，并由评估者汇总。"
+  - generic: 巴别塔 Agent OS · AgentOS · 3 个 Agent
+  - button "创建编排":
+    - text: 创建编排
+  - generic: 多人
+  - generic "多人研究协作"
+  - generic "主管调度 · 3 个 Agent"
+  - button:
+  - generic "主管 Agent 拆解研究任务，调度研究与总结 Agent 完成输出。"
+  - generic: 巴别塔 Agent OS · AgentOS · 3 个 Agent
+  - button "创建编排":
+    - text: 创建编排
+  - generic: 软件
+  - generic "软件交付团队"
+  - generic "分层协作 · 4 个 Agent"
+  - button:
+  - generic "多层主管/执行 Agent 协作，模拟软件需求、实现与验收链路。"
+  - generic: 巴别塔 Agent OS · AgentOS · 4 个 Agent
+  - button "创建编排":
+    - text: 创建编排
+  - generic: 协作
+  - generic "协作分诊与移交"
+  - generic "swarm · 3 个 Agent"
+  - button:
+  - generic "入口 Agent 处理清晰任务；确有必要时在已选专员之间受限移交。"
+  - generic: 巴别塔 Agent OS · AgentOS · 3 个 Agent
+  - button "创建编排":
+    - text: 创建编排
+- document

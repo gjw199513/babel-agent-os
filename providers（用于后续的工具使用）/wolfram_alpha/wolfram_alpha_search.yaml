@@ -1,0 +1,4 @@
+name: wolfram_alpha_search
+label: Wolfram Alpha搜索
+description: 一个用于解答数学、科学、技术、文化、社会和日常生活问题的工具。
+params: []

@@ -1,0 +1,59 @@
+id: community_news_briefing
+name: 社群资讯周报
+tool_call_name: community_news_briefing
+description: 根据用户提供的资讯材料生成带来源、时间和行动建议的社群周报。
+category: content_generation
+source_kind: internal_case
+source_note_id: internal-case-community-news-briefing
+workflow_role: node
+nodes:
+  - id: 8a9b0c1d-2345-4a67-b8c9-d0e1f2a3b4c5
+    title: 输入｜资讯材料
+    inputs:
+      - {meta: {}, name: source_text, type: string, value: {type: literal, content: ''}, required: true, description: 新闻、链接摘录或社群素材}
+      - {meta: {}, name: topic, type: string, value: {type: literal, content: ''}, required: true, description: 周报主题}
+      - {meta: {}, name: audience, type: string, value: {type: literal, content: ''}, required: false, description: 社群读者}
+    position: {x: -360.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: 9b0c1d2e-3456-4a78-c9d0-e1f2a3b4c5d6
+    title: 整理｜周报内容与来源
+    inputs:
+      - {meta: {}, name: source_text, type: string, value: {type: ref, content: {ref_node_id: 8a9b0c1d-2345-4a67-b8c9-d0e1f2a3b4c5, ref_var_name: source_text}}, required: true, description: ''}
+      - {meta: {}, name: topic, type: string, value: {type: ref, content: {ref_node_id: 8a9b0c1d-2345-4a67-b8c9-d0e1f2a3b4c5, ref_var_name: topic}}, required: true, description: ''}
+      - {meta: {}, name: audience, type: string, value: {type: ref, content: {ref_node_id: 8a9b0c1d-2345-4a67-b8c9-d0e1f2a3b4c5, ref_var_name: audience}}, required: false, description: ''}
+    prompt: |
+      你是一名资讯编辑。请根据提供的材料制作“{{topic}}”周报，读者是“{{audience}}”。
+      只使用材料中有来源的内容；每条事实保留来源、日期和不确定性。不要把评论或推测写成新闻，不要编造链接、数字或发布日期。
+      输出 Markdown，包含：本周摘要、重点资讯（来源/日期/事实/影响）、观点与事实分离、对读者的可能影响、下周关注清单和编辑核验清单。
+      原始材料：{{source_text}}
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: 社群周报Markdown}
+    position: {x: 40.0, y: 160.0}
+    node_type: llm
+    description: 生成有来源约束的社群周报
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.3}
+  - id: a0c1d2e3-4567-4a89-d0e1-f2a3b4c5d6e7
+    title: 输出｜社群周报DOCX
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: 9b0c1d2e-3456-4a78-c9d0-e1f2a3b4c5d6, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_docx
+    position: {x: 440.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 导出社群周报DOCX
+    provider_id: md_exporter
+  - id: b1d2e3f4-5678-4a90-e1f2-a3b4c5d6e7f8
+    title: 输出｜社群资讯周报
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: a0c1d2e3-4567-4a89-d0e1-f2a3b4c5d6e7, ref_var_name: text}}, required: true, description: 周报下载结果}
+    position: {x: 760.0, y: 160.0}
+    node_type: end
+    description: 输出社群周报文件
+edges:
+  - {id: c2e3f456-789a-4ba1-f2a3-b4c5d6e7f809, source: 8a9b0c1d-2345-4a67-b8c9-d0e1f2a3b4c5, target: 9b0c1d2e-3456-4a78-c9d0-e1f2a3b4c5d6, source_type: start, target_type: llm, source_handle_id: null}
+  - {id: d3f45678-9abc-4cb2-a3b4-c5d6e7f8091a, source: 9b0c1d2e-3456-4a78-c9d0-e1f2a3b4c5d6, target: a0c1d2e3-4567-4a89-d0e1-f2a3b4c5d6e7, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: e456789a-abcd-4dc3-b4c5-d6e7f8091a2b, source: a0c1d2e3-4567-4a89-d0e1-f2a3b4c5d6e7, target: b1d2e3f4-5678-4a90-e1f2-a3b4c5d6e7f8, source_type: tool, target_type: end, source_handle_id: null}

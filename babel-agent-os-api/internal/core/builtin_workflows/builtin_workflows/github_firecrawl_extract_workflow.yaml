@@ -1,0 +1,81 @@
+id: github-firecrawl_extract
+name: GitHub｜网页事实提取
+tool_call_name: github_firecrawl_extract_workflow
+description: 【GitHub工作流】把一个公开网页变成纯文本，便于保存或进一步分析。来源：https://github.com/firecrawl/firecrawl。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/firecrawl/firecrawl
+source_commit: c9aa1419a8254c9b387571592ffa0d534b06cad4
+source_note_id: '1902214113870906304'
+workflow_role: node
+github_tool_id: firecrawl_extract
+nodes:
+- id: b750a629-9792-5ebe-89c2-33ee00ef0b0d
+  title: 输入｜网页事实提取
+  inputs:
+  - meta: {}
+    name: url
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 5e43d0ba-db88-51f8-8f13-21ebe2155433
+  title: GitHub工具｜网页事实提取
+  inputs:
+  - meta: {}
+    name: url
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: b750a629-9792-5ebe-89c2-33ee00ef0b0d
+        ref_var_name: url
+    required: true
+    description: ''
+  params: {}
+  tool_id: firecrawl_extract
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/firecrawl/firecrawl@c9aa1419a8254c9b387571592ffa0d534b06cad4
+  provider_id: github_verticals
+- id: 23dc257f-9e43-555c-8c07-c62df08b9069
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 5e43d0ba-db88-51f8-8f13-21ebe2155433
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: 4c88cc8e-4b2f-5289-86d0-1f4282333909
+  source: b750a629-9792-5ebe-89c2-33ee00ef0b0d
+  target: 5e43d0ba-db88-51f8-8f13-21ebe2155433
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 879ea693-5167-55a0-80f8-d39481e81f99
+  source: 5e43d0ba-db88-51f8-8f13-21ebe2155433
+  target: 23dc257f-9e43-555c-8c07-c62df08b9069
+  source_type: tool
+  target_type: end
+  source_handle_id: null

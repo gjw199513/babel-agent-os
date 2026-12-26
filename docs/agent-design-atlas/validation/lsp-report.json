@@ -1,0 +1,39 @@
+{
+  "status": "pass",
+  "reports": [
+    {
+      "server": "typescript-language-server",
+      "files": [
+        {
+          "file": "app.js",
+          "received": true,
+          "hints": 118,
+          "diagnostics": []
+        },
+        {
+          "file": "globals.d.ts",
+          "received": true,
+          "hints": 0,
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "server": "pyright-langserver",
+      "files": [
+        {
+          "file": "scripts/build.py",
+          "received": true,
+          "hints": 0,
+          "diagnostics": []
+        },
+        {
+          "file": "scripts/validate.py",
+          "received": true,
+          "hints": 0,
+          "diagnostics": []
+        }
+      ]
+    }
+  ]
+}

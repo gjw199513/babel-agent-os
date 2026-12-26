@@ -1,0 +1,201 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 集成
+  - heading "开放API" [level=1]
+  - paragraph: 利用开放 API 快速与企业现有业务对接
+  - button "新增秘钥"
+  - link "快速开始":
+    - /url: /openapi
+  - link "秘钥":
+    - /url: /openapi/api-keys
+  - table:
+    - rowgroup:
+      - row "秘钥 状态 创建时间 备注 操作":
+        - columnheader "秘钥":
+          - generic: 秘钥
+        - columnheader "状态":
+          - generic: 状态
+        - columnheader "创建时间":
+          - generic: 创建时间
+        - columnheader "备注":
+          - generic: 备注
+        - columnheader "操作":
+          - generic: 操作
+    - rowgroup:
+      - row "llmops-v1/5B5paHyHqGVZQmzjNfB3XBDNeppaY64EDU9ft8vOl_G8ha74n0Nj0dxXYgDOCt65 已禁用 2026-07-06 01:32:06":
+        - cell "llmops-v1/5B5paHyHqGVZQmzjNfB3XBDNeppaY64EDU9ft8vOl_G8ha74n0Nj0dxXYgDOCt65":
+          - generic: llmops-v1/5B5paHyHqGVZQmzjNfB3XBDNeppaY64EDU9ft8vOl_G8ha74n0Nj0dxXYgDOCt65
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-06 01:32:06":
+          - generic: 2026-07-06 01:32:06
+        - cell
+        - cell:
+          - switch
+          - separator
+          - button:
+      - row "llmops-v1/n_d_IUFbL4yr_74EBId5QScq2COp_oiC8CP1hCyzm6QbA8OW1B-czGOsLPnLUVcL 已禁用 2026-07-06 01:30:40":
+        - cell "llmops-v1/n_d_IUFbL4yr_74EBId5QScq2COp_oiC8CP1hCyzm6QbA8OW1B-czGOsLPnLUVcL":
+          - generic: llmops-v1/n_d_IUFbL4yr_74EBId5QScq2COp_oiC8CP1hCyzm6QbA8OW1B-czGOsLPnLUVcL
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-06 01:30:40":
+          - generic: 2026-07-06 01:30:40
+        - cell
+        - cell:
+          - switch
+          - separator
+          - button:
+      - row "llmops-v1/RpKdRq5PapTkhCaHSqJWQzHT3EJlhPTd1DCLjLMTO_Swc2fiwXwNcpkeoEkF2pyB 已禁用 2026-07-06 01:28:42":
+        - cell "llmops-v1/RpKdRq5PapTkhCaHSqJWQzHT3EJlhPTd1DCLjLMTO_Swc2fiwXwNcpkeoEkF2pyB":
+          - generic: llmops-v1/RpKdRq5PapTkhCaHSqJWQzHT3EJlhPTd1DCLjLMTO_Swc2fiwXwNcpkeoEkF2pyB
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-06 01:28:42":
+          - generic: 2026-07-06 01:28:42
+        - cell
+        - cell:
+          - switch
+          - separator
+          - button:
+      - row "llmops-v1/RTNt5ERxJkNPtMAOAWUU1yv-WlGUxQZ9OqfEqRrDj64UHQTT9PWiIlfOqPSanaGl 已禁用 2026-07-04 09:06:48":
+        - cell "llmops-v1/RTNt5ERxJkNPtMAOAWUU1yv-WlGUxQZ9OqfEqRrDj64UHQTT9PWiIlfOqPSanaGl":
+          - generic: llmops-v1/RTNt5ERxJkNPtMAOAWUU1yv-WlGUxQZ9OqfEqRrDj64UHQTT9PWiIlfOqPSanaGl
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-04 09:06:48":
+          - generic: 2026-07-04 09:06:48
+        - cell
+        - cell:
+          - switch
+          - separator
+          - button:
+      - row "llmops-v1/AqcyxF0tJCVoerr4E3RTCG94xyGuy42gIxJK2xdLC5PgGKMES3mf-TlXkzMfp43_ 已禁用 2026-07-04 09:03:10":
+        - cell "llmops-v1/AqcyxF0tJCVoerr4E3RTCG94xyGuy42gIxJK2xdLC5PgGKMES3mf-TlXkzMfp43_":
+          - generic: llmops-v1/AqcyxF0tJCVoerr4E3RTCG94xyGuy42gIxJK2xdLC5PgGKMES3mf-TlXkzMfp43_
+          - button:
+        - cell "已禁用":
+          - generic: 已禁用
+        - cell "2026-07-04 09:03:10":
+          - generic: 2026-07-04 09:03:10
+        - cell
+        - cell:
+          - switch
+          - separator
+          - button:
+      - row "llmops-v1/1LwTkvr7COsLOk4WeQWOV3ZKuOCyTZJQKGSXoGH0HAfg4f_ZPfhaSS_NbOMFU59T 可用 2024-12-05 03:38:28 ceeeeee1111":
+        - cell "llmops-v1/1LwTkvr7COsLOk4WeQWOV3ZKuOCyTZJQKGSXoGH0HAfg4f_ZPfhaSS_NbOMFU59T":
+          - generic: llmops-v1/1LwTkvr7COsLOk4WeQWOV3ZKuOCyTZJQKGSXoGH0HAfg4f_ZPfhaSS_NbOMFU59T
+          - button:
+        - cell "可用":
+          - generic: 可用
+        - cell "2024-12-05 03:38:28":
+          - generic: 2024-12-05 03:38:28
+        - cell "ceeeeee1111":
+          - generic: ceeeeee1111
+        - cell:
+          - switch [checked]
+          - separator
+          - button:
+      - row "llmops-v1/had1_Qmg0LsZGsgCf1_5FG1ru-L4GpzB5-Md3wrjkEKfX5Vga9_GdJFLkwruv76m 可用 2024-12-05 03:38:13 ces":
+        - cell "llmops-v1/had1_Qmg0LsZGsgCf1_5FG1ru-L4GpzB5-Md3wrjkEKfX5Vga9_GdJFLkwruv76m":
+          - generic: llmops-v1/had1_Qmg0LsZGsgCf1_5FG1ru-L4GpzB5-Md3wrjkEKfX5Vga9_GdJFLkwruv76m
+          - button:
+        - cell "可用":
+          - generic: 可用
+        - cell "2024-12-05 03:38:13":
+          - generic: 2024-12-05 03:38:13
+        - cell "ces":
+          - generic: ces
+        - cell:
+          - switch [checked]
+          - separator
+          - button:
+      - row "llmops-v1/XMEd46sghnu7sQl0dAxLYsTS6IORKiknVwRAOPDpwVtDpksV3_NUPEg_HSXskoq1 可用 2024-12-05 10:23:07 121212":
+        - cell "llmops-v1/XMEd46sghnu7sQl0dAxLYsTS6IORKiknVwRAOPDpwVtDpksV3_NUPEg_HSXskoq1":
+          - generic: llmops-v1/XMEd46sghnu7sQl0dAxLYsTS6IORKiknVwRAOPDpwVtDpksV3_NUPEg_HSXskoq1
+          - button:
+        - cell "可用":
+          - generic: 可用
+        - cell "2024-12-05 10:23:07":
+          - generic: 2024-12-05 10:23:07
+        - cell "121212":
+          - generic: "121212"
+        - cell:
+          - switch [checked]
+          - separator
+          - button:
+  - generic: 共 8 条
+  - list:
+    - text: .
+    - listitem: "1"
+    - text: .
+- document

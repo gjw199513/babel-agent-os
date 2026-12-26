@@ -19,7 +19,7 @@ def test_with_single_quotes():
     print("测试单引号格式的记录数据...")
     # 模拟从langsmith中接收到的数据
     input_data = {
-        'app_token': 'https://hwpzh7iqau.feishu.cn/base/W1gFbxsSoaZhxJsnMincHLPBnoc?table=tblvDANYEkSkNdUI&view=vewOLmbCW5',
+        'app_token': 'https://hwpzh7iqau.feishu.cn/base/bascnTestAppToken?table=tblvDANYEkSkNdUI&view=vewOLmbCW5',
         'table_id': '',
         'table_name': '',
         'records': "[{'fields': {'姓名': '1', '错题类型': '应用题', '错题知识点': '圆柱表面积计算、单位换算', '知识点解析': '圆柱表面积=侧面积+底面积×2，注意统一单位'}}]",

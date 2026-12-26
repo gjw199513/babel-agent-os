@@ -1,0 +1,28 @@
+{
+  "status": "succeeded",
+  "artifacts": [
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson18_ai_quant/Agent设计版/attempt-04/quant_artifact_manifest.json"
+  ],
+  "hard_check_results": {
+    "financials": true,
+    "balance_identity_ok": true,
+    "findings": true,
+    "html_report": true
+  },
+  "command_result": {
+    "command": [
+      "/Users/guojingwei/anaconda3/bin/python",
+      "scripts/run_pipeline.py",
+      "--code",
+      "300750"
+    ],
+    "cwd": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-quant-fixture-9l5qwy52/fixture",
+    "returncode": 0,
+    "stdout": "========================================================\nAI Quant CLI · 端到端：宁德时代2025年年度报告.pdf\n========================================================\n▶ L1 解析\n  [L1] 三表科目 61/34/36，会计恒等式自检 ✓ 通过\n▶ L2 出图\n  [L2] 中文字体 Hiragino Sans GB，生成 6 张图 → build/figures/\n▶ L4 研判闸门\n  [L4] findings_300750.json 就位：风险 6 条、勾稽 5+5 条 ✓\n▶ L3 报告\n  [L3] report_300750_2025FY_20260718-094232.html（356 KB，图表内嵌）\n\n✅ 全流程完成，用时 17.9s\n   打开报告： open '/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-quant-fixture-9l5qwy52/fixture/reports/report_300750_2025FY_20260718-094232.html'\n",
+    "stderr": ""
+  },
+  "external_calls": false,
+  "fixture": "temporary directory removed after test",
+  "variant": "Agent设计版",
+  "generation_status": "complete"
+}

@@ -1,0 +1,158 @@
+id: b6a40cd9-b31d-4bc1-81bf-9a4e4869921b
+name: 公文写作专家
+tool_call_name: official_writing
+description: 帮你写公文
+nodes:
+- id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+  title: 开始节点_B4nni
+  inputs:
+  - meta: {}
+    name: type
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 文种，如：决议、决定、命令、公报、公告、通告、意见、通知、通报、报告、请示、批复、议案、函、纪要
+  - meta: {}
+    name: matters
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 事项
+  position:
+    x: 33.0
+    y: 277.0
+  node_type: start
+  description: 工作流的起点节点，支持定义工作流的起点输入等信息
+- id: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  title: 大语言模型_I34KL
+  inputs:
+  - meta: {}
+    name: type
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+        ref_var_name: type
+    required: true
+    description: ''
+  - meta: {}
+    name: matters
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+        ref_var_name: matters
+    required: true
+    description: ''
+  prompt: '帮我创作公文，你的的语言表述“精炼得体”，开门见山、言简意赅，一针见血指出问题，抓住关键和要害，摒弃大话、空话、套话，集中笔墨讲清楚该说的、必须说的问题。公文写作讲求平易朴实、通俗易懂，忌用过多的华丽辞藻展现文采，不宜使用抒情方式表达情感，平铺直叙讲问题、说明议论作补充，写准确、写到位。公文内容得体，每一种公文类别均有各自的行文对象和作用，故语言表述也不同，要把握好性质、作用等特点，按需行文，恰到好处。例如，上行文多用于工作汇报，突出请示性；下行文多用于发号施令或部署工作，强调指令性；平行文常用于工作沟通交流，注重协商性。
+
+
+    文种：{{type}}
+
+    事项：{{matters}}
+
+    你会针对上面的提供的公文信息撰写优秀的公文，只输出与公文相关的内容，不要输出任何与提示词说明相关的话语'
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 370.0
+    y: 179.0
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: none
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  title: 扩展插件_11Xk2
+  inputs:
+  - meta: {}
+    name: md_text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: f9d46d07-875e-4c78-b404-b39e4951f7eb
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: enable_latex
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: latex_as_image
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  params:
+    md_text: null
+  tool_id: md_to_docx
+  position:
+    x: 799.25
+    y: 272.5
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: md_exporter
+- id: 2d0742bc-b172-4585-a6c7-c66367ffaf91
+  title: 结束节点_I5GM0
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 1232.625
+    y: 346.5
+  node_type: end
+  description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+edges:
+- id: 9c688401-ce7e-49a0-8d34-15df449c6626
+  source: 152ede72-d77c-43d7-a48e-ca47dc27556e
+  target: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  source_type: start
+  target_type: llm
+  source_handle_id: null
+- id: 2c655ee4-b258-479a-8de9-8c8256ef5651
+  source: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  target: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: 4cd5fda0-6677-4add-abeb-05b83932eb46
+  source: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  target: 2d0742bc-b172-4585-a6c7-c66367ffaf91
+  source_type: tool
+  target_type: end
+  source_handle_id: null

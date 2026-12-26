@@ -1,0 +1,117 @@
+id: github-scrapling_extract
+name: GitHub｜网页字段提取
+tool_call_name: github_scrapling_extract_workflow
+description: 【GitHub工作流】从 HTML 中按 CSS 选择器提取产品标题或属性。来源：https://github.com/D4Vinci/Scrapling。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/D4Vinci/Scrapling
+source_commit: 2c647c6be6083097191db498fa51f8c3e9cc4b09
+source_note_id: '1912883912147392784'
+workflow_role: node
+github_tool_id: scrapling_extract
+nodes:
+- id: 1e37b51c-c1e7-51cd-a466-1925e7d9300f
+  title: 输入｜网页字段提取
+  inputs:
+  - meta: {}
+    name: html_source
+    type: text
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: selector
+    type: string
+    value:
+      type: literal
+      content: article h2
+    required: true
+    description: ''
+  - meta: {}
+    name: attribute
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 9ccab2e6-c4c3-5d5e-b68c-0271217db315
+  title: GitHub工具｜网页字段提取
+  inputs:
+  - meta: {}
+    name: html_source
+    type: text
+    value:
+      type: ref
+      content:
+        ref_node_id: 1e37b51c-c1e7-51cd-a466-1925e7d9300f
+        ref_var_name: html_source
+    required: true
+    description: ''
+  - meta: {}
+    name: selector
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 1e37b51c-c1e7-51cd-a466-1925e7d9300f
+        ref_var_name: selector
+    required: true
+    description: ''
+  - meta: {}
+    name: attribute
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 1e37b51c-c1e7-51cd-a466-1925e7d9300f
+        ref_var_name: attribute
+    required: true
+    description: ''
+  params: {}
+  tool_id: scrapling_extract
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/D4Vinci/Scrapling@2c647c6be6083097191db498fa51f8c3e9cc4b09
+  provider_id: github_verticals
+- id: b067053d-0da3-5bc6-a1ec-828af1226653
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 9ccab2e6-c4c3-5d5e-b68c-0271217db315
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: c36252b2-2883-5241-81f1-84e2dd8721e9
+  source: 1e37b51c-c1e7-51cd-a466-1925e7d9300f
+  target: 9ccab2e6-c4c3-5d5e-b68c-0271217db315
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 7a39d0b0-faaa-5878-9af7-294cc7b0623f
+  source: 9ccab2e6-c4c3-5d5e-b68c-0271217db315
+  target: b067053d-0da3-5bc6-a1ec-828af1226653
+  source_type: tool
+  target_type: end
+  source_handle_id: null

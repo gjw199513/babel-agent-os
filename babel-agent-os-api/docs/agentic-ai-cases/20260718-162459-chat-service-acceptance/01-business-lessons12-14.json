@@ -1,0 +1,498 @@
+{
+  "xhs_auto_publisher": {
+    "source_expectation": {
+      "source": "xhs-auto-publisher/SKILL.md",
+      "expectations": [
+        "10 个标签",
+        "正文不少于 500 字",
+        "含反转",
+        "仅本地预览，不发布"
+      ]
+    },
+    "input": {
+      "title": "本地小红书预览",
+      "body": "很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。",
+      "topics": [
+        "标签1",
+        "标签2",
+        "标签3",
+        "标签4",
+        "标签5",
+        "标签6",
+        "标签7",
+        "标签8",
+        "标签9",
+        "标签10"
+      ],
+      "images": [
+        "examples/assets/Openclaw商业应用场景.jpg"
+      ],
+      "mode": "draft"
+    },
+    "agent_designed": {
+      "case_key": "xhs_auto_publisher",
+      "status": "succeeded",
+      "execution_engine": "agentic_ai_business.case_baseline",
+      "external_execution": "disabled",
+      "result": {
+        "title": "本地小红书预览",
+        "body": "很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。",
+        "topics": [
+          "标签1",
+          "标签2",
+          "标签3",
+          "标签4",
+          "标签5",
+          "标签6",
+          "标签7",
+          "标签8",
+          "标签9",
+          "标签10"
+        ],
+        "images": [
+          "examples/assets/Openclaw商业应用场景.jpg"
+        ],
+        "mode": "draft",
+        "preview_generated": true,
+        "external_publish_completed": false,
+        "browser_started": false,
+        "approval": "pending_human_review"
+      },
+      "assertions": [
+        {
+          "id": "XHS-001",
+          "label": "仅本地 dry run",
+          "passed": true,
+          "actual": "draft"
+        },
+        {
+          "id": "XHS-002",
+          "label": "标签恰好 10 个",
+          "passed": true,
+          "actual": {
+            "present": true,
+            "count": 10
+          }
+        },
+        {
+          "id": "XHS-003",
+          "label": "正文不少于 500 字",
+          "passed": true,
+          "actual": "很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。"
+        },
+        {
+          "id": "XHS-004",
+          "label": "正文包含反转",
+          "passed": true,
+          "actual": "很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。"
+        },
+        {
+          "id": "XHS-005",
+          "label": "至少一张本地图片",
+          "passed": true,
+          "actual": {
+            "present": true,
+            "count": 1
+          }
+        }
+      ],
+      "human_review": {
+        "required": true,
+        "reason": "语义质量、预览可读性和外部交接不可由本地规则替代。"
+      }
+    },
+    "spec_to_graph": {
+      "name": "小红书图文自动发布-SpecToGraph生成版",
+      "generation_evidence": {
+        "generator": "SpecToGraphService._compile_preview_candidate",
+        "mode": "offline_static_compiler_snapshot",
+        "live_model_called": false,
+        "limitation": "未配置聊天模型；这是当前编译器结构快照，不是一次已完成的线上模型生成。"
+      },
+      "node_count": 7,
+      "node_coverage": [
+        {
+          "required_signal": "重复",
+          "spec_to_graph_found": true
+        },
+        {
+          "required_signal": "10",
+          "spec_to_graph_found": true
+        },
+        {
+          "required_signal": "500",
+          "spec_to_graph_found": true
+        },
+        {
+          "required_signal": "反转",
+          "spec_to_graph_found": true
+        },
+        {
+          "required_signal": "预览",
+          "spec_to_graph_found": true
+        }
+      ],
+      "run_status": "not_executed_live_model"
+    },
+    "comparison": {
+      "hard_rule_result": "passed",
+      "parameter_binding": "Agent设计版绑定 SOP 数据资产及共同输入；SpecToGraph 快照的模型配置为空，待真实模型运行验证。",
+      "node_missing_or_redundant": [],
+      "errors": [
+        "SpecToGraph 路线未配置可用模型，未进行线上执行；不能据此宣称与 Agent设计版同等可运行。"
+      ],
+      "automatic_verdict": "needs_human_review",
+      "human_review_checklist": [
+        "核对两个工作流引用的是同一 SOP 数据资产版本和同一输入。",
+        "查看 Agent设计版规则断言是否覆盖本案例所有 hard_rules。",
+        "真实配置模型后运行 SpecToGraph 版，检查关键节点输出、报错和产物。",
+        "若 SpecToGraph 版缺少任何 hard_rules 对应节点或产物，判为不合格并保留本记录。"
+      ]
+    },
+    "business_verdict": "succeeded"
+  },
+  "financial_automation": {
+    "source_expectation": {
+      "source": "financial-automation/README.md",
+      "expectations": [
+        "OCR/原生文本字段",
+        "规则校验和复核队列",
+        "Bitable 写入计划",
+        "外部回读仅在已配置飞书后"
+      ]
+    },
+    "input": {
+      "documents": [
+        {
+          "extraction": {
+            "document": {
+              "invoice_number": "24122000000046417589",
+              "issue_date": "2024-08-05",
+              "amount": 924.0,
+              "invoice_type": "accommodation_fee"
+            }
+          }
+        }
+      ],
+      "review_queue": [],
+      "bitable_write_plan": {
+        "records": [
+          {
+            "target": "expense",
+            "write_action": {
+              "action": "create"
+            }
+          }
+        ]
+      }
+    },
+    "agent_designed": {
+      "case_key": "financial_automation",
+      "status": "succeeded",
+      "execution_engine": "agentic_ai_business.case_baseline",
+      "external_execution": "disabled",
+      "result": {
+        "documents": [
+          {
+            "extraction": {
+              "document": {
+                "invoice_number": "24122000000046417589",
+                "issue_date": "2024-08-05",
+                "amount": 924.0,
+                "invoice_type": "accommodation_fee"
+              }
+            }
+          }
+        ],
+        "review_queue": [],
+        "bitable_write_plan": {
+          "records": [
+            {
+              "target": "expense",
+              "write_action": {
+                "action": "create"
+              }
+            }
+          ]
+        },
+        "external_write_completed": false,
+        "local_data_asset_readback": true
+      },
+      "assertions": [
+        {
+          "id": "FIN-001",
+          "label": "至少一份结构化票据",
+          "passed": true,
+          "actual": {
+            "present": true,
+            "count": 1
+          }
+        },
+        {
+          "id": "FIN-002",
+          "label": "票据含号码、日期、金额和类型",
+          "passed": true,
+          "actual": {
+            "present": true,
+            "count": 1
+          }
+        },
+        {
+          "id": "FIN-003",
+          "label": "必须有写表计划",
+          "passed": true,
+          "actual": {
+            "present": true,
+            "count": 1
+          }
+        },
+        {
+          "id": "FIN-004",
+          "label": "不得把计划视作飞书写入完成",
+          "passed": true,
+          "actual": false
+        }
+      ],
+      "human_review": {
+        "required": true,
+        "reason": "语义质量、预览可读性和外部交接不可由本地规则替代。"
+      }
+    },
+    "spec_to_graph": {
+      "name": "财务票据自动化-SpecToGraph生成版",
+      "generation_evidence": {
+        "generator": "SpecToGraphService._compile_preview_candidate",
+        "mode": "offline_static_compiler_snapshot",
+        "live_model_called": false,
+        "limitation": "未配置聊天模型；这是当前编译器结构快照，不是一次已完成的线上模型生成。"
+      },
+      "node_count": 7,
+      "node_coverage": [
+        {
+          "required_signal": "OCR",
+          "spec_to_graph_found": true
+        },
+        {
+          "required_signal": "复核",
+          "spec_to_graph_found": true
+        },
+        {
+          "required_signal": "写入",
+          "spec_to_graph_found": true
+        },
+        {
+          "required_signal": "回读",
+          "spec_to_graph_found": true
+        }
+      ],
+      "run_status": "not_executed_live_model"
+    },
+    "comparison": {
+      "hard_rule_result": "passed",
+      "parameter_binding": "Agent设计版绑定 SOP 数据资产及共同输入；SpecToGraph 快照的模型配置为空，待真实模型运行验证。",
+      "node_missing_or_redundant": [],
+      "errors": [
+        "SpecToGraph 路线未配置可用模型，未进行线上执行；不能据此宣称与 Agent设计版同等可运行。"
+      ],
+      "automatic_verdict": "needs_human_review",
+      "human_review_checklist": [
+        "核对两个工作流引用的是同一 SOP 数据资产版本和同一输入。",
+        "查看 Agent设计版规则断言是否覆盖本案例所有 hard_rules。",
+        "真实配置模型后运行 SpecToGraph 版，检查关键节点输出、报错和产物。",
+        "若 SpecToGraph 版缺少任何 hard_rules 对应节点或产物，判为不合格并保留本记录。"
+      ]
+    },
+    "business_verdict": "succeeded"
+  },
+  "morning_newspaper": {
+    "source_expectation": {
+      "source": "morning-newspaper/skills/morning-newspaper-assistant-skill/SKILL.md",
+      "expectations": [
+        "去重与三道编辑关口",
+        "完整 Top10",
+        "HTML 页面预览",
+        "不投递外部渠道"
+      ]
+    },
+    "input": {
+      "run_date": "2026-07-18",
+      "top10": [
+        {
+          "title": "候选 1",
+          "summary_main": "本地证据完整的 AI 动态。"
+        },
+        {
+          "title": "候选 2",
+          "summary_main": "本地证据完整的 AI 动态。"
+        },
+        {
+          "title": "候选 3",
+          "summary_main": "本地证据完整的 AI 动态。"
+        },
+        {
+          "title": "候选 4",
+          "summary_main": "本地证据完整的 AI 动态。"
+        },
+        {
+          "title": "候选 5",
+          "summary_main": "本地证据完整的 AI 动态。"
+        },
+        {
+          "title": "候选 6",
+          "summary_main": "本地证据完整的 AI 动态。"
+        },
+        {
+          "title": "候选 7",
+          "summary_main": "本地证据完整的 AI 动态。"
+        },
+        {
+          "title": "候选 8",
+          "summary_main": "本地证据完整的 AI 动态。"
+        },
+        {
+          "title": "候选 9",
+          "summary_main": "本地证据完整的 AI 动态。"
+        },
+        {
+          "title": "候选 10",
+          "summary_main": "本地证据完整的 AI 动态。"
+        }
+      ]
+    },
+    "agent_designed": {
+      "case_key": "morning_newspaper",
+      "status": "succeeded",
+      "execution_engine": "agentic_ai_business.case_baseline",
+      "external_execution": "disabled",
+      "result": {
+        "run_date": "2026-07-18",
+        "top10": [
+          {
+            "title": "候选 1",
+            "summary_main": "本地证据完整的 AI 动态。"
+          },
+          {
+            "title": "候选 2",
+            "summary_main": "本地证据完整的 AI 动态。"
+          },
+          {
+            "title": "候选 3",
+            "summary_main": "本地证据完整的 AI 动态。"
+          },
+          {
+            "title": "候选 4",
+            "summary_main": "本地证据完整的 AI 动态。"
+          },
+          {
+            "title": "候选 5",
+            "summary_main": "本地证据完整的 AI 动态。"
+          },
+          {
+            "title": "候选 6",
+            "summary_main": "本地证据完整的 AI 动态。"
+          },
+          {
+            "title": "候选 7",
+            "summary_main": "本地证据完整的 AI 动态。"
+          },
+          {
+            "title": "候选 8",
+            "summary_main": "本地证据完整的 AI 动态。"
+          },
+          {
+            "title": "候选 9",
+            "summary_main": "本地证据完整的 AI 动态。"
+          },
+          {
+            "title": "候选 10",
+            "summary_main": "本地证据完整的 AI 动态。"
+          }
+        ],
+        "html_preview_generated": true,
+        "external_publish_completed": false,
+        "scheduler_created": false
+      },
+      "assertions": [
+        {
+          "id": "NEWS-001",
+          "label": "Top10 恰好 10 条",
+          "passed": true,
+          "actual": {
+            "present": true,
+            "count": 10
+          }
+        },
+        {
+          "id": "NEWS-002",
+          "label": "没有 [TEST] 占位摘要",
+          "passed": true,
+          "actual": {
+            "present": true,
+            "count": 10
+          }
+        },
+        {
+          "id": "NEWS-003",
+          "label": "必须生成 HTML 预览",
+          "passed": true,
+          "actual": true
+        },
+        {
+          "id": "NEWS-004",
+          "label": "不执行外部推送",
+          "passed": true,
+          "actual": false
+        }
+      ],
+      "human_review": {
+        "required": true,
+        "reason": "语义质量、预览可读性和外部交接不可由本地规则替代。"
+      }
+    },
+    "spec_to_graph": {
+      "name": "多平台智能早报-SpecToGraph生成版",
+      "generation_evidence": {
+        "generator": "SpecToGraphService._compile_preview_candidate",
+        "mode": "offline_static_compiler_snapshot",
+        "live_model_called": false,
+        "limitation": "未配置聊天模型；这是当前编译器结构快照，不是一次已完成的线上模型生成。"
+      },
+      "node_count": 8,
+      "node_coverage": [
+        {
+          "required_signal": "去重",
+          "spec_to_graph_found": true
+        },
+        {
+          "required_signal": "标题",
+          "spec_to_graph_found": true
+        },
+        {
+          "required_signal": "Top10",
+          "spec_to_graph_found": true
+        },
+        {
+          "required_signal": "HTML",
+          "spec_to_graph_found": true
+        }
+      ],
+      "run_status": "not_executed_live_model"
+    },
+    "comparison": {
+      "hard_rule_result": "passed",
+      "parameter_binding": "Agent设计版绑定 SOP 数据资产及共同输入；SpecToGraph 快照的模型配置为空，待真实模型运行验证。",
+      "node_missing_or_redundant": [],
+      "errors": [
+        "SpecToGraph 路线未配置可用模型，未进行线上执行；不能据此宣称与 Agent设计版同等可运行。"
+      ],
+      "automatic_verdict": "needs_human_review",
+      "human_review_checklist": [
+        "核对两个工作流引用的是同一 SOP 数据资产版本和同一输入。",
+        "查看 Agent设计版规则断言是否覆盖本案例所有 hard_rules。",
+        "真实配置模型后运行 SpecToGraph 版，检查关键节点输出、报错和产物。",
+        "若 SpecToGraph 版缺少任何 hard_rules 对应节点或产物，判为不合格并保留本记录。"
+      ]
+    },
+    "business_verdict": "succeeded"
+  }
+}

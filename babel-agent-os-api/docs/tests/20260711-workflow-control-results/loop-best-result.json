@@ -1,0 +1,12 @@
+{
+  "case": "SOP 循环 5 次并择优",
+  "workflow_nodes": ["start", "loop_container", "end"],
+  "status": "succeeded",
+  "outputs_count": 5,
+  "selected": {
+    "candidate": "文案",
+    "score": 4,
+    "iteration": 5,
+    "operation": "循环 5 次生成候选，并从结果中选择最佳项"
+  }
+}

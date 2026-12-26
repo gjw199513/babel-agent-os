@@ -1,98 +1,72 @@
-# -----------------------------------------------------------------------------
-# Public GitHub boundary for the top-level repository.
-# The three source repositories remain available through scripts/gitee-git.sh.
-# -----------------------------------------------------------------------------
-
-# Secrets and local runtime configuration
+# 本地配置与凭证；只提交示例配置。
 .env
 .env.*
-**/.env
-**/.env.*
+!.env.example
+!.env.sample
+!/babel-agent-os-ui/.env
+!/babel-agent-os-ui/.env.development
 *.pem
 *.key
+*.p12
+*.pfx
 *.crt
 
-# Local data, databases, uploads, logs, caches, and build output
-/babel-agent-os-api/storage/
-/babel-agent-os-ui/storage/
-/storage/
+# 安装目录、构建结果与缓存；依赖版本由项目锁文件记录。
+.runtime/
+.venv/
+venv/
+node_modules/
+dist/
+dist-ssr/
+build/
+coverage/
+htmlcov/
+.coverage*
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+*.egg-info/
+.cache/
+.next/
+
+# 本地数据、日志、数据库和容器持久化卷。
+**/storage/
+**/volumes/
+uploads/
 *.db
 *.db-*
 *.sqlite
 *.sqlite3
 *.log
-.runtime/
-uploads/
-volumes/
-node_modules/
-dist/
-dist-ssr/
-coverage/
-.coverage*
-htmlcov/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-__pycache__/
-**/__pycache__/
-*.py[cod]
-*.tsbuildinfo
+/babel-agent-os-api/babel-agent-os.sql
+/babel-agent-os-api/internal/core/vector_store/*.pkl
+/babel-agent-os-api/internal/core/vector_store/*.faiss
 
-# OS and IDE files
+# 下载的模型与语料缓存在运行时获取。
+/babel-agent-os-api/internal/core/embeddings/models--*/
+/babel-agent-os-api/internal/core/embeddings/.locks/
+/babel-agent-os-api/internal/core/unstructured/nltk_data/
+
+# 外部剪映服务由上游单独提供；保留项目自己的桥接代码。
+/providers（用于后续的工具使用）/CapCutAPI-Complete/*
+!/providers（用于后续的工具使用）/CapCutAPI-Complete/llmops_capcut_bridge.py
+
+# 系统文件、编辑器配置与独立保存的外部研究材料。
 .DS_Store
-**/.DS_Store
 .idea/
-**/.idea/
 .vscode/
-**/.vscode/
+.cursor/
+.hallmark/
+*.iml
 .reference/
-**/.reference/
-
-# Internal documents and release-only notes.
-# The public README at the repository root is explicitly retained below.
-*.md
-!/README*.md
-!/THIRD-PARTY-NOTICES.md
-!/babel-agent-os-api/README.md
-!/babel-agent-os-api/README.zh-CN.md
-!/babel-agent-os-ui/README.md
-!/babel-agent-os-ui/README.zh-CN.md
-**/docs/
-**/.cursor/
-**/AGENTS.md
-
-# Public release records remain part of the runnable distribution.
-!/CHANGELOG.md
-!/CONTRIBUTING.md
-!/SECURITY.md
-!/docs/
-!/docs/UPDATING.md
-!/docs/releases/
-!/docs/releases/*.md
-
-# Deployment, database snapshots, private tools, and research material
-babel-agent-os-docker/
-babel-agent-os-api/docker/
-babel-agent-os-ui/docker/
-**/Dockerfile
-**/.dockerignore
-babel-agent-os-api/internal/migration/
-babel-agent-os-api/babel-agent-os.sql
-babel-agent-os-api/scripts/
-babel-agent-os-api/internal/core/builtin_workflows/
-babel-agent-os-api/prompts/*.txt
-babel-agent-os-api/prompts/__pycache__/
-babel-agent-os-api/internal/core/embeddings/
-babel-agent-os-api/internal/core/unstructured/nltk_data/
-babel-agent-os-api/**/*.jpg
-babel-agent-os-api/**/*.jpeg
-babel-agent-os-api/**/*.png
-babel-agent-os-website-research/
-/providers（用于后续的工具使用）/
-github-public/
-scripts/gitee-git.sh
-
-# Workspace-only package files outside the public UI/API projects
-/package.json
-/package-lock.json
-/pnpm-lock.yaml
+/babel-agent-os-api/docs/TencentDB-Agent-Memory/
+/babel-agent-os-api/docs/harness-hermes-multiagent-code/
+/babel-agent-os-api/docs/imooc_claw/
+/babel-agent-os-api/docs/original/
+/babel-agent-os-api/docs/AI Agent 系统设计面试现场/
+/babel-agent-os-api/docs/Agent 设计模式之美/
+/babel-agent-os-api/docs/Agent知识架构/
+/babel-agent-os-api/docs/生产级 Agent 排雷实战/

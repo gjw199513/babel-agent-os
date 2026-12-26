@@ -1,0 +1,137 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - complementary:
+    - generic: 资产
+    - heading "Skill 资产管理" [level=1]
+    - paragraph: 管理 Skill 文件、草稿、版本和安全扫描
+    - button "上传 Skill":
+      - text: 上传 Skill
+    - button "全部"
+    - button "新增分类":
+      - generic: 新增分类
+    - textbox "搜索 Skill 名称或描述"
+    - generic: "[部"
+    - generic "[部分 TODO] 多平台智能早报 外部生态 Skill"
+    - generic "1 个版本 · 引用 1"
+    - generic: 草稿
+    - generic "外部生态调用保留为 Skill 边界；本期不执行。"
+    - generic: 未发现风险
+    - generic: "[部"
+    - generic "[部分 TODO] 财务票据自动化 外部生态 Skill"
+    - generic "1 个版本 · 引用 1"
+    - generic: 草稿
+    - generic "外部生态调用保留为 Skill 边界；本期不执行。"
+    - generic: 未发现风险
+    - generic: "[部"
+    - generic "[部分 TODO] 小红书图文自动发布 外部生态 Skill"
+    - generic "1 个版本 · 引用 0"
+    - generic: 草稿
+    - generic "外部生态调用保留为 Skill 边界；本期不执行。"
+    - generic: 未发现风险
+    - generic: 验收
+    - generic "验收｜论文评审 Skill"
+    - generic "0 个版本 · 引用 2"
+    - generic: 草稿
+    - generic "用固定检查项完成论文快速评审。"
+    - generic: 未发现风险
+    - generic: Sk
+    - generic "Skill验收-Calculator Tool"
+    - generic "0 个版本 · 引用 1"
+    - generic: 草稿
+    - generic "用于验证带有脚本和参考资料的 Skill。"
+    - generic: 未发现风险
+    - generic: Sk
+    - generic "Skill验收-Best Minds"
+    - generic "0 个版本 · 引用 2"
+    - generic: 草稿
+    - generic "模拟器思维：不问\"你怎么看\"，而是问\"世界上谁最懂这个？TA 会怎么说？\"。触发词：最强大脑、顶级专家、世界级、best minds、谁最懂这个"
+    - generic: 未发现风险
+    - generic: Sk
+    - generic "Skill验收-LangChain MCP Helper"
+    - generic "0 个版本 · 引用 1"
+    - generic: 草稿
+    - generic "|"
+    - generic: 中风险
+    - generic: HY
+    - generic "hyperframes-animation"
+    - generic "0 个版本 · 引用 0"
+    - generic: 草稿
+    - 'generic "All animation knowledge for HyperFrames — atomic motion rules, multi-phase scene blueprints, scene transitions, broader motion-design techniques, AND the seven runtime adapters (GSAP default, plus Lottie, Three.js, Anime.js, CSS keyframes, Web Animations API, TypeGPU). Use for any motion or animation task: pick 2-4 rules and compose, or load a blueprint, or look up runtime-specific API (e.g. GSAP eases / Lottie player / Three.js mixer). HyperFrames-native: single paused timeline, seek-safe, deterministic."'
+    - generic: 未发现风险
+    - generic: BE
+    - generic "best-minds"
+    - generic "1 个版本 · 引用 0"
+    - generic: 草稿
+    - generic "模拟器思维：不问\"你怎么看\"，而是问\"世界上谁最懂这个？TA 会怎么说？\"。触发词：最强大脑、顶级专家、世界级、best minds、谁最懂这个"
+    - generic: 未发现风险
+    - generic: HY
+    - generic "hyperframes-animation"
+    - generic "0 个版本 · 引用 0"
+    - generic: 草稿
+    - 'generic "All animation knowledge for HyperFrames — atomic motion rules, multi-phase scene blueprints, scene transitions, broader motion-design techniques, AND the seven runtime adapters (GSAP default, plus Lottie, Three.js, Anime.js, CSS keyframes, Web Animations API, TypeGPU). Use for any motion or animation task: pick 2-4 rules and compose, or load a blueprint, or look up runtime-specific API (e.g. GSAP eases / Lottie player / Three.js mixer). HyperFrames-native: single paused timeline, seek-safe, deterministic."'
+    - generic: 中风险
+- document

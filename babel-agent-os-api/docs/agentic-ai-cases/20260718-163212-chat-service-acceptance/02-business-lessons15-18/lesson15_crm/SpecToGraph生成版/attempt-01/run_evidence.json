@@ -1,0 +1,43 @@
+{
+  "status": "succeeded",
+  "artifacts": [
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/ingest_doc_result.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/ingest_docx_result.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/build/feishu_meeting_raw.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/build/build_result.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/build/build_from_doc_result.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/build/context.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/meeting_record.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/crm_packet.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/customer_table_rows.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/pre_meeting_brief.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/follow_up_task.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/opportunity_snapshot_row.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/customer_table_row.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/customer_profile_updates.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/customer_profile_update.json",
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01/process/opportunity_update.json"
+  ],
+  "hard_check_results": {
+    "crm_packet.json": true,
+    "local_readback": true
+  },
+  "command_result": {
+    "command": [
+      "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+      "scripts/crm_assistant.py",
+      "ingest-docx-to-bitable",
+      "--docx-path",
+      "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/CRM-Assistant/assets/meeting_docs/中国平安龙虾盒子需求梳理会.docx",
+      "--output-dir",
+      "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01"
+    ],
+    "cwd": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/CRM-Assistant",
+    "returncode": 0,
+    "stdout": "DOCX input fully converted at: /Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-163212-chat-service-acceptance/02-business-lessons15-18/lesson15_crm/SpecToGraph生成版/attempt-01\n",
+    "stderr": ""
+  },
+  "external_calls": false,
+  "variant": "SpecToGraph生成版",
+  "generation_status": "provisional_todo"
+}

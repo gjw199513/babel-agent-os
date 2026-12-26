@@ -1,0 +1,14 @@
+﻿{
+  "opportunity_id": "O-BC38B43477",
+  "opportunity_name": "中国平安 - 龙虾盒子定制",
+  "opportunity_description": "客户已明确核心需求与约束条件，下一步应推动进入方案沟通。",
+  "sales_region": "华南地区",
+  "business_value": "70万以内",
+  "lead_score": 82,
+  "intent_level": "high",
+  "opportunity_stage": "需求确认",
+  "high_value_flag": true,
+  "recommended_action": "向张琪、李昊同步会议结论，并先发一页纸结论、角色权限表和核心流程节点；正式说明材料通过邮件发送，简版可先用即时消息同步",
+  "next_follow_up_at": "2026-05-21T15:00:00+08:00",
+  "latest_progress": "本次会议后，客户处于需求确认阶段，Lead Score 82。当前建议：先发一页纸结论、角色权限表和核心流程节点；正式说明材料通过邮件发送，简版可先用即时消息同步。"
+}

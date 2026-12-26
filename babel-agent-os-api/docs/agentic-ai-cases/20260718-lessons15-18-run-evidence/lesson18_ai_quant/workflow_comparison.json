@@ -1,0 +1,62 @@
+{
+  "case_key": "lesson18_ai_quant",
+  "common_sop": "目标：将一份 A 股年报 PDF 转换为可复跑的本地投研 HTML 报告。\n输入来源：课程自带年报 PDF、已有 findings JSON；只处理本地产物。\n关键步骤：\n1. 定位并解析合并三表\n2. 校验资产等于负债加所有者权益\n3. 生成图表与读取有数据依据的研判 findings\n4. 汇编带图表的 HTML 报告\n5. 检查报告不覆盖历史和所有产物存在\n预期输出：financials.json、会计校验、图表、findings JSON、时间戳 HTML 报告。\n执行细节：\nL4 研判是人工/受限 Agent 闸门，不调用外部模型 API；运行在临时复制目录。",
+  "same_input": true,
+  "workflow_names": [
+    "AI Quant CLI｜本地量化投研-Agent设计版",
+    "AI Quant CLI｜本地量化投研-SpecToGraph生成版"
+  ],
+  "run_status": {
+    "agent_designed": "failed",
+    "spec_to_graph": "failed"
+  },
+  "parameter_audit": {
+    "same_sop_bound": true,
+    "input_output_bindable": true,
+    "manual_review": "检查真实页面中的节点参数绑定。"
+  },
+  "node_audit": {
+    "agent_designed": [
+      "解析｜三张合并报表",
+      "校验｜会计恒等式",
+      "并行｜图表与研判闸门",
+      "汇编｜HTML 报告",
+      "验证｜产物和不覆盖"
+    ],
+    "spec_to_graph": [
+      "解析｜三张合并报表",
+      "校验｜会计恒等式",
+      "并行｜图表与研判闸门",
+      "汇编｜HTML 报告",
+      "验证｜产物和不覆盖"
+    ],
+    "missing_or_redundant": [],
+    "manual_review": "核对 Spec-to-Graph 正式生成版是否保留所有阶段。"
+  },
+  "hard_output_audit": {
+    "agent_designed": {
+      "financials": false,
+      "balance_identity_ok": false,
+      "findings": true,
+      "html_report": false
+    },
+    "spec_to_graph": {
+      "financials": false,
+      "balance_identity_ok": false,
+      "findings": true,
+      "html_report": false
+    },
+    "failed_requirements": []
+  },
+  "error_audit": {
+    "agent_designed": 1,
+    "spec_to_graph": 1
+  },
+  "automatic_verdict": "partial_todo",
+  "difference": "两条本地执行均使用同一 SOP 与样例；Spec-to-Graph 工作流仍是待模型配置的保守候选，不能视为已完成正式生成，需人工在配置模型后复跑并替换。",
+  "human_review": [
+    "确认正式 Spec-to-Graph 任务/版本 ID",
+    "检查节点参数与提示词绑定",
+    "检查产物业务语义和外部系统 TODO 是否已解除"
+  ]
+}

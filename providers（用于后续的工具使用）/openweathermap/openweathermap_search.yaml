@@ -1,0 +1,4 @@
+name: openweathermap_search
+label: OpenWeatherMap天气搜索
+description: 一个用于查询指定地点天气信息的工具。
+params: []

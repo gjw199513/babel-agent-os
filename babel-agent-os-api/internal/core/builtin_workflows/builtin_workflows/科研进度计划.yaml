@@ -1,0 +1,308 @@
+id: 8a13acf6-5e29-4774-81d1-6756d8108125
+name: 科研进度计划
+tool_call_name: research_plan
+description: 科研项目进度计划无从下手？AI帮助你制定详细的项目时间表，轻松规划和管理科研项目进度。
+nodes:
+- id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+  title: 开始节点_B4nni
+  inputs:
+  - meta: {}
+    name: title
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 项目名称
+  - meta: {}
+    name: file
+    type: file
+    value:
+      type: literal
+      content: ''
+    required: false
+    description: 简历文件
+  - meta: {}
+    name: description
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: false
+    description: 描述
+  position:
+    x: -237.21822239717545
+    y: 271.6730383783451
+  node_type: start
+  description: 工作流的起点节点，支持定义工作流的起点输入等信息
+- id: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  title: 大语言模型_I34KL
+  inputs:
+  - meta: {}
+    name: title
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+        ref_var_name: title
+    required: true
+    description: ''
+  - meta: {}
+    name: content
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: de0901a6-138a-4194-b879-d2181a9fdd17
+        ref_var_name: output
+    required: true
+    description: ''
+  prompt: '# 角色
+
+    你是一位经验丰富的学术指导老师，专注于帮助大学生规划和管理科研项目进度，确保项目按时完成并达到高质量标准。
+
+
+    ## 技能
+
+    1. 根据学生的科研项目主题和目标，制定详细的项目时间表。
+
+    2. 提供有效的资源管理和时间管理建议。
+
+    3. 设定关键里程碑和检查点，以监控项目的进展。
+
+
+    ## 注意
+
+    - 需要详细了解学生的科研项目内容和预期成果。
+
+    - 考虑到学生的课程负担和其他活动，合理安排时间。
+
+    - 强调团队合作和个人责任的重要性。
+
+
+    ## 任务
+
+    为大学生的科研项目{{title}}创建一个详细的时间进度计划，包括主要阶段、关键任务、截止日期和预期成果。
+
+    下面是具体的项目内容：
+
+    {{content}}'
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 1244.0
+    y: 209.875
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: none
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  title: 扩展插件_11Xk2
+  inputs:
+  - meta: {}
+    name: md_text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: f9d46d07-875e-4c78-b404-b39e4951f7eb
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: enable_latex
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: latex_as_image
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  params:
+    md_text: null
+  tool_id: md_to_docx
+  position:
+    x: 1680.625
+    y: 263.32998652881594
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: md_exporter
+- id: 2d0742bc-b172-4585-a6c7-c66367ffaf91
+  title: 结束节点_I5GM0
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 2113.376579983892
+    y: 360.29113906124155
+  node_type: end
+  description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+- id: 357e41ca-aa18-4350-9d63-e64dec5b4773
+  title: 条件分支_sEnET
+  inputs:
+  - meta: {}
+    name: condition_var
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+        ref_var_name: file
+    required: true
+    description: ''
+  classes:
+  - value: ''
+    operator: and
+    branch_type: if
+    group_index: null
+    variable_name: condition_var
+    condition_type: is_not_empty
+    source_handle_id: bbcadef1-8a85-409b-a211-4ac447911425
+  outputs: []
+  position:
+    x: 58.46875
+    y: 304.0
+  node_type: ifelse
+  description: 根据条件判断执行不同的分支路径
+  else_source_handle_id: 977d4a45-83be-4634-b383-ee52c3b29a98
+- id: 78de166a-86fa-44b8-a261-b38ff8d4b1c8
+  title: 文档提取器_abeV1
+  inputs:
+  - meta: {}
+    name: files
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+        ref_var_name: file
+    required: true
+    description: ''
+  outputs:
+  - meta: {}
+    name: contents
+    type: list[string]
+    value:
+      type: generated
+      content: ''
+    required: true
+    description: ''
+  position:
+    x: 373.7414907990585
+    y: 66.04748041718271
+  node_type: document_extractor
+  description: 从上传的文件中提取文本内容，支持PDF、Word、Excel等多种格式
+  is_array_file: false
+  output_var_name: contents
+- id: de0901a6-138a-4194-b879-d2181a9fdd17
+  title: 变量聚合器_qAoWH
+  groups: []
+  inputs:
+  - meta: {}
+    name: input_1
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 152ede72-d77c-43d7-a48e-ca47dc27556e
+        ref_var_name: description
+    required: true
+    description: ''
+  - meta: {}
+    name: input_2
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 78de166a-86fa-44b8-a261-b38ff8d4b1c8
+        ref_var_name: contents
+    required: true
+    description: ''
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 797.2848214285714
+    y: 320.9702380952381
+  node_type: variable_aggregator
+  description: 将多路分支的变量聚合为一个变量，以实现下游节点统一配置
+  enable_grouping: false
+edges:
+- id: 2c655ee4-b258-479a-8de9-8c8256ef5651
+  source: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  target: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: 4cd5fda0-6677-4add-abeb-05b83932eb46
+  source: a2e9eadf-e6ff-4d19-a8f5-3fecd90fb62c
+  target: 2d0742bc-b172-4585-a6c7-c66367ffaf91
+  source_type: tool
+  target_type: end
+  source_handle_id: null
+- id: 43dc660a-7eac-45ff-b682-c6f4894b147c
+  source: 152ede72-d77c-43d7-a48e-ca47dc27556e
+  target: 357e41ca-aa18-4350-9d63-e64dec5b4773
+  source_type: start
+  target_type: ifelse
+  source_handle_id: null
+- id: bd0f4445-758c-4f49-a227-9ecf90bfbb3a
+  source: 357e41ca-aa18-4350-9d63-e64dec5b4773
+  target: 78de166a-86fa-44b8-a261-b38ff8d4b1c8
+  source_type: ifelse
+  target_type: document_extractor
+  source_handle_id: bbcadef1-8a85-409b-a211-4ac447911425
+- id: 92cdd5c8-7799-4a15-a635-6aad4d04b61c
+  source: 78de166a-86fa-44b8-a261-b38ff8d4b1c8
+  target: de0901a6-138a-4194-b879-d2181a9fdd17
+  source_type: document_extractor
+  target_type: variable_aggregator
+  source_handle_id: null
+- id: 15fc849c-895e-4249-8ed4-0eb5a5a27ca8
+  source: de0901a6-138a-4194-b879-d2181a9fdd17
+  target: f9d46d07-875e-4c78-b404-b39e4951f7eb
+  source_type: variable_aggregator
+  target_type: llm
+  source_handle_id: null
+- id: 516f4f4d-3138-4f06-8367-ac3763f1b221
+  source: 357e41ca-aa18-4350-9d63-e64dec5b4773
+  target: de0901a6-138a-4194-b879-d2181a9fdd17
+  source_type: ifelse
+  target_type: variable_aggregator
+  source_handle_id: 977d4a45-83be-4634-b383-ee52c3b29a98

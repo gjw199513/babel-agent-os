@@ -1,0 +1,4 @@
+name: gmail_send
+label: Gmail发送邮件
+description: 一个用于通过Gmail发送邮件的工具。
+params: []

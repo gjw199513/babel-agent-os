@@ -1,0 +1,481 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 广场
+  - heading "工作流广场" [level=1]
+  - button "全部"
+  - button "通用"
+  - button "客服"
+  - button "数据分析"
+  - button "内容生成"
+  - button "知识库助手"
+  - button "代码助手"
+  - button "创意写作"
+  - button "GitHub 工具工作流"
+  - textbox "请输入工作流名称"
+  - img "avatar"
+  - generic "No3_math_teacher"
+  - generic "2026-07-28"
+  - button:
+  - generic "数学伴学助手，根据试卷的错题，整理错题，并针对性的给学生出题。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "PPT内容结构包"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据资料生成演示文稿结构、逐页内容和讲解提示，并导出为PPTX。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "AI Quant CLI 投研报告"
+  - generic "2026-07-28"
+  - button:
+  - generic "按第18节 DAG 将结构化年报数据做三表勾稽、证据研判和 HTML 报告汇编；PDF/图表重任务由隔离 Worker 提供。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "Babel Agent OS 示例工作流"
+  - generic "2026-07-28"
+  - button:
+  - generic "使用一个输入和一个模型节点完成基础文本处理的公开示例。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "Claude Code Execution Agent 基础设施"
+  - generic "2026-07-28"
+  - button:
+  - generic "第16节底座：受控文件读写、白名单测试、运行轨迹和人工发布闸门。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜周报指标图表"
+  - generic "GitHub 工作流 · antv_chart_generate"
+  - button:
+  - generic "【GitHub工作流】把周报中的标签和值渲染成单张 SVG 图表。来源：https://github.com/antvis/mcp-server-chart。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜代码库上下文打包"
+  - generic "GitHub 工作流 · codebase_pack"
+  - button:
+  - generic "【GitHub工作流】把一个小型项目打包成单一上下文，交给后续代码审查或问答。来源：https://github.com/yamadashy/repomix。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜审批流程图数据"
+  - generic "GitHub 工作流 · excalidraw_diagram"
+  - button:
+  - generic "【GitHub工作流】把审批步骤转换成可被 Excalidraw 打开的最小图形 JSON。来源：https://github.com/excalidraw/excalidraw-mcp。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜网页事实提取"
+  - generic "GitHub 工作流 · firecrawl_extract"
+  - button:
+  - generic "【GitHub工作流】把一个公开网页变成纯文本，便于保存或进一步分析。来源：https://github.com/firecrawl/firecrawl。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜工具目录模糊搜索"
+  - generic "GitHub 工作流 · fuzzy_search"
+  - button:
+  - generic "【GitHub工作流】在工具目录中按用户的近似拼写返回最相关项目。来源：https://github.com/krisk/Fuse。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜HTML 卡片截图"
+  - generic "GitHub 工作流 · html_to_image"
+  - button:
+  - generic "【GitHub工作流】把一张内部状态卡片渲染成 PNG，交给报告或消息渠道。来源：https://github.com/bubkoo/html-to-image。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜文章配图规划"
+  - generic "GitHub 工作流 · illustration_plan"
+  - button:
+  - generic "【GitHub工作流】根据文章层级为每个关键章节生成一条配图任务。来源：https://github.com/axtonliu/smart-illustrator。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜运营指标信息图"
+  - generic "GitHub 工作流 · infographic_render"
+  - button:
+  - generic "【GitHub工作流】把一组运营指标快速变成可嵌入的 SVG。来源：https://github.com/antvis/Infographic。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜需求文档分块"
+  - generic "GitHub 工作流 · liteparse_document"
+  - button:
+  - generic "【GitHub工作流】把一份需求文档拆成可审阅的页/段落块。来源：https://github.com/run-llama/liteparse。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜桌面动作预演"
+  - generic "GitHub 工作流 · macos_action_plan"
+  - button:
+  - generic "【GitHub工作流】在执行桌面动作前生成可审计计划，默认 dry-run。来源：https://github.com/CursorTouch/MacOS-MCP。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜Markdown 结构定位"
+  - generic "GitHub 工作流 · markdown_query"
+  - button:
+  - generic "【GitHub工作流】从项目说明中定位指定标题，快速找到可执行章节。来源：https://github.com/yshavit/mdq。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜文档转 Markdown"
+  - generic "GitHub 工作流 · markitdown_convert"
+  - button:
+  - generic "【GitHub工作流】把用户上传的文档转换成可检索的 Markdown。来源：https://github.com/microsoft/markitdown。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜发布清单提取"
+  - generic "GitHub 工作流 · mq_transform"
+  - button:
+  - generic "【GitHub工作流】从 Markdown 发布清单中提取未完成任务。来源：https://github.com/harehare/mq。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜Office 文件预览"
+  - generic "GitHub 工作流 · office_preview"
+  - button:
+  - generic "【GitHub工作流】在用户打开 Office 文件前提取轻量文本预览。来源：https://github.com/501351981/vue-office。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜PDF 页面翻译"
+  - generic "GitHub 工作流 · pdf_translate"
+  - button:
+  - generic "【GitHub工作流】把 PDF 页面文本发送到显式的内部翻译端点。来源：https://github.com/PDFMathTranslate/PDFMathTranslate。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜提示词验收模板"
+  - generic "GitHub 工作流 · prompt_optimize"
+  - button:
+  - generic "【GitHub工作流】把一句模糊需求整理成可验收的结构化提示词。来源：https://github.com/linshenkx/prompt-optimizer。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜知识卡片 HTML"
+  - generic "GitHub 工作流 · quarkdown_render"
+  - button:
+  - generic "【GitHub工作流】把受限 Markdown 渲染成可直接嵌入页面的 HTML。来源：https://github.com/iamgio/quarkdown。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜网页字段提取"
+  - generic "GitHub 工作流 · scrapling_extract"
+  - button:
+  - generic "【GitHub工作流】从 HTML 中按 CSS 选择器提取产品标题或属性。来源：https://github.com/D4Vinci/Scrapling。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜Skill 安装前安全审查"
+  - generic "GitHub 工作流 · skillspector_scan"
+  - button:
+  - generic "【GitHub工作流】在安装第三方 Skill 前扫描高风险命令、网络和凭据访问。来源：https://github.com/NVIDIA/skillspector。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "GitHub｜上线页面冒烟检查"
+  - generic "GitHub 工作流 · vibium_browser_check"
+  - button:
+  - generic "【GitHub工作流】检查公开页面的 HTTP 状态、标题和关键字是否存在。来源：https://github.com/VibiumDev/vibium。此样例只调用一个 GitHub 垂直工具。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "多文件安全重构沙箱"
+  - generic "2026-07-28"
+  - button:
+  - generic "第17节隔离 financial-automation 与 CRM-Assistant 快照，抽取共享 FeishuClient 并以测试/diff 为门槛。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "上市公司财报摘要"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据上传的财报文本生成经营摘要、关键指标、风险和待核验问题。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "专业简历优化助手"
+  - generic "2026-07-28"
+  - button:
+  - generic "把现有简历优化成专业格式和表述"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "书面化邮件翻译助手"
+  - generic "2026-07-28"
+  - button:
+  - generic "AI帮你写邮件"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "产品营销内容包"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据产品信息和目标用户，生成卖点提炼、传播角度、小红书种草文案和内容执行建议。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "会议纪要行动项"
+  - generic "2026-07-28"
+  - button:
+  - generic "将会议录音转写或文字记录整理为结论、分歧、行动项、负责人和截止时间。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "作文批改"
+  - generic "2026-07-28"
+  - button:
+  - generic "当需要查看该作文是否符合标准使用该工作流"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "公文写作专家"
+  - generic "2026-07-28"
+  - button:
+  - generic "帮你写公文"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "公文计划方案"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据任务背景、对象和约束生成结构清晰、可执行的计划方案初稿。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "创意标题党"
+  - generic "2026-07-28"
+  - button:
+  - generic "创意标题党"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "创意活动策划师"
+  - generic "2026-07-28"
+  - button:
+  - generic "帮你写活动策划方案"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "在线OCR"
+  - generic "2026-07-28"
+  - button:
+  - generic "这是一个用于将图片变为文字的OCR工具"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "备考计划"
+  - generic "2026-07-28"
+  - button:
+  - generic "为你设计一个学习的详细计划，包含学习目标、时间安排、具体方法。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "宝玉的英译中优化版"
+  - generic "2026-07-28"
+  - button:
+  - generic "翻译 GPT 的提示词更新和优化"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "客服售后问题归类"
+  - generic "2026-07-28"
+  - button:
+  - generic "将客服对话归类为问题类型、优先级、建议回复和需要升级的事项。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "岗位匹配与简历建议"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据简历和岗位描述分析匹配度、证据缺口和可验证的修改建议。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "批量作业点评"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据作业文件和评分标准生成逐份点评、共性错误和教学补救建议。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "教案生成"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据课程主题、学段和教学目标生成可执行的完整教案。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "文字变海报"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据内容生成指定领域的海报"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "最佳周报写手"
+  - generic "2026-07-28"
+  - button:
+  - generic "当你需要写周报，我可以帮你润色周报"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "根据年级学科自动出卷"
+  - generic "2026-07-28"
+  - button:
+  - generic "当用户需要根据学科年级出卷时可以使用"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "根据知识点自动出卷"
+  - generic "2026-07-28"
+  - button:
+  - generic "当用户需要根据知识点出卷时可以使用"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "根据错题自动出卷"
+  - generic "2026-07-28"
+  - button:
+  - generic "当用户需要根据错题的知识点出卷时可以使用"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "概念链接"
+  - generic "2026-07-28"
+  - button:
+  - generic "概念太多太乱？帮你在不同概念之间建立联系，形成系统化的知识框架。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "模拟面试官"
+  - generic "2026-07-28"
+  - button:
+  - generic "扮演你的面试官,为面试做准备"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "活动主持发言"
+  - generic "2026-07-28"
+  - button:
+  - generic "帮主持人创作引人入胜的开场白和流畅的串场词。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "活动复盘与增长建议"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据活动数据和复盘材料生成结果复盘、问题诊断和下一轮增长建议。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "活动总结"
+  - generic "2026-07-28"
+  - button:
+  - generic "撰写专业、生动的活动总结报告，突出活动亮点和价值。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "活动新闻"
+  - generic "2026-07-28"
+  - button:
+  - generic "帮你快速生成规范、吸引人的校园活动新闻稿，适合发布在学校官方公众号或校园媒体上。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "研究资料结构化摘要"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据上传的研究资料和研究问题生成带来源、限制和后续问题的结构化摘要。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "社团活动策划"
+  - generic "2026-07-28"
+  - button:
+  - generic "为学校社团成员提供详细且切实可行的活动方案，包括活动目的、流程和预算等关键要素。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "社群资讯周报"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据用户提供的资讯材料生成带来源、时间和行动建议的社群周报。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "票据整理摘要"
+  - generic "2026-07-28"
+  - button:
+  - generic "从上传的票据或报销材料中提取字段，生成待核验清单和汇总摘要。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "科研进度计划"
+  - generic "2026-07-28"
+  - button:
+  - generic "科研项目进度计划无从下手？AI帮助你制定详细的项目时间表，轻松规划和管理科研项目进度。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "精准拆解政策文件：3步冲突分析+智能图谱生成"
+  - generic "2026-07-28"
+  - button:
+  - generic "精准拆解政策文件：3步冲突分析+智能图谱生成"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "英语语法纠正"
+  - generic "2026-07-28"
+  - button:
+  - generic "改进英语表达，也可以帮你纠正语法错误，提供更自然、更地道的英语。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "语法分析"
+  - generic "2026-07-28"
+  - button:
+  - generic "帮你分析理解英语长难句，更好地掌握英语语法。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "资料包汇报方案"
+  - generic "2026-07-28"
+  - button:
+  - generic "将多个项目资料按业务问题重组为汇报摘要、PPT大纲、演讲提纲和补充材料清单。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "趣味记单词"
+  - generic "2026-07-28"
+  - button:
+  - generic "使用联想法和词根词缀法来创造有趣且容易记忆的方法,以帮助学习新单词。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "销售数据分析报告"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据销售数据和分析问题生成指标摘要、异常说明和行动建议。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "面试复盘与预演"
+  - generic "2026-07-28"
+  - button:
+  - generic "根据面试记录生成表现复盘、追问清单和下一轮预演题。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+  - img "avatar"
+  - generic "高级词汇扩展"
+  - generic "2026-07-28"
+  - button:
+  - generic "帮助你扩展词汇量，掌握更多高级词汇。"
+  - generic: 巴别塔 Agent OS · 发布时间 07-28 16:46
+- document

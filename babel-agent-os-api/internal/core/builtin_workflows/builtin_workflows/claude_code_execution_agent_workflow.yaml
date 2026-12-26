@@ -1,0 +1,36 @@
+id: claude_code_execution_agent_workflow
+name: Claude Code Execution Agent 基础设施
+tool_call_name: claude_code_execution_agent_workflow
+category: code
+description: 第16节底座：受控文件读写、白名单测试、运行轨迹和人工发布闸门。
+source_kind: internal_case
+source_note_id: agentic-ai-lesson16-claude-code
+workflow_role: infrastructure
+nodes:
+  - id: cc_start
+    title: 输入｜代码任务
+    node_type: start
+    position: {x: -480, y: 160}
+  - id: cc_workspace
+    title: Worker｜隔离代码会话
+    node_type: tool
+    tool_type: builtin_tool
+    provider_id: code_execution
+    tool_id: create_workspace
+    position: {x: -120, y: 160}
+    description: 每次任务独立工作区，禁止网络和任意 shell
+  - id: cc_agent
+    title: Agent｜检索、编辑、验证
+    node_type: llm
+    position: {x: 210, y: 160}
+    prompt: 只通过 Execution Agent 工具读写授权文件并运行白名单检查；记录每个命令和 diff；不得 commit、push 或访问网络。
+    outputs: [{name: trace, type: object, value: {type: generated, content: null}, required: true}]
+  - id: cc_end
+    title: 输出｜等待发布审批
+    node_type: end
+    position: {x: 560, y: 160}
+    description: 发布动作必须单独审批
+edges:
+  - {id: cc_start_workspace, source: cc_start, target: cc_workspace, source_type: start, target_type: tool, source_handle_id: null}
+  - {id: cc_workspace_agent, source: cc_workspace, target: cc_agent, source_type: tool, target_type: llm, source_handle_id: null}
+  - {id: cc_agent_end, source: cc_agent, target: cc_end, source_type: llm, target_type: end, source_handle_id: null}

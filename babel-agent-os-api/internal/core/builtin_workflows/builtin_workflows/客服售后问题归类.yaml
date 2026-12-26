@@ -1,0 +1,58 @@
+id: customer_support_triage
+name: 客服售后问题归类
+tool_call_name: customer_support_triage
+description: 将客服对话归类为问题类型、优先级、建议回复和需要升级的事项。
+category: customer_service
+source_kind: internal_case
+source_note_id: internal-case-customer-support-triage
+workflow_role: node
+nodes:
+  - id: b0c1d2e3-4567-4a89-b1c2-d3e4f5a6b7c8
+    title: 输入｜客服对话
+    inputs:
+      - {meta: {}, name: conversation, type: string, value: {type: literal, content: ''}, required: true, description: 客服对话记录}
+      - {meta: {}, name: policy, type: string, value: {type: literal, content: ''}, required: false, description: 售后政策和升级规则}
+      - {meta: {}, name: product_context, type: string, value: {type: literal, content: ''}, required: false, description: 产品背景}
+    position: {x: -360.0, y: 160.0}
+    node_type: start
+    description: 工作流输入
+  - id: c1d2e3f4-5678-4a90-c2d3-e4f5a6b7c8d9
+    title: 分析｜问题分流与建议
+    inputs:
+      - {meta: {}, name: conversation, type: string, value: {type: ref, content: {ref_node_id: b0c1d2e3-4567-4a89-b1c2-d3e4f5a6b7c8, ref_var_name: conversation}}, required: true, description: ''}
+      - {meta: {}, name: policy, type: string, value: {type: ref, content: {ref_node_id: b0c1d2e3-4567-4a89-b1c2-d3e4f5a6b7c8, ref_var_name: policy}}, required: false, description: ''}
+      - {meta: {}, name: product_context, type: string, value: {type: ref, content: {ref_node_id: b0c1d2e3-4567-4a89-b1c2-d3e4f5a6b7c8, ref_var_name: product_context}}, required: false, description: ''}
+    prompt: |
+      你是一名客服质检和分流助手。根据对话、售后政策“{{policy}}”和产品背景“{{product_context}}”输出 Markdown。
+      必须区分客户明确陈述、客服承诺和你的建议；不得承诺政策中没有的退款、赔偿或时限。包含：问题类型、客户诉求、情绪和紧急程度、事实证据、建议回复、需要补充的信息、升级条件和质检风险。无法判断的字段标记“待人工确认”。
+      对话：{{conversation}}
+    outputs:
+      - {meta: {}, name: output, type: string, value: {type: generated, content: null}, required: true, description: 客服分流Markdown}
+    position: {x: 40.0, y: 160.0}
+    node_type: llm
+    description: 生成客服问题归类和安全建议
+    output_parser: none
+    language_model_config:
+      parameters: {top_p: 0.8, max_tokens: 8192, temperature: 0.2}
+  - id: d2e3f4a5-6789-4ab1-d3e4-f5a6b7c8d9e0
+    title: 输出｜客服分流DOCX
+    inputs:
+      - {meta: {}, name: md_text, type: string, value: {type: ref, content: {ref_node_id: c1d2e3f4-5678-4a90-c2d3-e4f5a6b7c8d9, ref_var_name: output}}, required: true, description: ''}
+    params: {md_text: null}
+    tool_id: md_to_docx
+    position: {x: 440.0, y: 160.0}
+    node_type: tool
+    tool_type: builtin_tool
+    description: 导出客服分流DOCX
+    provider_id: md_exporter
+  - id: e3f4a5b6-789a-4bc2-e4f5-a6b7c8d9e0f1
+    title: 输出｜客服售后问题归类
+    outputs:
+      - {meta: {}, name: result, type: string, value: {type: ref, content: {ref_node_id: d2e3f4a5-6789-4ab1-d3e4-f5a6b7c8d9e0, ref_var_name: text}}, required: true, description: 分流下载结果}
+    position: {x: 760.0, y: 160.0}
+    node_type: end
+    description: 输出客服分流文件
+edges:
+  - {id: f4a5b6c7-89ab-4cd3-f5a6-b7c8d9e0f123, source: b0c1d2e3-4567-4a89-b1c2-d3e4f5a6b7c8, target: c1d2e3f4-5678-4a90-c2d3-e4f5a6b7c8d9, source_type: start, target_type: llm, source_handle_id: null}
+  - {id: a5b6c7d8-9abc-4de4-a6b7-c8d9e0f12345, source: c1d2e3f4-5678-4a90-c2d3-e4f5a6b7c8d9, target: d2e3f4a5-6789-4ab1-d3e4-f5a6b7c8d9e0, source_type: llm, target_type: tool, source_handle_id: null}
+  - {id: b6c7d8e9-abcd-4ef5-b7c8-d9e0f1234567, source: d2e3f4a5-6789-4ab1-d3e4-f5a6b7c8d9e0, target: e3f4a5b6-789a-4bc2-e4f5-a6b7c8d9e0f1, source_type: tool, target_type: end, source_handle_id: null}

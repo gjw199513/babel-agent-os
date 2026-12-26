@@ -1,0 +1,10 @@
+{
+  "case": "未确认时阻止发送",
+  "workflow_nodes": ["start", "human_in_loop", "code", "end"],
+  "human_status": "waiting",
+  "request": {
+    "action_summary": "发送文件",
+    "prompt": "将向外部系统发送文件，是否确认？"
+  },
+  "downstream_code_executed": false
+}

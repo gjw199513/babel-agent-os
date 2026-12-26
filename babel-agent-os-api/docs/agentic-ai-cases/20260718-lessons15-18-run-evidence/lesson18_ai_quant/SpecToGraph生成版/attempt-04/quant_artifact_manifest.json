@@ -1,0 +1,47 @@
+{
+  "fixture": "temporary directory removed after test",
+  "source_inputs": [
+    {
+      "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/ai-quant-cli/data/宁德时代2025年年度报告.pdf",
+      "exists": true,
+      "sha256": "c15272977147dee7e6935a38ea0e4fd6855370aabb106f54cfe20f7cf6048ec9",
+      "size": 2043710,
+      "relative_to_source": "ai-quant-cli/data/宁德时代2025年年度报告.pdf"
+    },
+    {
+      "path": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-website-research/agentic-ai/ai-quant-cli/analysis/findings_300750.json",
+      "exists": true,
+      "sha256": "4a6bc78e55835cb3892c45bd673b1ddc5b347a1f293dbd753f2a62d4415ded2f",
+      "size": 16325,
+      "relative_to_source": "ai-quant-cli/analysis/findings_300750.json"
+    }
+  ],
+  "generated_outputs": [
+    {
+      "path": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-quant-fixture-0aw2qgmd/fixture/data/parsed/financials.json",
+      "exists": true,
+      "sha256": "726e788f01b0f5024d4391a0996cc312011fcc0f5314d867f4c85cbe7bd36191",
+      "size": 16828,
+      "relative_to_source": "data/parsed/financials.json"
+    },
+    {
+      "path": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-quant-fixture-0aw2qgmd/fixture/reports/report_300750_2025FY_20260718-094249.html",
+      "exists": true,
+      "sha256": "4bda73bbc812815ecd7f5db9080ac43abb5f7976aa0f2a018bea29e65581fbed",
+      "size": 364636,
+      "relative_to_source": "reports/report_300750_2025FY_20260718-094249.html"
+    }
+  ],
+  "command": {
+    "command": [
+      "/Users/guojingwei/anaconda3/bin/python",
+      "scripts/run_pipeline.py",
+      "--code",
+      "300750"
+    ],
+    "cwd": "/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-quant-fixture-0aw2qgmd/fixture",
+    "returncode": 0,
+    "stdout": "========================================================\nAI Quant CLI · 端到端：宁德时代2025年年度报告.pdf\n========================================================\n▶ L1 解析\n  [L1] 三表科目 61/34/36，会计恒等式自检 ✓ 通过\n▶ L2 出图\n  [L2] 中文字体 Hiragino Sans GB，生成 6 张图 → build/figures/\n▶ L4 研判闸门\n  [L4] findings_300750.json 就位：风险 6 条、勾稽 5+5 条 ✓\n▶ L3 报告\n  [L3] report_300750_2025FY_20260718-094249.html（356 KB，图表内嵌）\n\n✅ 全流程完成，用时 15.0s\n   打开报告： open '/private/var/folders/8b/qdpfw5dx61dcxzx09kttpwjw0000gn/T/agentos-quant-fixture-0aw2qgmd/fixture/reports/report_300750_2025FY_20260718-094249.html'\n",
+    "stderr": ""
+  }
+}

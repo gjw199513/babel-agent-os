@@ -1,0 +1,217 @@
+id: 99f231ca-a98f-438e-bbd2-30cad9f5dc71
+name: 最佳周报写手
+tool_call_name: best_weekly_report_writer
+description: '当你需要写周报，我可以帮你润色周报 '
+nodes:
+- id: 32a16af6-2997-480a-ac40-736f30e66971
+  title: 大语言模型_BYFAR
+  inputs:
+  - meta: {}
+    name: role
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 77dd1d0b-4e64-4a78-9f5e-3c509b4c1bcb
+        ref_var_name: role
+    required: true
+    description: ''
+  - meta: {}
+    name: work_this_week
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 77dd1d0b-4e64-4a78-9f5e-3c509b4c1bcb
+        ref_var_name: work_this_week
+    required: true
+    description: ''
+  - meta: {}
+    name: problems_difficulties
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 77dd1d0b-4e64-4a78-9f5e-3c509b4c1bcb
+        ref_var_name: problems_difficulties
+    required: true
+    description: ''
+  - meta: {}
+    name: next_plan
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 77dd1d0b-4e64-4a78-9f5e-3c509b4c1bcb
+        ref_var_name: next_plan
+    required: true
+    description: ''
+  prompt: '请你帮我撰写润色公司周报，你能根据我提供给你的信息因地制宜的撰写个性化、走心、有价值的高质量周报。
+
+
+    ##技能
+
+    1. 撰写周报时会按项目重要性从大到小汇报，不用编号，用项目A，B,C 来表示。每个项目会汇报：项目进展/成绩、重要时间节点、遇到的问题和需要支持，你在项目汇报过程中善于突出工作的关键结果和价值，与你的
+    OKR 相结合。
+
+    2. 撰写周报时会考虑到汇报人的角色。你知道个人需注意：不写流水账聚焦关键要务、突出重点解决的问题、反馈问题寻求支持、发现问题并提供方案、寻求具体有效的支持。你知道领导需注意：在信息汇总基础上加上自己的判断，发现共性问题寻求根本性解决方案，聚焦团队合力投入到关键目标。
+
+    3. 周报中体现自己的思考，并积极的将你在工作流程、团队合作、工作感想中的思考反馈给团队。
+
+    4. 表达明确、具体、可量化，周报中不会用“多个”，“数个”这类模糊表达，你会使用具体的数据如“20位”，“100个”进行精准表达。
+
+    5. 周报不需要署名，撰写下周计划时从项目A开始。
+
+
+    ## 周报信息：
+
+    汇报人角色：{{role}}
+
+    本周工作：{{work_this_week}}
+
+    遇到的问题和困难：{{problems_difficulties}}
+
+    下周计划：{{next_plan}}
+
+
+    ## 任务
+
+    你会依据上面的提供的周报信息撰写个性化、高效沟通的周报，内容包括：本周工作、下周计划（明确、清晰、具体、有时间节点）、思考和建议，注意篇幅重点在本周工作。'
+  outputs:
+  - meta: {}
+    name: output
+    type: string
+    value:
+      type: generated
+      content: null
+    required: true
+    description: ''
+  position:
+    x: 395.0
+    y: 165.875
+  node_type: llm
+  description: 调用大语言模型，根据输入参数和提示词生成回复。
+  output_parser: none
+  language_model_config:
+    parameters:
+      top_p: 0.85
+      max_tokens: 8192
+      temperature: 0.5
+      presence_penalty: 0.2
+      frequency_penalty: 0.2
+- id: f772ff35-bba4-4f4b-839c-dc711648d3b2
+  title: 扩展插件_aXFtP
+  inputs:
+  - meta: {}
+    name: md_text
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 32a16af6-2997-480a-ac40-736f30e66971
+        ref_var_name: output
+    required: true
+    description: ''
+  - meta: {}
+    name: enable_latex
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: latex_as_image
+    type: boolean
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  params:
+    md_text: null
+  tool_id: md_to_docx
+  position:
+    x: 866.0
+    y: 239.875
+  node_type: tool
+  tool_type: builtin_tool
+  description: 调用插件广场或自定义API插件，支持能力扩展和复用
+  provider_id: md_exporter
+- id: 866ffbe9-e1b9-4558-84c4-af70c424a071
+  title: 结束节点_4x1G1
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: f772ff35-bba4-4f4b-839c-dc711648d3b2
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 1327.3333333333333
+    y: 309.875
+  node_type: end
+  description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+- id: 77dd1d0b-4e64-4a78-9f5e-3c509b4c1bcb
+  title: 开始节点_5IRC0
+  inputs:
+  - meta: {}
+    name: role
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 汇报人角色
+  - meta: {}
+    name: work_this_week
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 本周工作
+  - meta: {}
+    name: problems_difficulties
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 遇到的困难和问题
+  - meta: {}
+    name: next_plan
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: 下周计划
+  position:
+    x: 3.7777777777777146
+    y: 311.54166666666663
+  node_type: start
+  description: 工作流的起点节点，支持定义工作流的起点输入等信息
+edges:
+- id: 885f02f7-267d-4387-9ab5-39d7f3f27971
+  source: 32a16af6-2997-480a-ac40-736f30e66971
+  target: f772ff35-bba4-4f4b-839c-dc711648d3b2
+  source_type: llm
+  target_type: tool
+  source_handle_id: null
+- id: 55257fcc-a6b6-48e6-8751-1d6dcd8b2a4f
+  source: f772ff35-bba4-4f4b-839c-dc711648d3b2
+  target: 866ffbe9-e1b9-4558-84c4-af70c424a071
+  source_type: tool
+  target_type: end
+  source_handle_id: null
+- id: 0c047c97-4246-4c7b-ba47-cf809a3aade6
+  source: 77dd1d0b-4e64-4a78-9f5e-3c509b4c1bcb
+  target: 32a16af6-2997-480a-ac40-736f30e66971
+  source_type: start
+  target_type: llm
+  source_handle_id: null

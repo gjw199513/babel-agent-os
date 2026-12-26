@@ -1,0 +1,873 @@
+{
+  "account": "gjw199513",
+  "project_count": 8,
+  "projects": [
+    {
+      "case_key": "xhs_auto_publisher",
+      "project_id": "019f72e3-5bf8-74c8-8f70-e422ffda9cea",
+      "project_name": "[部分 TODO] 小红书图文自动发布",
+      "asset_count": 7,
+      "sop_data_asset_id": "019f72e3-5c00-7220-b281-562979c59a0f",
+      "comparison": {
+        "case_key": "xhs_auto_publisher",
+        "section": 12,
+        "common_sop_version": "2026-07-18.v1",
+        "common_input": {
+          "title": "本地小红书预览",
+          "body": "很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。",
+          "topics": [
+            "标签1",
+            "标签2",
+            "标签3",
+            "标签4",
+            "标签5",
+            "标签6",
+            "标签7",
+            "标签8",
+            "标签9",
+            "标签10"
+          ],
+          "images": [
+            "examples/assets/Openclaw商业应用场景.jpg"
+          ],
+          "mode": "draft"
+        },
+        "agent_designed_workflow": {
+          "name": "小红书图文自动发布-Agent设计版",
+          "run": {
+            "case_key": "xhs_auto_publisher",
+            "status": "succeeded",
+            "execution_engine": "agentic_ai_business.case_baseline",
+            "external_execution": "disabled",
+            "result": {
+              "title": "本地小红书预览",
+              "body": "很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。",
+              "topics": [
+                "标签1",
+                "标签2",
+                "标签3",
+                "标签4",
+                "标签5",
+                "标签6",
+                "标签7",
+                "标签8",
+                "标签9",
+                "标签10"
+              ],
+              "images": [
+                "examples/assets/Openclaw商业应用场景.jpg"
+              ],
+              "mode": "draft",
+              "preview_generated": true,
+              "external_publish_completed": false,
+              "browser_started": false,
+              "approval": "pending_human_review"
+            },
+            "assertions": [
+              {
+                "id": "XHS-001",
+                "label": "仅本地 dry run",
+                "passed": true,
+                "actual": "draft"
+              },
+              {
+                "id": "XHS-002",
+                "label": "标签恰好 10 个",
+                "passed": true,
+                "actual": {
+                  "present": true,
+                  "count": 10
+                }
+              },
+              {
+                "id": "XHS-003",
+                "label": "正文不少于 500 字",
+                "passed": true,
+                "actual": "很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。"
+              },
+              {
+                "id": "XHS-004",
+                "label": "正文包含反转",
+                "passed": true,
+                "actual": "很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。很多人以为自动化发布只是把文字复制到页面。原本我也这样认为，但是真正稳定的流程要先把内容契约、重复保护和人工审批固定下来。"
+              },
+              {
+                "id": "XHS-005",
+                "label": "至少一张本地图片",
+                "passed": true,
+                "actual": {
+                  "present": true,
+                  "count": 1
+                }
+              }
+            ],
+            "human_review": {
+              "required": true,
+              "reason": "语义质量、预览可读性和外部交接不可由本地规则替代。"
+            }
+          }
+        },
+        "spec_to_graph_workflow": {
+          "name": "小红书图文自动发布-SpecToGraph生成版",
+          "generation_evidence": {
+            "generator": "SpecToGraphService._compile_preview_candidate",
+            "mode": "offline_static_compiler_snapshot",
+            "live_model_called": false,
+            "limitation": "未配置聊天模型；这是当前编译器结构快照，不是一次已完成的线上模型生成。"
+          },
+          "node_count": 7,
+          "node_coverage": [
+            {
+              "required_signal": "重复",
+              "spec_to_graph_found": true
+            },
+            {
+              "required_signal": "10",
+              "spec_to_graph_found": true
+            },
+            {
+              "required_signal": "500",
+              "spec_to_graph_found": true
+            },
+            {
+              "required_signal": "反转",
+              "spec_to_graph_found": true
+            },
+            {
+              "required_signal": "预览",
+              "spec_to_graph_found": true
+            }
+          ],
+          "run_status": "not_executed_live_model"
+        },
+        "comparison": {
+          "hard_rule_result": "passed",
+          "parameter_binding": "Agent设计版绑定 SOP 数据资产及共同输入；SpecToGraph 快照的模型配置为空，待真实模型运行验证。",
+          "node_missing_or_redundant": [],
+          "errors": [
+            "SpecToGraph 路线未配置可用模型，未进行线上执行；不能据此宣称与 Agent设计版同等可运行。"
+          ],
+          "automatic_verdict": "needs_human_review",
+          "human_review_checklist": [
+            "核对两个工作流引用的是同一 SOP 数据资产版本和同一输入。",
+            "查看 Agent设计版规则断言是否覆盖本案例所有 hard_rules。",
+            "真实配置模型后运行 SpecToGraph 版，检查关键节点输出、报错和产物。",
+            "若 SpecToGraph 版缺少任何 hard_rules 对应节点或产物，判为不合格并保留本记录。"
+          ]
+        }
+      },
+      "chat_service": {
+        "project": "[部分 TODO] 小红书图文自动发布",
+        "chat_service_id": "019f743a-7440-7228-bcf7-ba6e0616312e",
+        "chat_service": "小红书图文自动发布｜案例对话服务",
+        "prompt_id": "019f743a-7431-7b42-ba0c-43ab6eaf692a",
+        "tool_provider_id": "019f743a-7435-7c27-b1b8-bb6a0f134685",
+        "tool_id": "019f743a-7438-7d1f-b012-e6eb3ff1dbd0",
+        "workflow_count": 2,
+        "status": "draft"
+      }
+    },
+    {
+      "case_key": "financial_automation",
+      "project_id": "019f72e3-5c56-71a7-84a0-4215759f11db",
+      "project_name": "[部分 TODO] 财务票据自动化",
+      "asset_count": 7,
+      "sop_data_asset_id": "019f72e3-5c57-71b7-9dfc-445fc66b6d72",
+      "comparison": {
+        "case_key": "financial_automation",
+        "section": 13,
+        "common_sop_version": "2026-07-18.v1",
+        "common_input": {
+          "documents": [
+            {
+              "extraction": {
+                "document": {
+                  "invoice_number": "24122000000046417589",
+                  "issue_date": "2024-08-05",
+                  "amount": 924.0,
+                  "invoice_type": "accommodation_fee"
+                }
+              }
+            }
+          ],
+          "review_queue": [],
+          "bitable_write_plan": {
+            "records": [
+              {
+                "target": "expense",
+                "write_action": {
+                  "action": "create"
+                }
+              }
+            ]
+          }
+        },
+        "agent_designed_workflow": {
+          "name": "财务票据自动化-Agent设计版",
+          "run": {
+            "case_key": "financial_automation",
+            "status": "succeeded",
+            "execution_engine": "agentic_ai_business.case_baseline",
+            "external_execution": "disabled",
+            "result": {
+              "documents": [
+                {
+                  "extraction": {
+                    "document": {
+                      "invoice_number": "24122000000046417589",
+                      "issue_date": "2024-08-05",
+                      "amount": 924.0,
+                      "invoice_type": "accommodation_fee"
+                    }
+                  }
+                }
+              ],
+              "review_queue": [],
+              "bitable_write_plan": {
+                "records": [
+                  {
+                    "target": "expense",
+                    "write_action": {
+                      "action": "create"
+                    }
+                  }
+                ]
+              },
+              "external_write_completed": false,
+              "local_data_asset_readback": true
+            },
+            "assertions": [
+              {
+                "id": "FIN-001",
+                "label": "至少一份结构化票据",
+                "passed": true,
+                "actual": {
+                  "present": true,
+                  "count": 1
+                }
+              },
+              {
+                "id": "FIN-002",
+                "label": "票据含号码、日期、金额和类型",
+                "passed": true,
+                "actual": {
+                  "present": true,
+                  "count": 1
+                }
+              },
+              {
+                "id": "FIN-003",
+                "label": "必须有写表计划",
+                "passed": true,
+                "actual": {
+                  "present": true,
+                  "count": 1
+                }
+              },
+              {
+                "id": "FIN-004",
+                "label": "不得把计划视作飞书写入完成",
+                "passed": true,
+                "actual": false
+              }
+            ],
+            "human_review": {
+              "required": true,
+              "reason": "语义质量、预览可读性和外部交接不可由本地规则替代。"
+            }
+          }
+        },
+        "spec_to_graph_workflow": {
+          "name": "财务票据自动化-SpecToGraph生成版",
+          "generation_evidence": {
+            "generator": "SpecToGraphService._compile_preview_candidate",
+            "mode": "offline_static_compiler_snapshot",
+            "live_model_called": false,
+            "limitation": "未配置聊天模型；这是当前编译器结构快照，不是一次已完成的线上模型生成。"
+          },
+          "node_count": 7,
+          "node_coverage": [
+            {
+              "required_signal": "OCR",
+              "spec_to_graph_found": true
+            },
+            {
+              "required_signal": "复核",
+              "spec_to_graph_found": true
+            },
+            {
+              "required_signal": "写入",
+              "spec_to_graph_found": true
+            },
+            {
+              "required_signal": "回读",
+              "spec_to_graph_found": true
+            }
+          ],
+          "run_status": "not_executed_live_model"
+        },
+        "comparison": {
+          "hard_rule_result": "passed",
+          "parameter_binding": "Agent设计版绑定 SOP 数据资产及共同输入；SpecToGraph 快照的模型配置为空，待真实模型运行验证。",
+          "node_missing_or_redundant": [],
+          "errors": [
+            "SpecToGraph 路线未配置可用模型，未进行线上执行；不能据此宣称与 Agent设计版同等可运行。"
+          ],
+          "automatic_verdict": "needs_human_review",
+          "human_review_checklist": [
+            "核对两个工作流引用的是同一 SOP 数据资产版本和同一输入。",
+            "查看 Agent设计版规则断言是否覆盖本案例所有 hard_rules。",
+            "真实配置模型后运行 SpecToGraph 版，检查关键节点输出、报错和产物。",
+            "若 SpecToGraph 版缺少任何 hard_rules 对应节点或产物，判为不合格并保留本记录。"
+          ]
+        }
+      },
+      "chat_service": {
+        "project": "[部分 TODO] 财务票据自动化",
+        "chat_service_id": "019f743a-7460-7d28-b37e-f99d323469be",
+        "chat_service": "财务票据自动化｜案例对话服务",
+        "prompt_id": "019f743a-745c-7dad-be0a-5adc976c7731",
+        "tool_provider_id": "019f743a-745e-75e7-9261-6f536ba299ef",
+        "tool_id": "019f743a-745f-7895-90e1-d40984f8fdc5",
+        "workflow_count": 2,
+        "status": "draft"
+      }
+    },
+    {
+      "case_key": "morning_newspaper",
+      "project_id": "019f72e3-5ce1-7f98-8b6a-ea29843457ef",
+      "project_name": "[部分 TODO] 多平台智能早报",
+      "asset_count": 7,
+      "sop_data_asset_id": "019f72e3-5ce3-7a0d-ace4-5b272e8e8b7d",
+      "comparison": {
+        "case_key": "morning_newspaper",
+        "section": 14,
+        "common_sop_version": "2026-07-18.v1",
+        "common_input": {
+          "run_date": "2026-07-18",
+          "top10": [
+            {
+              "title": "候选 1",
+              "summary_main": "本地证据完整的 AI 动态。"
+            },
+            {
+              "title": "候选 2",
+              "summary_main": "本地证据完整的 AI 动态。"
+            },
+            {
+              "title": "候选 3",
+              "summary_main": "本地证据完整的 AI 动态。"
+            },
+            {
+              "title": "候选 4",
+              "summary_main": "本地证据完整的 AI 动态。"
+            },
+            {
+              "title": "候选 5",
+              "summary_main": "本地证据完整的 AI 动态。"
+            },
+            {
+              "title": "候选 6",
+              "summary_main": "本地证据完整的 AI 动态。"
+            },
+            {
+              "title": "候选 7",
+              "summary_main": "本地证据完整的 AI 动态。"
+            },
+            {
+              "title": "候选 8",
+              "summary_main": "本地证据完整的 AI 动态。"
+            },
+            {
+              "title": "候选 9",
+              "summary_main": "本地证据完整的 AI 动态。"
+            },
+            {
+              "title": "候选 10",
+              "summary_main": "本地证据完整的 AI 动态。"
+            }
+          ]
+        },
+        "agent_designed_workflow": {
+          "name": "多平台智能早报-Agent设计版",
+          "run": {
+            "case_key": "morning_newspaper",
+            "status": "succeeded",
+            "execution_engine": "agentic_ai_business.case_baseline",
+            "external_execution": "disabled",
+            "result": {
+              "run_date": "2026-07-18",
+              "top10": [
+                {
+                  "title": "候选 1",
+                  "summary_main": "本地证据完整的 AI 动态。"
+                },
+                {
+                  "title": "候选 2",
+                  "summary_main": "本地证据完整的 AI 动态。"
+                },
+                {
+                  "title": "候选 3",
+                  "summary_main": "本地证据完整的 AI 动态。"
+                },
+                {
+                  "title": "候选 4",
+                  "summary_main": "本地证据完整的 AI 动态。"
+                },
+                {
+                  "title": "候选 5",
+                  "summary_main": "本地证据完整的 AI 动态。"
+                },
+                {
+                  "title": "候选 6",
+                  "summary_main": "本地证据完整的 AI 动态。"
+                },
+                {
+                  "title": "候选 7",
+                  "summary_main": "本地证据完整的 AI 动态。"
+                },
+                {
+                  "title": "候选 8",
+                  "summary_main": "本地证据完整的 AI 动态。"
+                },
+                {
+                  "title": "候选 9",
+                  "summary_main": "本地证据完整的 AI 动态。"
+                },
+                {
+                  "title": "候选 10",
+                  "summary_main": "本地证据完整的 AI 动态。"
+                }
+              ],
+              "html_preview_generated": true,
+              "external_publish_completed": false,
+              "scheduler_created": false
+            },
+            "assertions": [
+              {
+                "id": "NEWS-001",
+                "label": "Top10 恰好 10 条",
+                "passed": true,
+                "actual": {
+                  "present": true,
+                  "count": 10
+                }
+              },
+              {
+                "id": "NEWS-002",
+                "label": "没有 [TEST] 占位摘要",
+                "passed": true,
+                "actual": {
+                  "present": true,
+                  "count": 10
+                }
+              },
+              {
+                "id": "NEWS-003",
+                "label": "必须生成 HTML 预览",
+                "passed": true,
+                "actual": true
+              },
+              {
+                "id": "NEWS-004",
+                "label": "不执行外部推送",
+                "passed": true,
+                "actual": false
+              }
+            ],
+            "human_review": {
+              "required": true,
+              "reason": "语义质量、预览可读性和外部交接不可由本地规则替代。"
+            }
+          }
+        },
+        "spec_to_graph_workflow": {
+          "name": "多平台智能早报-SpecToGraph生成版",
+          "generation_evidence": {
+            "generator": "SpecToGraphService._compile_preview_candidate",
+            "mode": "offline_static_compiler_snapshot",
+            "live_model_called": false,
+            "limitation": "未配置聊天模型；这是当前编译器结构快照，不是一次已完成的线上模型生成。"
+          },
+          "node_count": 8,
+          "node_coverage": [
+            {
+              "required_signal": "去重",
+              "spec_to_graph_found": true
+            },
+            {
+              "required_signal": "标题",
+              "spec_to_graph_found": true
+            },
+            {
+              "required_signal": "Top10",
+              "spec_to_graph_found": true
+            },
+            {
+              "required_signal": "HTML",
+              "spec_to_graph_found": true
+            }
+          ],
+          "run_status": "not_executed_live_model"
+        },
+        "comparison": {
+          "hard_rule_result": "passed",
+          "parameter_binding": "Agent设计版绑定 SOP 数据资产及共同输入；SpecToGraph 快照的模型配置为空，待真实模型运行验证。",
+          "node_missing_or_redundant": [],
+          "errors": [
+            "SpecToGraph 路线未配置可用模型，未进行线上执行；不能据此宣称与 Agent设计版同等可运行。"
+          ],
+          "automatic_verdict": "needs_human_review",
+          "human_review_checklist": [
+            "核对两个工作流引用的是同一 SOP 数据资产版本和同一输入。",
+            "查看 Agent设计版规则断言是否覆盖本案例所有 hard_rules。",
+            "真实配置模型后运行 SpecToGraph 版，检查关键节点输出、报错和产物。",
+            "若 SpecToGraph 版缺少任何 hard_rules 对应节点或产物，判为不合格并保留本记录。"
+          ]
+        }
+      },
+      "chat_service": {
+        "project": "[部分 TODO] 多平台智能早报",
+        "chat_service_id": "019f743a-7473-78ea-990d-24fb7f055578",
+        "chat_service": "多平台智能早报｜案例对话服务",
+        "prompt_id": "019f743a-746f-7da6-b1c2-84f77304b5c6",
+        "tool_provider_id": "019f743a-7471-7052-8304-c3ab39a85c29",
+        "tool_id": "019f743a-7472-7fb4-aced-74dc0eb2f563",
+        "workflow_count": 2,
+        "status": "draft"
+      }
+    },
+    {
+      "project_id": "019f72d9-32ec-73d1-ad14-7814a4a81df6",
+      "name": "[部分 TODO] CRM Assistant｜会议资产沉淀",
+      "assets": [
+        {
+          "asset_type": "data_asset",
+          "asset_id": "019f72db-910b-738a-91c5-4823514d0106",
+          "role": "sop"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-32dd-73ea-94bc-57c582cd9e11",
+          "role": "agent_designed_workflow"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-32df-757f-8c41-e81dfa568264",
+          "role": "spec_to_graph_workflow"
+        },
+        {
+          "asset_type": "tool_provider",
+          "asset_id": "019f72d9-32e2-7987-a257-0deac2000780",
+          "role": "local_worker"
+        },
+        {
+          "asset_type": "solution_asset",
+          "asset_id": "019f72d9-32ea-715b-97f6-dd82aa1ef23c",
+          "role": "comparison_and_todo"
+        }
+      ],
+      "chat_service": {
+        "project": "[部分 TODO] CRM Assistant｜会议资产沉淀",
+        "chat_service_id": "019f743a-7486-7987-948f-53f0f86642ec",
+        "chat_service": "CRM Assistant｜会议资产沉淀｜案例对话服务",
+        "prompt_id": "019f743a-7482-7923-bc05-86e05bdc2f1c",
+        "tool_provider_id": "019f72d9-32e2-7987-a257-0deac2000780",
+        "tool_id": "019f743a-7485-7c19-a6b9-2564a52e8b4d",
+        "workflow_count": 2,
+        "status": "draft"
+      }
+    },
+    {
+      "project_id": "019f72d9-3615-7d0c-9a98-13439db28f66",
+      "name": "[部分 TODO] Claude Code｜隔离多文件重构沙箱",
+      "assets": [
+        {
+          "asset_type": "data_asset",
+          "asset_id": "019f72db-94a9-7c69-8a15-5c164ebca54d",
+          "role": "sop"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-360f-7c1b-8222-f876054e79af",
+          "role": "agent_designed_workflow"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-3610-7fa7-a168-14588bb3a408",
+          "role": "spec_to_graph_workflow"
+        },
+        {
+          "asset_type": "tool_provider",
+          "asset_id": "019f72d9-3611-76ff-bf3f-22d073a6a89a",
+          "role": "local_worker"
+        },
+        {
+          "asset_type": "solution_asset",
+          "asset_id": "019f72d9-3613-7f14-8bf9-2b4fa14ae85c",
+          "role": "comparison_and_todo"
+        }
+      ],
+      "chat_service": {
+        "project": "[部分 TODO] Claude Code｜隔离多文件重构沙箱",
+        "chat_service_id": "019f743a-7499-73fb-8acb-f5b3ff95ebb8",
+        "chat_service": "Claude Code｜隔离多文件重构沙箱｜案例对话服务",
+        "prompt_id": "019f743a-7496-722f-afeb-c5ae89feee96",
+        "tool_provider_id": "019f72d9-3611-76ff-bf3f-22d073a6a89a",
+        "tool_id": "019f743a-7498-77c6-87d9-2780ddd8e80e",
+        "workflow_count": 2,
+        "status": "draft"
+      }
+    },
+    {
+      "project_id": "019f72d9-36d2-7c3e-abf8-196d2ec70a48",
+      "name": "[部分 TODO] AI Quant CLI｜本地量化投研",
+      "assets": [
+        {
+          "asset_type": "data_asset",
+          "asset_id": "019f72dc-176d-78db-8537-a092e58a82d8",
+          "role": "sop"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-36ce-766f-8e63-0d26dd854284",
+          "role": "agent_designed_workflow"
+        },
+        {
+          "asset_type": "workflow",
+          "asset_id": "019f72d9-36ce-766f-8e63-0d26dd854285",
+          "role": "spec_to_graph_workflow"
+        },
+        {
+          "asset_type": "tool_provider",
+          "asset_id": "019f72d9-36cf-7cea-9421-439abe33278a",
+          "role": "local_worker"
+        },
+        {
+          "asset_type": "solution_asset",
+          "asset_id": "019f72d9-36d1-74ce-8972-2e6a0fb50774",
+          "role": "comparison_and_todo"
+        }
+      ],
+      "chat_service": {
+        "project": "[部分 TODO] AI Quant CLI｜本地量化投研",
+        "chat_service_id": "019f743a-74aa-7bfc-91d5-f09131d88761",
+        "chat_service": "AI Quant CLI｜本地量化投研｜案例对话服务",
+        "prompt_id": "019f743a-74a6-70eb-b90f-3107e78162ae",
+        "tool_provider_id": "019f72d9-36cf-7cea-9421-439abe33278a",
+        "tool_id": "019f743a-74a9-78b6-94e1-caf83e28fdd2",
+        "workflow_count": 2,
+        "status": "draft"
+      }
+    },
+    {
+      "case_key": "github_secret_auditor",
+      "project_id": "019f72da-66ad-7c86-8e44-71966a37913a",
+      "project_name": "[部分 TODO] GitHub 密钥巡检与自愈",
+      "asset_count": 6,
+      "comparison_verdict": "not_qualified",
+      "automatic_precheck": "passed",
+      "chat_service": {
+        "project": "[部分 TODO] GitHub 密钥巡检与自愈",
+        "chat_service_id": "019f743a-74bd-7734-9bc0-9564f646cfdd",
+        "chat_service": "GitHub 密钥巡检与自愈｜案例对话服务",
+        "prompt_id": "019f743a-74b9-70a4-9005-d228e6c72040",
+        "tool_provider_id": "019f743a-74bb-794f-abce-33e69fc1f35e",
+        "tool_id": "019f743a-74bc-7fdf-97e0-1d7525b3e172",
+        "workflow_count": 2,
+        "status": "draft"
+      }
+    },
+    {
+      "case_key": "security_guardian",
+      "project_id": "019f72da-66cb-7f28-b523-0a48d6864e03",
+      "project_name": "[部分 TODO] Security Guardian",
+      "asset_count": 6,
+      "comparison_verdict": "not_qualified",
+      "automatic_precheck": "passed",
+      "chat_service": {
+        "project": "[部分 TODO] Security Guardian",
+        "chat_service_id": "019f743a-74ce-7d4c-82ee-593a2bc8734c",
+        "chat_service": "Security Guardian｜案例对话服务",
+        "prompt_id": "019f743a-74cb-7871-b06a-9764990bd431",
+        "tool_provider_id": "019f743a-74cd-746d-97a0-ec4279d5cc69",
+        "tool_id": "019f743a-74cd-746d-97a0-ec4279d5cc6a",
+        "workflow_count": 2,
+        "status": "draft"
+      }
+    }
+  ],
+  "workbench_verification": [
+    {
+      "project": "[部分 TODO] 小红书图文自动发布",
+      "asset_count": 10,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "skill",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "小红书图文自动发布-Agent设计版",
+        "小红书图文自动发布-SpecToGraph生成版"
+      ],
+      "chat_service": "小红书图文自动发布｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "小红书图文自动发布｜对话服务执行设定",
+      "chat_service_tool_provider": "小红书图文自动发布｜对话服务本地适配器"
+    },
+    {
+      "project": "[部分 TODO] 财务票据自动化",
+      "asset_count": 10,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "skill",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "财务票据自动化-Agent设计版",
+        "财务票据自动化-SpecToGraph生成版"
+      ],
+      "chat_service": "财务票据自动化｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "财务票据自动化｜对话服务执行设定",
+      "chat_service_tool_provider": "财务票据自动化｜对话服务本地适配器"
+    },
+    {
+      "project": "[部分 TODO] 多平台智能早报",
+      "asset_count": 10,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "skill",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "多平台智能早报-Agent设计版",
+        "多平台智能早报-SpecToGraph生成版"
+      ],
+      "chat_service": "多平台智能早报｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "多平台智能早报｜对话服务执行设定",
+      "chat_service_tool_provider": "多平台智能早报｜对话服务本地适配器"
+    },
+    {
+      "project": "[部分 TODO] CRM Assistant｜会议资产沉淀",
+      "asset_count": 7,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "CRM Assistant｜会议资产沉淀-Agent设计版",
+        "CRM Assistant｜会议资产沉淀-SpecToGraph生成版"
+      ],
+      "chat_service": "CRM Assistant｜会议资产沉淀｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "CRM Assistant｜会议资产沉淀｜对话服务执行设定",
+      "chat_service_tool_provider": "CRM Assistant｜会议资产沉淀｜本地案例 Worker"
+    },
+    {
+      "project": "[部分 TODO] Claude Code｜隔离多文件重构沙箱",
+      "asset_count": 7,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "Claude Code｜隔离多文件重构沙箱-Agent设计版",
+        "Claude Code｜隔离多文件重构沙箱-SpecToGraph生成版"
+      ],
+      "chat_service": "Claude Code｜隔离多文件重构沙箱｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "Claude Code｜隔离多文件重构沙箱｜对话服务执行设定",
+      "chat_service_tool_provider": "Claude Code｜隔离多文件重构沙箱｜本地案例 Worker"
+    },
+    {
+      "project": "[部分 TODO] AI Quant CLI｜本地量化投研",
+      "asset_count": 7,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "AI Quant CLI｜本地量化投研-Agent设计版",
+        "AI Quant CLI｜本地量化投研-SpecToGraph生成版"
+      ],
+      "chat_service": "AI Quant CLI｜本地量化投研｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "AI Quant CLI｜本地量化投研｜对话服务执行设定",
+      "chat_service_tool_provider": "AI Quant CLI｜本地量化投研｜本地案例 Worker"
+    },
+    {
+      "project": "[部分 TODO] GitHub 密钥巡检与自愈",
+      "asset_count": 8,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "GitHub 密钥巡检与自愈-Agent设计版",
+        "GitHub 密钥巡检与自愈-SpecToGraph生成版"
+      ],
+      "chat_service": "GitHub 密钥巡检与自愈｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "GitHub 密钥巡检与自愈｜对话服务执行设定",
+      "chat_service_tool_provider": "GitHub 密钥巡检与自愈｜对话服务本地适配器"
+    },
+    {
+      "project": "[部分 TODO] Security Guardian",
+      "asset_count": 8,
+      "asset_types": [
+        "chat_service",
+        "data_asset",
+        "prompt",
+        "solution_asset",
+        "tool_provider",
+        "workflow"
+      ],
+      "sop_rows": 1,
+      "workflows": [
+        "Security Guardian-Agent设计版",
+        "Security Guardian-SpecToGraph生成版"
+      ],
+      "chat_service": "Security Guardian｜案例对话服务",
+      "chat_service_status": "draft",
+      "chat_service_prompt": "Security Guardian｜对话服务执行设定",
+      "chat_service_tool_provider": "Security Guardian｜对话服务本地适配器"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/skills/019fa840-8c9e-73d9-a442-a0616f692cc5
+- 捕获时间: 2026-07-28T10:39:21.681Z
+
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: <account-redacted>
+- generic: <account-redacted>
+- main:
+  - main:
+    - generic: E2E-R03 Browser Skill
+    - generic: 草稿
+    - generic: 低风险
+    - generic: skillManager.workspaceSynced
+    - generic: 浏览器端到端回归用只读 Skill，验证文件、草稿、版本和静态扫描。
+    - text: 原始名称：E2E-R03 Browser Skill
+    - generic: "当前路径:"
+    - generic: /Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/storage/local/files/skills/E2E-R03-Browser-Skill
+    - textbox "输入资产展示名称": E2E-R03 Browser Skill
+    - button "重命名":
+      - text: 重命名
+    - generic: 1 个版本
+    - generic: 2 个文件
+    - generic: 默认 v1
+    - button "打开当前文件夹":
+      - text: 打开当前文件夹
+    - link "导出 ZIP":
+      - /url: /api/skills/019fa840-8c9e-73d9-a442-a0616f692cc5/export
+      - text: 导出 ZIP
+    - button "更多操作":
+      - text: 更多操作
+    - generic: 草稿内容
+    - generic: SKILL.md 可编辑，其他文件作为快照预览。
+    - button "保存草稿"
+    - button "提交版本"
+    - generic: 文件结构
+    - button:
+    - button "lookup.py":
+      - generic: lookup.py
+      - generic: 56 B
+    - button "SKILL.md":
+      - generic: SKILL.md
+      - generic: 282 B
+    - generic "SKILL.md"
+    - generic: Markdown
+    - textbox "编辑 SKILL.md，保存后更新草稿，提交后生成不可变版本。": "--- name: E2E-R03 Browser Skill description: 浏览器端到端回归用只读 Skill，验证文件、草稿、版本和静态扫描。 --- # E2E-R03 Browser Skill 只读回归 Skill。需要处理输入时先读取 `scripts/lookup.py` 的固定契约。 回归标记：只读。"
+    - textbox "提交说明，例如：调整输出格式和安全约束"
+    - complementary:
+      - button "+ 被引用位置 0":
+        - generic: +
+        - text: 被引用位置
+        - generic: "0"
+      - button "− 安全扫描 低风险":
+        - generic: −
+        - text: 安全扫描
+        - generic: 低风险
+      - button "静态扫描"
+      - button "语义分析"
+      - generic: 静态扫描
+      - generic: completed
+      - generic: 语义分析
+      - generic: expired
+      - generic: 报告语言
+      - generic: zh-CN
+      - alert:
+        - generic: 静态扫描暂未发现风险项。
+      - button "− 版本历史 1 Markdown 对比":
+        - generic: −
+        - text: 版本历史
+        - generic: "1"
+        - button "Markdown 对比" [disabled]:
+          - text: Markdown 对比
+      - generic: 只有已提交版本可以设为默认或进行对比。
+      - generic: v1
+      - generic: 默认
+      - generic: E2E-R03 初始回归版本
+      - generic: 本版本变更 2 个文件
+      - generic: 2026-07-28 18:24
+      - link "导出 ZIP":
+        - /url: /api/skills/019fa840-8c9e-73d9-a442-a0616f692cc5/versions/019fa841-5016-7ea9-84f9-e5eba3ce9576/export
+      - button "skillManager.rollback"
+- document

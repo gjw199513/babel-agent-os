@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "title": "Agent 设计知识地图",
+  "courses": [
+    {"id":"design","name":"Agent 设计模式之美","short":"设计模式","role":"骨架","path":"babel-agent-os-api/docs/Agent 设计模式之美","include":"^(0[1-9]|[12][0-9]|3[0-7])-","color":"blue"},
+    {"id":"interview","name":"AI Agent 系统设计面试现场","short":"面试现场","role":"方案与案例","path":"babel-agent-os-api/docs/AI Agent 系统设计面试现场","include":"^(0[1-9]|1[0-9]|2[0-4])-","color":"teal"},
+    {"id":"production","name":"生产级 Agent 排雷实战","short":"排雷实战","role":"边界与验证","path":"babel-agent-os-api/docs/生产级 Agent 排雷实战","include":"^(0[1-9]|1[0-9]|20)-","color":"amber"}
+  ],
+  "axes": [
+    {"id":"perception","name":"感知","verb":"看什么","question":"有限窗口里，哪些信息值得进入？","intro":"p06"},
+    {"id":"memory","name":"记忆","verb":"留下什么","question":"事实、经验与状态，怎样跨时间保持有效？","intro":"p11"},
+    {"id":"reasoning","name":"推理","verb":"怎样判断","question":"投入多少推理，凭什么相信结论？","intro":"p16"},
+    {"id":"action","name":"行动","verb":"怎样执行","question":"把判断变成动作，怎样控制副作用？","intro":"p21"},
+    {"id":"reflection","name":"反思","verb":"怎样改进","question":"反馈改变哪个对象，谁验证它真的变好？","intro":"p26"},
+    {"id":"collaboration","name":"协作","verb":"怎样分工","question":"责任、证据和控制权怎样跨主体传递？","intro":"p31"},
+    {"id":"governance","name":"治理","verb":"边界在哪","question":"授权覆盖什么，何时必须停下或收回？","intro":"p36"}
+  ],
+  "topologies": [
+    {"id":"chain","name":"链式","en":"Chain","shape":"○—○—○","risk":"前一步的错误会成为后一步的前提。","control":"中间工件校验、缩短不必要的链。"},
+    {"id":"route","name":"路由","en":"Route","shape":"○─〈","risk":"入口选错，后续努力都可能走偏。","control":"候选集、拒识、澄清、执行准入。"},
+    {"id":"parallel","name":"并行","en":"Parallel","shape":"〈○〉","risk":"多份结果同源出错，或汇总掩盖冲突。","control":"路径隔离、证据可比、分歧保留。"},
+    {"id":"orchestrate","name":"编排","en":"Orchestrate","shape":"○─┼","risk":"计划拆错、依赖不明、恢复重复副作用。","control":"有版本的计划、真值状态、局部恢复。"},
+    {"id":"loop","name":"循环","en":"Loop","shape":"○ ↻","risk":"错误和成本随重试累积。","control":"进展判断、独立验证、预算与停止条件。"},
+    {"id":"hierarchy","name":"层级","en":"Hierarchy","shape":"○┬○","risk":"上层约束、下层权限与责任边界泄漏。","control":"覆盖规则、最小权限、分层验收。"}
+  ]
+}

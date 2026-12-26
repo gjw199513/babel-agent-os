@@ -1,0 +1,28 @@
+{
+  "status": "failed",
+  "artifacts": [
+    "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson18_ai_quant/SpecToGraph生成版/fixture/analysis/findings_300750.json"
+  ],
+  "hard_check_results": {
+    "financials": false,
+    "balance_identity_ok": false,
+    "findings": true,
+    "html_report": false
+  },
+  "command_result": {
+    "command": [
+      "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/.venv/bin/python3",
+      "scripts/run_pipeline.py",
+      "--code",
+      "300750"
+    ],
+    "cwd": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson18_ai_quant/SpecToGraph生成版/fixture",
+    "returncode": 1,
+    "stdout": "========================================================\nAI Quant CLI · 端到端：宁德时代2025年年度报告.pdf\n========================================================\n",
+    "stderr": "Traceback (most recent call last):\n  File \"/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson18_ai_quant/SpecToGraph生成版/fixture/scripts/run_pipeline.py\", line 42, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson18_ai_quant/SpecToGraph生成版/fixture/scripts/run_pipeline.py\", line 34, in main\n    run_pipeline(args.pdf, skip_figures=args.skip_figures, stock_code=args.code)\n  File \"/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson18_ai_quant/SpecToGraph生成版/fixture/src/ai_quant/pipeline/run.py\", line 58, in run_pipeline\n    from ai_quant.parsing.extract import extract_financials\n  File \"/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson18_ai_quant/SpecToGraph生成版/fixture/src/ai_quant/parsing/extract.py\", line 17, in <module>\n    import pdfplumber\nModuleNotFoundError: No module named 'pdfplumber'\n"
+  },
+  "external_calls": false,
+  "fixture": "/Users/guojingwei/develop/ai-project/babel-agent-os/babel-agent-os-api/docs/agentic-ai-cases/20260718-lessons15-18-run-evidence/lesson18_ai_quant/SpecToGraph生成版/fixture",
+  "variant": "SpecToGraph生成版",
+  "generation_status": "provisional_todo"
+}

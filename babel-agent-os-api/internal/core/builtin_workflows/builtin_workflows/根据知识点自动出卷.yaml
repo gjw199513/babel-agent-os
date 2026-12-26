@@ -1,0 +1,511 @@
+id: d28077f0-2735-11f0-8f21-85b81bede42b
+name: 根据知识点自动出卷
+tool_call_name: knowledge_automated_exam
+description: 当用户需要根据知识点出卷时可以使用
+nodes:
+  - id: 8accd785-266d-4fdb-9f78-d8f0919a374a
+    title: 开始节点_I7kIG
+    inputs:
+      - meta: { }
+        name: file
+        type: file
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 知识点文件
+      - meta: { }
+        name: xz_count
+        type: int
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 选择题的数量
+      - meta: { }
+        name: tk_count
+        type: int
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 填空题的数量
+      - meta: { }
+        name: pd_count
+        type: int
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 判断题的数量
+      - meta: { }
+        name: jd_count
+        type: int
+        value:
+          type: literal
+          content: ''
+        required: true
+        description: 简单题的数量
+    position:
+      x: -366.8922071522556
+      y: 380.6011074600225
+    node_type: start
+    description: 工作流的起点节点，支持定义工作流的起点输入等信息
+  - id: 73bbac05-0d61-4d94-b08b-a013eb7cafb6
+    title: 文档提取器_73ylx
+    inputs:
+      - meta: { }
+        name: files
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 8accd785-266d-4fdb-9f78-d8f0919a374a
+            ref_var_name: file
+        required: true
+        description: ''
+    outputs:
+      - meta: { }
+        name: contents
+        type: list[string]
+        value:
+          type: generated
+          content: ''
+        required: true
+        description: ''
+    position:
+      x: -46.0108489079816
+      y: 392.8005643345182
+    node_type: document_extractor
+    description: 从上传的文件中提取文本内容，支持PDF、Word、Excel等多种格式
+    is_array_file: false
+    output_var_name: contents
+  - id: 633785ec-976b-49b0-b850-cc8d1359fe4b
+    title: 填空题大模型
+    inputs:
+      - meta: { }
+        name: input
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 73bbac05-0d61-4d94-b08b-a013eb7cafb6
+            ref_var_name: contents
+        required: true
+        description: ''
+      - meta: { }
+        name: tiankong
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 8accd785-266d-4fdb-9f78-d8f0919a374a
+            ref_var_name: tk_count
+        required: true
+        description: ''
+    prompt: '你是一名考试专家，能够根据要求生成高质量的试卷。
+
+    ##根据{{input}}的内容，按照下面的格式，生成{{tiankong}}道填空题；
+
+    参考格式：
+
+    二、填空题
+
+    1、题干内容（含空白处，用下划线或括号表示）
+
+    [答案]
+
+    正确答案内容（词语 / 短语 / 数值）
+
+    [解析]：对答案的解释（可包含知识点、逻辑推导或易错点）
+
+    示例：
+
+    1、中国的首都是______。
+
+    [答案]：北京
+
+    [解析]：北京是中华人民共和国的首都，自 1949 年新中国成立以来即为政治、文化中心。'
+    outputs:
+      - meta: { }
+        name: output
+        type: string
+        value:
+          type: generated
+          content: null
+        required: true
+        description: ''
+    position:
+      x: 405.17600786514396
+      y: -23.025819568163854
+    node_type: llm
+    description: 调用大语言模型，根据输入参数和提示词生成回复。
+    language_model_config:
+      parameters:
+        max_tokens: 4000
+  - id: 8db0e791-4ec2-4c6d-a220-3b65b9532843
+    title: 选择题大模型
+    inputs:
+      - meta: { }
+        name: input
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 73bbac05-0d61-4d94-b08b-a013eb7cafb6
+            ref_var_name: contents
+        required: true
+        description: ''
+      - meta: { }
+        name: xuanze
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 8accd785-266d-4fdb-9f78-d8f0919a374a
+            ref_var_name: xz_count
+        required: true
+        description: ''
+    prompt: '你是一名考试专家，能够根据要求生成高质量的试卷。
+
+    ##根据{{input}}的内容，按照下面的格式，生成{{xuanze}}道选择题；
+
+    参考格式：
+
+    一、选择题
+
+    1、题干内容（疑问句或不完整陈述句）
+
+    A. 选项 1 内容
+
+    B. 选项 2 内容
+
+    C. 选项 3 内容
+
+    D. 选项 4 内容
+
+    [正确答案]：正确选项字母
+
+    [解析]：对正确答案的详细解释（可包含知识点、逻辑推导过程或错误选项排除原因）
+
+    示例：
+
+    1、以下哪个术语用于描述人工智能通过经验自动改进的能力？
+
+    [选项]
+
+    A. 机器学习
+
+    B. 自然语言处理
+
+    C. 计算机视觉
+
+    D. 专家系统
+
+    [正确答案]：A
+
+    [解析]：机器学习（Machine Learning）是人工智能的分支领域，其核心特征是系统通过分析数据和经验自动优化性能，无需显式编程。其他选项中，自然语言处理关注语言交互（B），计算机视觉处理图像识别（C），专家系统基于知识库决策（D），均不符合题意。
+
+    ##严格按照参考格式输出
+
+    ##内容中不要输出其他的说明词'
+    outputs:
+      - meta: { }
+        name: output
+        type: string
+        value:
+          type: generated
+          content: null
+        required: true
+        description: ''
+    position:
+      x: 407.46485181090003
+      y: -411.79624758046776
+    node_type: llm
+    description: 调用大语言模型，根据输入参数和提示词生成回复。
+    language_model_config:
+      parameters:
+        max_tokens: 4000
+  - id: 5ff0f43b-150d-4b15-816b-62c7d937454c
+    title: 判断题大模型
+    inputs:
+      - meta: { }
+        name: input
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 73bbac05-0d61-4d94-b08b-a013eb7cafb6
+            ref_var_name: contents
+        required: true
+        description: ''
+      - meta: { }
+        name: panduan
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 8accd785-266d-4fdb-9f78-d8f0919a374a
+            ref_var_name: pd_count
+        required: true
+        description: ''
+    prompt: '你是一名考试专家，能够根据要求生成高质量的试卷。
+
+    ##根据{{input}}的内容，按照下面的格式，生成{{panduan}}道判断题；
+
+    参考格式：
+
+    三、判断题
+
+    1、题干内容（完整陈述句）
+
+    [答案]
+
+    正确 / 错误
+
+    [解析]：对判断依据的说明（若错误需指出错误原因）
+
+    示例：
+
+    1、地球绕太阳公转一周的时间是 365 天。
+
+    [答案]：错误
+
+    [解析]：实际公转周期约为 365.25 天，因此每四年设置一个闰年以弥补误差。'
+    outputs:
+      - meta: { }
+        name: output
+        type: string
+        value:
+          type: generated
+          content: null
+        required: true
+        description: ''
+    position:
+      x: 416.2293302058757
+      y: 364.17216959621453
+    node_type: llm
+    description: 调用大语言模型，根据输入参数和提示词生成回复。
+    language_model_config:
+      parameters:
+        max_tokens: 4000
+  - id: 91eb98f1-fa1a-4a0b-822f-599d2d6651e8
+    title: 简单题大模型
+    inputs:
+      - meta: { }
+        name: input
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 73bbac05-0d61-4d94-b08b-a013eb7cafb6
+            ref_var_name: contents
+        required: true
+        description: ''
+      - meta: { }
+        name: jianda
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 8accd785-266d-4fdb-9f78-d8f0919a374a
+            ref_var_name: jd_count
+        required: true
+        description: ''
+    prompt: '你是一名考试专家，能够根据要求生成高质量的试卷。
+
+    ##根据{{input}}的内容，按照下面的格式，生成{{jianda}}道简答题；
+
+    参考格式：
+
+    四、简答题
+
+    1、题干内容（需简要回答的问题）
+
+    [答案]
+
+    答：简明扼要的答案（1-3 句话）
+
+    [解析]：对答案的补充说明（可扩展知识点、背景或应用场景）
+
+    示例：
+
+    1、简述光合作用的过程。
+
+    [答案]
+
+    答：光合作用是植物利用光能将二氧化碳和水转化为葡萄糖和氧气的过程。
+
+    [解析]：该过程分为光反应（光能→化学能）和暗反应（固定 CO₂生成有机物），是生态系统能量流动的基础。'
+    outputs:
+      - meta: { }
+        name: output
+        type: string
+        value:
+          type: generated
+          content: null
+        required: true
+        description: ''
+    position:
+      x: 413.8882906251422
+      y: 744.0589250318758
+    node_type: llm
+    description: 调用大语言模型，根据输入参数和提示词生成回复。
+    language_model_config:
+      parameters:
+        top_p: 0.85
+        max_tokens: 8192
+        temperature: 0.5
+        presence_penalty: 0.2
+        frequency_penalty: 0.2
+  - id: 48db4c07-eb60-45ce-9a9c-005e9e72fc95
+    title: 模板转换_p60iK
+    inputs:
+      - meta: { }
+        name: xuanze
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 8db0e791-4ec2-4c6d-a220-3b65b9532843
+            ref_var_name: output
+        required: true
+        description: ''
+      - meta: { }
+        name: tiankong
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 633785ec-976b-49b0-b850-cc8d1359fe4b
+            ref_var_name: output
+        required: true
+        description: ''
+      - meta: { }
+        name: panduan
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 5ff0f43b-150d-4b15-816b-62c7d937454c
+            ref_var_name: output
+        required: true
+        description: ''
+      - meta: { }
+        name: jianda
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 91eb98f1-fa1a-4a0b-822f-599d2d6651e8
+            ref_var_name: output
+        required: true
+        description: ''
+    outputs:
+      - meta: { }
+        name: output
+        type: string
+        value:
+          type: generated
+          content: null
+        required: true
+        description: ''
+    position:
+      x: 1047.071391219401
+      y: 209.72829185028448
+    template: '一、选择题
+
+    {{xuanze}}
+
+    二、填空题
+
+    {{tiankong}}
+
+    三、判断题
+
+    {{panduan}}
+
+    四、简单题
+
+    {{jianda}}'
+    node_type: template_transform
+    description: 对多个字符串变量的格式进行处理
+  - id: b64387af-45c7-406b-803a-cc613c09078d
+    title: 结束节点_i1Lcc
+    outputs:
+      - meta: { }
+        name: result
+        type: string
+        value:
+          type: ref
+          content:
+            ref_node_id: 48db4c07-eb60-45ce-9a9c-005e9e72fc95
+            ref_var_name: output
+        required: true
+        description: ''
+    position:
+      x: 1508.681327471476
+      y: 344.92021174829733
+    node_type: end
+    description: 工作流的结束节点，支持定义工作流最终输出的变量等信息
+edges:
+  - id: ac22bf4c-3d4a-43a4-a9d7-446427153a4d
+    source: 8accd785-266d-4fdb-9f78-d8f0919a374a
+    target: 73bbac05-0d61-4d94-b08b-a013eb7cafb6
+    source_type: start
+    target_type: document_extractor
+    source_handle_id: null
+  - id: 0fcf745e-f5c9-4236-b271-9446a5a4f7aa
+    source: 73bbac05-0d61-4d94-b08b-a013eb7cafb6
+    target: 8db0e791-4ec2-4c6d-a220-3b65b9532843
+    source_type: document_extractor
+    target_type: llm
+    source_handle_id: null
+  - id: ad656871-65e0-4668-b610-58b79c395c21
+    source: 73bbac05-0d61-4d94-b08b-a013eb7cafb6
+    target: 633785ec-976b-49b0-b850-cc8d1359fe4b
+    source_type: document_extractor
+    target_type: llm
+    source_handle_id: null
+  - id: db018585-d05d-4e30-8dc8-6bef5806cf45
+    source: 73bbac05-0d61-4d94-b08b-a013eb7cafb6
+    target: 5ff0f43b-150d-4b15-816b-62c7d937454c
+    source_type: document_extractor
+    target_type: llm
+    source_handle_id: null
+  - id: e71fa29a-6d04-463b-96de-6b6f7786f74b
+    source: 73bbac05-0d61-4d94-b08b-a013eb7cafb6
+    target: 91eb98f1-fa1a-4a0b-822f-599d2d6651e8
+    source_type: document_extractor
+    target_type: llm
+    source_handle_id: null
+  - id: 5b7bc5e6-b620-4bb6-8dc5-9740eebadeb7
+    source: 8db0e791-4ec2-4c6d-a220-3b65b9532843
+    target: 48db4c07-eb60-45ce-9a9c-005e9e72fc95
+    source_type: llm
+    target_type: template_transform
+    source_handle_id: null
+  - id: 24026370-5045-4fd1-b65f-07eaff1b481f
+    source: 633785ec-976b-49b0-b850-cc8d1359fe4b
+    target: 48db4c07-eb60-45ce-9a9c-005e9e72fc95
+    source_type: llm
+    target_type: template_transform
+    source_handle_id: null
+  - id: 3a146a21-0659-4644-a920-2ed9b5954913
+    source: 5ff0f43b-150d-4b15-816b-62c7d937454c
+    target: 48db4c07-eb60-45ce-9a9c-005e9e72fc95
+    source_type: llm
+    target_type: template_transform
+    source_handle_id: null
+  - id: 5b424dc2-e200-4d19-923e-b54a0f4d62e6
+    source: 91eb98f1-fa1a-4a0b-822f-599d2d6651e8
+    target: 48db4c07-eb60-45ce-9a9c-005e9e72fc95
+    source_type: llm
+    target_type: template_transform
+    source_handle_id: null
+  - id: 64a250f0-2297-4e26-8044-e7bf24bc5aa9
+    source: 48db4c07-eb60-45ce-9a9c-005e9e72fc95
+    target: b64387af-45c7-406b-803a-cc613c09078d
+    source_type: template_transform
+    target_type: end
+    source_handle_id: null

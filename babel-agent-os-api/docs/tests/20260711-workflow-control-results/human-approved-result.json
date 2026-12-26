@@ -1,0 +1,8 @@
+{
+  "case": "明确确认后发送",
+  "workflow_nodes": ["start", "human_in_loop", "code", "end"],
+  "human_status": "succeeded",
+  "human_decision": {"approved": true},
+  "downstream_code_executed": true,
+  "downstream_output": {"sent": true, "document": "待发送文件"}
+}

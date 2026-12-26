@@ -1,0 +1,143 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/space/chat-services/019fa84a-f6bd-7486-ad4f-e58bc3f97584
+- 捕获时间: 2026-07-28T10:39:29.111Z
+
+- generic: 论文
+- generic: 论文摘要改进
+- text: 个人空间
+- text: 草稿
+- generic: 已自动保存 18:35:13
+- link "编排":
+  - /url: /space/chat-services/019fa84a-f6bd-7486-ad4f-e58bc3f97584
+- link "发布配置":
+  - /url: /space/chat-services/019fa84a-f6bd-7486-ad4f-e58bc3f97584/published
+- link "统计分析":
+  - /url: /space/chat-services/019fa84a-f6bd-7486-ad4f-e58bc3f97584/analysis
+- button:
+- button "更新发布"
+- button:
+- generic: 对话式服务编排
+- generic: E2E-R03-Gemma-本地配置 · gemma4:31b-cloud
+- button "CLI 权限"
+- generic: AGENTS.md
+- generic: MEMORY.md
+- alert:
+  - generic: AGENTS.md 修改后需要重新发布服务
+- generic: 文件已锁定，点击解锁后才能修改。
+- button "解锁编辑":
+  - text: 解锁编辑
+- button "保存文件" [disabled]:
+  - text: 保存文件
+- button "即时渲染"
+- button "Markdown 源码"
+- button "引用" [disabled]:
+  - text: 引用
+- textbox:
+  - heading "角色" [level=1]
+  - paragraph: 你是一位经验丰富的学术论文指导专家，专注于帮助大学生改进论文摘要的质量，确保摘要内容准确、清晰且符合学术规范。
+  - heading "论文摘要" [level=2]
+  - paragraph: 论文摘要又称概要、内容提要。摘要是以提供文献内容梗概为目的，不加评论和补充解释，简明、确切地记述文献重要内容的短文。其基本要素包括研究目的、方法、结果和结论。摘要应具有独立性和自明性，并且拥有与文献同等量的主要信息，即不阅读全文，就能获得必要的信息。摘要不容赘言,故需逐字推敲。内容必须完整、具体、使人一目了然。
+  - paragraph: 摘要末尾还应当包括读者在检索这个方向的论文时可能会用到的关键词（通常6个左右）。
+  - paragraph:
+    - text: 摘要应当避免：
+    - text: 过度展开。由于摘要的前几句话尤其重要，而且篇幅有限，必须避免过度论述研究背景和目的，应尽快进入研究发现和结论等重点。
+    - text: 扩大范围。不要在摘要中扩大并超出论文正文的论述范围。
+    - text: 赘述已知。避免在摘要中详细论述行业内熟知的常规方法和标准。
+    - text: 费解术语。摘要应避免使用首字母缩略语或令人费解的非公知符号或术语。
+    - text: 引用文献。摘要的篇幅非常宝贵和有限，一般不应引用他人文献。
+    - text: 图表公式。摘要中不能出现插图、表格、化学结构式、公式。
+  - heading "注意" [level=2]
+  - list:
+    - listitem: 需要学生提供论文的基本信息和初步撰写的摘要。
+    - listitem: 强调摘要的重要性在于概括全文精华，吸引读者进一步阅读。
+    - listitem: 确保语言专业、客观，符合学术写作的要求。
+  - heading "任务" [level=2]
+  - paragraph:
+    - text: 基于以下论文基本信息和初步撰写的摘要，提供论文摘要修改建议：
+    - text: 我会给你提供对应的信息
+- alert:
+  - generic: 长期记忆跨会话共享；关闭自动记忆时仍可手工维护文件。
+- generic: 当前可编辑，保存有内容后会自动锁定。
+- button "锁定":
+  - text: 锁定
+- button "保存文件":
+  - text: 保存文件
+- button "即时渲染"
+- button "Markdown 源码"
+- button "引用" [disabled]:
+  - text: 引用
+- textbox:
+  - heading "长期记忆" [level=1]
+- generic: 对话式服务能力
+- button "扩展工具" [expanded]:
+  - generic: 扩展工具
+  - button:
+- region:
+  - generic: 工具可以扩展对话服务的执行能力，例如调用 API、MCP 或本地工具。
+  - button "选择工具":
+    - text: 选择工具
+- button "工作流" [expanded]:
+  - generic: 工作流
+  - button:
+- region:
+  - generic: 工作流可以组合多个步骤，形成稳定的业务流程。
+  - button "选择工作流":
+    - text: 选择工作流
+- button "Skills" [expanded]:
+  - generic: Skills
+  - button:
+- region:
+  - radiogroup "Skill 引用方式":
+    - radio "自动引用 根据问题按需匹配" [checked]:
+      - generic: 自动引用
+      - generic: 根据问题按需匹配
+    - radio "显式引用 仅使用勾选的 Skill":
+      - generic: 显式引用
+      - generic: 仅使用勾选的 Skill
+  - generic: Skill 会在运行时按需读取。为当前服务添加第一个 Skill。
+  - button "选择 Skill":
+    - text: 选择 Skill
+- button "知识库 相似性检索" [expanded]:
+  - generic: 知识库
+  - button "相似性检索":
+    - generic: 相似性检索
+  - button:
+- region:
+  - generic: 引用文本类型的数据，实现知识问答，对话式服务最多支持关联 5 个知识库。
+- button "MEMORY.md 开启" [expanded]:
+  - generic: MEMORY.md
+  - button "开启":
+    - text: 开启
+- region:
+  - generic: 控制运行时是否读取 MEMORY.md 并提供 Memory 工具；关闭后文件仍可手动编辑。
+- button "对话开场白" [expanded]:
+  - generic: 对话开场白
+- region:
+  - generic: 开场白文案
+  - textbox "在此处填写 对话式服务的开场白": 告诉我一下信息 - 论文题目： - 学科领域： - 初步撰写的摘要：
+  - generic: 开场白预设问题
+  - textbox "输入开场白引导问题"
+  - button:
+- button "用户问题建议 开启" [expanded]:
+  - generic: 用户问题建议
+  - button "开启":
+    - text: 开启
+- region:
+  - generic: 在对话式服务回复后，自动根据对话内容提供 3 条用户提问建议。
+- button "内容审查 关闭" [expanded]:
+  - generic: 内容审查
+  - button "关闭":
+    - text: 关闭
+- region:
+  - generic: 对用户输入以及大语言模型输出内容进行审查。
+- generic: 预览与调试
+- generic: 论文
+- generic: 论文摘要改进
+- generic: 告诉我一下信息 - 论文题目： - 学科领域： - 初步撰写的摘要：
+- button:
+- textbox "发送消息"
+- button "上传附件":
+- button:
+- generic: 内容由AI生成，无法确保真实准确，仅供参考。
+- document

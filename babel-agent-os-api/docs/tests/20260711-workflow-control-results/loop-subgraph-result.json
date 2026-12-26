@@ -1,0 +1,15 @@
+{
+  "scenario": "SOP 编译的容器式循环子图",
+  "container": {
+    "node_type": "loop_container",
+    "repeat_count": 5,
+    "children": ["loop_start", "code", "loop_end"],
+    "nested_loop_allowed": false
+  },
+  "selected": {
+    "candidate": "文案",
+    "score": 4,
+    "iteration": 5,
+    "operation": "循环 5 次生成候选，并从结果中选择最佳项"
+  }
+}

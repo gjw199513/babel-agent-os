@@ -1,0 +1,138 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - main:
+    - generic: E2E-R01-Prompt-Gemma
+    - generic: 草稿
+    - generic: 第一轮测试 Prompt：请保持回答简洁，并在输出中保留 E2E-R01 标识。
+    - generic: e2e
+    - generic: gemma
+    - generic: round1
+    - generic: 版本 2
+    - generic: 引用 0
+    - generic: 默认 v2
+    - button "编辑":
+      - text: 编辑
+    - button "复制默认版本":
+      - text: 复制默认版本
+    - button "归档":
+      - text: 归档
+    - generic: 草稿内容
+    - button "保存草稿"
+    - button "提交版本"
+    - textbox "使用 Markdown 编写提示词。保存只更新草稿，提交版本才会进入版本记录。"
+    - textbox "提交说明，例如：调整输出格式和约束"
+    - complementary:
+      - generic: 被引用位置
+      - generic: "0"
+      - generic: 暂无引用
+      - generic: 版本记录
+      - button "结构化对比" [active]:
+        - text: 结构化对比
+      - generic: 只有提交后的版本可以设为默认或参与 diff。
+      - generic: v2
+      - generic: 默认
+      - generic: 第一轮追加安全输出约束
+      - generic: 2026-07-28 16:58
+      - generic: v1
+      - generic: 第一轮初始版本
+      - generic: 2026-07-28 16:58
+      - button "设为默认"
+- document
+- generic: 结构化对比
+- button "Close":
+- generic: 新增 0
+- generic: 删除 1
+- generic: 修改 0
+- generic: 未变更 3
+- button "添加对比版本" [disabled]:
+  - text: 添加对比版本
+- button "放大对比":
+  - text: 放大对比
+- generic "v2":
+  - textbox
+  - generic: v2
+- generic "v1":
+  - textbox
+  - generic: v1
+- generic: v2
+- generic: 默认
+- generic: 第一轮追加安全输出约束
+- generic: v1
+- generic: 第一轮初始版本
+- generic: E2E-R01 Prompt
+- generic: 未变更
+- generic: 请保持回答简洁，并在输出中保留 E2E-R01 标识。
+- generic: E2E-R01 Prompt
+- generic: 未变更
+- generic: 请保持回答简洁，并在输出中保留 E2E-R01 标识。
+- generic: 追加约束
+- generic: 未变更
+- generic: 只输出结果，不输出内部推理。
+- generic: 追加约束
+- generic: 删除
+- button "取消"
+- button "确定"

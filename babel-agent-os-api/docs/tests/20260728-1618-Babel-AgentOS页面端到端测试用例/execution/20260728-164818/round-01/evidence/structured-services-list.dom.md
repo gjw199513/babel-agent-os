@@ -1,0 +1,100 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 服务
+  - heading "结构化服务" [level=1]
+  - paragraph: 通过表单、参数、文件或固定输入字段提交任务，获得明确结果。
+  - button "创建结构化服务"
+  - button "全部"
+  - button "新增分类":
+    - generic: 新增分类
+  - textbox "输入关键词进行搜索"
+  - generic: 测试
+  - generic "测试完整版"
+  - generic "关联工作流 · 结构化服务端到端测试工作流"
+  - button:
+  - generic "用于本地验证结构化服务的字段映射、表单渲染、对象子属性、列表输入、代码节点处理、结果渲染、历史记录和统计链路。Start 覆盖当前工作流可见字段类型，Code 生成完整样例内容，End 输出给结构化服务渲染。"
+  - generic: gjw199513@163.com · 最近编辑 07-09 20:29
+  - generic: 测试
+  - generic "测试"
+  - generic "关联工作流 · 结构化服务端到端测试工作流"
+  - button:
+  - generic "用于本地验证结构化服务的表单输入、工作流执行、结果渲染、历史记录和统计链路。Start 接收所有测试字段，End 原样输出，避免依赖模型、外部 API 或工具配置。"
+  - generic: gjw199513@163.com · 最近编辑 07-09 18:07
+  - generic: TE
+  - generic "test"
+  - generic "关联工作流 · 测试"
+  - button:
+  - generic: draft
+  - generic "111"
+  - generic: gjw199513@163.com · 最近编辑 05-13 21:19
+  - generic: 简历
+  - generic "简历优化小助手"
+  - generic "关联工作流 · 专业简历优化助手"
+  - button:
+  - generic "把现有简历优化成专业格式和表述"
+  - generic: gjw199513@163.com · 最近编辑 05-10 18:17
+- document

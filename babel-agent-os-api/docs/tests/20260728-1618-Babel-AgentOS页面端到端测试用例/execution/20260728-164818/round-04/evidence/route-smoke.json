@@ -1,0 +1,369 @@
+{
+  "round": 4,
+  "captured_at": "2026-07-28T11:06:52.014Z",
+  "routes": [
+    {
+      "path": "/auth/login",
+      "finalUrl": "http://127.0.0.1:52300/auth/login",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/auth/register",
+      "finalUrl": "http://127.0.0.1:52300/auth/login",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/auth/authorize/github",
+      "finalUrl": "http://127.0.0.1:52300/auth/login",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/errors/403",
+      "finalUrl": "http://127.0.0.1:52300/errors/403",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/errors/404",
+      "finalUrl": "http://127.0.0.1:52300/errors/404",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/home",
+      "finalUrl": "http://127.0.0.1:52300/home",
+      "headings": [
+        "把常用工作，放在手边",
+        "我的项目",
+        "E2E-R01-项目-工作台联动",
+        "Claude Code｜隔离多文件重构沙箱"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/home/projects/019fa7ec-22c6-74b5-9ecc-b0c39a14ffc9",
+      "finalUrl": "http://127.0.0.1:52300/home/projects/019fa7ec-22c6-74b5-9ecc-b0c39a14ffc9",
+      "headings": [
+        "E2E-R01-项目-工作台联动",
+        "全部资产"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/chat-services",
+      "finalUrl": "http://127.0.0.1:52300/space/chat-services",
+      "headings": [
+        "对话式服务"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204",
+      "finalUrl": "http://127.0.0.1:52300/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204",
+      "headings": [
+        "Agent 设定",
+        "长期记忆"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/published",
+      "finalUrl": "http://127.0.0.1:52300/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/published",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/analysis",
+      "finalUrl": "http://127.0.0.1:52300/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/analysis",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/web-chat-services/aIcrI35FEgxQCEfy",
+      "finalUrl": "http://127.0.0.1:52300/web-chat-services/aIcrI35FEgxQCEfy",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/workflows",
+      "finalUrl": "http://127.0.0.1:52300/space/workflows",
+      "headings": [
+        "工作流"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/workflows/019fa814-f46a-7f52-ab22-0799a00a9f1c",
+      "finalUrl": "http://127.0.0.1:52300/space/workflows/019fa814-f46a-7f52-ab22-0799a00a9f1c",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/workflows/spec-to-graph",
+      "finalUrl": "http://127.0.0.1:52300/space/workflows",
+      "headings": [
+        "工作流"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/workflows/graph-copilot",
+      "finalUrl": "http://127.0.0.1:52300/space/workflows/graph-copilot",
+      "headings": [
+        "Graph Copilot",
+        "Graph Copilot",
+        "改图意图",
+        "Graph Patch 预览"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/workflows/multi-agent",
+      "finalUrl": "http://127.0.0.1:52300/space/workflows/multi-agent",
+      "headings": [
+        "多 Agent 编排"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/agent-orchestration/019fa845-1837-705e-893a-9179fca5b794",
+      "finalUrl": "http://127.0.0.1:52300/space/agent-orchestration/019fa845-1837-705e-893a-9179fca5b794",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/datasets",
+      "finalUrl": "http://127.0.0.1:52300/space/datasets",
+      "headings": [
+        "知识库"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/datasets/019fa81a-55db-7c32-98f6-25489031be60/documents",
+      "finalUrl": "http://127.0.0.1:52300/space/datasets/019fa81a-55db-7c32-98f6-25489031be60/documents",
+      "headings": [
+        "E2E-R03-知识库-文档检索 的文档"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/datasets/019fa81a-55db-7c32-98f6-25489031be60/documents/019fa81b-f15b-798c-8990-a9361ee70758/segments",
+      "finalUrl": "http://127.0.0.1:52300/space/datasets/019fa81a-55db-7c32-98f6-25489031be60/documents/019fa81b-f15b-798c-8990-a9361ee70758/segments",
+      "headings": [
+        "E2E-R03-知识库文档.md 的片段"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/documents",
+      "finalUrl": "http://127.0.0.1:52300/documents",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/documents/create",
+      "finalUrl": "http://127.0.0.1:52300/documents/create",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/segments",
+      "finalUrl": "http://127.0.0.1:52300/segments",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/data-assets",
+      "finalUrl": "http://127.0.0.1:52300/space/data-assets",
+      "headings": [
+        "数据资产"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/data-assets/019f6886-5363-72af-aa08-001d87bcf1fc",
+      "finalUrl": "http://127.0.0.1:52300/space/data-assets/019f6886-5363-72af-aa08-001d87bcf1fc",
+      "headings": [
+        "数据资产"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/tools",
+      "finalUrl": "http://127.0.0.1:52300/space/tools",
+      "headings": [
+        "工具"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/runtime-configs",
+      "finalUrl": "http://127.0.0.1:52300/runtime-configs",
+      "headings": [
+        "配置中心",
+        "AWS S3 Storage 配置",
+        "Azure Blob 存储 配置",
+        "Bright Data Web Scraper 配置"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/structured-services",
+      "finalUrl": "http://127.0.0.1:52300/space/structured-services",
+      "headings": [
+        "结构化服务"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3",
+      "finalUrl": "http://127.0.0.1:52300/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3",
+      "headings": [
+        "E2E-R03-结构化服务-工作流提交"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3",
+      "finalUrl": "http://127.0.0.1:52300/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/published",
+      "finalUrl": "http://127.0.0.1:52300/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/published",
+      "headings": [
+        "E2E-R03-结构化服务-工作流提交",
+        "执行结果",
+        "历史记录"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/analysis",
+      "finalUrl": "http://127.0.0.1:52300/space/structured-services/019fa825-4ea1-7a14-9ae3-164df681cab3/analysis",
+      "headings": [
+        "E2E-R03-结构化服务-工作流提交 - 使用统计",
+        "总执行次数",
+        "成功率",
+        "平均执行时间"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/prompts",
+      "finalUrl": "http://127.0.0.1:52300/prompts",
+      "headings": [
+        "提示词管理"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/prompts/019fa7f0-572f-74fa-b53e-26b5ada97cd9",
+      "finalUrl": "http://127.0.0.1:52300/prompts/019fa7f0-572f-74fa-b53e-26b5ada97cd9",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/skills",
+      "finalUrl": "http://127.0.0.1:52300/skills",
+      "headings": [
+        "Skill 资产管理"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/skills/019fa840-8c9e-73d9-a442-a0616f692cc5",
+      "finalUrl": "http://127.0.0.1:52300/skills/019fa840-8c9e-73d9-a442-a0616f692cc5",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/assets",
+      "finalUrl": "http://127.0.0.1:52300/space/assets",
+      "headings": [
+        "模板与方案"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/assets/019fa834-955c-7e40-8aac-d02bfe5e2680",
+      "finalUrl": "http://127.0.0.1:52300/space/assets/019fa834-955c-7e40-8aac-d02bfe5e2680",
+      "headings": [
+        "E2E-R03-CodeFirst-平均值-回归2"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/templates-solutions",
+      "finalUrl": "http://127.0.0.1:52300/space/templates-solutions",
+      "headings": [
+        "模板与方案"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/store/tools",
+      "finalUrl": "http://127.0.0.1:52300/store/tools",
+      "headings": [
+        "工具广场"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/store/chat-services",
+      "finalUrl": "http://127.0.0.1:52300/store/chat-services",
+      "headings": [
+        "对话式服务广场"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/store/workflows",
+      "finalUrl": "http://127.0.0.1:52300/store/workflows",
+      "headings": [
+        "工作流广场"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/store/multi-agent",
+      "finalUrl": "http://127.0.0.1:52300/store/multi-agent",
+      "headings": [
+        "多 Agent 模板广场"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/openapi",
+      "finalUrl": "http://127.0.0.1:52300/openapi",
+      "headings": [
+        "开放API",
+        "概览",
+        "准备工作",
+        "基础使用"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/openapi/api-keys",
+      "finalUrl": "http://127.0.0.1:52300/openapi/api-keys",
+      "headings": [
+        "开放API"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/packages/redeem",
+      "finalUrl": "http://127.0.0.1:52300/packages/redeem",
+      "headings": [
+        "官方资源"
+      ],
+      "error": ""
+    }
+  ]
+}

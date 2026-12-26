@@ -1,0 +1,64 @@
+# 浏览器 DOM 证据
+
+- URL: http://127.0.0.1:52300/space/workflows/019fa814-f46a-7f52-ab22-0799a00a9f1c
+- 捕获时间: 2026-07-28T10:39:41.492Z
+
+- generic: E2
+- generic: E2E-R03-工作流-上下游回归
+- generic: 浏览器端到端回归用最小工作流，验证创建、节点保存、运行和结果回看。
+- text: 已发布
+- generic: 已自动保存 17:55:48
+- button "搜索画布 ⌘F":
+  - text: 搜索画布
+  - generic: ⌘F
+- button "快捷键":
+  - text: 快捷键
+- button "更新发布"
+- button:
+- button "在线路中插入节点":
+- button "在线路中插入节点":
+- generic: 开始
+- generic: 输入数据
+- generic: input_text
+- generic: "*"
+- generic: string
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- generic: 结束
+- generic: 输出数据
+- generic: 值
+- generic: "-"
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- generic: 变量赋值_TqQ30
+- generic: 变量赋值
+- generic: e2e_message
+- generic: string
+- generic: E2E-R03-VALUE
+- generic: 输出变量
+- generic: e2e_message
+- generic: string
+- generic: 节点调试
+- button:
+- button:
+- button [disabled]:
+- img "Vue Flow mini map"
+- button "节点":
+  - text: 节点
+- separator
+- button:
+- button "100%":
+  - text: 100%
+- separator
+- button "调试":
+  - text: 调试
+- separator
+- button "模型对比":
+  - text: 模型对比
+- button "运行监控":
+  - text: 运行监控
+- document

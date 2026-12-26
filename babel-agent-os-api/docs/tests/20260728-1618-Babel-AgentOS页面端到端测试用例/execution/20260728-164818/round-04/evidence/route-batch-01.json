@@ -1,0 +1,114 @@
+{
+  "round": 4,
+  "batch": "route-batch-01",
+  "captured_at": "2026-07-28T11:03:21.701Z",
+  "routes": [
+    {
+      "path": "/auth/login",
+      "finalUrl": "http://127.0.0.1:52300/auth/login",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/auth/register",
+      "finalUrl": "http://127.0.0.1:52300/auth/login",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/auth/authorize/github",
+      "finalUrl": "http://127.0.0.1:52300/auth/login",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/errors/403",
+      "finalUrl": "http://127.0.0.1:52300/errors/403",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/errors/404",
+      "finalUrl": "http://127.0.0.1:52300/errors/404",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/home",
+      "finalUrl": "http://127.0.0.1:52300/home",
+      "headings": [
+        "把常用工作，放在手边",
+        "我的项目",
+        "E2E-R01-项目-工作台联动",
+        "Claude Code｜隔离多文件重构沙箱"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/home/projects/019fa7ec-22c6-74b5-9ecc-b0c39a14ffc9",
+      "finalUrl": "http://127.0.0.1:52300/home/projects/019fa7ec-22c6-74b5-9ecc-b0c39a14ffc9",
+      "headings": [
+        "E2E-R01-项目-工作台联动",
+        "全部资产"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/chat-services",
+      "finalUrl": "http://127.0.0.1:52300/space/chat-services",
+      "headings": [
+        "对话式服务"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204",
+      "finalUrl": "http://127.0.0.1:52300/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204",
+      "headings": [
+        "Agent 设定",
+        "长期记忆"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/published",
+      "finalUrl": "http://127.0.0.1:52300/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/published",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/analysis",
+      "finalUrl": "http://127.0.0.1:52300/space/chat-services/019fa7ed-9b4e-7a88-80df-a0f7b842f204/analysis",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/web-chat-services/aIcrI35FEgxQCEfy",
+      "finalUrl": "http://127.0.0.1:52300/web-chat-services/aIcrI35FEgxQCEfy",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/workflows",
+      "finalUrl": "http://127.0.0.1:52300/space/workflows",
+      "headings": [
+        "工作流"
+      ],
+      "error": ""
+    },
+    {
+      "path": "/space/workflows/019fa814-f46a-7f52-ab22-0799a00a9f1c",
+      "finalUrl": "http://127.0.0.1:52300/space/workflows/019fa814-f46a-7f52-ab22-0799a00a9f1c",
+      "headings": [],
+      "error": ""
+    },
+    {
+      "path": "/space/workflows/spec-to-graph",
+      "finalUrl": "http://127.0.0.1:52300/space/workflows",
+      "headings": [
+        "工作流"
+      ],
+      "error": ""
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+name: arxiv_search
+label: Arxiv搜索
+description: 一个用于搜索物理学、数学、计算机科学等学术论文的工具。
+params: []

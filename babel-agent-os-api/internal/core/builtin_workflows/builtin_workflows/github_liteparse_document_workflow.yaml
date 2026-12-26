@@ -1,0 +1,81 @@
+id: github-liteparse_document
+name: GitHub｜需求文档分块
+tool_call_name: github_liteparse_document_workflow
+description: 【GitHub工作流】把一份需求文档拆成可审阅的页/段落块。来源：https://github.com/run-llama/liteparse。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/run-llama/liteparse
+source_commit: ac4b01151115033cabdb6507d561f23fdb3c988b
+source_note_id: '1912882738550091496'
+workflow_role: node
+github_tool_id: liteparse_document
+nodes:
+- id: 8cbe34b5-fec1-534b-afc8-8bdbd3ed76a3
+  title: 输入｜需求文档分块
+  inputs:
+  - meta: {}
+    name: source_path
+    type: string
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: bb29d788-fd6d-5028-94ba-0c4d123f9f04
+  title: GitHub工具｜需求文档分块
+  inputs:
+  - meta: {}
+    name: source_path
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 8cbe34b5-fec1-534b-afc8-8bdbd3ed76a3
+        ref_var_name: source_path
+    required: true
+    description: ''
+  params: {}
+  tool_id: liteparse_document
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/run-llama/liteparse@ac4b01151115033cabdb6507d561f23fdb3c988b
+  provider_id: github_verticals
+- id: 4ec01494-4dfc-5ff8-88c2-534dd4138602
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: bb29d788-fd6d-5028-94ba-0c4d123f9f04
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: faf6edec-bdfa-507c-9c5e-2748af63fbb2
+  source: 8cbe34b5-fec1-534b-afc8-8bdbd3ed76a3
+  target: bb29d788-fd6d-5028-94ba-0c4d123f9f04
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: 136b14b7-07a4-51dc-9b99-18298b82b4e7
+  source: bb29d788-fd6d-5028-94ba-0c4d123f9f04
+  target: 4ec01494-4dfc-5ff8-88c2-534dd4138602
+  source_type: tool
+  target_type: end
+  source_handle_id: null

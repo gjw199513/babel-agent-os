@@ -1,0 +1,119 @@
+- link "Babel Agent OS 巴别塔 Agent OS Babel Agent OS":
+  - /url: /home
+  - img "Babel Agent OS"
+  - strong: 巴别塔 Agent OS
+  - generic: Babel Agent OS
+- button:
+- link "主页":
+  - /url: /home
+  - generic: 主页
+- generic: 服务
+- link "对话式服务":
+  - /url: /space/chat-services
+  - generic: 对话式服务
+- link "结构化服务":
+  - /url: /space/structured-services
+  - generic: 结构化服务
+- generic: 编排
+- link "工作流":
+  - /url: /space/workflows
+  - generic: 工作流
+- link "多 Agent 编排":
+  - /url: /space/agent-orchestration
+  - generic: 多 Agent 编排
+- generic: 资产
+- link "Prompt 管理":
+  - /url: /prompts
+  - generic: Prompt 管理
+- link "Skill 管理":
+  - /url: /skills
+  - generic: Skill 管理
+- link "知识库":
+  - /url: /space/datasets
+  - generic: 知识库
+- link "数据资产":
+  - /url: /space/data-assets
+  - generic: 数据资产
+- link "工具":
+  - /url: /space/tools
+  - generic: 工具
+- link "模板与方案":
+  - /url: /space/templates-solutions
+  - generic: 模板与方案
+- generic: 集成
+- link "开放 API":
+  - /url: /openapi
+  - generic: 开放 API
+- link "API Key / 凭据":
+  - /url: /openapi/api-keys
+  - generic: API Key / 凭据
+- link "配置中心":
+  - /url: /runtime-configs
+  - generic: 配置中心
+- link "官方资源":
+  - /url: /packages/redeem
+  - generic: 官方资源
+- generic: 探索
+- link "工具广场":
+  - /url: /store/tools
+  - generic: 工具广场
+- link "多 Agent 模板广场":
+  - /url: /store/multi-agent
+  - generic: 多 Agent 模板广场
+- generic: GJ
+- generic: gjw199513@163.com
+- generic: gjw199513@163.com
+- main:
+  - generic: 资产
+  - heading "数据资产" [level=1]
+  - paragraph: 管理本地业务数据表、字段和记录。
+  - button "全部"
+  - button "新增分类":
+    - generic: 新增分类
+  - textbox "输入关键词进行搜索"
+  - generic: 多平
+  - generic "多平台智能早报-SOP数据资产"
+  - generic "8 个字段"
+  - generic: 暂无描述
+  - code: user_data_019f72e35ce2759e85c4c3e772bdaa0d
+  - generic: 财务
+  - generic "财务票据自动化-SOP数据资产"
+  - generic "8 个字段"
+  - generic: 暂无描述
+  - code: user_data_019f72e35c5771b79dfc445fc66b6d71
+  - generic: 小红
+  - generic "小红书图文自动发布-SOP数据资产"
+  - generic "8 个字段"
+  - generic: 暂无描述
+  - code: user_data_019f72e35bfe7aaca16bcc24820f7f76
+  - generic: AI
+  - generic "AI Quant CLI｜本地量化投研｜SOP 数据资产"
+  - generic "5 个字段"
+  - generic: 暂无描述
+  - code: user_data_019f72dc176c7ce3b462b01f468b9503
+  - generic: Cl
+  - generic "Claude Code｜隔离多文件重构沙箱｜SOP 数据资产"
+  - generic "5 个字段"
+  - generic: 暂无描述
+  - code: user_data_019f72db94a97c698a155c164ebca54c
+  - generic: CR
+  - generic "CRM Assistant｜会议资产沉淀｜SOP 数据资产"
+  - generic "5 个字段"
+  - generic: 暂无描述
+  - code: user_data_019f72db910a7803b63df010961f2b1f
+  - generic: Se
+  - generic "Security Guardian｜SOP 数据资产"
+  - generic "6 个字段"
+  - generic: 暂无描述
+  - code: user_data_019f72da66b47c4c9272fa07af39c90d
+  - generic: Gi
+  - generic "GitHub 密钥巡检与自愈｜SOP 数据资产"
+  - generic "6 个字段"
+  - generic: 暂无描述
+  - code: user_data_019f72da66507d93875f887bc6a508be
+  - generic: 验收
+  - generic "验收：客户线索"
+  - generic "5 个字段"
+  - generic: 暂无描述
+  - code: user_data_019f6886536372afaa08001d87bcf1fb
+- document

@@ -1,0 +1,36 @@
+name: deepl_translator
+label: DeepL翻译
+description: DeepL翻译是一个高质量的机器翻译工具，支持多种语言间的互译。
+params:
+  - name: api_key
+    label: API密钥
+    type: string
+    required: true
+    placeholder: 请输入您的DeepL API密钥
+  - name: target_languages
+    label: 支持的目标语言
+    type: select
+    required: false
+    options:
+      - value: ZH
+        label: "中文"
+      - value: EN
+        label: "英语"
+      - value: JA
+        label: "日语"
+      - value: DE
+        label: "德语"
+      - value: FR
+        label: "法语"
+      - value: ES
+        label: "西班牙语"
+      - value: RU
+        label: "俄语"
+      - value: PT
+        label: "葡萄牙语"
+      - value: IT
+        label: "意大利语"
+      - value: NL
+        label: "荷兰语"
+      - value: PL
+        label: "波兰语"

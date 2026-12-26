@@ -1,0 +1,99 @@
+id: github-mq_transform
+name: GitHub｜发布清单提取
+tool_call_name: github_mq_transform_workflow
+description: 【GitHub工作流】从 Markdown 发布清单中提取未完成任务。来源：https://github.com/harehare/mq。此样例只调用一个 GitHub 垂直工具。
+category: github_vertical
+source_kind: github
+source_repo: https://github.com/harehare/mq
+source_commit: a32391b58ab8d31b9d60b3a04e83fcdb78ed1028
+source_note_id: '1912900545480422656'
+workflow_role: node
+github_tool_id: mq_transform
+nodes:
+- id: 24fddce8-add3-538d-a120-b6af33a90500
+  title: 输入｜发布清单提取
+  inputs:
+  - meta: {}
+    name: markdown
+    type: text
+    value:
+      type: literal
+      content: ''
+    required: true
+    description: ''
+  - meta: {}
+    name: operation
+    type: string
+    value:
+      type: literal
+      content: tasks
+    required: true
+    description: ''
+  position:
+    x: 80.0
+    y: 180.0
+  node_type: start
+  description: 工作流输入
+- id: 1feb416f-fb49-51c7-8ad9-4f824b42fcb1
+  title: GitHub工具｜发布清单提取
+  inputs:
+  - meta: {}
+    name: markdown
+    type: text
+    value:
+      type: ref
+      content:
+        ref_node_id: 24fddce8-add3-538d-a120-b6af33a90500
+        ref_var_name: markdown
+    required: true
+    description: ''
+  - meta: {}
+    name: operation
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 24fddce8-add3-538d-a120-b6af33a90500
+        ref_var_name: operation
+    required: true
+    description: ''
+  params: {}
+  tool_id: mq_transform
+  position:
+    x: 420.0
+    y: 180.0
+  node_type: tool
+  tool_type: builtin_tool
+  description: 单工具执行：https://github.com/harehare/mq@a32391b58ab8d31b9d60b3a04e83fcdb78ed1028
+  provider_id: github_verticals
+- id: c4b6f3f5-d942-5871-b5e4-61d71b302edf
+  title: 输出｜GitHub结果
+  outputs:
+  - meta: {}
+    name: result
+    type: string
+    value:
+      type: ref
+      content:
+        ref_node_id: 1feb416f-fb49-51c7-8ad9-4f824b42fcb1
+        ref_var_name: text
+    required: true
+    description: ''
+  position:
+    x: 780.0
+    y: 180.0
+  node_type: end
+  description: 保留原始工具输出
+edges:
+- id: d66f24a0-895f-50e3-96f7-6144d7aabfc1
+  source: 24fddce8-add3-538d-a120-b6af33a90500
+  target: 1feb416f-fb49-51c7-8ad9-4f824b42fcb1
+  source_type: start
+  target_type: tool
+  source_handle_id: null
+- id: fb1de114-835f-5cea-8f02-f29ec47526fa
+  source: 1feb416f-fb49-51c7-8ad9-4f824b42fcb1
+  target: c4b6f3f5-d942-5871-b5e4-61d71b302edf
+  source_type: tool
+  target_type: end
+  source_handle_id: null
