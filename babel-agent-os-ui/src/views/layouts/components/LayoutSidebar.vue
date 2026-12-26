@@ -59,10 +59,7 @@ const isWorkflowActive = () => {
       <router-link
         to="/space/workflows"
         :title="t('space.workflows')"
-        :class="[
-          'sidebar-link',
-          isWorkflowActive() ? 'sidebar-link-active' : '',
-        ]"
+        :class="['sidebar-link', isWorkflowActive() ? 'sidebar-link-active' : '']"
       >
         <icon-branch :size="navIconSize" class="sidebar-nav-icon" />
         <span v-if="!collapsed">{{ t('space.workflows') }}</span>
@@ -72,7 +69,9 @@ const isWorkflowActive = () => {
         :title="t('space.agentOrchestration')"
         :class="[
           'sidebar-link',
-          isActive(['/space/agent-orchestration', '/space/workflows/multi-agent']) ? 'sidebar-link-active' : '',
+          isActive(['/space/agent-orchestration', '/space/workflows/multi-agent'])
+            ? 'sidebar-link-active'
+            : '',
         ]"
       >
         <icon-mind-mapping :size="navIconSize" class="sidebar-nav-icon" />
@@ -211,7 +210,10 @@ const isWorkflowActive = () => {
   color: var(--app-text-secondary);
   font-size: 14px;
   line-height: 32px;
-  transition: all 0.18s ease;
+  transition:
+    background-color var(--app-duration-short) var(--app-ease-out),
+    color var(--app-duration-short) var(--app-ease-out),
+    transform var(--app-duration-short) var(--app-ease-out);
 }
 
 .sidebar-link:hover {
@@ -231,7 +233,7 @@ const isWorkflowActive = () => {
   left: 0;
   width: 3px;
   height: 16px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-xs);
   background: var(--app-primary);
 }
 

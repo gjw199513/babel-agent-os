@@ -525,7 +525,11 @@ const save = (done?: (closed?: boolean) => void) => {
       [props.literalField]: field.default_content ?? field[props.literalField] ?? '',
     }))
   }
-  emit('update:fields', nextFields)
+  // “添加输入”只编辑本次新增的字段，保存时必须追加到已有字段；
+  // “批量编辑”才用当前草稿完整替换已有字段。
+  const fields =
+    mode.value === 'add' ? [...cloneDeep(props.fields), ...nextFields] : nextFields
+  emit('update:fields', fields)
   visible.value = false
   done?.(true)
 }

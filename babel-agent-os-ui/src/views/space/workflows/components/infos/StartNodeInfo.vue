@@ -19,7 +19,7 @@ const props = defineProps({
   },
   loading: { type: Boolean, required: true, default: false },
 })
-const emits = defineEmits(['updateNode'])
+const emits = defineEmits(['update:visible', 'updateNode'])
 const form = ref<Record<string, any>>({})
 const variableTypes = [
   { label: 'String', value: 'string' },
@@ -173,6 +173,9 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
   }
 }
 
+const autoSave = () => onSubmit({ errors: undefined })
+defineExpose({ autoSave })
+
 // 5.监听数据，将数据映射到表单模型上
 watch(
   () => props.node,
@@ -267,7 +270,13 @@ const toggleInputSection = async (
         />
       </div>
       <!-- 右侧关闭按钮 -->
-      <a-button type="text" size="mini" html-type="button" class="!text-gray700 flex-shrink-0">
+      <a-button
+        type="text"
+        size="mini"
+        html-type="button"
+        class="!text-gray700 flex-shrink-0"
+        @click="emits('update:visible', false)"
+      >
         <template #icon>
           <icon-close />
         </template>

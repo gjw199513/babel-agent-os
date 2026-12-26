@@ -9,6 +9,9 @@ import mermaid from 'mermaid'
 import App from '@/App.vue'
 import router from '@/router'
 import CustomIcons from '@/components/icons'
+import { getMermaidConfig } from '@/theme/adapters'
+import { applyTheme } from '@/theme/apply-theme'
+import { getStoredThemeId } from '@/stores/preference'
 
 import '@arco-design/web-vue/dist/arco.css'
 import '@/assets/styles/main.css'
@@ -22,17 +25,14 @@ const appDescription = import.meta.env.VITE_DESCRIPTION || 'Ai/Agent应用开发
 document.title = `${appTitle}-${appDescription}`
 document.querySelector('meta[name="description"]')?.setAttribute('content', appDescription)
 
-// 初始化mermaid全局配置
-mermaid.initialize({
-  startOnLoad: true,
-  theme: 'default',
-  securityLevel: 'loose',
-  fontFamily: 'Arial, sans-serif',
-  flowchart: {
-    htmlLabels: true,
-    curve: 'linear',
-    useMaxWidth: false
-  }
+// Apply the persisted theme before Vue mounts to eliminate the default-light flash.
+const initialTheme = applyTheme(getStoredThemeId())
+mermaid.initialize(getMermaidConfig(initialTheme.id))
+
+window.addEventListener('babel-theme-change', (event) => {
+  const themeId = (event as CustomEvent<{ themeId?: string }>).detail?.themeId
+  if (!themeId) return
+  mermaid.initialize(getMermaidConfig(themeId as Parameters<typeof getMermaidConfig>[0]))
 })
 
 // 确保mermaid全局可用

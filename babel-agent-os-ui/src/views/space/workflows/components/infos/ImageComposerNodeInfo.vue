@@ -81,6 +81,9 @@ const handleSaveProject = (project: Record<string, any>) => {
   composerVisible.value = false
 }
 
+const autoSave = () => onSubmit({ errors: undefined })
+defineExpose({ autoSave })
+
 watch(
   () => props.node,
   (newNode) => {

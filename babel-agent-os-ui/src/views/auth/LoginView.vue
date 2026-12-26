@@ -6,7 +6,7 @@ import LoginBackground from '@/assets/images/brand/babel-library-login-bg.png'
 </script>
 
 <template>
-  <div class="auth-page" :style="{ backgroundImage: `linear-gradient(90deg, rgba(7, 10, 18, 0.58), rgba(253, 251, 242, 0.2) 42%, rgba(253, 251, 242, 0.82)), url(${LoginBackground})` }">
+  <div class="auth-page" :style="{ backgroundImage: `url(${LoginBackground})` }">
     <div class="auth-brand">
       <img class="auth-logo" :src="BrandLogo" alt="Babel Agent OS" />
       <div>
@@ -27,13 +27,26 @@ import LoginBackground from '@/assets/images/brand/babel-library-login-bg.png'
 .auth-page {
   position: relative;
   min-height: 100vh;
-  overflow: hidden;
+  overflow: clip;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
   background-position: center;
   background-size: cover;
+}
+
+.auth-page::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--app-text) 58%, transparent),
+    color-mix(in oklch, var(--app-bg) 20%, transparent) 42%,
+    color-mix(in oklch, var(--app-bg) 82%, transparent)
+  );
+  content: '';
 }
 
 .auth-brand {
@@ -44,8 +57,8 @@ import LoginBackground from '@/assets/images/brand/babel-library-login-bg.png'
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #ffffff;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.28);
+  color: var(--app-auth-brand);
+  text-shadow: 0 1px 12px color-mix(in oklch, var(--app-text) 28%, transparent);
 }
 
 .auth-logo {
@@ -53,7 +66,7 @@ import LoginBackground from '@/assets/images/brand/babel-library-login-bg.png'
   height: 44px;
   object-fit: cover;
   border-radius: 8px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+  box-shadow: var(--app-shadow-raised);
 }
 
 .auth-brand__name {
@@ -62,7 +75,7 @@ import LoginBackground from '@/assets/images/brand/babel-library-login-bg.png'
 }
 
 .auth-brand__sub {
-  color: rgba(255, 255, 255, 0.72);
+  color: color-mix(in oklch, var(--app-auth-brand) 72%, transparent);
   font-size: 12px;
   font-weight: 600;
 }
@@ -72,10 +85,10 @@ import LoginBackground from '@/assets/images/brand/babel-library-login-bg.png'
   z-index: 1;
   width: min(420px, calc(100vw - 40px));
   padding: 34px;
-  border: 1px solid rgba(30, 43, 250, 0.22);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 24px 80px rgba(17, 17, 17, 0.12);
+  border: var(--app-rule-width) solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  background: color-mix(in oklch, var(--app-surface) 92%, transparent);
+  box-shadow: var(--app-shadow-raised);
   backdrop-filter: blur(16px);
 }
 </style>

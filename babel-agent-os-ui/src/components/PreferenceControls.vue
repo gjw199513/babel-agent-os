@@ -60,7 +60,7 @@ const currentTheme = computed({
                 v-for="swatch in theme.swatches"
                 :key="swatch"
                 class="theme-option-swatch"
-                :style="{ backgroundColor: swatch }"
+                :style="{ background: swatch }"
               />
             </div>
             <span>{{ t(theme.nameKey) }}</span>
@@ -93,8 +93,8 @@ const currentTheme = computed({
   padding: 10px;
   background: var(--app-surface-elevated);
   border: 1px solid var(--app-border);
-  border-radius: 8px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-whisper);
 }
 
 .preference-field {
@@ -113,8 +113,8 @@ const currentTheme = computed({
 }
 
 .preference-label {
-  color: var(--app-text-muted);
-  font-size: 11px;
+  color: var(--app-text-secondary);
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 16px;
   white-space: nowrap;
@@ -148,7 +148,7 @@ const currentTheme = computed({
   width: 34px;
   height: 14px;
   border: 1px solid var(--app-border);
-  border-radius: 7px;
+  border-radius: var(--app-radius-sm);
 }
 
 .theme-option-swatch {

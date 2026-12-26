@@ -58,6 +58,25 @@ describe('VariableBatchEditor', () => {
     expect(wrapper.findAll('.test-tab').length).toBeGreaterThan(1)
   })
 
+  it('appends added fields instead of replacing existing fields', async () => {
+    const wrapper = mount(VariableBatchEditor, {
+      props: {
+        fields: [{ name: 'existing', type: 'string', content: 'keep me' }],
+      },
+      global: { stubs },
+    })
+
+    await wrapper.find('.variable-batch-actions__add').trigger('click')
+    const vm = wrapper.vm as any
+    vm.draftFields[0].name = 'new_field'
+    await wrapper.find('.test-save').trigger('click')
+
+    expect(wrapper.emitted('update:fields')?.[0]?.[0]).toEqual([
+      { name: 'existing', type: 'string', content: 'keep me' },
+      { name: 'new_field', type: 'string', content: '', ref: '' },
+    ])
+  })
+
   it('keeps field and JSON views synchronized in both directions', async () => {
     const wrapper = mount(VariableBatchEditor, {
       props: {

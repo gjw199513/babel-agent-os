@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { getReferencedVariables } from '@/utils/helper'
-import { Message, type ValidatedError } from '@arco-design/web-vue'
+import { type ValidatedError } from '@arco-design/web-vue'
 import hljs from 'highlight.js/lib/core'
 import python from 'highlight.js/lib/languages/python'
 import CompactVariableRow from '@/components/CompactVariableRow.vue'
@@ -56,23 +56,7 @@ const removeFormInputField = (idx: number) => {
   form.value?.inputs?.splice(idx, 1)
 }
 
-// 4.定义表单添加输出变量函数
-const addFormOutputField = () => {
-  form.value?.outputs.push({
-    name: '',
-    description: '',
-    required: true,
-    type: 'string',
-    value: {
-      type: 'generated',
-      content: '',
-    },
-    meta: {},
-  })
-  Message.success('新增输出字段成功')
-}
-
-// 5.定义表单移除输出变量函数
+// 4.定义表单移除输出变量函数
 const removeFormOutputField = (idx: number) => {
   form.value?.outputs.splice(idx, 1)
 }
@@ -113,6 +97,9 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
     outputs: cloneDeep(form.value.outputs),
   })
 }
+
+const autoSave = () => onSubmit({ errors: undefined })
+defineExpose({ autoSave })
 
 // 5.监听数据，将数据映射到表单模型上
 watch(
@@ -293,17 +280,21 @@ watch(
               <icon-question-circle />
             </WorkflowHoverHint>
           </div>
-          <!-- 右侧新增字段按钮 -->
-          <a-button
-            type="text"
-            size="mini"
-            class="!text-gray-700"
-            @click="() => addFormOutputField()"
-          >
-            <template #icon>
-              <icon-plus />
-            </template>
-          </a-button>
+          <VariableBatchEditor
+            v-model:fields="form.outputs"
+            variant="declaration"
+            :type-options="variableTypeOptions"
+            :field-template="{
+              name: '',
+              type: 'string',
+              description: '',
+              required: true,
+              value: { type: 'generated', content: '' },
+              meta: {},
+            }"
+            add-label="添加输入"
+            batch-label="批量编辑"
+          />
         </div>
         <div v-for="(output, idx) in form?.outputs" :key="idx" class="border-b border-gray-100">
           <CompactVariableRow

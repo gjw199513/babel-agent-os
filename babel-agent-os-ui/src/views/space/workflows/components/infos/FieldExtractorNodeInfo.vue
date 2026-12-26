@@ -417,6 +417,9 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
   }, 0)
 }
 
+const autoSave = () => onSubmit({ errors: undefined })
+defineExpose({ autoSave })
+
 // 监听节点数据变化
 watch(
   () => props.node?.data,

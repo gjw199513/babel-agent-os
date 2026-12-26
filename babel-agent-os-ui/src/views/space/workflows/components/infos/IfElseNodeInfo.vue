@@ -364,6 +364,9 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
   })
 }
 
+const autoSave = () => onSubmit({ errors: undefined })
+defineExpose({ autoSave })
+
 // 10.监听数据，将数据映射到表单模型上
 watch(
   () => props.node,

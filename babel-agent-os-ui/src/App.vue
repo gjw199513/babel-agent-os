@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted } from 'vue'
 import zhCN from '@arco-design/web-vue/es/locale/lang/zh-cn'
 import enUS from '@arco-design/web-vue/es/locale/lang/en-us'
 import { usePreferenceStore } from '@/stores/preference'
@@ -10,11 +10,6 @@ const arcoLocale = computed(() => (preferenceStore.locale === 'en-US' ? enUS : z
 onMounted(() => {
   preferenceStore.initializePreferences()
 })
-
-watch(
-  () => preferenceStore.themeId,
-  () => preferenceStore.setTheme(preferenceStore.themeId),
-)
 </script>
 
 <template>

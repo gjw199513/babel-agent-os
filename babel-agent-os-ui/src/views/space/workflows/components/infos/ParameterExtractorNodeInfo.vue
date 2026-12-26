@@ -91,6 +91,9 @@ const onSubmit = ({ errors }: { errors: Record<string, ValidatedError> | undefin
   Message.success('参数提取器配置已保存')
 }
 
+const autoSave = () => onSubmit({ errors: undefined })
+defineExpose({ autoSave })
+
 watch(
   () => props.node,
   (node) => {

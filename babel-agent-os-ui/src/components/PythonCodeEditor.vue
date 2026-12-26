@@ -14,7 +14,6 @@ import {
 import { lintGutter, linter } from '@codemirror/lint'
 import type { Diagnostic } from '@codemirror/lint'
 import { EditorState } from '@codemirror/state'
-import { oneDark } from '@codemirror/theme-one-dark'
 import {
   drawSelection,
   EditorView,
@@ -27,6 +26,8 @@ import {
   scrollPastEnd,
   ViewUpdate,
 } from '@codemirror/view'
+import { getStoredThemeId } from '@/stores/preference'
+import { getCodeMirrorTheme } from '@/theme/adapters'
 
 const props = withDefaults(
   defineProps<{
@@ -99,7 +100,7 @@ const createEditor = () => {
       indentUnit.of('    '),
       python(),
       syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-      oneDark,
+      getCodeMirrorTheme(getStoredThemeId()),
       scrollPastEnd(),
       linter(runPythonDiagnostics, { delay: 180 }),
       lintGutter(),
@@ -212,7 +213,7 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   z-index: 3000;
-  background: rgb(8 15 30 / 48%);
+  background: color-mix(in oklch, var(--app-text) 48%, transparent);
 }
 
 .python-code-editor-modal {
@@ -225,10 +226,10 @@ onBeforeUnmount(() => {
   flex-direction: column;
   overflow: hidden;
   width: min(94vw, 1400px);
-  background: #111827;
-  color: #e5e7eb;
-  box-shadow: 18px 0 48px rgb(0 0 0 / 28%);
-  animation: python-code-editor-slide-in 0.2s ease-out;
+  background: var(--app-code-bg);
+  color: var(--app-code-text);
+  box-shadow: var(--app-shadow-raised);
+  animation: python-code-editor-slide-in var(--app-duration-short) var(--app-ease-out);
 }
 
 @keyframes python-code-editor-slide-in {
@@ -250,8 +251,8 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 24px;
   padding: 0 24px;
-  border-bottom: 1px solid #293448;
-  background: #151d2e;
+  border-bottom: var(--app-rule-width) solid var(--app-divider);
+  background: var(--app-surface);
 }
 
 .python-code-editor-modal__identity,
@@ -275,19 +276,19 @@ onBeforeUnmount(() => {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #64748b;
+  background: var(--app-info);
 }
 
 .python-code-editor-modal__window-mark span:first-child {
-  background: #f87171;
+  background: var(--app-danger);
 }
 
 .python-code-editor-modal__window-mark span:nth-child(2) {
-  background: #fbbf24;
+  background: var(--app-warning);
 }
 
 .python-code-editor-modal__window-mark span:last-child {
-  background: #34d399;
+  background: var(--app-success);
 }
 
 .python-code-editor-modal__file {
@@ -301,8 +302,8 @@ onBeforeUnmount(() => {
   height: 25px;
   place-items: center;
   border-radius: 6px;
-  background: #3776ab;
-  color: #fff;
+  background: var(--app-info);
+  color: var(--app-info-foreground);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
   font-weight: 800;
@@ -310,9 +311,9 @@ onBeforeUnmount(() => {
 
 .python-code-editor-modal__badge {
   padding: 3px 7px;
-  border: 1px solid #38516f;
+  border: var(--app-rule-width) solid var(--app-border-strong);
   border-radius: 5px;
-  color: #9ecbff;
+  color: var(--app-info);
   font-size: 11px;
 }
 
@@ -320,26 +321,26 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #86efac;
+  color: var(--app-success);
   font-size: 12px;
 }
 
 .python-code-editor-modal__diagnostics.is-error,
 .python-code-editor-modal__footer .is-error {
-  color: #fca5a5;
+  color: var(--app-danger);
 }
 
 .python-code-editor-modal__status-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 0 3px rgb(74 222 128 / 12%);
+  background: var(--app-success);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--app-success) 12%, transparent);
 }
 
 .python-code-editor-modal__diagnostics.is-error .python-code-editor-modal__status-dot {
-  background: #f87171;
-  box-shadow: 0 0 0 3px rgb(248 113 113 / 12%);
+  background: var(--app-danger);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--app-danger) 12%, transparent);
 }
 
 .python-code-editor-modal__close,
@@ -352,41 +353,41 @@ onBeforeUnmount(() => {
 }
 
 .python-code-editor-modal__close {
-  border: 1px solid #3a465b;
+  border: var(--app-rule-width) solid var(--app-border);
   background: transparent;
-  color: #cbd5e1;
+  color: var(--app-text-secondary);
 }
 
 .python-code-editor-modal__close:hover {
-  border-color: #64748b;
-  color: #fff;
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
 }
 
 .python-code-editor-modal__apply {
-  border: 1px solid #4f7cff;
-  background: #3155ff;
-  color: #fff;
+  border: var(--app-rule-width) solid var(--app-primary);
+  background: var(--app-primary);
+  color: var(--app-primary-foreground);
   font-weight: 700;
 }
 
 .python-code-editor-modal__apply:hover {
-  background: #4164ff;
+  background: var(--app-primary-hover);
 }
 
 .python-code-editor-modal__workspace {
   min-height: 0;
   flex: 1;
   padding: 22px 24px;
-  background: #0d1422;
+  background: var(--app-bg);
 }
 
 .python-code-editor-modal__editor {
   height: 100%;
   overflow: hidden;
-  border: 1px solid #2c3a51;
+  border: var(--app-rule-width) solid var(--app-divider);
   border-radius: 10px;
-  background: #282c34;
-  box-shadow: 0 18px 44px rgb(0 0 0 / 20%);
+  background: var(--app-code-bg);
+  box-shadow: var(--app-shadow-raised);
 }
 
 .python-code-editor-modal__editor :deep(.cm-editor) {
@@ -401,8 +402,8 @@ onBeforeUnmount(() => {
 }
 
 .python-code-editor-modal__editor :deep(.cm-gutters) {
-  border-right: 1px solid #343c4d;
-  background: #212631;
+  border-right: var(--app-rule-width) solid var(--app-divider);
+  background: var(--app-surface-muted);
 }
 
 .python-code-editor-modal__footer {
@@ -412,7 +413,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 16px;
   padding: 0 24px;
-  color: #94a3b8;
+  color: var(--app-code-muted);
   font-size: 11px;
 }
 

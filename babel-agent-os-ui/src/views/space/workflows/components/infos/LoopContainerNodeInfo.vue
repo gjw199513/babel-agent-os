@@ -108,6 +108,10 @@ const submit = () => {
     outputs: cloneDeep(form.value.outputs),
   })
 }
+
+const autoSave = () => submit()
+defineExpose({ autoSave })
+
 watch(
   () => props.node,
   (node: any) => {

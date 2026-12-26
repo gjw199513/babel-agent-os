@@ -9,9 +9,8 @@ import {
   useUpdatePassword,
 } from '@/hooks/use-account'
 import { useUploadImage } from '@/hooks/use-upload-file'
-import PreferenceControls from '@/components/PreferenceControls.vue'
 import { usePreferenceStore } from '@/stores/preference'
-import { themeRegistry } from '@/theme/registry'
+import { themeRegistry, type ThemeDefinition } from '@/theme/registry'
 
 // 1.定义自定义组件所需数据
 const { t } = useI18n()
@@ -28,15 +27,27 @@ const { handleUpdateAvatar } = useUpdateAvatar()
 const { handleUpdateName } = useUpdateName()
 const { handleUpdatePassword } = useUpdatePassword()
 const { image_url, handleUploadImage } = useUploadImage()
-const currentAvatarFile = () => accountStore.account.avatar
-  ? [{ uid: '1', name: t('settings.avatarFile'), url: accountStore.account.avatar }]
-  : []
+const currentAvatarFile = () =>
+  accountStore.account.avatar
+    ? [{ uid: '1', name: t('settings.avatarFile'), url: accountStore.account.avatar }]
+    : []
 const accountForm = ref({
   fileList: currentAvatarFile(),
   name: accountStore.account.name,
   avatar: accountStore.account.avatar,
   password: '',
   email: accountStore.account.email,
+})
+
+const themePreviewStyle = (theme: ThemeDefinition) => ({
+  '--theme-paper': theme.variables['--app-bg'],
+  '--theme-surface': theme.variables['--app-surface'],
+  '--theme-surface-muted': theme.variables['--app-surface-muted'],
+  '--theme-text': theme.variables['--app-text'],
+  '--theme-secondary': theme.variables['--app-text-secondary'],
+  '--theme-primary': theme.variables['--app-primary'],
+  '--theme-primary-soft': theme.variables['--app-primary-soft'],
+  '--theme-border': theme.variables['--app-border'],
 })
 
 // 2.更新当前账号信息
@@ -84,27 +95,27 @@ watch(
       </template>
     </a-button>
     <!-- 内容容器 -->
-    <div class="flex min-h-[560px]">
+    <div class="settings-layout flex min-h-[560px]">
       <!-- 左侧导航 -->
-      <div class="w-[200px] border-r pr-5">
+      <div class="settings-nav w-[200px] border-r pr-5">
         <!-- 导航版标题 -->
-        <div class="text-xl font-bold text-gray-900 mb-5">{{ t('settings.title') }}</div>
+        <div class="settings-nav-title text-xl font-bold mb-5">{{ t('settings.title') }}</div>
         <!-- 导航列表 -->
         <div class="flex flex-col gap-2">
           <div
-            class="cursor-pointer bg-gray-100 hover:bg-gray-200 rounded-lg h-8 leading-8 text-gray-700 hover:text-gray-900 px-4"
+            class="settings-nav-item settings-nav-item-active cursor-pointer rounded-lg h-8 leading-8 px-4"
           >
             {{ t('settings.account') }}
           </div>
-          <div class="cursor-pointer hover:bg-gray-200 rounded-lg h-8 leading-8 text-gray-700 hover:text-gray-900 px-4">
+          <div class="settings-nav-item cursor-pointer rounded-lg h-8 leading-8 px-4">
             {{ t('settings.preferences') }}
           </div>
         </div>
       </div>
       <!-- 右侧内容 -->
-      <div class="flex-1 px-8 overflow-y-auto max-h-[640px]">
+      <div class="settings-content flex-1 px-8 overflow-y-auto max-h-[640px]">
         <!-- 右侧标题 -->
-        <div class="text-xl font-bold text-gray-700 mb-5">{{ t('settings.account') }}</div>
+        <div class="settings-heading text-xl font-bold mb-5">{{ t('settings.account') }}</div>
         <!-- 账号表单 -->
         <a-form :model="{}" layout="vertical">
           <a-form-item field="avatar">
@@ -208,7 +219,10 @@ watch(
             </template>
             <div v-if="updatePassword" class="flex items-center gap-2 w-full">
               <!-- 左侧输入框 -->
-              <a-input-password v-model="accountForm.password" :placeholder="t('settings.passwordPlaceholder')" />
+              <a-input-password
+                v-model="accountForm.password"
+                :placeholder="t('settings.passwordPlaceholder')"
+              />
               <!-- 取消&保存 -->
               <div class="flex items-center gap-1">
                 <a-button
@@ -259,36 +273,51 @@ watch(
           </a-form-item>
         </a-form>
         <a-divider />
-        <div class="text-xl font-bold text-gray-700 mb-3">{{ t('settings.preferences') }}</div>
-        <div class="text-sm text-gray-500 mb-4">{{ t('settings.themeHint') }}</div>
-        <div class="mb-4">
-          <preference-controls />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="settings-heading text-xl font-bold mb-3">{{ t('settings.preferences') }}</div>
+        <div class="settings-copy text-sm mb-4">{{ t('settings.themeHint') }}</div>
+        <div
+          class="theme-card-grid grid grid-cols-2 gap-3"
+          role="radiogroup"
+          :aria-label="t('common.theme')"
+        >
           <a-button
             v-for="theme in themeRegistry"
             :key="theme.id"
             type="outline"
-            :class="[
-              'theme-card',
-              preferenceStore.themeId === theme.id ? 'theme-card-active' : '',
-            ]"
+            :class="['theme-card', preferenceStore.themeId === theme.id ? 'theme-card-active' : '']"
+            :aria-pressed="preferenceStore.themeId === theme.id"
             @click="preferenceStore.setTheme(theme.id)"
           >
-            <div class="theme-card-swatches">
-              <span
-                v-for="swatch in theme.swatches"
-                :key="swatch"
-                :style="{ backgroundColor: swatch }"
-              />
+            <div class="theme-card-specimen" :style="themePreviewStyle(theme)" aria-hidden="true">
+              <div class="theme-card-specimen__topline">
+                <span />
+                <span />
+                <span />
+              </div>
+              <div class="theme-card-specimen__body">
+                <i />
+                <div>
+                  <b />
+                  <em />
+                </div>
+              </div>
+              <div class="theme-card-specimen__action" />
             </div>
             <div class="theme-card-body">
               <div class="theme-card-title">{{ t(theme.nameKey) }}</div>
               <div class="theme-card-desc">{{ t(theme.descriptionKey) }}</div>
+              <div class="theme-card-meta">
+                <span>{{ theme.mode === 'dark' ? 'Dark' : 'Light' }}</span>
+                <span
+                  class="theme-card-meta__dot"
+                  :style="{ background: theme.variables['--app-primary'] }"
+                />
+                <span>{{ theme.traits.material }}</span>
+              </div>
             </div>
           </a-button>
         </div>
-        <div class="mt-4 text-xs text-gray-500">
+        <div class="settings-runtime mt-4 text-xs">
           {{ t('settings.runtimeProfile') }}: {{ t(`runtime.${preferenceStore.runtimeProfile}`) }}
         </div>
       </div>
@@ -304,16 +333,17 @@ watch(
   justify-content: flex-start;
   width: 100%;
   height: auto;
-  min-height: 86px;
+  min-height: 116px;
   padding: 10px;
   text-align: left;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 8px;
+  border-radius: var(--app-radius-md);
   color: var(--app-text);
   transition:
-    border-color 0.2s ease,
-    background 0.2s ease;
+    border-color var(--app-duration-short) var(--app-ease-out),
+    background-color var(--app-duration-short) var(--app-ease-out),
+    transform var(--app-duration-short) var(--app-ease-out);
 }
 
 .theme-card:hover,
@@ -322,35 +352,175 @@ watch(
   border-color: var(--app-primary);
 }
 
-.theme-card-swatches {
+.theme-card:hover {
+  transform: translateY(-1px);
+}
+
+.theme-card:active {
+  transform: translateY(0);
+}
+
+.theme-card:focus-visible {
+  outline: var(--app-rule-width) solid var(--app-focus);
+  outline-offset: 3px;
+}
+
+.theme-card[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 var(--app-rule-width) var(--app-primary);
+}
+
+.theme-card-specimen {
   display: grid;
   flex-shrink: 0;
-  grid-template-columns: repeat(2, 18px);
-  grid-template-rows: repeat(2, 18px);
+  align-content: space-between;
+  width: 104px;
+  min-height: 78px;
+  padding: 8px;
   overflow: hidden;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--app-border);
-  border-radius: 8px;
+  background: var(--theme-paper);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--app-radius-sm);
+  color: var(--theme-text);
+}
+
+.theme-card-specimen__topline,
+.theme-card-specimen__body {
+  display: flex;
+  align-items: center;
+}
+
+.theme-card-specimen__topline {
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.theme-card-specimen__topline span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--theme-primary);
+}
+
+.theme-card-specimen__body {
+  gap: 6px;
+}
+
+.theme-card-specimen__body > i {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  background: var(--theme-primary);
+  border-radius: var(--app-radius-xs);
+}
+
+.theme-card-specimen__body div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.theme-card-specimen__body b,
+.theme-card-specimen__body em {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--theme-text);
+}
+
+.theme-card-specimen__body em {
+  width: 68%;
+  background: var(--theme-secondary);
+}
+
+.theme-card-specimen__action {
+  width: 38%;
+  height: 7px;
+  background: var(--theme-primary);
+  border-radius: 2px;
 }
 
 .theme-card-body {
   min-width: 0;
+  flex: 1;
 }
 
 .theme-card-title {
   margin-bottom: 4px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--app-text);
 }
 
 .theme-card-desc {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--app-text-muted);
-  font-size: 12px;
-  line-height: 18px;
+  color: var(--app-text-secondary);
+  font-size: var(--text-xs);
+  line-height: 17px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+.theme-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  color: var(--app-text-tertiary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.theme-card-meta__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.settings-nav-title,
+.settings-heading {
+  color: var(--app-text);
+}
+
+.settings-nav {
+  border-color: var(--app-divider) !important;
+}
+
+.settings-nav-item {
+  color: var(--app-text-secondary);
+  transition:
+    background-color var(--app-duration-short) var(--app-ease-out),
+    color var(--app-duration-short) var(--app-ease-out);
+}
+
+.settings-nav-item:hover,
+.settings-nav-item-active {
+  background: var(--app-surface-muted);
+  color: var(--app-text);
+}
+
+.settings-nav-item-active {
+  box-shadow: inset 3px 0 0 var(--app-primary);
+}
+
+.settings-copy,
+.settings-runtime {
+  color: var(--app-text-secondary);
+}
+
+.settings-content :deep(.arco-divider) {
+  border-color: var(--app-divider);
+}
+
+@media (max-width: 768px) {
+  .theme-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .theme-card-specimen {
+    width: 92px;
+  }
 }
 </style>

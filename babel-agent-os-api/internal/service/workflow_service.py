@@ -1303,7 +1303,10 @@ class WorkflowService(BaseService):
         # 2.Vue Flow 在父子节点拖动、重测量时可能短暂提交缺少容器节点的快照。
         # 子节点仍指向该容器，说明这不是一次完整删除；先从上一次草稿（或已发布图）
         # 恢复容器和它的外层连线，再进入常规校验，避免损坏草稿覆盖正确数据。
-        next_graph = deepcopy(draft_graph)
+        next_graph = deepcopy(draft_graph) if isinstance(draft_graph, dict) else {
+            "nodes": [],
+            "edges": [],
+        }
         self._restore_missing_container_hierarchy(
             next_graph,
             workflow.draft_graph or {},
@@ -1311,8 +1314,9 @@ class WorkflowService(BaseService):
         )
 
         # 3.校验传递的草稿图配置，因为有可能边有可能还未建立，所以需要校验关联的数据
+        # 草稿保存只负责保存当前画布快照。节点可以尚未连线，连线也可能仍处于
+        # 编辑中的中间态；完整性、可达性和工具绑定统一在运行/发布时校验。
         validate_draft_graph = self._validate_graph(workflow_id, next_graph, account)
-        self._assert_required_boundary_nodes(validate_draft_graph)
 
         # 4.更新工作流草稿图配置；仅布局位置变化不影响运行逻辑，因此保留调试通过状态
         previous_graph = workflow.draft_graph or {"nodes": [], "edges": []}
@@ -1527,9 +1531,18 @@ class WorkflowService(BaseService):
                         }
                     }
                 elif node.get("tool_type") == "provider_tool":
+                    provider_id = node.get("provider_id")
+                    tool_id = node.get("tool_id")
+                    # 草稿允许工具节点先落画布、后绑定工具。空字符串或未完成的
+                    # UUID 不能直接交给 SQLAlchemy 的 UUID 类型处理，否则读取草稿
+                    # 会在数据库绑定参数阶段抛出 500。
+                    if not self._is_valid_uuid(provider_id) or not self._is_valid_uuid(tool_id):
+                        node["meta"] = self._empty_tool_meta("provider_tool")
+                        continue
+
                     tool_record = self.db.session.query(Tool).filter(
-                        Tool.id == node.get("tool_id"),
-                        Tool.provider_id == node.get("provider_id"),
+                        Tool.id == tool_id,
+                        Tool.provider_id == provider_id,
                         Tool.account_id == account.id,
                         Tool.enabled.is_(True),
                         Tool.status == "active",
@@ -1711,9 +1724,15 @@ class WorkflowService(BaseService):
                         }
                     }
                 elif node.get("tool_type") == "provider_tool":
+                    provider_id = node.get("provider_id")
+                    tool_id = node.get("tool_id")
+                    if not self._is_valid_uuid(provider_id) or not self._is_valid_uuid(tool_id):
+                        node["meta"] = self._empty_tool_meta("provider_tool")
+                        continue
+
                     tool_record = self.db.session.query(Tool).filter(
-                        Tool.id == node.get("tool_id"),
-                        Tool.provider_id == node.get("provider_id"),
+                        Tool.id == tool_id,
+                        Tool.provider_id == provider_id,
                         Tool.account_id == account.id,
                         Tool.enabled.is_(True),
                         Tool.status == "active",
@@ -1820,14 +1839,15 @@ class WorkflowService(BaseService):
         """调试指定的工作流API接口，该接口为流式事件输出"""
         # 1.根据传递的id获取工作流并校验权限
         workflow = self.get_workflow(workflow_id, account)
+        validated_graph = self._validate_workflow_for_execution(workflow, account)
 
         # 2.创建工作流工具
         workflow_tool = WorkflowTool(workflow_config=WorkflowConfig(
             account_id=account.id,
             name=workflow.tool_call_name,
             description=workflow.description,
-            nodes=workflow.draft_graph.get("nodes", []),
-            edges=workflow.draft_graph.get("edges", []),
+            nodes=validated_graph["nodes"],
+            edges=validated_graph["edges"],
         ))
 
         def handle_stream() -> Generator:
@@ -1991,14 +2011,15 @@ class WorkflowService(BaseService):
     ) -> WorkflowNodeDebugRecord:
         """从入口运行工作流到指定节点，并返回目标节点调试记录。"""
         workflow = self.get_workflow(workflow_id, account)
+        validated_graph = self._validate_workflow_for_execution(workflow, account)
         self._get_draft_node(workflow, node_id)
 
         workflow_tool = WorkflowTool(workflow_config=WorkflowConfig(
             account_id=account.id,
             name=workflow.tool_call_name,
             description=workflow.description,
-            nodes=workflow.draft_graph.get("nodes", []),
-            edges=workflow.draft_graph.get("edges", []),
+            nodes=validated_graph["nodes"],
+            edges=validated_graph["edges"],
         ))
 
         node_results = []
@@ -3307,25 +3328,19 @@ class WorkflowService(BaseService):
         # 1.根据传递的id获取工作流并校验权限
         workflow = self.get_workflow(workflow_id, account)
 
-        # 2.校验工作流是否调试通过
-        if workflow.is_debug_passed is False:
-            raise FailException("该工作流未调试通过，请调试通过后发布")
-
-        # 3.使用WorkflowConfig二次校验，如果校验失败则不发布
+        # 2.发布前使用运行时同等级别的完整校验。保存草稿不要求通过该校验，
+        # 但发布绝不能把断线、非法连线或未绑定工具带入已发布图。
         try:
-            self._assert_required_boundary_nodes(workflow.draft_graph)
-            WorkflowConfig(
-                account_id=account.id,
-                name=workflow.tool_call_name,
-                description=workflow.description,
-                nodes=workflow.draft_graph.get("nodes", []),
-                edges=workflow.draft_graph.get("edges", []),
-            )
-        except Exception:
+            validated_graph = self._validate_workflow_for_execution(workflow, account)
+        except ValidateErrorException:
             self.update(workflow, **{
                 "is_debug_passed": False,
             })
-            raise ValidateErrorException("工作流配置校验失败，请核实后重试")
+            raise
+
+        # 3.校验工作流是否调试通过
+        if workflow.is_debug_passed is False:
+            raise FailException("该工作流未调试通过，请调试通过后发布")
 
         previous_graph = workflow.graph or {}
         self.commit_graph_version(
@@ -3334,13 +3349,13 @@ class WorkflowService(BaseService):
             source="publish_snapshot",
             commit_message="发布前快照",
             previous_graph=previous_graph,
-            next_graph=workflow.draft_graph,
+            next_graph=validated_graph,
             tags=["发布版"],
         )
 
         # 4.更新工作流的发布状态
         self.update(workflow, **{
-            "graph": workflow.draft_graph,
+            "graph": validated_graph,
             "status": WorkflowStatus.PUBLISHED,
             "is_debug_passed": False,
         })
@@ -3367,7 +3382,7 @@ class WorkflowService(BaseService):
 
     @staticmethod
     def _assert_required_boundary_nodes(graph: dict[str, Any]) -> None:
-        """确保可保存、发布或导入的工作流始终包含唯一的系统边界。"""
+        """确保运行或发布的工作流包含唯一的系统边界。"""
         nodes = graph.get("nodes", []) if isinstance(graph, dict) else []
         start_count = sum(
             1 for node in nodes
@@ -3380,8 +3395,129 @@ class WorkflowService(BaseService):
         if start_count != 1 or end_count != 1:
             raise ValidateErrorException("工作流必须保留且只能保留一个开始节点和一个结束节点")
 
-    def _validate_graph(self, workflow_id: UUID, graph: dict[str, Any], account: Account) -> dict[str, Any]:
-        """校验传递的graph信息，涵盖nodes和edges对应的数据，该函数使用相对宽松的校验方式，并且因为是草稿，不需要校验节点与边的关系"""
+    @staticmethod
+    def _is_valid_uuid(value: Any) -> bool:
+        """判断值是否为可安全绑定到 SQLAlchemy UUID 字段的 UUID。"""
+        if value is None or str(value).strip() == "":
+            return False
+        try:
+            UUID(str(value))
+        except (AttributeError, TypeError, ValueError):
+            return False
+        return True
+
+    @staticmethod
+    def _empty_tool_meta(tool_type: str = "provider_tool") -> dict[str, Any]:
+        """返回未完成工具节点仍可展示所需的空元数据。"""
+        return {
+            "type": tool_type,
+            "provider": {
+                "id": "",
+                "name": "",
+                "label": "",
+                "icon": "",
+                "description": "",
+            },
+            "tool": {
+                "id": "",
+                "name": "",
+                "label": "",
+                "description": "",
+                "params": {},
+            },
+        }
+
+    def _validate_runtime_tool_bindings(self, graph: dict[str, Any], account: Account) -> None:
+        """运行前确认每个工具节点已经绑定了当前账号可用的具体工具。"""
+        for node in graph.get("nodes", []):
+            if not isinstance(node, dict) or node.get("node_type") != NodeType.TOOL:
+                continue
+
+            node_label = str(node.get("title") or node.get("id") or "未命名工具节点")
+            tool_type = str(node.get("tool_type") or "").strip()
+            provider_id = node.get("provider_id")
+            tool_id = node.get("tool_id")
+
+            if tool_type == "builtin_tool":
+                if not provider_id or not tool_id or not self.builtin_provider_manager.get_tool(
+                        str(provider_id), str(tool_id)
+                ):
+                    raise ValidateErrorException(
+                        f"工具节点[{node_label}]尚未绑定有效的内置工具，无法运行"
+                    )
+                continue
+
+            if tool_type == "provider_tool":
+                if not self._is_valid_uuid(provider_id) or not self._is_valid_uuid(tool_id):
+                    raise ValidateErrorException(
+                        f"工具节点[{node_label}]尚未完成工具绑定，无法运行"
+                    )
+
+                tool_record = self.db.session.query(Tool).filter(
+                    Tool.id == tool_id,
+                    Tool.provider_id == provider_id,
+                    Tool.account_id == account.id,
+                    Tool.enabled.is_(True),
+                    Tool.status == "active",
+                ).one_or_none()
+                if not tool_record or not tool_record.provider or tool_record.provider.status != "active":
+                    raise ValidateErrorException(
+                        f"工具节点[{node_label}]绑定的协议工具不存在、已失效或已禁用，无法运行"
+                    )
+                continue
+
+            raise ValidateErrorException(
+                f"工具节点[{node_label}]尚未选择工具，无法运行"
+            )
+
+    def _validate_workflow_for_execution(
+            self,
+            workflow: Workflow,
+            account: Account,
+    ) -> dict[str, Any]:
+        """运行/发布前执行完整的草稿图校验。"""
+        try:
+            validated_graph = self._validate_graph(
+                workflow.id,
+                deepcopy(workflow.draft_graph or {}),
+                account,
+                strict=True,
+            )
+            self._assert_required_boundary_nodes(validated_graph)
+            self._validate_runtime_tool_bindings(validated_graph, account)
+            WorkflowConfig(
+                account_id=account.id,
+                name=workflow.tool_call_name,
+                description=workflow.description,
+                nodes=validated_graph.get("nodes", []),
+                edges=validated_graph.get("edges", []),
+            )
+            return validated_graph
+        except ValidateErrorException:
+            raise
+        except Exception as error:
+            logging.error(
+                "运行前校验工作流失败 workflow_id=%s",
+                workflow.id,
+                exc_info=True,
+            )
+            detail = str(error).strip()
+            raise ValidateErrorException(
+                f"工作流当前不能运行：{detail[:300] or '配置不完整，请核实后重试'}"
+            ) from error
+
+    def _validate_graph(
+            self,
+            workflow_id: UUID | None,
+            graph: dict[str, Any],
+            account: Account,
+            strict: bool = False,
+    ) -> dict[str, Any]:
+        """校验 graph。
+
+        草稿保存使用宽松模式，允许节点和连线处于编辑中的中间态；运行和发布
+        使用严格模式，任何无效节点或连线都会阻止后续执行。
+        """
         # 1.提取nodes和edges数据
         nodes = graph.get("nodes", [])
         edges = graph.get("edges", [])
@@ -3515,8 +3651,15 @@ class WorkflowService(BaseService):
                 node_data_dict[node_data.id] = node_data
             except (ValidateErrorException, NotFoundException):
                 raise
-            except Exception:
+            except Exception as error:
                 logging.error("校验工作流节点数据出错", exc_info=True)
+                if strict:
+                    node_label = "未命名节点"
+                    if isinstance(node, dict):
+                        node_label = str(node.get("title") or node.get("id") or node_label)
+                    raise ValidateErrorException(
+                        f"工作流节点[{node_label}]配置无效，请完善后再运行"
+                    ) from error
                 continue
 
         # 14.循环校验edges中各个节点对应的数据
@@ -3554,10 +3697,19 @@ class WorkflowService(BaseService):
 
                 # 19.基础数据校验通过，将数据添加到edge_data_dict中
                 edge_data_dict[edge_data.id] = edge_data
-            except Exception:
+            except Exception as error:
+                if strict:
+                    if isinstance(error, ValidateErrorException):
+                        raise
+                    raise ValidateErrorException(
+                        "工作流存在无效连线，请完善连线后再运行"
+                    ) from error
                 continue
 
-        validated_nodes = [convert_model_to_dict(node_data) for node_data in node_data_dict.values()]
+        validated_nodes: list[dict[str, Any]] = [
+            cast(dict[str, Any], convert_model_to_dict(node_data))
+            for node_data in node_data_dict.values()
+        ]
         for node in validated_nodes:
             if node.get("node_type") == NodeType.LLM and "language_model_config" in node:
                 node["model_config"] = node.pop("language_model_config")

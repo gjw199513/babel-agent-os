@@ -1,0 +1,103 @@
+/* Hallmark · macrostructure: Workbench · tone: technical-austere · anchor hue: cobalt/green */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
+
+/*
+ * Shared, project-level tokens. Theme-specific values are applied atomically
+ * by src/theme/apply-theme.ts from the ThemeDefinition registry. Keeping these
+ * fallbacks here makes the stylesheet safe before JavaScript mounts and gives
+ * static tooling one stable token vocabulary to inspect.
+ */
+:root {
+  --font-body:
+    ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --font-display: var(--font-body);
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', 'Noto Sans Mono', monospace;
+
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 40px;
+  --space-3xl: 64px;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+  --dur-long: 280ms;
+
+  --rule-hairline: 1px;
+  --rule-strong: 2px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --background: var(--app-bg, oklch(97.5% 0.018 95));
+  --app-auth-brand: oklch(98% 0.008 95);
+  --foreground: var(--app-text, oklch(19% 0.018 260));
+  --card: var(--app-surface, oklch(99.2% 0.008 95));
+  --card-foreground: var(--app-text, oklch(19% 0.018 260));
+  --popover: var(--app-overlay, oklch(99.2% 0.008 95));
+  --popover-foreground: var(--app-text, oklch(19% 0.018 260));
+  --primary: var(--app-primary, oklch(52% 0.24 265));
+  --primary-foreground: var(--app-primary-foreground, oklch(98% 0.008 95));
+  --secondary: var(--app-surface-muted, oklch(95% 0.018 95));
+  --secondary-foreground: var(--app-text-secondary, oklch(44% 0.02 260));
+  --muted: var(--app-bg-muted, oklch(95% 0.018 95));
+  --muted-foreground: var(--app-text-secondary, oklch(44% 0.02 260));
+  --accent: var(--app-primary-soft, oklch(94% 0.028 265));
+  --accent-foreground: var(--app-primary, oklch(52% 0.24 265));
+  --destructive: var(--app-danger, oklch(54% 0.18 25));
+  --destructive-foreground: var(--app-danger-foreground, oklch(98% 0.01 25));
+  --border: var(--app-border, oklch(84% 0.032 260));
+  --input: var(--app-border, oklch(84% 0.032 260));
+  --ring: var(--app-focus, oklch(52% 0.24 265));
+  --radius: var(--app-radius-md, 8px);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: var(--rule-strong) solid var(--app-focus, oklch(52% 0.24 265));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

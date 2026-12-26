@@ -1,44 +1,65 @@
-import { defaultThemeId, themeMap, type ThemeId } from './registry'
+import { defaultThemeId, themeMap, type ThemeId, type ThemeDefinition } from './registry'
 
-const toRgb = (value: string) => {
-  const hex = value.trim().replace('#', '')
-  const normalized =
-    hex.length === 3
-      ? hex
-          .split('')
-          .map((char) => `${char}${char}`)
-          .join('')
-      : hex
+let appliedStyleKeys = new Set<string>()
 
-  if (!/^[0-9a-fA-F]{6}$/.test(normalized)) return ''
-
-  const red = parseInt(normalized.slice(0, 2), 16)
-  const green = parseInt(normalized.slice(2, 4), 16)
-  const blue = parseInt(normalized.slice(4, 6), 16)
-  return `${red}, ${green}, ${blue}`
+const setMetaThemeColor = (value: string) => {
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (!meta) {
+    meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    document.head.appendChild(meta)
+  }
+  meta.content = value
 }
 
-export const applyTheme = (themeId: ThemeId) => {
-  const theme = themeMap[themeId] ?? themeMap[defaultThemeId]
+const setStyleVariables = (theme: ThemeDefinition) => {
   const root = document.documentElement
-
-  root.dataset.theme = theme.id
-  root.dataset.themeMode = theme.mode
-
-  Object.entries(theme.variables).forEach(([key, value]) => {
-    root.style.setProperty(key, value)
-  })
-
-  const rgbTokens = {
-    '--app-primary-rgb': theme.variables['--app-primary'],
-    '--app-primary-hover-rgb': theme.variables['--app-primary-hover'],
-    '--app-success-rgb': theme.variables['--app-success'],
-    '--app-warning-rgb': theme.variables['--app-warning'],
-    '--app-danger-rgb': theme.variables['--app-danger'],
+  const nextVariables = {
+    ...theme.variables,
+    ...theme.compatibility.css,
+    '--app-primary-rgb': theme.compatibility.arcoRgb.primary,
+    '--app-primary-hover-rgb': theme.compatibility.arcoRgb.primaryHover,
+    '--app-success-rgb': theme.compatibility.arcoRgb.success,
+    '--app-warning-rgb': theme.compatibility.arcoRgb.warning,
+    '--app-danger-rgb': theme.compatibility.arcoRgb.danger,
+    '--primary-6': 'var(--app-primary-rgb)',
+    '--primary-5': 'var(--app-primary-hover-rgb)',
+    '--link-6': 'var(--app-primary-rgb)',
+    '--success-6': 'var(--app-success-rgb)',
+    '--warning-6': 'var(--app-warning-rgb)',
+    '--danger-6': 'var(--app-danger-rgb)',
   }
 
-  Object.entries(rgbTokens).forEach(([key, value]) => {
-    const rgb = value ? toRgb(value) : ''
-    if (rgb) root.style.setProperty(key, rgb)
+  appliedStyleKeys.forEach((key) => {
+    if (!(key in nextVariables)) root.style.removeProperty(key)
   })
+
+  Object.entries(nextVariables).forEach(([key, value]) => root.style.setProperty(key, value))
+  appliedStyleKeys = new Set(Object.keys(nextVariables))
+}
+
+export const resolveTheme = (themeId: ThemeId): ThemeDefinition =>
+  themeMap[themeId] ?? themeMap[defaultThemeId]
+
+export const applyTheme = (themeId: ThemeId): ThemeDefinition => {
+  const theme = resolveTheme(themeId)
+
+  if (typeof document === 'undefined') return theme
+
+  const root = document.documentElement
+  root.dataset.theme = theme.id
+  root.dataset.themeMode = theme.mode
+  root.classList.toggle('dark', theme.mode === 'dark')
+  root.style.colorScheme = theme.mode
+  root.style.setProperty('--app-theme-ready', '1')
+  setStyleVariables(theme)
+  setMetaThemeColor(theme.variables['--app-bg'])
+
+  window.dispatchEvent(
+    new CustomEvent('babel-theme-change', {
+      detail: { themeId: theme.id, mode: theme.mode },
+    }),
+  )
+
+  return theme
 }

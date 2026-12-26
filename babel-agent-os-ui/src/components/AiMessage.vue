@@ -4,7 +4,9 @@ import MarkdownIt from 'markdown-it'
 import DotFlashing from '@/components/DotFlashing.vue'
 import AgentThought from './AgentThought.vue'
 import WorkbenchAssetVisual from '@/components/workbench/WorkbenchAssetVisual.vue'
-import 'github-markdown-css'
+// 对话区域本身是浅色界面；使用通用入口会随系统深色偏好切换 GitHub Markdown
+// 变量，导致浅色气泡中的表格和代码块变为深色背景。
+import 'github-markdown-css/github-markdown-light.css'
 
 // 1.定义自定义组件所需数据
 const props = defineProps({
@@ -97,11 +99,43 @@ const compiledMarkdown = computed(() => {
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  color-scheme: light;
+  color: #1f2937;
+  background-color: #fff;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-color: rgb(var(--gray-4)) transparent;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
+}
+
+.ai-message__content :deep(table) {
+  color: #1f2937;
+  background-color: #fff;
+}
+
+.ai-message__content :deep(th) {
+  color: #1f2937;
+  background-color: #f6f8fa;
+}
+
+.ai-message__content :deep(td) {
+  color: #1f2937;
+  background-color: #fff;
+}
+
+.ai-message__content :deep(tr:nth-child(2n) td) {
+  background-color: #f8fafc;
+}
+
+.ai-message__content :deep(code) {
+  color: #334155;
+  background-color: #eef2f7;
+}
+
+.ai-message__content :deep(pre) {
+  color: #1f2937;
+  background-color: #f6f8fa;
 }
 
 .ai-message__content::-webkit-scrollbar {

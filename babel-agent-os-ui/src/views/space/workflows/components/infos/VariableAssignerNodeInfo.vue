@@ -70,6 +70,9 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
   Message.success('变量赋值节点配置已保存')
 }
 
+const autoSave = () => onSubmit({ errors: undefined })
+defineExpose({ autoSave })
+
 watch(
   () => props.node,
   (newNode) => {

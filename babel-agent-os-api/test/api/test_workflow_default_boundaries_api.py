@@ -73,31 +73,109 @@ def test_get_draft_graph_backfills_a_legacy_empty_workflow(
     assert persisted.is_debug_passed is False
 
 
-def test_draft_update_rejects_missing_system_boundary(db, client):
+def test_draft_update_allows_incomplete_graph_without_system_boundary(db, client):
     workflow_id = _create_workflow(client)
     workflow = db.session.get(Workflow, workflow_id)
     assert workflow is not None
 
-    invalid_graph = {
+    standalone_graph = {
         "nodes": [
             node for node in workflow.draft_graph["nodes"]
-            if node["node_type"] != "start"
-        ],
+            if node["node_type"] == "end"
+        ] + [{
+            "id": str(uuid4()),
+            "node_type": "code",
+            "title": "暂未连线的节点",
+            "description": "允许先保存，稍后再继续编排。",
+            "position": {"x": 280, "y": 120},
+        }],
         "edges": [],
     }
-    response = client.post(f"/workflows/{workflow_id}/draft-graph", json=invalid_graph)
+    response = client.post(f"/workflows/{workflow_id}/draft-graph", json=standalone_graph)
 
     assert response.status_code == 200
-    assert response.json["code"] == HttpCode.VALIDATE_ERROR
-    assert "必须保留" in response.json["message"]
+    assert response.json["code"] == HttpCode.SUCCESS
 
     db.session.expire_all()
     persisted = db.session.get(Workflow, workflow_id)
     assert persisted is not None
     assert [node["node_type"] for node in persisted.draft_graph["nodes"]] == [
-        "start",
         "end",
+        "code",
     ]
+    assert persisted.draft_graph["edges"] == []
+
+
+def test_unbound_tool_draft_is_readable_but_debug_rejects_it(db, client):
+    workflow_id = _create_workflow(client)
+    workflow = db.session.get(Workflow, workflow_id)
+    assert workflow is not None
+
+    incomplete_graph = {
+        "nodes": [
+            *workflow.draft_graph["nodes"],
+            {
+                "id": str(uuid4()),
+                "node_type": "tool",
+                "title": "待绑定工具",
+                "description": "工具节点可以先保存，运行前必须绑定具体工具。",
+                "position": {"x": 280, "y": 120},
+                "tool_type": "provider_tool",
+                "provider_id": "",
+                "tool_id": "",
+                "params": {},
+                "inputs": [],
+                "outputs": [],
+            },
+        ],
+        "edges": [],
+    }
+    save_response = client.post(f"/workflows/{workflow_id}/draft-graph", json=incomplete_graph)
+    assert save_response.status_code == 200
+    assert save_response.json["code"] == HttpCode.SUCCESS
+
+    read_response = client.get(f"/workflows/{workflow_id}/draft-graph")
+    assert read_response.status_code == 200
+    assert read_response.json["code"] == HttpCode.SUCCESS
+    saved_tool = next(
+        node for node in read_response.json["data"]["nodes"]
+        if node["title"] == "待绑定工具"
+    )
+    assert saved_tool["provider_id"] == ""
+    assert saved_tool["tool_id"] == ""
+
+    debug_response = client.post(f"/workflows/{workflow_id}/debug", json={})
+    assert debug_response.status_code == 200
+    assert debug_response.json["code"] == HttpCode.VALIDATE_ERROR
+    assert "尚未完成工具绑定" in debug_response.json["message"]
+
+
+def test_disconnected_draft_can_be_saved_but_debug_rejects_it(db, client):
+    workflow_id = _create_workflow(client)
+    workflow = db.session.get(Workflow, workflow_id)
+    assert workflow is not None
+
+    incomplete_graph = {
+        "nodes": [
+            *workflow.draft_graph["nodes"],
+            {
+                "id": str(uuid4()),
+                "node_type": "code",
+                "title": "未接入流程的节点",
+                "description": "节点可以先落草稿，运行前必须接入流程。",
+                "position": {"x": 280, "y": 120},
+            },
+        ],
+        "edges": [],
+    }
+    save_response = client.post(f"/workflows/{workflow_id}/draft-graph", json=incomplete_graph)
+    assert save_response.status_code == 200
+    assert save_response.json["code"] == HttpCode.SUCCESS
+
+    debug_response = client.post(f"/workflows/{workflow_id}/debug", json={})
+    assert debug_response.status_code == 200
+    assert debug_response.json["code"] == HttpCode.VALIDATE_ERROR
+    assert "边列表" in debug_response.json["message"]
 
 
 def test_draft_update_keeps_container_child_when_transient_canvas_snapshot_loses_parent(db, client):

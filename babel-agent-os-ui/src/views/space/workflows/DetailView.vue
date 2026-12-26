@@ -451,6 +451,12 @@ const isInitializing = ref(true) // 数据是否初始化
 const isDebug = ref(false) // 是否处于调试状态
 const isModelComparison = ref(false)
 const nodeInfoVisible = ref(false) // 节点信息是否显示
+const nodeInfoPanelRef = ref<HTMLElement | null>(null)
+type NodeInfoComponentExpose = {
+  autoSave?: () => void | Promise<void>
+}
+const nodeInfoComponentRef = ref<NodeInfoComponentExpose | null>(null)
+let nodeInfoCloseInFlight: Promise<void> | null = null
 const canvasSearchOpen = ref(false)
 const canvasSearchQuery = ref('')
 const canvasSearchInputRef = ref<any>(null)
@@ -691,6 +697,60 @@ const saveCanvasState = async (patch: Partial<WorkflowCanvasState> = {}) => {
       schemaVersion: 1,
     },
   )
+}
+
+const submitNodeInfoForm = async () => {
+  const form = nodeInfoPanelRef.value?.querySelector<HTMLFormElement>('form')
+  if (!form) return
+
+  if (typeof form.requestSubmit === 'function') {
+    form.requestSubmit()
+  } else {
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+  }
+
+  // Arco Form 会在校验 Promise 完成后触发 submit 事件；等待两个渲染周期，
+  // 确保 onUpdateNode 已经把最新表单数据写回画布，再卸载配置面板。
+  await nextTick()
+  await Promise.resolve()
+  await nextTick()
+}
+
+const autoSaveNodeInfo = async () => {
+  const component = nodeInfoComponentRef.value
+  if (component?.autoSave) {
+    await component.autoSave()
+    await nextTick()
+    return
+  }
+
+  // 兼容尚未接入自动保存入口的节点组件，避免关闭时丢失配置。
+  await submitNodeInfoForm()
+}
+
+const closeNodeInfoPanel = async () => {
+  if (!nodeInfoVisible.value) return
+  if (nodeInfoCloseInFlight) return nodeInfoCloseInFlight
+
+  const closePromise = (async () => {
+    try {
+      await autoSaveNodeInfo()
+      await flushDraftGraphSave()
+    } finally {
+      nodeInfoVisible.value = false
+      nodeInfoCloseInFlight = null
+    }
+  })()
+  nodeInfoCloseInFlight = closePromise
+  return closePromise
+}
+
+const handleNodeInfoVisibilityChange = (visible: boolean) => {
+  if (visible) {
+    nodeInfoVisible.value = true
+    return
+  }
+  void closeNodeInfoPanel()
 }
 
 const restoreCanvasSelection = () => {
@@ -1091,6 +1151,9 @@ const focusCanvasSearchMatch = async (match: WorkflowSearchMatch) => {
   const selected = bodyOwnerId
     ? nodes.value.find((item: any) => item.id === bodyOwnerId) || node
     : node
+  if (selectedNode.value && String(selectedNode.value.id) !== String(selected.id)) {
+    await closeNodeInfoPanel()
+  }
   selectedNode.value = selected
   selectedLoopContainerId.value =
     bodyOwnerId ||
@@ -1154,11 +1217,18 @@ const refreshWorkflow = async () => {
 }
 
 const openDebug = async () => {
+  await closeNodeInfoPanel()
   // 调试会读取持久化草稿图，先写完最新画布快照，避免执行与自动保存交叉。
   await flushDraftGraphSave()
   selectedNode.value = null
   isDebug.value = true
-  nodeInfoVisible.value = false
+}
+
+const openModelComparison = async () => {
+  await closeNodeInfoPanel()
+  selectedNode.value = null
+  isModelComparison.value = true
+  isDebug.value = false
 }
 
 const onDebugSuccess = async () => {
@@ -1738,7 +1808,9 @@ const onUpdateNode = (node_data: any) => {
   }
 
   // 4.3 更新节点
-  nodes.value.splice(idx, 1, cloneNode)
+  // Vue Flow 的 v-model 同步依赖节点数组引用变化；原地 splice 会让后端保存成功，
+  // 但画布内部仍保留旧节点，直到刷新才重新读取到最新配置。
+  nodes.value = nodes.value.map((node) => (node.id === node_data.id ? cloneNode : node))
   selectedNode.value = cloneNode
 
   // 4.4 特殊处理ifelse条件节点
@@ -2047,12 +2119,15 @@ const handleKeyDown = (event: KeyboardEvent) => {
 }
 
 // 工作流Node点击hooks
-onNodeClick((nodeMouseEvent) => {
+onNodeClick(async (nodeMouseEvent) => {
   // 点击 body 时回到它的概览节点配置，但保留 body 作为添加节点的作用域。
   const bodyOwnerId = nodeMouseEvent.node.data?.owner_id
   const selected = bodyOwnerId
     ? nodes.value.find((node) => node.id === bodyOwnerId) || nodeMouseEvent.node
     : nodeMouseEvent.node
+  if (selectedNode.value && String(selectedNode.value.id) !== String(selected.id)) {
+    await closeNodeInfoPanel()
+  }
   selectedNode.value = selected
   selectedLoopContainerId.value = CONTAINER_TYPES.has(String(selected.type)) ? selected.id : ''
   nodeInfoVisible.value = true
@@ -2213,7 +2288,7 @@ onConnectEnd((event) => {
 })
 
 // 工作流面板点击hooks
-onPaneClick(() => {
+onPaneClick(async () => {
   if (suppressNextPaneClick.value) {
     suppressNextPaneClick.value = false
     if (suppressNextPaneClickTimer) clearTimeout(suppressNextPaneClickTimer)
@@ -2221,18 +2296,18 @@ onPaneClick(() => {
     return
   }
   isDebug.value = false
+  await closeNodeInfoPanel()
   selectedNode.value = null
-  nodeInfoVisible.value = false
   clearNodeDebugResults()
   selectedLoopContainerId.value = ''
   contextualPicker.value = null
 })
 
 // 工作流Edge边点击hooks
-onEdgeClick(() => {
+onEdgeClick(async () => {
   isDebug.value = false
+  await closeNodeInfoPanel()
   selectedNode.value = null
-  nodeInfoVisible.value = false // 确保点击连线时关闭节点设置面板
   clearNodeDebugResults()
 })
 
@@ -2921,14 +2996,7 @@ const getNodeInfoComponent = (nodeType: string) => {
                 type="text"
                 size="small"
                 class="px-2 rounded-lg"
-                @click="
-                  () => {
-                    selectedNode = null
-                    isModelComparison = true
-                    nodeInfoVisible = false
-                    isDebug = false
-                  }
-                "
+                @click="openModelComparison"
               >
                 <template #icon>
                   <icon-swap />
@@ -2973,6 +3041,7 @@ const getNodeInfoComponent = (nodeType: string) => {
         <!-- 节点信息容器 -->
         <div
           v-if="nodeInfoVisible"
+          ref="nodeInfoPanelRef"
           class="workflow-node-info-panel absolute top-0 right-0 bottom-0 w-[400px] border-l z-50 bg-white overflow-hidden"
         >
           <!-- 添加复制按钮到标题栏 -->
@@ -2999,7 +3068,7 @@ const getNodeInfoComponent = (nodeType: string) => {
                 type="text"
                 size="mini"
                 class="!text-gray-700"
-                @click="nodeInfoVisible = false"
+                @click="closeNodeInfoPanel"
               >
                 <template #icon>
                   <icon-close />
@@ -3010,11 +3079,12 @@ const getNodeInfoComponent = (nodeType: string) => {
           <!-- 节点信息组件 -->
           <div class="h-[calc(100%-52px)] overflow-auto">
             <component
+              ref="nodeInfoComponentRef"
               :is="selectedNode ? getNodeInfoComponent(selectedNode.type) : null"
               :visible="nodeInfoVisible"
               :node="selectedNode"
               :loading="updateDraftGraphLoading"
-              @update:visible="nodeInfoVisible = $event"
+              @update:visible="handleNodeInfoVisibilityChange"
               @update-node="onUpdateNode"
             />
           </div>
@@ -3029,6 +3099,11 @@ const getNodeInfoComponent = (nodeType: string) => {
   .vue-flow__edge-path {
     @apply !stroke-blue-700;
   }
+}
+
+/* 节点配置统一在关闭面板时提交，隐藏各节点表单底部的手动保存按钮。 */
+.workflow-node-info-panel form button[type='submit'] {
+  display: none;
 }
 
 .arco-tree-node.workflow-reference-option-current {

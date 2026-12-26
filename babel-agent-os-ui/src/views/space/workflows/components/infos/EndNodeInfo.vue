@@ -3,9 +3,10 @@ import { computed, ref, watch } from 'vue'
 import { useVueFlow } from '@vue-flow/core'
 import { cloneDeep } from 'lodash'
 import { getReferencedVariables } from '@/utils/helper'
-import { Message, type ValidatedError } from '@arco-design/web-vue'
+import { type ValidatedError } from '@arco-design/web-vue'
 import ObjectSchemaEditor from '@/components/ObjectSchemaEditor.vue'
 import CompactVariableRow from '@/components/CompactVariableRow.vue'
+import VariableBatchEditor from '@/components/VariableBatchEditor.vue'
 import WorkflowHoverHint from '@/components/WorkflowHoverHint.vue'
 
 // 1.定义自定义组件所需数据
@@ -49,12 +50,6 @@ const literalVariableTypes = variableTypes.filter((option) => option.value !== '
 const outputRefOptions = computed(() => {
   return getReferencedVariables(cloneDeep(nodes.value), cloneDeep(edges.value), props.node.id)
 })
-
-// 3.定义添加表单字段函数
-const addFormField = () => {
-  form.value?.outputs.push({ name: '', type: 'string', content: null, ref: '' })
-  Message.success('新增输入字段成功')
-}
 
 // 4.定义移除表单字段函数
 const removeFormField = (idx: number) => {
@@ -104,6 +99,9 @@ const onSubmit = async ({ errors }: { errors: Record<string, ValidatedError> | u
     }),
   })
 }
+
+const autoSave = () => onSubmit({ errors: undefined })
+defineExpose({ autoSave })
 
 // 6.监听数据，将数据映射到表单模型上
 watch(
@@ -201,12 +199,30 @@ watch(
               <icon-question-circle />
             </WorkflowHoverHint>
           </div>
-          <!-- 右侧新增字段按钮 -->
-          <a-button type="text" size="mini" class="!text-gray-700" @click="() => addFormField()">
-            <template #icon>
-              <icon-plus />
+          <VariableBatchEditor
+            v-model:fields="form.outputs"
+            :type-options="literalVariableTypes"
+            :reference-options="outputRefOptions"
+            mode-field="type"
+            type-field="type"
+            literal-field="content"
+            ref-field="ref"
+            :field-template="{
+              name: '',
+              type: 'string',
+              content: null,
+              ref: '',
+              properties: {},
+            }"
+            add-label="添加输入"
+            batch-label="批量编辑"
+          >
+            <template #field-extra="{ field }">
+              <div v-if="isSchemaObjectType(schemaTypeOf(field))" class="pl-7">
+                <ObjectSchemaEditor v-model="field.properties" />
+              </div>
             </template>
-          </a-button>
+          </VariableBatchEditor>
         </div>
         <div v-for="(output, idx) in form?.outputs" :key="idx" class="border-b border-gray-100">
           <CompactVariableRow
